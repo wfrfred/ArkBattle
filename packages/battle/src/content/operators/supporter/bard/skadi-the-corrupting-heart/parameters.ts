@@ -21,7 +21,7 @@ const y = "uniequip_003_skadi2";
 const rate = "attack@atk_to_hp_recovery_ratio";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const base = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const base = { id, sp: resolveSp(level, "TIME") };
     const board = level.blackboard;
 
     switch (id) {

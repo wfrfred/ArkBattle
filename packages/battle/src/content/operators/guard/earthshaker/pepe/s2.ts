@@ -31,7 +31,7 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, tr
             return rng.sample(battle, new Set([...candidates, ...blocked]), 1);
         },
     );
-    const { id, sp, cost } = skill;
+    const { id, sp } = skill;
     const definition: skills.Definition<{ readonly uses: number }, object, Pepe> = {
         id,
         sp,
@@ -39,8 +39,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, tr
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

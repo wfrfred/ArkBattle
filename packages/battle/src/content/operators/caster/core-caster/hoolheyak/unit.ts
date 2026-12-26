@@ -62,8 +62,6 @@ function combat({
         activation: {
             trigger: "MANUAL",
             startup: begin?.id ?? null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

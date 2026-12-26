@@ -12,7 +12,7 @@ import type { Specter } from "./unit.js";
 export function createS2(
     parameters: Extract<Parameters["skill"], { type: "S2" }>,
 ): skills.Definition<object, object, Specter> {
-    const { id, sp, cost, durationTicks, attack, speed } = parameters;
+    const { id, sp, durationTicks, attack, speed } = parameters;
     const start = compose(
         offense.setAttackContribution({
             id,
@@ -34,8 +34,6 @@ export function createS2(
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            cost,
-            requirement: cost,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {
                 battle = update(battle, host, start);

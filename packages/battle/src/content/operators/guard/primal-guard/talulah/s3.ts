@@ -223,8 +223,6 @@ export function createS3(skill: Skill): skills.Definition<object, object, Talula
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle) =>
                 !all(battle).some(

@@ -23,8 +23,8 @@ function resolveSkill(
     trait: Blackboard,
     tables: Tables,
 ) {
-    const { cost, blackboard } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_pasngr_1":

@@ -151,8 +151,6 @@ export function createS2(skill: Skill, normal: Pick<actions.Definition, "id">) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

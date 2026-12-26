@@ -212,8 +212,6 @@ export function createS3(skill: S3, module: Module) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => !!select(battle, host.get(battle)!),
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

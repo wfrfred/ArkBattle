@@ -7,7 +7,7 @@ import type { Parameters } from "./parameters.js";
 import type { W } from "./unit.js";
 
 export function manual<E extends { readonly activation: ActivationRef }>(
-    { id, sp, cost }: Extract<Parameters["skill"], { type: "S1" | "S3" }>,
+    { id, sp }: Extract<Parameters["skill"], { type: "S1" | "S3" }>,
     action: Attack<object, E, W>,
 ) {
     const skill: Definition<object, object, W> = {
@@ -17,8 +17,6 @@ export function manual<E extends { readonly activation: ActivationRef }>(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {

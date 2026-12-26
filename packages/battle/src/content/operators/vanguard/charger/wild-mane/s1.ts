@@ -10,14 +10,11 @@ export function createS1(
     skill: Extract<Parameters["skill"], { type: "S1" }>,
 ): skills.Definition<object, object, WildMane> {
     const { id, sp, durationTicks } = skill;
-    const cost = 0;
     const base = {
         id,
         initialize: (state: BattleState) => ({ state, value: {} }),
     };
     const activation = {
-        requirement: cost,
-        cost,
         ignoreRestrictions: [],
         initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
     };

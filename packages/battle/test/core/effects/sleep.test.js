@@ -33,8 +33,8 @@ function fixture(ignoreRestrictions = [], asBlocker = false, normalAttack = fals
     const actionDefinitions = actionOverrides.map(overrides => ({ ...action, ...overrides }));
     const skill = {
         id: "skill", initialize: state => ({ state, value: {} }),
-        sp: { initial: 10, capacity: 12, recovery: { type: "TIME" }, recoverySpeed: attribute(1), recoveryMultiplier: attribute(1) },
-        activation: { trigger: "MANUAL", startup: null, ignoreRestrictions, requirement: 10, cost: 10, initialize: () => ({ state: {}, duration: { type: "INFINITE" } }) },
+        sp: { initial: 10, cost: attribute(10, 1), maxCharges: 2, recovery: { type: "TIME" }, recoverySpeed: attribute(1), recoveryMultiplier: attribute(1) },
+        activation: { trigger: "MANUAL", startup: null, ignoreRestrictions, initialize: () => ({ state: {}, duration: { type: "INFINITE" } }) },
     };
     const definition = {
         id: "actor", hooks: Hooks.empty(),

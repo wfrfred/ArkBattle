@@ -65,18 +65,8 @@ export function createS3(
         },
         () => (left, right) => left.ref.id - right.ref.id,
     );
-    const {
-        id,
-        range,
-        sp,
-        cost,
-        shelterTicks,
-        durationTicks,
-        attack,
-        defense,
-        interval,
-        stunTicks,
-    } = skill;
+    const { id, range, sp, shelterTicks, durationTicks, attack, defense, interval, stunTicks } =
+        skill;
     const shelter = createShelter(skill);
     const bonus = compose(
         offense.setAttackContribution({
@@ -117,8 +107,6 @@ export function createS3(
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            requirement: cost,
-            cost,
             initialize: (battle) => ({
                 state: shelterState(battle.tick, null),
                 duration: { type: "TIME", durationTicks },

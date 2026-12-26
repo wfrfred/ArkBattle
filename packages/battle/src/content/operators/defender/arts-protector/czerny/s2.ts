@@ -162,8 +162,6 @@ export function createS2(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: (battle) => ({
                 state: { stacks: 0, finalAtTick: battle.tick + skill.finalDelay },

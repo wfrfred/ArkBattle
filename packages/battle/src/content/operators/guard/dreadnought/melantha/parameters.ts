@@ -20,7 +20,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: { id, level },
         talents,
     } = resolveStandard(operatorId, configuration, tables, []);
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
 
     if (id !== "skcom_atk_up[1]") {
         throw new TypeError(`unsupported Melantha skill ${id}`);
@@ -38,7 +38,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         attack: { range },
         s1: {
             id,
-            cost,
             durationTicks: secondsToTicks(duration, "skill duration"),
             sp: resolveSp(level, "TIME"),
             attackBonus: value(blackboard, "atk"),

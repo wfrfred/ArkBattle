@@ -55,12 +55,12 @@ export function hooks(talent: Parameters["talent"]): Hooks {
         [disarm],
     );
 
-    function eligible(self: Unit & skills.SkillCapability): boolean {
+    function eligible(battle: BattleState, self: Unit & skills.SkillCapability): boolean {
         return (
             self.lifecycle === "ACTIVE" &&
             self.skill.activation?.lifecycle !== "ACTIVE" &&
             skills.hasSp(self) &&
-            self.skill.sp.value <= self.skill.definition.sp.capacity * spRatio
+            self.skill.sp.value <= skills.resolveSpCapacity(battle, self) * spRatio
         );
     }
 
@@ -71,7 +71,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
         );
 
         return self !== undefined && effect !== undefined
-            ? setEnabled(battle, effectRef(effect), eligible(self))
+            ? setEnabled(battle, effectRef(effect), eligible(battle, self))
             : battle;
     }
 
@@ -96,7 +96,7 @@ export function hooks(talent: Parameters["talent"]): Hooks {
                         ? install(battle, ref(self), definition, {
                               source: ref(self),
                               scopes: [],
-                              enabled: eligible(self),
+                              enabled: eligible(battle, self),
                               resistable: false,
                               durable: false,
                               expiration: { type: "INFINITE" },

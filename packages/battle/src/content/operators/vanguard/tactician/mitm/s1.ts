@@ -101,8 +101,6 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>, normal: string) 
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {

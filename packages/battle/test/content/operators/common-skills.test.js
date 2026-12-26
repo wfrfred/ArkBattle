@@ -27,7 +27,7 @@ test("Swift Strike keeps normal attacks and removes both bonuses on interruption
     const enemy = target(state, [2, 1]);
     const windingUp = advanceTo(enemy.state, 5);
     const round = host.get(windingUp).action.actions.get("normal-attack").execution.ref;
-    const active = chargeAndActivate(windingUp, host, p.skill.cost).state;
+    const active = chargeAndActivate(windingUp, host, p.skill.sp.cost.default).state;
     assert.equal(round.get(active)?.lifecycle, "ACTIVE");
     near(resolveAttack(active, host.get(active)), attack * 1.45);
     assert.equal(resolveSpeed(host.get(active)), speed + 45);
@@ -42,7 +42,7 @@ test("ATK Up keeps the bonus through the last active tick", () => {
     const p = resolveThorns(profile, tables);
     const { state, ref: host } = deployOperator(thorns, p, [1, 1]);
     const attack = resolveAttack(state, host.get(state));
-    const active = chargeAndActivate(state, host, p.skill.cost).state;
+    const active = chargeAndActivate(state, host, p.skill.sp.cost.default).state;
     const last = advanceTo(active, p.skill.durationTicks);
     near(resolveAttack(last, host.get(last)), attack * 2);
     const ended = advanceTo(last, last.tick + 1);
@@ -56,7 +56,7 @@ test("Healing Up strengthens an ordinary heal and removes its attack bonus on in
     const injured = damage(ally.state, {
         source: null, target: ally.ref, attackHit: null, parameters: parameters(5000, "TRUE"),
     }).state;
-    const active = chargeAndActivate(injured, host, p.skill.cost).state;
+    const active = chargeAndActivate(injured, host, p.skill.sp.cost.default).state;
     const hp = battle => ally.ref.get(battle).vitality.health.hp;
     const healed = advanceUntil(active, battle => hp(battle) > 5000, 90);
     near(hp(healed), 5000 + p.attributes.attack * 1.9);
@@ -68,7 +68,7 @@ test("DEF Up adds to Cuora's talent and leaves it intact on expiry", () => {
     const p = resolveCuora(profile, tables);
     const { state, ref: host } = deployOperator(cuora, p, [1, 1]);
     const defense = resolveDefense(state, host.get(state));
-    const active = chargeAndActivate(state, host, p.skill.cost).state;
+    const active = chargeAndActivate(state, host, p.skill.sp.cost.default).state;
     near(resolveDefense(active, host.get(active)), defense + p.attributes.defense * 0.8);
     const ended = advanceTo(active, p.skill.durationTicks + 1);
     near(resolveDefense(ended, host.get(ended)), defense);

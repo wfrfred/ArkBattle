@@ -9,8 +9,8 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_135_halo";
 
 function resolveSkill({ id, level }: SelectedSkill, jumpMultiplier: number) {
-    const { cost, duration, blackboard } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { duration, blackboard } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_halo_1":

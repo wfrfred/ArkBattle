@@ -48,7 +48,7 @@ test("S1 applies Arts before the physical primary to each victim, leaving afters
     const source = placeOperator(battle(), create(config), [1, 1]);
     const first = target(source.state, [3, 1]);
     const second = target(first.state, [3, 1.4]);
-    let state = skills.modify(second.state, source.ref, config.skill.cost, false).state;
+    let state = skills.modify(second.state, source.ref, config.skill.sp.cost.default, false).state;
     state = advanceUntil(state, (current) => hits(current).length, 20);
     for (const victim of [first, second]) {
         const damage = hits(state).filter((event) => event.target === victim.ref);

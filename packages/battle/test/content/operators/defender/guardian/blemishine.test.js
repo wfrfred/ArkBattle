@@ -45,7 +45,7 @@ test("Sword and Shield gives one SP per normal healing release across the map an
     const healer = target(ally.state, [7,1], {
         side: { value: "ALLY" },
         skill: { definition: definition({ sp: {
-            initial: 0, capacity: 5, recovery: { type: "HIT", amount: 1 },
+            initial: 0, cost: attribute(5, 1), maxCharges: 1, recovery: { type: "HIT", amount: 1 },
             recoverySpeed: attribute(0), recoveryMultiplier: attribute(1),
         } }) },
         action: actionCapability(attack({

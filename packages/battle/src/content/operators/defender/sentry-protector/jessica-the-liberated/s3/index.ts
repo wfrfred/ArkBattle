@@ -21,7 +21,7 @@ import type { Jessica } from "../unit.js";
 import { createBomb } from "./bomb.js";
 
 export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, normal: string) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const opening = startup.create("jessica-the-liberated/s3-startup", 10);
     const launch = shot("projectile_chr_jesca2_s3");
     const attack = ammo.create<Jessica>({
@@ -112,8 +112,6 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "AMMO", amount: skill.ammo } }),
             operations: { STOP: (battle, _host, self) => skills.finish(battle, ref(self)) },

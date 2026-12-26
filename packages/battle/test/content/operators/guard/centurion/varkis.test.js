@@ -56,7 +56,7 @@ function barrierAmount(state, host) {
 }
 
 function activate(state, host) {
-    state = skill.modify(state, host, host.get(state).skill.definition.activation.cost, false).state;
+    state = skill.modify(state, host, skill.resolveSpCost(state, host.get(state)), false).state;
     return step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host }]);
 }
 

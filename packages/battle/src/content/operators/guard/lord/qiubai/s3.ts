@@ -129,8 +129,6 @@ export function createS3(skill: Skill, refresh: RefreshContacts) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

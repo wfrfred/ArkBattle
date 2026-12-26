@@ -205,8 +205,6 @@ export function createS2(skill: Skill, ratio: number, direct: typeof receive) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {

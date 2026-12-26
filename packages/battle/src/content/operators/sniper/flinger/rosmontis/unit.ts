@@ -24,7 +24,7 @@ function mode(
     skill: Exclude<Parameters["skill"], { type: "S1" }>,
     special: string,
 ): skills.Definition<object, object, Rosmontis> {
-    const { id, cost, sp, durationTicks } = skill;
+    const { id, sp, durationTicks } = skill;
     const bonus = compose(
         offense.setAttackContribution({
             id,
@@ -57,8 +57,6 @@ function mode(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart:

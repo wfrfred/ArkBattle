@@ -11,7 +11,7 @@ export function createS3(
     parameters: Extract<Parameters["skill"], { type: "S3" }>,
     normal: ReturnType<typeof createNormal>,
 ) {
-    const { id, sp, cost, attack, defense, maxHp, durationTicks } = parameters;
+    const { id, sp, attack, defense, maxHp, durationTicks } = parameters;
     const mode = createNormal("skadi/s3-attack");
     const start = compose(
         offense.setAttackContribution({
@@ -43,8 +43,6 @@ export function createS3(
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            cost,
-            requirement: cost,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {
                 battle = update(battle, host, start);

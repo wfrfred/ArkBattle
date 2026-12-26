@@ -30,14 +30,13 @@ function summon(id: string, { elite, level }: Configuration, tables: Tables) {
 }
 
 function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration, tables: Tables) {
-    const { blackboard, cost, range, duration } = level;
+    const { blackboard, range, duration } = level;
 
     switch (id) {
         case "skchr_phatm2_1":
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "ACTION"),
                 scale: value(blackboard, "atk_scale"),
                 amplification: value(blackboard, "ep_damage_scale"),
@@ -48,7 +47,6 @@ function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 speed: value(blackboard, "attack_speed"),
                 radius: value(blackboard, "talent@range_radius"),
@@ -69,7 +67,6 @@ function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration
             return {
                 type: "S3" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 range,
                 durationTicks: secondsToTicks(duration),

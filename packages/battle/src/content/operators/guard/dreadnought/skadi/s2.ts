@@ -7,7 +7,7 @@ import type { Parameters } from "./parameters.js";
 import type { Skadi } from "./unit.js";
 
 export function createS2(
-    { id, sp, cost, attack, durationTicks }: Extract<Parameters["skill"], { type: "S2" }>,
+    { id, sp, attack, durationTicks }: Extract<Parameters["skill"], { type: "S2" }>,
     normal: ReturnType<typeof createNormal>,
 ) {
     const mode = createNormal("skadi/s2-attack");
@@ -25,8 +25,6 @@ export function createS2(
             trigger: "PASSIVE",
             startup: null,
             ignoreRestrictions: [],
-            cost,
-            requirement: cost,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host) => mode.restart(update(battle, host, start), host),
             onEnd: (battle, host) => normal.restart(update(battle, host, end), host),

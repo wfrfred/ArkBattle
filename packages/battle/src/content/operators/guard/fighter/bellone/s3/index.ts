@@ -177,8 +177,6 @@ export function createS3(talent: Parameters["tactics"], skill: S3) {
         activation: {
             trigger: "MANUAL",
             startup: begin.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host, self) =>
                 host.get(battle)!.deployable.card !== null && !self.state.returning,

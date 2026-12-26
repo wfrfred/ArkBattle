@@ -120,7 +120,7 @@ test("X3 holds two jumps after the free reconstruction, S1 pays for four recipie
     [1, 1, 1, 0.85].forEach((scale, i) =>
         near(heals(first)[i].amount, p.attributes.attack * scale),
     );
-    const charged = skills.modify(ready, ref, p.skill.cost, true).state;
+    const charged = skills.modify(ready, ref, p.skill.sp.cost.default, true).state;
     const enhanced = advanceUntil(charged, (s) => heals(s).length, 30);
     assert.equal(ref.get(enhanced).skill.sp.value, 0);
     assert.deepEqual(

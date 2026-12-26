@@ -10,7 +10,6 @@ import type { Parameters } from "./parameters.js";
 export function createS1({
     id,
     sp,
-    cost,
     durationTicks,
     defense,
     resistanceRatio,
@@ -30,8 +29,6 @@ export function createS1({
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {

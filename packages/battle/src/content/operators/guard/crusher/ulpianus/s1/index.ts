@@ -149,8 +149,6 @@ export function createS1(skill: S1) {
         activation: {
             trigger: "AUTO",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => input(battle, host.get(battle)!, skill) !== undefined,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

@@ -20,7 +20,7 @@ test("S1 creates two independent four-target chains, even before elite 2", () =>
     const second = target(first.state, [3.3, 1]);
     const third = target(second.state, [2.4, 1]);
     const fourth = target(third.state, [2.8, 1]);
-    let state = skills.modify(fourth.state, source.ref, parameters.skill.cost, false).state;
+    let state = skills.modify(fourth.state, source.ref, parameters.skill.sp.cost.default, false).state;
     const hits = [];
     for (let n = 0; n < 60 && hits.length < 8; n++) {
         state = advanceTo(state, state.tick + 1);
@@ -36,7 +36,7 @@ test("S2 switches the range and attack mode; a target only in the new range can 
     const parameters = resolve({ ...profile, skillIndex: 1 }, tables);
     const source = placeOperator(battle(), create(parameters), [1, 1]);
     const outside = target(source.state, [4, 2]);
-    const active = chargeAndActivate(outside.state, source.ref, parameters.skill.cost);
+    const active = chargeAndActivate(outside.state, source.ref, parameters.skill.sp.cost.default);
     let state = advanceUntil(active.state, s => projectiles.all(s).some(p => p.definition.id === "projectile_chr_halo_s2"), 50);
     state = skills.finish(state, active.value);
     assert.equal(projectiles.all(state).some(p => p.definition.id === "projectile_chr_halo_s2"), false);

@@ -51,7 +51,7 @@ export function createS2(skill: S2, module: Module) {
         canFinish: volley.canFinish,
         onEnd: (battle, _host, self) => volley.clear(battle, self),
     });
-    const { id, sp, cost } = skill;
+    const { id, sp } = skill;
     const definition: skills.Definition<object, object, Gladiia> = {
         id,
         sp,
@@ -59,8 +59,6 @@ export function createS2(skill: S2, module: Module) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

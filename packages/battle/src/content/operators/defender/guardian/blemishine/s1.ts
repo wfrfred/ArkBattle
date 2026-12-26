@@ -37,7 +37,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, me
         enhanced: {
             ...behavior,
             hasTarget: (battle, source) => select(battle, source).length > 0,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output(battle, host, self) {
                 const targets = lowestHp(
                     battle,

@@ -9,8 +9,8 @@ import { resolveStacks } from "../drone.js";
 export const operatorId = "char_1038_whitw2";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, range, duration } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME"), attackBonus: value(blackboard, "atk") };
+    const { blackboard, range, duration } = level;
+    const base = { id, sp: resolveSp(level, "TIME"), attackBonus: value(blackboard, "atk") };
     if (id === "skchr_whitw2_1") {
         return { ...base, type: "S1" as const };
     }

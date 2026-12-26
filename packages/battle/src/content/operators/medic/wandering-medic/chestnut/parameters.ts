@@ -24,7 +24,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         groundScale: talent === undefined ? 1 : value(talent.blackboard, "ep_heal_scale"),
     };
     const { id, level } = skill;
-    const common = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const common = { id, sp: resolveSp(level, "TIME") };
     if (id === "skchr_chnut_1") {
         return {
             ...base,

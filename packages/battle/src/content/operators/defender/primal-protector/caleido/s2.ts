@@ -93,8 +93,6 @@ function createSkill(
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

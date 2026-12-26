@@ -163,8 +163,6 @@ export function createS2(
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "AMMO", amount: skill.ammo } }),
             operations: { STOP: (battle, _host, self) => skills.finish(battle, ref(self)) },

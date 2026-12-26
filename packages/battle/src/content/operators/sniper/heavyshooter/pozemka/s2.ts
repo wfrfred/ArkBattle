@@ -99,8 +99,6 @@ function program(source: CastSource) {
         activation: {
             trigger: source.trigger,
             startup: null,
-            cost: s.cost,
-            requirement: s.cost,
             ignoreRestrictions: [],
             accepts(battle, host) {
                 const unit = host.get(battle)!;

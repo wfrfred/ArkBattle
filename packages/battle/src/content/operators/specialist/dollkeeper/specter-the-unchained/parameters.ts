@@ -15,10 +15,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         "uniequip_004_ghost2",
     ]);
     const { id, level } = standard.skill;
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
     const timed = {
         id,
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),

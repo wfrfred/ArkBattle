@@ -148,7 +148,7 @@ test("S1's own neural burst qualifies the same projectile for its bonus", () => 
         nature: "DAMAGE",
         parameters: { type: "NEURAL", power: 500 },
     }).state;
-    const charged = skills.modify(primed, ref, params.skill.cost, false).state;
+    const charged = skills.modify(primed, ref, params.skill.sp.cost.default, false).state;
     const hit = advanceUntil(charged, (current) => hits(current).length > 0, 25);
     assert.deepEqual(
         hits(hit).map((e) => [e.damageType, e.amount]),
@@ -172,7 +172,7 @@ test("S2 can still deal the independent neural bonus after an arts barrier block
         parameters: { type: "NEURAL", power: 1000 },
     }).state;
     const shielded = install(burst, victim.ref, barrier(5000, true, 0, ["ARTS"])).state;
-    const start = chargeAndRequest(shielded, ref, params.skill.cost);
+    const start = chargeAndRequest(shielded, ref, params.skill.sp.cost.default);
     const hit = advanceUntil(start, (current) => hits(current).length > 0, 40);
     assert.deepEqual(
         hits(hit).map((e) => [e.damageType, e.amount]),
@@ -186,7 +186,7 @@ test("S2 can still deal the independent neural bonus after an arts barrier block
 test("S2 locks the primary, then seeks the nearest unvisited enemy on each arrival even after skill end", () => {
     const { state, ref, params } = setup(1);
     const primary = target(state, [5, 1], sturdy);
-    const started = chargeAndRequest(primary.state, ref, params.skill.cost);
+    const started = chargeAndRequest(primary.state, ref, params.skill.sp.cost.default);
     const windup = advanceTo(update(advanceTo(started, 12), primary.ref, appear([5.8, 1])), 29);
     assert.equal(shots(windup, "projectile_chr_mantra_s2").length, 0);
     const fired = advanceTo(windup, 30);
@@ -217,7 +217,7 @@ test("S3 reveals and caps on contact, delays its own layers, reselects two targe
     const start = chargeAndRequest(
         install(hidden.state, hidden.ref, invisible).state,
         ref,
-        params.skill.cost,
+        params.skill.sp.cost.default,
     );
     let current = advanceTo(start, 13);
     assert.equal(paralysisStacks(current, hidden.ref), 0);
@@ -241,7 +241,7 @@ test("S3 empty opening preserves all three triggers for in-range allied activati
     const { state, ref, params } = setup(2);
     const ally = placeOperator(state, create(parameters(1)), [3, 1]);
     const distant = placeOperator(ally.state, create(parameters(1)), [0, 1]);
-    let current = advanceTo(chargeAndRequest(distant.state, ref, params.skill.cost), 15);
+    let current = advanceTo(chargeAndRequest(distant.state, ref, params.skill.sp.cost.default), 15);
     const enemy = target(current, [5, 1], sturdy);
     current = chargeAndActivate(advanceTo(enemy.state, 16), distant.ref, 25).state;
     assert.equal(paralysisStacks(current, enemy.ref), 0);
@@ -261,7 +261,7 @@ test("S3 queues an existing excess layer before its own two, spaces the next lau
     const primary = target(state, [5, 1], sturdy);
     const neighbor = target(primary.state, [6, 1], sturdy);
     const stacked = applyParalysis(neighbor.state, primary.ref, 3);
-    let current = advanceTo(chargeAndRequest(stacked, ref, params.skill.cost), 11);
+    let current = advanceTo(chargeAndRequest(stacked, ref, params.skill.sp.cost.default), 11);
     assert.equal(paralysisStacks(current, primary.ref), 2);
     current = advanceUntil(current, (s) => overflow(s).length > 0, 4);
     const first = current.tick;

@@ -27,8 +27,6 @@ export function createS1(
         activation: {
             trigger: "AUTO",
             startup,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

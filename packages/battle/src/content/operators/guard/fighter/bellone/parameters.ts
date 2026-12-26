@@ -17,14 +17,13 @@ function resolveSkill(
     configuration: Configuration & SkillSelection,
     tables: Tables,
 ) {
-    const { blackboard, cost, range, duration } = level;
+    const { blackboard, range, duration } = level;
 
     switch (id) {
         case "skchr_demetr_1":
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "ACTION"),
                 scale: value(blackboard, "atk_scale"),
             };
@@ -37,7 +36,6 @@ function resolveSkill(
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
                 range,
@@ -67,7 +65,6 @@ function resolveSkill(
             return {
                 type: "S3" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
                 bond,

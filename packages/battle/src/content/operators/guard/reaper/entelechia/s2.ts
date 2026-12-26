@@ -128,8 +128,6 @@ export function createS2(skill: S2, normal: string): Definition<object, object, 
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

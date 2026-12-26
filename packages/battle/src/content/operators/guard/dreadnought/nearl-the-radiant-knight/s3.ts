@@ -89,7 +89,7 @@ function createAttack() {
 }
 
 export function createS3(parameters: Extract<Parameters["skill"], { type: "S3" }>, normal: string) {
-    const { id, attack, defense, range, cost, sp, durationTicks, sword } = parameters;
+    const { id, attack, defense, range, sp, durationTicks, sword } = parameters;
     const action = createAttack();
     const start = compose(
         setTiles(range),
@@ -111,8 +111,6 @@ export function createS3(parameters: Extract<Parameters["skill"], { type: "S3" }
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {

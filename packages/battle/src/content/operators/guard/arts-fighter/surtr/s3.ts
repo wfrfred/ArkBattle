@@ -15,7 +15,7 @@ export function createS3(
     skill: Extract<Parameters["skill"], { type: "S3" }>,
     normalAttackId: string,
 ) {
-    const { id, cost, sp, intervalTicks } = skill;
+    const { id, sp, intervalTicks } = skill;
     const opening = startup("surtr/twilight-opening", 18);
     const attack = createAttack(
         "surtr/twilight",
@@ -45,8 +45,6 @@ export function createS3(
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, self) {

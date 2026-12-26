@@ -23,8 +23,6 @@ export function mode(
             trigger: "MANUAL",
             startup: startupId,
             ignoreRestrictions: [],
-            cost: skill.cost,
-            requirement: skill.cost,
             initialize: () => ({
                 state: {},
                 duration: { type: "TIME", durationTicks: skill.durationTicks },

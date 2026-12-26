@@ -133,7 +133,7 @@ function createS2Actions(normal: ReturnType<typeof createNormal>, { range, tremb
     };
 }
 export function createS2(skill: S2, normal: ReturnType<typeof createNormal>) {
-    const { id, sp, cost, durationTicks, defense, attack } = skill;
+    const { id, sp, durationTicks, defense, attack } = skill;
     const actions = createS2Actions(normal, skill);
     const { opening } = actions;
     const bonus = compose(
@@ -160,8 +160,6 @@ export function createS2(skill: S2, normal: ReturnType<typeof createNormal>) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host) => resetAttack(update(battle, host, bonus), host, opening),

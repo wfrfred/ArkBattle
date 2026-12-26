@@ -5,7 +5,7 @@ import { tables } from "../../../../helpers/tables.js";
 import { create } from "../../../../../dist/content/operators/caster/mech-accord-caster/minimalist/unit.js";
 import { resolve } from "../../../../../dist/content/operators/caster/mech-accord-caster/minimalist/parameters.js";
 import { step } from "../../../../../dist/core/battle/index.js";
-import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { modify, resolveSpCapacity } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
 import { battle } from "../../../../helpers/battle.js";
 import { near, placeOperator, target as enemy } from "../../../../helpers/scenario.js";
@@ -17,7 +17,7 @@ test("Minimalist S2 spends one charge on two releases, with independent critical
     }, tables);
     const host = placeOperator(battle([], { rngState: 44 }), create(parameters), [1, 1]);
     const target = enemy(host.state, [3, 1]);
-    let state = modify(target.state, host.ref, parameters.skill.sp.capacity, false).state;
+    let state = modify(target.state, host.ref, resolveSpCapacity(target.state, host.ref.get(target.state)), false).state;
     const attack = resolveAttack(state, host.ref.get(state));
     const initialSp = host.ref.get(state).skill.sp.value;
     const damage = [];
@@ -39,5 +39,5 @@ test("Minimalist S2 spends one charge on two releases, with independent critical
     [power, power * first * critical, power * critical, power * second].forEach(
         (expected, index) => near(damage[index].amount, expected),
     );
-    assert.equal(host.ref.get(state).skill.sp.value, initialSp - parameters.skill.cost);
+    assert.equal(host.ref.get(state).skill.sp.value, initialSp - parameters.skill.sp.cost.default);
 });

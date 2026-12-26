@@ -89,7 +89,7 @@ test("Lord prioritizes the blocked target and delivers the entire round in melee
     assert.equal(air.ref.get(normal).vitality.health.hp, 100000);
     assert.equal([...projectiles.all(normal)].length, 0);
 
-    const charged = skill.modify(blocked, host.ref, host.parameters.skill.cost, false).state;
+    const charged = skill.modify(blocked, host.ref, host.parameters.skill.sp.cost.default, false).state;
     const state = advanceUntil(charged, released, 40);
     const hits = state.events.filter(event => event.type === "DAMAGE" && event.amount > 0);
     assert.deepEqual(hits.map(event => [event.target, event.damageType]), [

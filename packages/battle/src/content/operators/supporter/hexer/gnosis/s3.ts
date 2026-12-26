@@ -173,8 +173,6 @@ export function createS3(skill: Hypothermia, ice: Parameters["ice"]) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: { field: null },

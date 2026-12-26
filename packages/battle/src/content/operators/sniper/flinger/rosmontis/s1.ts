@@ -40,7 +40,7 @@ export function createS1(
         enhanced: {
             ...normal(aftershocks, shell),
             hasTarget: (battle, source) => selectTargets(battle, source).length > 0,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
         },
     });
 }

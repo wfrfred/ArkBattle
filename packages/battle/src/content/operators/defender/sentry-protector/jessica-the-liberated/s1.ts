@@ -16,7 +16,7 @@ import { defenseBonus } from "./talent.js";
 import type { Jessica } from "./unit.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, normal: string) {
-    const { id, sp, cost, defense, extraTicks } = skill;
+    const { id, sp, defense, extraTicks } = skill;
     const opening = startup.create("jessica-the-liberated/s1-startup", 10);
     const attack = {
         ...createNormal(shot("projectile_chr_jesca2_s1"), timing(36, 2)),
@@ -68,8 +68,6 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, no
         activation: {
             trigger: "AUTO",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, self) {

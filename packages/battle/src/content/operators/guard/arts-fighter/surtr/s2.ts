@@ -15,7 +15,7 @@ export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
     normalAttackId: string,
 ) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const { bonus, clear } = extension(skill);
     const critical = "surtr/critical";
     const endCritical = compose(
@@ -86,8 +86,6 @@ export function createS2(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

@@ -15,7 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_highmo"],
     );
     const talent = talents.find((entry) => entry.key === "2");
-    const { blackboard, cost, duration } = skill.level;
+    const { blackboard, duration } = skill.level;
     const base = {
         attributes,
         groupTags,
@@ -32,7 +32,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 skill: {
                     id: skill.id,
                     type: "S1" as const,
-                    cost,
                     sp: resolveSp(skill.level, "ACTION"),
                     scale: value(blackboard, "atk_scale"),
                 },
@@ -44,7 +43,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 skill: {
                     id: skill.id,
                     type: "S2" as const,
-                    cost,
                     sp: resolveSp(skill.level, "TIME"),
                     durationTicks: secondsToTicks(duration),
                     attack: value(blackboard, "atk"),

@@ -137,8 +137,6 @@ export function createS2(skill: Skill, refresh: RefreshContacts) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: { closed: false },

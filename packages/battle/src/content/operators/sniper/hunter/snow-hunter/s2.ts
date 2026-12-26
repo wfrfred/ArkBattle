@@ -103,8 +103,6 @@ export function createS2(skill: Skill, traitScale: number, magazine: Program<Sno
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => targets(battle, host.get(battle)!).length > 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

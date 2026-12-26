@@ -157,7 +157,7 @@ export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
     normalAttack: ReturnType<typeof createNormal>,
 ) {
-    const { id, range, sp, cost } = skill;
+    const { id, range, sp } = skill;
     const action = createAttackS2(skill);
     const definition = {
         id,
@@ -167,8 +167,6 @@ export function createS2(
             trigger: "AUTO",
             startup: null,
             ignoreRestrictions: [],
-            requirement: cost,
-            cost,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             accepts(battle, host) {
                 const unit = host.get(battle);

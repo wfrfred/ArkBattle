@@ -38,7 +38,7 @@ test("Guidance affects other nearby melee deployment types and S1 enlarges only 
     near(attack(state, source.ref), p.attributes.attack);
     const range = source.ref.get(state).range.tiles;
 
-    const started = chargeAndActivate(state, source.ref, p.skill.cost);
+    const started = chargeAndActivate(state, source.ref, p.skill.sp.cost.default);
     state = started.state;
     near(attack(state, melee.ref), 10 * (1 + p.talent.attack * p.skill.talentScale));
     near(attack(state, all.ref), 10 * (1 + p.talent.attack * p.skill.talentScale));

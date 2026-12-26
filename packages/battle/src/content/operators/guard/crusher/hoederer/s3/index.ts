@@ -15,7 +15,7 @@ import { smoke } from "./smoke.js";
 import type { Hoederer } from "../unit.js";
 
 export function createS3(skill: S3, normal: string) {
-    const { id, sp, cost, durationTicks } = skill;
+    const { id, sp, durationTicks } = skill;
     const opening = startup.create("hoederer/s3-begin", 45);
     const attack = create<Hoederer>({
         ...modeAttack,
@@ -54,8 +54,6 @@ export function createS3(skill: S3, normal: string) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {

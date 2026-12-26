@@ -26,8 +26,6 @@ function createSkill(
     const activation = {
         trigger: "MANUAL" as const,
         startup: null,
-        cost: skill.cost,
-        requirement: skill.cost,
         ignoreRestrictions: [],
     };
 

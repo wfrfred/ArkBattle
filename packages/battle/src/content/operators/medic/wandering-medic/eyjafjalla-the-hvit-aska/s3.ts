@@ -117,8 +117,6 @@ export function createS3(skill: Skill, parameters: Parameters, direct: typeof re
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) =>
                 !effects.forHost(battle, host).some((e) => e.definition === global),

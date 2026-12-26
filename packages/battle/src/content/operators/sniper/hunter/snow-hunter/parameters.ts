@@ -8,13 +8,12 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_4211_snhunt";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost } = level;
+    const { blackboard } = level;
 
     switch (id) {
         case "skchr_snhunt_1":
             return {
                 id,
-                cost,
                 type: "S1" as const,
                 sp: resolveSp(level, "ACTION"),
                 scale: value(blackboard, "atk_scale"),
@@ -23,7 +22,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
         case "skchr_snhunt_2":
             return {
                 id,
-                cost,
                 type: "S2" as const,
                 sp: resolveSp(level, "TIME"),
                 movingScale: value(blackboard, "atk_scale_1"),

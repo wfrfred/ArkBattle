@@ -22,7 +22,7 @@ test("Underflow S2 selects blocked and directionally ordered targets at release,
     const blocked = blockableTarget(host.state, [1.35, 1]);
     const far = target(blocked.state, [5, 1], { layer: { type: "AIR" } });
     let state = acquire(far.state, host.ref, blocked.ref);
-    state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
+    state = chargeAndRequest(state, host.ref, host.parameters.skill.sp.cost.default);
     state = advanceUntil(state, s => host.ref.get(s).action.actions.get("underflow/s2-attack").execution !== null, 20);
 
     state = update(update(state, blocked.ref, disappear()), blocked.ref, appear([6, 1]));
@@ -69,7 +69,7 @@ test("Underflow poison retains pulse phase through hits, doubles Arts power for 
     state = update(state, host.ref, setHitRateContribution("PHYSICAL", {
         id: "no-physical-hit", group: null, value: [modifier({ finalScaler: 0 })],
     }));
-    state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
+    state = chargeAndRequest(state, host.ref, host.parameters.skill.sp.cost.default);
     state = advanceUntil(state, s => s.events.some(e => e.type === "ACTION_RELEASED"), 20);
     const first = state.tick;
     assert.deepEqual(state.events.filter(physical).map(e => e.amount), [0, 0]);

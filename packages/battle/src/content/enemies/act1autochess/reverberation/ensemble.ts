@@ -136,7 +136,7 @@ export const synchronize = periodicPassive(
         if (
             !skills.hasSkill(unit) ||
             !skills.hasSp(unit) ||
-            unit.skill.sp.value < unit.skill.definition.sp.capacity
+            unit.skill.sp.value < skills.resolveSpCapacity(battle, unit)
         ) {
             return battle;
         }

@@ -18,12 +18,11 @@ const moduleX = "uniequip_002_qiubai";
 const moduleY = "uniequip_003_qiubai";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, range, blackboard, duration } = level;
+    const { range, blackboard, duration } = level;
     if (id === "skchr_qiubai_1") {
         return {
             type: "S1" as const,
             id,
-            cost,
             sp: resolveSp(level, "ACTION"),
             splashScale: value(blackboard, "aoe_scale"),
             bindTicks: secondsToTicks(value(blackboard, "duration")),
@@ -36,7 +35,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
 
     const base = {
         id,
-        cost,
         range,
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),

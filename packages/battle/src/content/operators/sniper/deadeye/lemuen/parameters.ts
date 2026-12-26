@@ -52,7 +52,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     }
 
     const { id, level } = skill;
-    const { cost, blackboard } = level;
+    const { blackboard } = level;
     const amount = value(blackboard, "attack@trigger_time");
     assertPositiveSafeInteger(amount, "Lemuen ammunition");
 
@@ -63,7 +63,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 skill: {
                     type: "S1" as const,
                     id,
-                    cost,
                     amount,
                     sp: resolveSp(level, "ACTION"),
                     scale: value(blackboard, "attack@atk_scale"),
@@ -76,7 +75,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 skill: {
                     type: "S2" as const,
                     id,
-                    cost,
                     amount,
                     sp: resolveSp(level, "TIME"),
                     attack: value(blackboard, "atk"),
@@ -95,7 +93,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 skill: {
                     type: "S3" as const,
                     id,
-                    cost,
                     amount,
                     sp: resolveSp(level, "TIME"),
                     interval: secondsToTicks(value(blackboard, "attack@aim_interval")),

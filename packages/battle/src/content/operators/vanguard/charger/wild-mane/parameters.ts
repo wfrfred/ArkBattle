@@ -15,7 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const cooldown = talents.find((candidate) => candidate.key === "11");
 
     const { id, level } = skill;
-    const { cost, duration, blackboard, range: skillRange } = level;
+    const { duration, blackboard, range: skillRange } = level;
     if (id !== "skchr_wildmn_1" && id !== "skchr_wildmn_2") {
         throw new TypeError(`unsupported Wild Mane skill ${id}`);
     }
@@ -63,7 +63,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             ...common,
             type: "S2" as const,
             sp: resolveSp(level, "TIME"),
-            cost,
             charge: {
                 attack: value(blackboard, "atk"),
                 force: value(blackboard, "attack@force"),

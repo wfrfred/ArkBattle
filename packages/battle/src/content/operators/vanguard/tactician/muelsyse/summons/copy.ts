@@ -54,7 +54,7 @@ export function createCopy(
     clear: (battle: BattleState, host: Ref<Main>) => BattleState,
 ): skills.Definition<Memory, Window, Main> {
     const resolveOwner = activeOwner(owner);
-    const { id: skillId, sp, cost, durationTicks } = flow.window;
+    const { id: skillId, sp, durationTicks } = flow.window;
 
     function selection(host: Ref<Main>, active: skills.ActivationRef): cards.DeploymentBehavior {
         return {
@@ -151,8 +151,6 @@ export function createCopy(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             accepts(battle, host) {
                 const source = resolveOwner(battle)?.get(battle);

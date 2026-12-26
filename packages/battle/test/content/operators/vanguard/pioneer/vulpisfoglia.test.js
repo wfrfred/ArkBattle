@@ -77,7 +77,7 @@ test("S1 makes ordinary and extra Arts output in each charged round, sharing a s
             state: battle, value: { ...value, attack: { ...value.attack, power: value.attack.power * 1.2 } },
         }),
     }));
-    state = skills.modify(state, source.ref, p.skill.cost * 2, false).state;
+    state = skills.modify(state, source.ref, p.skill.sp.cost.default * 2, false).state;
     state = advanceUntil(state, current => account(current).dp.balance === p.skill.dp, 10);
     near(hp(state, victim.ref), 10000);
     state = advanceUntil(state, current => release(current, source.ref), 50);
@@ -125,7 +125,7 @@ test("T2 increases natural DP recovery while deployed and heals continuously onl
 test("S2 can spend a charge without a target and only stuns targets already Sluggish before this release", () => {
     const p = resolve({ ...profile, skillIndex: 1 }, tables);
     const source = placeOperator(battle(), create(p), [2, 1]);
-    const cast = state => chargeAndRequest(state, source.ref, p.skill.cost);
+    const cast = state => chargeAndRequest(state, source.ref, p.skill.sp.cost.default);
     const finish = state => advanceUntil(state, current => source.ref.get(current).skill.activation === null &&
         !actions.hasExecution(current, source.ref, null), 50);
     let state = finish(cast(source.state));
@@ -148,7 +148,7 @@ test("S3 selects by blocking capacity, samples speed on attack start, and lets i
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(-1, -2, 2), restrictions: [] },
     });
     let state = blocking.acquire(third.state, source.ref, first.ref);
-    state = chargeAndRequest(state, source.ref, p.skill.cost);
+    state = chargeAndRequest(state, source.ref, p.skill.sp.cost.default);
     state = advanceUntil(state, current => release(current, source.ref), 30);
     assert.equal(first.ref.get(state), undefined);
     assert.ok(hp(state, second.ref) < 10000);
@@ -173,7 +173,7 @@ test("S3 selects by blocking capacity, samples speed on attack start, and lets i
     assert.ok(hp(state, last.ref) < 10000);
     state = advanceUntil(state, current => concealed(current, source.ref), 16);
     state = advanceUntil(state, current => !actions.hasExecution(current, source.ref, "vulpisfoglia/s3-attack"), 35);
-    state = chargeAndRequest(state, source.ref, p.skill.cost);
+    state = chargeAndRequest(state, source.ref, p.skill.sp.cost.default);
     state = advanceUntil(state, current => source.ref.get(current).skill.activation !== null, 10);
     assert.equal(concealed(state, source.ref), false);
 });
@@ -207,7 +207,7 @@ test("SOL-Y grants camouflage only on first Card deployment, retries after an in
     state = effects.removeStartedHook(state, parent, "test/restart-camouflage");
     state = advanceTo(state, first.state.tick + 31);
     assert.equal(concealed(state, first.value), true);
-    state = chargeAndRequest(state, first.value, p.skill.cost);
+    state = chargeAndRequest(state, first.value, p.skill.sp.cost.default);
     assert.equal(concealed(state, first.value), false);
     state = retreat(state, first.value);
     state = advanceTo(state, state.tick + card.get(state).supply.cooldown);

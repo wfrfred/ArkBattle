@@ -6,7 +6,7 @@ import { update } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
-    const { id, sp, cost, durationTicks, maxHpBonus } = skill;
+    const { id, sp, durationTicks, maxHpBonus } = skill;
     const entry = (amount: Partial<modifier.Modifier>) => ({
         id,
         group: null,
@@ -29,8 +29,6 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (state, host) => update(state, host, apply),
@@ -40,7 +38,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
 }
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
-    const { id, sp, cost, durationTicks, maxHpBonus } = skill;
+    const { id, sp, durationTicks, maxHpBonus } = skill;
     const entry = (amount: Partial<modifier.Modifier>) => ({
         id,
         group: null,
@@ -65,8 +63,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (state, host) => update(state, host, apply),

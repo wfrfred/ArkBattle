@@ -13,7 +13,7 @@ import type { Stainless } from "./unit.js";
 
 type SkillDefinition = Definition<object, object, Stainless>;
 
-function timed({ id, sp, cost, durationTicks }: Skill) {
+function timed({ id, sp, durationTicks }: Skill) {
     return {
         id,
         sp,
@@ -21,8 +21,6 @@ function timed({ id, sp, cost, durationTicks }: Skill) {
         activation: {
             trigger: "MANUAL" as const,
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
         },

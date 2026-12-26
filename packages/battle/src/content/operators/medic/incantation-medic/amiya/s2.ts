@@ -171,8 +171,6 @@ export function createS2(p: Parameters, skill: Vision) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, _host, self) => uses.available(battle, self, skill.uses),
             initialize: () => ({

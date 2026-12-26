@@ -21,16 +21,6 @@ function base(skill: Parameters["skill"]) {
     };
 }
 
-function activation(skill: Parameters["skill"]) {
-    return {
-        trigger: "MANUAL" as const,
-        startup: null,
-        requirement: skill.cost,
-        cost: skill.cost,
-        ignoreRestrictions: [],
-    };
-}
-
 function createFocus(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
     normal: ReturnType<typeof createNormal>,
@@ -48,7 +38,9 @@ function createFocus(
     return {
         ...base(skill),
         activation: {
-            ...activation(skill),
+            trigger: "MANUAL",
+            startup: null,
+            ignoreRestrictions: [],
             initialize: () => ({
                 state: {},
                 duration: { type: "TIME", durationTicks: skill.durationTicks },

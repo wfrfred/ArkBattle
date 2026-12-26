@@ -26,15 +26,16 @@ export function readChargedStrike(enemy: EnemyData, key: string) {
         throw new TypeError(`expected attack recovery for ${key}`);
     }
 
-    const sp: skills.SpDefinition = {
+    const cost = numeric(entry, "spCost");
+    assertPositiveSafeInteger(cost, "enemy SP cost");
+    const sp: skills.ChargedSpDefinition = {
         initial: numeric(data, "initSp"),
-        capacity: numeric(data, "maxSp"),
+        cost: { default: cost, min: 1, max: null },
+        maxCharges: numeric(data, "maxSp") / cost,
         recovery: { type: "ACTION", amount: numeric(data, "increment") },
         recoverySpeed: { default: 0, min: 0, max: null },
         recoveryMultiplier: { default: 1, min: 0, max: null },
     };
-    const cost = numeric(entry, "spCost");
-    assertPositiveSafeInteger(cost, "enemy SP cost");
     const board = readSkillBlackboard(entry);
 
     return {
@@ -42,7 +43,6 @@ export function readChargedStrike(enemy: EnemyData, key: string) {
         strike: {
             id: key,
             sp,
-            cost,
             initialTicks: secondsToTicks(numeric(entry, "initCooldown")),
             cooldownTicks: secondsToTicks(numeric(entry, "cooldown")),
         },

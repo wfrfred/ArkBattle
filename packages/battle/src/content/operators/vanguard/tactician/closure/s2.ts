@@ -233,8 +233,6 @@ export function createS2(skill: S2, normal: string) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: { moving: new Set(), refunds: [] },

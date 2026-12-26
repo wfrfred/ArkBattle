@@ -22,8 +22,6 @@ export function createS1(parameters: Chant) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: parameters.cost,
-            cost: parameters.cost,
             ignoreRestrictions: [],
             initialize: (battle, host) => ({
                 state: { repeat: host.get(battle)!.skill.activated },

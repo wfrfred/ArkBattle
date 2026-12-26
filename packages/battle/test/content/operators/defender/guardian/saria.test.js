@@ -20,6 +20,7 @@ import {
     placeOperator,
     target,
 } from "../../../../helpers/scenario.js";
+import { attribute } from "../../../../helpers/attribute.js";
 import { definition as skillDefinition } from "../../../../helpers/skill.js";
 import { tables } from "../../../../helpers/tables.js";
 
@@ -57,7 +58,7 @@ test("Saria S2 locks all wounded allies and grants SP on release even for an ove
     const skill = skillDefinition();
     const ally = {
         side: { value: "ALLY" },
-        skill: { definition: { ...skill, sp: { ...skill.sp, initial: 0, capacity: 5 } } },
+        skill: { definition: { ...skill, sp: { ...skill.sp, initial: 0, cost: attribute(5, 1) } } },
     };
     const other = target(rhine.state, [3, 1], ally);
     const late = target(other.state, [2, 2], ally);

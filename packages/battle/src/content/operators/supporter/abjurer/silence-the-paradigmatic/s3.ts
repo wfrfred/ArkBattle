@@ -99,8 +99,6 @@ export function createS3(
         activation: {
             trigger: "MANUAL",
             startup,
-            cost: s.cost,
-            requirement: s.cost,
             ignoreRestrictions: [],
             accepts: (battle, _host, skill) => uses.available(battle, skill, s.uses),
             initialize: () => ({

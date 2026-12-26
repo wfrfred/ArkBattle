@@ -49,8 +49,6 @@ export function createS2(skill: Extract<Skill, { type: "S2" }>, liveBlock: numbe
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: (battle) => ({
                 state: { car: null, nextDp: battle.tick + skill.intervalTicks },

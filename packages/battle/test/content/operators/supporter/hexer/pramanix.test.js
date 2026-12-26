@@ -48,7 +48,7 @@ test("S1 supplies two-target attacks even before T2 unlock, with speed reduction
     const a = target(source.state, [3, 1], { action: trainingAction });
     const b = target(a.state, [3, 0], { action: trainingAction });
     const outside = target(b.state, [7, 1], { action: trainingAction });
-    const started = chargeAndActivate(outside.state, source.ref, p.skill.cost);
+    const started = chargeAndActivate(outside.state, source.ref, p.skill.sp.cost.default);
     let state = started.state;
     near(resolveSpeed(a.ref.get(state)), 100 + p.skill.speed);
     near(resolveSpeed(outside.ref.get(state)), 100);
@@ -78,11 +78,11 @@ test("S2 multiplies both final defenses independently per source", () => {
         vitality.setContribution("defense", bonus),
         vitality.setContribution("resistance", bonus),
     ));
-    const { state } = chargeAndActivate(boosted, source.ref, p.skill.cost);
+    const { state } = chargeAndActivate(boosted, source.ref, p.skill.sp.cost.default);
     near(vitality.resolveDefense(state, enemy.ref.get(state)), 110 * (1 + p.skill.defense));
     near(vitality.resolveResistance(state, enemy.ref.get(state)), 60 * (1 + p.skill.resistance));
     const other = placeOperator(state, create(p), [2, 2]);
-    const overlap = chargeAndActivate(other.state, other.ref, p.skill.cost).state;
+    const overlap = chargeAndActivate(other.state, other.ref, p.skill.sp.cost.default).state;
     near(vitality.resolveDefense(overlap, enemy.ref.get(overlap)), 110 * (1 + p.skill.defense) ** 2);
     near(vitality.resolveResistance(overlap, enemy.ref.get(overlap)), 60 * (1 + p.skill.resistance) ** 2);
 });

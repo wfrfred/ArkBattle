@@ -13,6 +13,8 @@ import {
     hasSkill,
     hasSp,
     ref as skillRef,
+    resolveSpCapacity,
+    resolveSpCost,
     type SkillCapability,
     startupExecution,
 } from "arkbattle/core/unit/capability/skill/index.js";
@@ -73,7 +75,11 @@ export interface SelectedUnitSummary {
     readonly canRetreatNow: boolean;
     readonly skill: {
         readonly trigger: SkillView["trigger"];
-        readonly sp: { readonly current: number; readonly max: number } | null;
+        readonly sp: {
+            readonly current: number;
+            readonly max: number;
+            readonly cost: number | null;
+        } | null;
         readonly active: boolean;
         readonly startup: boolean;
         readonly canActivate: boolean;
@@ -177,7 +183,11 @@ export function selectUiSnapshot(
                               sp: hasSp(unit)
                                   ? {
                                         current: unit.skill.sp.value,
-                                        max: unit.skill.definition.sp.capacity,
+                                        max: resolveSpCapacity(battle, unit),
+                                        cost:
+                                            unit.skill.sp.cost === null
+                                                ? null
+                                                : resolveSpCost(battle, unit),
                                     }
                                   : null,
                               active: unit.skill.activation?.lifecycle === "ACTIVE",

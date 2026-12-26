@@ -27,7 +27,7 @@ test("T1 counters ordinary arts damage synchronously before that hit raises S2 a
             return { state: battle, value };
         },
     }) });
-    const started = chargeAndActivate(enemy.state, host.ref, p.skill.cost);
+    const started = chargeAndActivate(enemy.state, host.ref, p.skill.sp.cost.default);
     let state = damage(started.state, { attackHit: null, source: enemy.ref, target: host.ref, applyWay: "RANGED", parameters: hit(100, "ARTS") }).state;
     near(10000 - hp(state, enemy.ref), p.attributes.attack * p.talent.reflectScale);
     assert.deepEqual(paths, ["RANGED"]);
@@ -43,7 +43,7 @@ test("S2 locks area targets before the delay and samples capped attack on releas
     const ground = target(host.state, [3, 1]);
     const air = target(ground.state, [1, 3], { layer: { type: "AIR" } });
     const outside = target(air.state, [3, 3]);
-    const started = chargeAndActivate(outside.state, host.ref, p.skill.cost);
+    const started = chargeAndActivate(outside.state, host.ref, p.skill.sp.cost.default);
     let state = started.state;
     for (let i = 0; i < p.skill.maxStacks - 1; i++) {
         state = damage(state, { attackHit: null, source: null, target: host.ref, parameters: hit(10, "TRUE") }).state;
@@ -71,7 +71,7 @@ test("S2 final attack opportunity is not retried after control blocks its schedu
     const p = resolve(profile, tables);
     const host = placeOperator(battle(), create(p), [1, 1]);
     const enemy = target(host.state, [3, 1]);
-    const started = chargeAndActivate(enemy.state, host.ref, p.skill.cost);
+    const started = chargeAndActivate(enemy.state, host.ref, p.skill.sp.cost.default);
     let state = advanceTo(started.state, p.skill.finalDelay - 1);
     state = install(state, host.ref, stun, {
         source: enemy.ref, scopes: [], resistable: false, durable: false,

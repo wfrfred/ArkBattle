@@ -10,6 +10,7 @@ import { player, sandboxOptions, deploymentTiles, entranceTile, startPaused, loa
 test("BattleRunner replays uncommanded history, forks on every new command, accepts tick-boundary SP, and avoids pause-resume jump", async () => {
     const cards = await import("arkbattle/core/battle/deployment/deck/card/index.js");
     const units = await import("arkbattle/core/unit/index.js");
+    const { resolveSpCost } = await import("arkbattle/core/unit/capability/skill/index.js");
     const { BattleRunner } = await import("arkbattle-web/integration");
     const { createSandboxScenario } = await loadSandbox("scenario.ts");
     const { selectUiSnapshot } = await loadSandbox("selectors.ts");
@@ -118,7 +119,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     assert.equal(runner.historyLength(), 5);
     assert.equal(runner.timelineRevision(), revBeforeSkill + 1);
 
-    // Advance until Melantha is 1 tick away from full SP (integer SP = req - 1, timer remainingTicks = 1),
+    // Advance until Melantha is 1 tick away from full SP (integer SP = cost - 1, timer remainingTicks = 1),
     // record extra future ticks, scrub back to that boundary tick, enqueue SKILL(ACTIVATE), and confirm
     // tick-boundary SP recovery activates the skill and forks history.
     while (runner.cursorIndex() < runner.historyLength() - 1) {
@@ -129,14 +130,14 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
         const m = [...units.all(runner.currentState())].find(
             (u) => u.definition.id === "char_208_melan",
         );
-        const req = m.skill.definition.activation.requirement;
-        if (m.skill.sp.value === req - 1 && m.skill.sp.recovery?.remainingTicks === 1) {
+        const cost = resolveSpCost(runner.currentState(), m);
+        if (m.skill.sp.value === cost - 1 && m.skill.sp.recovery?.remainingTicks === 1) {
             foundBoundary = true;
             break;
         }
         runner.stepOnce();
     }
-    assert.ok(foundBoundary, "expected to reach 1 tick before Melantha SP reaches requirement");
+    assert.ok(foundBoundary, "expected to reach 1 tick before Melantha SP reaches the skill cost");
     const boundaryCursor = runner.cursorIndex();
     for (let i = 0; i < 10; i++) {
         runner.stepOnce();
@@ -149,7 +150,7 @@ test("BattleRunner replays uncommanded history, forks on every new command, acce
     const boundaryMelantha = [...units.all(runner.currentState())].find(
         (u) => u.definition.id === "char_208_melan",
     );
-    assert.ok(boundaryMelantha.skill.sp.value < boundaryMelantha.skill.definition.activation.requirement);
+    assert.ok(boundaryMelantha.skill.sp.value < resolveSpCost(runner.currentState(), boundaryMelantha));
     assert.equal(canActivateNow(), false, "eligibility must not predict the next Tick's SP recovery");
     runner.enqueue({
         type: "SKILL",
@@ -394,7 +395,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
             id, sp: null, initialize: (battle) => ({ state: battle, value: {} }),
             ...options,
             activation: {
-                trigger: "MANUAL", startup: null, requirement: 0, cost: 0, ignoreRestrictions: [],
+                trigger: "MANUAL", startup: null, ignoreRestrictions: [],
                 initialize: () => ({ state: {}, duration }),
                 ...options.activation,
             },
@@ -402,23 +403,27 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     });
     const { create: createOpening } = await import("arkbattle/content/common/actions/startup.js");
     const opening = createOpening("hud/startup", 4);
+    const chargedSp = {
+        initial: 10, cost: { default: 5, min: 1, max: null }, maxCharges: 2,
+        recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1),
+    };
     const opener = spawn("hud/opener", {
         action: {
             speed: attribute(100), interval: attribute(1), engagementAttack: null,
             definitions: [opening], select: battle => ({ state: battle, value: [] }),
         },
         skill: skillDefinition("hud/opener-skill", { type: "TIME", durationTicks: 60 }, {
-            sp: { initial: 10, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
-            activation: { startup: opening.id, requirement: 8, cost: 5 },
+            sp: chargedSp,
+            activation: { startup: opening.id },
         }),
     });
     const noSkill = spawn("hud/boss", {
         side: { value: "ENEMY" }, rank: { value: "BOSS" }, tags: { groups: [], filters: [] },
     });
     const time = spawn("hud/time", { skill: skillDefinition("hud/time-skill", { type: "TIME", durationTicks: 60 }, {
-        sp: { initial: 10, capacity: 10, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
+        sp: chargedSp,
         initialize: (battle) => ({ state: battle, value: { eligible: false } }),
-        activation: { requirement: 8, cost: 5, accepts: (_battle, _host, self) => self.state.eligible },
+        activation: { accepts: (_battle, _host, self) => self.state.eligible },
     }) });
     const passive = spawn("hud/passive", { skill: skillDefinition("hud/passive-skill", { type: "INFINITE" }, {
         activation: { trigger: "PASSIVE" },
@@ -429,7 +434,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     assert.equal(read(noSkill).rank, "BOSS");
     assert.equal(read(time).rank, null);
     assert.deepEqual(read(time).skill, {
-        sp: { current: 10, max: 10, requirement: 8, cost: 5 },
+        sp: { current: 10, max: 10, cost: 5 },
         activation: null, startup: false, canActivate: false, trigger: "MANUAL",
     });
     assert.deepEqual(read(passive).skill, {
@@ -443,12 +448,12 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     ).selectedUnit.skill;
     assert.equal(selectedSkill(passive).sp, null);
     assert.equal(selectedSkill(passive).trigger, "PASSIVE");
-    assert.deepEqual(selectedSkill(time).sp, { current: 10, max: 10 });
+    assert.deepEqual(selectedSkill(time).sp, { current: 10, max: 10, cost: 5 });
     assert.equal(selectedSkill(time).trigger, "MANUAL");
 
     state = skills.request(state, opener.get(state).skill.ref).state;
     assert.deepEqual(read(opener).skill, {
-        sp: { current: 10, max: 10, requirement: 8, cost: 5 },
+        sp: { current: 10, max: 10, cost: 5 },
         activation: null, startup: true, canActivate: false, trigger: "MANUAL",
     });
     assert.equal(selectedSkill(opener).startup, true);
@@ -473,7 +478,7 @@ test("projection reports real SP, activation eligibility, and live skill duratio
     assert.ok(activated.value);
     state = activated.state;
     assert.deepEqual(read(time).skill, {
-        sp: { current: 5, max: 10, requirement: 8, cost: 5 },
+        sp: { current: 5, max: 10, cost: 5 },
         activation: { type: "TIME", remainingTicks: 60, totalTicks: 60 },
         startup: false, canActivate: false, trigger: "MANUAL",
     });
@@ -1004,7 +1009,7 @@ test("SandboxController previews the card's base range and projects the selected
     ));
     assert.deepEqual(highlights(restored), expected(base));
 
-    const active = skills.activate(restored, skills.ref(ref.get(restored).skill), { requirement: 0, cost: 0 });
+    const active = skills.activate(restored, skills.ref(ref.get(restored).skill), { cost: 0 });
     assert.ok(active.value);
     const expanded = ref.get(active.state).range.tiles;
     assert.notDeepEqual(expanded, base);
@@ -1056,7 +1061,7 @@ test("SandboxController previews the card's base range and projects the selected
         position: skillTiles[0], hooks: Hooks.empty(), initial: {},
     });
     const withTarget = units.add(target.state, target.value);
-    const mudrockActive = skills.activate(withTarget, mudrock.skill.ref, { requirement: 0, cost: 0 });
+    const mudrockActive = skills.activate(withTarget, mudrock.skill.ref, { cost: 0 });
     assert.ok(mudrockActive.value);
     assert.deepEqual(skillHighlights(mudrockActive.state), skillTiles.map(position => ({ position, kind: "RANGE_SKILL" })));
     assert.deepEqual(skillHighlights(skills.finish(mudrockActive.state, mudrockActive.value)), []);

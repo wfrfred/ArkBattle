@@ -16,7 +16,7 @@ const moduleY = "uniequip_003_vigil";
 
 function selectSkill({ id, level }: SelectedSkill, token: SelectedSkill) {
     const bb = level.blackboard;
-    const common = { id, sp: resolveSp(level, "TIME"), cost: level.cost, dp: value(bb, "cost") };
+    const common = { id, sp: resolveSp(level, "TIME"), dp: value(bb, "cost") };
 
     switch (id) {
         case "skchr_vigil_1":

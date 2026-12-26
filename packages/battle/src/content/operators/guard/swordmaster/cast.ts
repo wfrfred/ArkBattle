@@ -32,7 +32,7 @@ export function clearNormalCooldown(
 }
 
 export function manualCast<H extends Host, E extends { readonly round: { readonly data: Cast } }>(
-    skill: { readonly id: string; readonly sp: skills.SpDefinition; readonly cost: number },
+    skill: { readonly id: string; readonly sp: skills.ChargedSpDefinition },
     cast: actions.Definition<object, E, H>,
     options: {
         readonly startup: string | null;
@@ -47,8 +47,6 @@ export function manualCast<H extends Host, E extends { readonly round: { readonl
         activation: {
             trigger: "MANUAL",
             startup: options.startup,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             accepts: options.accepts,

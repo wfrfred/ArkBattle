@@ -15,7 +15,7 @@ type Control =
     | { readonly trigger: "CONTENT" };
 
 export function mode(
-    { id, sp, cost }: { id: string; sp: skills.SpDefinition | null; cost: number },
+    { id, sp }: { id: string; sp: skills.ChargedSpDefinition | null },
     control: Control,
     attack: Attack<object, object, Gunner>,
     enable: Change<Gunner>,
@@ -32,8 +32,6 @@ export function mode(
         activation: {
             trigger: control.trigger,
             startup: opening?.id ?? null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

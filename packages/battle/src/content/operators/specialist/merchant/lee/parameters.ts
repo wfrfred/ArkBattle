@@ -9,8 +9,8 @@ import { resolve as resolveMerchant } from "../trait.js";
 export const operatorId = "char_322_lmlee";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, blackboard, range } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_lmlee_1":

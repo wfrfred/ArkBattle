@@ -47,8 +47,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         activation: {
             trigger: "AUTO",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) =>
                 wounded(battle, host.get(battle)!, skill.range).some(() => true),

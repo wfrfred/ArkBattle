@@ -8,13 +8,12 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_4204_mantra";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration, range } = level;
+    const { blackboard, duration, range } = level;
 
     switch (id) {
         case "skchr_mantra_1":
             return {
                 id,
-                cost,
                 type: "S1" as const,
                 sp: resolveSp(level, "ACTION"),
                 scale: value(blackboard, "atk_scale"),
@@ -25,7 +24,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
         case "skchr_mantra_2":
             return {
                 id,
-                cost,
                 type: "S2" as const,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
@@ -44,7 +42,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
 
             return {
                 id,
-                cost,
                 range,
                 type: "S3" as const,
                 sp: resolveSp(level, "TIME"),

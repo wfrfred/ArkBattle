@@ -31,7 +31,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 };
             },
             onStart: faceTarget,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output(battle, host, self, _action, index) {
                 const { round } = self.state;
 

@@ -58,7 +58,7 @@ function growth(skill: Skill): effects.StackDefinition<object, Host> {
 }
 
 export function createS3(skill: Skill, trait: Trait) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const opening = startup.create("pepe/s3-startup", 10);
     const expansion = growth(skill);
     const attack = createNormal<Pepe>(
@@ -140,8 +140,6 @@ export function createS3(skill: Skill, trait: Trait) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

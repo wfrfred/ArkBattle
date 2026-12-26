@@ -15,10 +15,9 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_2026_yu";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, duration, blackboard, range } = level;
+    const { duration, blackboard, range } = level;
     const base = {
         id,
-        cost,
         durationTicks: secondsToTicks(duration),
         maxHp: value(blackboard, "max_hp"),
     };

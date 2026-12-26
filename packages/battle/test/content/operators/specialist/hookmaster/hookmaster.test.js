@@ -28,7 +28,7 @@ test("A blocked enemy behind the operator takes priority over a ranged target, i
     const hit = advanceTo(flight, flight.tick + 3);
     near(hp(hit, held.ref), 10000 - p.attributes.attack);
     near(hp(hit, air.ref), 10000);
-    const charged = skills.modify(blocked, ref, p.skill.cost, false).state;
+    const charged = skills.modify(blocked, ref, p.skill.sp.cost.default, false).state;
     const linked = advanceTo(charged, 16);
     near(hp(linked, held.ref), 10000 - p.attributes.attack * 2.1);
     near(hp(linked, air.ref), 10000);
@@ -37,7 +37,7 @@ test("A blocked enemy behind the operator takes priority over a ranged target, i
 test("X deals Arts damage for actual travel only while its successful pull lasts", () => {
     const { state, ref, p } = setup(0, { module: { id: "uniequip_002_glady", level: 1 } });
     const victim = enemy(state, [4, 1], 3);
-    const charged = skills.modify(victim.state, ref, p.skill.cost, false).state;
+    const charged = skills.modify(victim.state, ref, p.skill.sp.cost.default, false).state;
     const linked = advanceUntil(charged, (s) => pulls(s, victim.ref).length === 1, 25);
     const hit = 10000 - p.attributes.attack * 2.1 * 1.3;
     near(hp(linked, victim.ref), hit);
@@ -63,7 +63,7 @@ test("Y changes only the projectile force and its duration beyond 2.5 tiles", ()
         [3.6, 10, 30],
     ]) {
         const victim = enemy(state, [x, 1], 3);
-        const charged = skills.modify(victim.state, ref, p.skill.cost, false).state;
+        const charged = skills.modify(victim.state, ref, p.skill.sp.cost.default, false).state;
         const hit = advanceUntil(charged, (s) => pulls(s, victim.ref).length === 1, 25);
         const [link] = pulls(hit, victim.ref);
         assert.equal(link.maxForce, force);

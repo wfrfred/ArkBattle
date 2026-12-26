@@ -12,7 +12,7 @@ export const operatorId = "char_1051_headb2";
 const hmrX = "uniequip_002_headb2";
 
 function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
-    const base = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const base = { id, sp: resolveSp(level, "TIME") };
     const read = (key: string) => value(level.blackboard, key);
 
     switch (id) {

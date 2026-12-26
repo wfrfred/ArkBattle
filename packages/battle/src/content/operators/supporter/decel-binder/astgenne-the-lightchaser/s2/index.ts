@@ -125,13 +125,13 @@ export function createS2(skill: Skill, normalTiming: ScaledAttackTiming, slowTic
                     return battle;
                 }
 
-                const refund =
-                    self.state.round.data.activation?.get(battle)?.lifecycle === "ACTIVE";
+                const active = self.state.round.data.activation?.get(battle);
+                const refund = active?.lifecycle === "ACTIVE" ? active.cost : 0;
                 battle = actions.clearCooldown(battle, action);
                 battle = actions.cancel(battle, ref(self), "NO_TARGET");
 
-                return refund && host.get(battle)?.lifecycle === "ACTIVE"
-                    ? skills.modify(battle, host, skill.cost, true).state
+                return refund > 0 && host.get(battle)?.lifecycle === "ACTIVE"
+                    ? skills.modify(battle, host, refund, true).state
                     : battle;
             },
             output(battle, host, self) {

@@ -87,7 +87,7 @@ function recoveryAura(skill: Skill) {
 }
 
 export function createS2(skill: Skill, normal: string) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const attack = createNormal(true);
     const aura = recoveryAura(skill);
     const opening = timed.create<object, skills.ActivationRef, Blemishine, "SLEEP">({
@@ -156,8 +156,6 @@ export function createS2(skill: Skill, normal: string) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

@@ -54,7 +54,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                     ...common,
                     type: "S2" as const,
                     sp: resolveSp(level, "TIME"),
-                    cost: level.cost,
                     groundLimit: value(level.blackboard, "attack@max_walk_target"),
                     totalLimit: value(level.blackboard, "attack@max_target"),
                     sluggishTicks: secondsToTicks(value(level.blackboard, "attack@sluggish")),

@@ -73,14 +73,11 @@ export function createS2(
 ) {
     const { id, sp, durationTicks } = skill;
     const attack = chargeAttack(skill.charge.force);
-    const cost = skill.cost;
     const base = {
         id,
         initialize: (state: BattleState) => ({ state, value: {} }),
     };
     const activation = {
-        requirement: cost,
-        cost,
         ignoreRestrictions: [],
         initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
     };

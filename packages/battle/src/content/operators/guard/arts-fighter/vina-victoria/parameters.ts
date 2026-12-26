@@ -47,8 +47,8 @@ function resolveSkill(
     tables: Tables,
     module: ModuleStage | null,
 ) {
-    const { cost, blackboard, range } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_siege2_1":

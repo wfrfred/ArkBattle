@@ -11,8 +11,8 @@ const delta = "uniequip_002_logos";
 const moduleY = "uniequip_003_logos";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, range, cost, duration } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, range, duration } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
     if (id === "skchr_logos_2") {
         return {
             ...base,

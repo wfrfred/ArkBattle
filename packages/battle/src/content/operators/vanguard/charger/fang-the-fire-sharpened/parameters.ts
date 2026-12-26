@@ -9,14 +9,13 @@ import { resolveRefundLimit } from "../trait.js";
 export const operatorId = "char_1036_fang2";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
 
     switch (id) {
         case "skchr_fang2_1":
             return {
                 id,
                 type: "S1" as const,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 attackScale: value(blackboard, "atk_scale"),
                 extraKillDp: value(blackboard, "cost"),

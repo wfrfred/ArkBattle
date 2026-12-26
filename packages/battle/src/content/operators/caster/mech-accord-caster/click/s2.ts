@@ -94,8 +94,6 @@ export function createS2(parameters: Parameters, skill: Synchronization) {
     const activation = {
         trigger: "MANUAL" as const,
         startup: null,
-        cost: skill.cost,
-        requirement: skill.cost,
         ignoreRestrictions: [],
         initialize: () => ({
             state: {},

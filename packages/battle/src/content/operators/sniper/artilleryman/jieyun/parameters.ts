@@ -11,8 +11,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const { attributes, range, groupTags, position, skill, talents, trait, module } =
         resolveStandard(operatorId, configuration, tables, ["uniequip_002_bdhkgt"]);
     const talent = talents.find((entry) => entry.key === "1");
-    const { blackboard, cost, duration } = skill.level;
-    const base = { id: skill.id, cost };
+    const { blackboard, duration } = skill.level;
+    const base = { id: skill.id };
 
     if (skill.id !== "skchr_bdhkgt_1" && skill.id !== "skchr_bdhkgt_2") {
         throw new TypeError(`unsupported skill ${skill.id} for ${operatorId}`);

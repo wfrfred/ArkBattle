@@ -12,7 +12,7 @@ const deltaModule = "uniequip_002_vvana";
 const yModule = "uniequip_003_vvana";
 
 function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
-    const base = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const base = { id, sp: resolveSp(level, "TIME") };
     const read = (key: string) => value(level.blackboard, key);
 
     switch (id) {

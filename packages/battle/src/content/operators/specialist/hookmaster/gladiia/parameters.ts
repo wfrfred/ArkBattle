@@ -9,8 +9,8 @@ import type { Module } from "../traction.js";
 export const operatorId = "char_474_glady";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, blackboard, range, duration } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, range, duration } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_glady_1":

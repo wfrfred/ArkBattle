@@ -56,13 +56,12 @@ function count(blackboard: Blackboard, key: string) {
 }
 
 function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration, tables: Tables) {
-    const { blackboard, cost } = level;
+    const { blackboard } = level;
 
     switch (id) {
         case "skchr_mcnist_1":
             return {
                 id,
-                cost,
                 type: "S1" as const,
                 sp: resolveSp(level, "ACTION"),
                 ammo: count(blackboard, "attack@trigger_time"),
@@ -77,7 +76,6 @@ function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration
         case "skchr_mcnist_2":
             return {
                 id,
-                cost,
                 type: "S2" as const,
                 sp: resolveSp(level, "TIME"),
                 ammo: count(blackboard, "trigger_time"),
@@ -102,7 +100,6 @@ function resolveSkill({ id, level }: SelectedSkill, configuration: Configuration
 
             return {
                 id,
-                cost,
                 type: "S3" as const,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(level.duration),

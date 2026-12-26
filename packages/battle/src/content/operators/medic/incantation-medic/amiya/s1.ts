@@ -84,8 +84,6 @@ export function createS1(p: Parameters, skill: Empathy) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

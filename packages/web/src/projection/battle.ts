@@ -21,6 +21,8 @@ import {
     hasSkill,
     hasSp,
     ref as skillRef,
+    resolveSpCapacity,
+    resolveSpCost,
     startupExecution,
     type Trigger,
 } from "arkbattle/core/unit/capability/skill/index.js";
@@ -349,13 +351,12 @@ export function projectSnapshot(
                 sp: hasSp(unit)
                     ? {
                           current: unit.skill.sp.value,
-                          max: unit.skill.definition.sp.capacity,
+                          max: resolveSpCapacity(battle, unit),
                           ...(recovery && {
                               recoveryProgress: 1 - recovery.remainingTicks / recovery.periodTicks,
                           }),
                           ...(content?.spAsAmmo?.has(unit.definition.id) && { asAmmo: true }),
-                          requirement: activationDef?.requirement ?? null,
-                          cost: activationDef?.cost ?? null,
+                          cost: unit.skill.sp.cost === null ? null : resolveSpCost(battle, unit),
                       }
                     : null,
                 activation,

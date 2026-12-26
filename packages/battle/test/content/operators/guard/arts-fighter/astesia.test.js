@@ -38,7 +38,7 @@ test("Astesia S2 raises blocking capacity and attacks blocked targets before fil
     const outsideRange = target(inRange.state, [3, 1]);
 
     let state = blocking.acquire(outsideRange.state, host.ref, blocked.ref);
-    const activated = chargeAndActivate(state, host.ref, parameters.skill.cost);
+    const activated = chargeAndActivate(state, host.ref, parameters.skill.sp.cost.default);
     state = activated.state;
     assert.equal(blocker.resolveCapacity(host.ref.get(state).definition.blocker, host.ref.get(state).blocker), 2);
     state = advanceUntil(state, current => current.events.some(event => event.type === "DAMAGE"), 40);

@@ -85,8 +85,6 @@ export function createS3(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => eligible(battle, host.get(battle)!).some(() => true),
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
@@ -114,7 +112,7 @@ export function createS3(
                 return end.type === "CANCELLED" &&
                     end.reason === "CAST_FAILED" &&
                     !eligible(battle, unit).some(() => true)
-                    ? skills.modify(battle, host, skill.cost, true).state
+                    ? skills.modify(battle, host, self.cost, true).state
                     : battle;
             },
         },

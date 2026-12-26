@@ -72,7 +72,7 @@ test("S1 selects the farthest, uses current mass for Y3 and holds SP through the
     });
     const nearEnemy = enemy(state, [2, 1], 1);
     const far = enemy(nearEnemy.state, [4, 1], 4);
-    const charged = skills.modify(far.state, ref, p.skill.cost, false).state;
+    const charged = skills.modify(far.state, ref, p.skill.sp.cost.default, false).state;
     const flying = advanceUntil(charged, (s) => projectiles.all(s).some(() => true), 15);
     const lighter = update(
         flying,
@@ -123,7 +123,7 @@ test("S3 requires a target, keeps the original site after death, hits six times 
         skillLevel: 7,
         module: { id: "uniequip_003_glady", level: 1 },
     });
-    const charged = skills.modify(state, ref, p.skill.cost, false).state;
+    const charged = skills.modify(state, ref, p.skill.sp.cost.default, false).state;
     assert.equal(skills.request(charged, ref.get(charged).skill.ref).value, false);
     const anchor = enemy(charged, [4, 1], 3);
     const air = target(anchor.state, [3, 2], { layer: { type: "AIR" } });

@@ -1,16 +1,16 @@
-import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";
+import { hasSkill, resolveSpCapacity } from "arkbattle/core/unit/capability/skill/index.js";
 import { isCharged } from "arkbattle/content/operators/defender/juggernaut/penance/s1.js";
 import type { PresentationModule } from "../../presentations.js";
 
-export const mode: NonNullable<PresentationModule["mode"]> = (_battle, unit) => {
+export const mode: NonNullable<PresentationModule["mode"]> = (battle, unit) => {
     if (!hasSkill(unit) || unit.skill.definition.id !== "skchr_judge_1") {
         return null;
     }
 
-    const { activation, sp, definition } = unit.skill;
+    const { activation, sp } = unit.skill;
     const charged =
         activation === null
-            ? sp?.value === definition.sp!.capacity
+            ? sp !== null && sp.value >= resolveSpCapacity(battle, unit)
             : activation.lifecycle === "ACTIVE" && isCharged(activation);
 
     return charged ? "S1_Charge" : null;

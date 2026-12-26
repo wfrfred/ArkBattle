@@ -39,7 +39,7 @@ test("S1 slows on contact and deals its first field damage after 0.9s", () => {
     const p = resolve(config,tables);
     const homebound = placeOperator(battle(),create(p),[1,1]);
     const enemy = weightedTarget(homebound.state,[3,1],2);
-    const charged = chargeAndActivate(enemy.state, homebound.ref, p.skill.cost);
+    const charged = chargeAndActivate(enemy.state, homebound.ref, p.skill.sp.cost.default);
     let state = advanceUntil(charged.state,s=>fields(s).length===1,90);
     const power = resolveAttack(state,homebound.ref.get(state))*p.skill.damageScale;
     near(speed(state,enemy.ref),0.5);
@@ -56,8 +56,8 @@ test("T1 chooses the greatest live weight-dependent penalty and preserves the ot
     const weak = placeOperator(battle(),create(a),[1,1]);
     const strong = placeOperator(weak.state,create(b),[1,2]);
     const enemy = weightedTarget(strong.state,[2,1],2);
-    const chargedA = chargeAndActivate(enemy.state,weak.ref,a.skill.cost);
-    const chargedB = chargeAndActivate(chargedA.state,strong.ref,b.skill.cost);
+    const chargedA = chargeAndActivate(enemy.state,weak.ref,a.skill.sp.cost.default);
+    const chargedB = chargeAndActivate(chargedA.state,strong.ref,b.skill.sp.cost.default);
     let state = advanceUntil(chargedB.state,s=>fields(s).length===2,90);
     near(speed(state,enemy.ref),0.25);
     rates(state,enemy.ref,1-b.talent.light);
@@ -78,7 +78,7 @@ test("S2's additional heavy damage has a new clock without changing the base DOT
     const p = resolve({...config,skillIndex:1},tables);
     const homebound = placeOperator(battle(),create(p),[1,1]);
     const enemy = weightedTarget(homebound.state,[3,1],2);
-    let state = advanceUntil(chargeAndActivate(enemy.state,homebound.ref,p.skill.cost).state,s=>fields(s).length===1,90);
+    let state = advanceUntil(chargeAndActivate(enemy.state,homebound.ref,p.skill.sp.cost.default).state,s=>fields(s).length===1,90);
     const tick = state.tick;
     const attack = fields(state)[0].state.attack;
     state = remove(state,homebound.ref,{reason:"RETREAT"});

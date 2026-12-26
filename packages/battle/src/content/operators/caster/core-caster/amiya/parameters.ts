@@ -10,10 +10,9 @@ export const operatorId = "char_002_amiya";
 const moduleY = "uniequip_002_amiya";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, duration, blackboard, range } = level;
+    const { duration, blackboard, range } = level;
     const base = {
         sp: resolveSp(level, "TIME"),
-        cost,
         durationTicks: secondsToTicks(duration),
     };
 

@@ -13,14 +13,13 @@ const moduleX = "uniequip_002_helage";
 const moduleY = "uniequip_003_helage";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, duration, blackboard } = level;
+    const { duration, blackboard } = level;
 
     switch (id) {
         case "skchr_helage_1":
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "ACTION"),
                 scale: value(blackboard, "atk_scale"),
             };
@@ -29,7 +28,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
                 attack: value(blackboard, "atk"),
@@ -40,7 +38,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S3" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
                 attack: value(blackboard, "atk"),

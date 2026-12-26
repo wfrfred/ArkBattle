@@ -59,8 +59,8 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                 invoke(battle, { event }) {
                     const currentSkill = skillRef.get(battle);
                     if (
-                        event.current === skill.sp.capacity &&
                         currentSkill !== undefined &&
+                        event.current >= skills.resolveSpCapacity(battle, host.get(battle)!) &&
                         !currentSkill.state.charged
                     ) {
                         battle = skills.setState(battle, skillRef, { charged: true });

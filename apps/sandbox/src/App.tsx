@@ -377,6 +377,11 @@ export function App({ initial }: { initial: SandboxScenario }) {
                                     技能 ({view.selectedUnit.skill.trigger ?? "NONE"})
                                     {view.selectedUnit.skill.startup ? " · 开场中" : ""}
                                 </span>
+                                {view.selectedUnit.skill.sp?.cost != null &&
+                                    view.selectedUnit.skill.sp.cost <
+                                        view.selectedUnit.skill.sp.max && (
+                                        <span>每段 {view.selectedUnit.skill.sp.cost} SP</span>
+                                    )}
                                 <strong>
                                     {view.selectedUnit.skill.active
                                         ? "激活中"

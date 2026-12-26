@@ -106,8 +106,6 @@ export function createS3(skill: Skill, talents: Talents) {
         activation: {
             trigger: "MANUAL",
             startup: begin.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

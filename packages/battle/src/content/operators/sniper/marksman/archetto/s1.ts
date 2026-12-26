@@ -135,7 +135,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         enhanced: {
             ...normal,
             hasTarget,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output(battle, host, self, action) {
                 const source = host.get(battle)!;
 

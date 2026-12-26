@@ -11,7 +11,7 @@ export const operatorId = "char_4010_etlchi";
 const yModule = "uniequip_003_etlchi";
 
 function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
-    const { cost, duration, range, blackboard } = level;
+    const { duration, range, blackboard } = level;
     const read = (key: string) => value(blackboard, key);
 
     switch (id) {
@@ -19,7 +19,6 @@ function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
             return {
                 id,
                 type: "S1" as const,
-                cost,
                 sp: resolveSp(level, "ACTION"),
                 scale: read("atk_scale"),
             };
@@ -28,7 +27,6 @@ function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
             return {
                 id,
                 type: "S2" as const,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
                 intervalTicks: secondsToTicks(read("interval")),
@@ -44,7 +42,6 @@ function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
             return {
                 id,
                 type: "S3" as const,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
                 attack: read("atk"),

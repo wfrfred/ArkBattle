@@ -13,8 +13,8 @@ const moduleY = "uniequip_003_mizuki";
 const moduleISW = "uniequip_004_mizuki";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration, range } = level;
-    const common = { id, sp: resolveSp(level, "TIME"), cost };
+    const { blackboard, duration, range } = level;
+    const common = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_mizuki_1":

@@ -75,8 +75,6 @@ export function createS3(parameters: Parameters, skill: S3) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts(battle, host) {
                 const card = host.get(battle)!.deployable.card;
@@ -122,7 +120,7 @@ export function createS3(parameters: Parameters, skill: S3) {
                 battle = resetAttack(battle, host, normal);
 
                 return end.type === "CANCELLED" && end.reason === "REDEPLOY_FAILED"
-                    ? skills.modify(battle, host, skill.cost, true).state
+                    ? skills.modify(battle, host, self.cost, true).state
                     : battle;
             },
         },

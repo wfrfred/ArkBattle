@@ -25,7 +25,7 @@ const timing: ScaledAttackTiming = {
 };
 
 export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, normal: string) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const bonus = compose(
         offense.setAttackContribution({
             id,
@@ -61,8 +61,6 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

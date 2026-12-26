@@ -28,13 +28,13 @@ test("the residence talent raises maximum HP after a full stay and restarts on a
 test("S2 grants immediate DP twice and only its second activation becomes permanent with periodic DP", () => {
     const p = resolve(profile, tables);
     const { state: initial, ref } = placeOperator(battle(), create(p), [1, 1]);
-    let state = chargeAndActivate(initial, ref, p.skill.cost).state;
+    let state = chargeAndActivate(initial, ref, p.skill.sp.cost.default).state;
     assert.equal(account(state).dp.balance, p.skill.dp);
     state = advanceTo(state, state.tick + p.skill.durationTicks + 1);
     assert.equal(ref.get(state).skill.activation, null);
     assert.equal(account(state).dp.balance, p.skill.dp);
 
-    state = chargeAndActivate(state, ref, p.skill.cost).state;
+    state = chargeAndActivate(state, ref, p.skill.sp.cost.default).state;
     const start = state.tick;
     assert.equal(account(state).dp.balance, p.skill.dp * 2);
     assert.equal(ref.get(state).skill.activation.duration.type, "INFINITE");

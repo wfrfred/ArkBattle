@@ -78,7 +78,7 @@ test("same-attribute berserk uses earliest installation, different attributes co
 test("SP recovery berserk refreshes the addition to natural recovery speed", () => {
     const initial = actor(1);
     const definition = skillDefinition();
-    const skill = { ...definition, sp: { ...definition.sp, initial: 0, capacity: 10 } };
+    const skill = { ...definition, sp: { ...definition.sp, initial: 0, maxCharges: 5 } };
     let state = battle([{ ...initial, definition: { ...initial.definition, skill: { definition: skill } } }]);
     const host = ref(get(state, 0));
     state = hurt(state, host, 25);

@@ -11,7 +11,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
     return createFlight(
         skill,
         createNormal("cloudtrail/flight-attack"),
-        { trigger: "PASSIVE", cost: 0, requirement: 0 },
+        { trigger: "PASSIVE" },
         (battle, host, active) =>
             install(battle, host, evade, {
                 source: host,

@@ -187,8 +187,6 @@ export function createS1(skill: Skill, normal: { readonly id: string }) {
         activation: {
             trigger: "AUTO",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "AMMO", amount: skill.ammo } }),
             operations: { STOP: (battle, _host, self) => skills.finish(battle, ref(self)) },

@@ -247,8 +247,6 @@ export function createS2(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => selectTargets(battle, host.get(battle)!, 1).length > 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

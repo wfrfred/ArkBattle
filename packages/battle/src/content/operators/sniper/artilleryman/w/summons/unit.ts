@@ -131,8 +131,6 @@ function create(owner: Ref<W>, parameters: Parameters, born: number) {
         activation: {
             trigger: "AUTO",
             startup: null,
-            requirement: 0,
-            cost: 0,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             accepts: (battle, host) =>

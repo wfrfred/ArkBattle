@@ -28,14 +28,13 @@ function iamb(blackboard: Blackboard) {
 }
 
 function resolveSkill({ id, level }: SelectedSkill, token: SelectedSkill) {
-    const { blackboard, cost, range } = level;
-    const hidden = { id: token.id, sp: resolveSp(token.level, null), cost: token.level.cost };
+    const { blackboard, range } = level;
+    const hidden = { id: token.id, sp: resolveSp(token.level, null) };
     const board = token.level.blackboard;
     if (id === "skchr_bgsnow_1" && token.id === "sktok_bgsnow_1") {
         return {
             type: "S1" as const,
             id,
-            cost,
             sp: resolveSp(level, "ACTION"),
             ...iamb(blackboard),
             token: { ...hidden, ...iamb(board) },
@@ -46,7 +45,7 @@ function resolveSkill({ id, level }: SelectedSkill, token: SelectedSkill) {
         throw new TypeError("missing Pozemka skill range");
     }
 
-    const base = { id, cost, range, sp: resolveSp(level, "TIME") };
+    const base = { id, range, sp: resolveSp(level, "TIME") };
     if (id === "skchr_bgsnow_2" && token.id === "sktok_bgsnow_2") {
         return {
             type: "S2" as const,

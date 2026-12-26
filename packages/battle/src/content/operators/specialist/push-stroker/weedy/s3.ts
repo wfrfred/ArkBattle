@@ -35,7 +35,6 @@ export function createS3(program: Program) {
     const { skill } = program;
     const remote = program.trigger === "CONTENT";
     const owner = remote ? activeOwner(program.owner) : null;
-    const cost = remote ? 0 : program.skill.cost;
     const launch = splash(skill);
     const cast = createRelease<object, Cast, Gunner>({
         id: remote ? "water-cannon/nitrogen" : "weedy/nitrogen",
@@ -134,8 +133,6 @@ export function createS3(program: Program) {
         activation: {
             trigger: program.trigger,
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {

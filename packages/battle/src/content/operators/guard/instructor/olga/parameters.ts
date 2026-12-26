@@ -15,7 +15,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
                 id,
                 type: "S1" as const,
                 sp: resolveSp(level, "ACTION"),
-                cost: level.cost,
                 scale: value(level.blackboard, "atk_scale"),
             };
 
@@ -28,7 +27,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
                 id,
                 type: "S2" as const,
                 sp: resolveSp(level, "TIME"),
-                cost: level.cost,
                 durationTicks: secondsToTicks(level.duration),
                 range: level.range,
                 attack: value(level.blackboard, "atk"),

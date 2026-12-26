@@ -87,7 +87,5 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
 
     return createFlight(skill, airAttack, {
         trigger: "MANUAL",
-        cost: skill.cost,
-        requirement: skill.cost,
     });
 }

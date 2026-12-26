@@ -59,11 +59,11 @@ export function forms(p: Parameters) {
                 rechargeRatio: 1,
                 onStart(battle, host) {
                     const owner = host.get(battle)!;
-                    if (!hasSkill(owner)) {
+                    if (!hasSkill(owner) || owner.skill.sp === null) {
                         return battle;
                     }
 
-                    battle = modify(battle, ref(owner), -p.sp.capacity, false).state;
+                    battle = modify(battle, ref(owner), -owner.skill.sp.value, false).state;
                     const self = host.get(battle);
                     if (self?.lifecycle !== "ACTIVE" || !hasOffense(self)) {
                         return battle;

@@ -10,10 +10,9 @@ import type { Talent } from "../../../common/parameters/talent.js";
 export const operatorId = "char_4137_udflow";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
     const base = {
         id,
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),

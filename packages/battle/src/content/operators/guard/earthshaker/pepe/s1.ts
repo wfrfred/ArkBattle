@@ -50,12 +50,12 @@ function purify(battle: BattleState, host: Ref<Unit>) {
     }).state;
 }
 
-function tryPurify(battle: BattleState, host: Ref<Pepe>, cost: number) {
+function tryPurify(battle: BattleState, host: Ref<Pepe>) {
     const self = host.get(battle)!;
     const action = self.action.actions.get(normalMeleeSlot.id)!;
     if (
         self.skill.activation !== null ||
-        self.skill.sp!.value < cost ||
+        self.skill.sp!.value < skills.resolveSpCost(battle, self) ||
         action.execution !== null ||
         !isDue(action.cooldown.readyAtTick - battle.tick) ||
         !isAlive(self) ||
@@ -141,17 +141,19 @@ export function createS1(
             ...behavior(trait, skill.scale, normalTiming),
             hasTarget: hasMeleeTarget,
             onEnd(battle, host, self, _action, end) {
+                const activation = self.state.round.data.activation?.get(battle);
+
                 return end.type === "CANCELLED" &&
                     end.reason === "TARGET_DEAD" &&
-                    self.state.round.data.activation?.get(battle)?.lifecycle === "ACTIVE"
-                    ? skills.modify(battle, host, skill.cost, true).state
+                    activation?.lifecycle === "ACTIVE"
+                    ? skills.modify(battle, host, activation.cost, true).state
                     : battle;
             },
         },
     });
     const definition: skills.Definition<object, object, Pepe> = {
         ...selected.skill,
-        onTick: (battle, host) => tryPurify(battle, host, skill.cost),
+        onTick: tryPurify,
         activation: { ...selected.skill.activation!, onStart: purify },
     };
 

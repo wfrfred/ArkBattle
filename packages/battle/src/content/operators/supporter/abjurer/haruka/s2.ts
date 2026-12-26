@@ -73,8 +73,6 @@ export function createS2(s: Fireflies, startup: string): skills.Definition<objec
         activation: {
             trigger: "MANUAL",
             startup,
-            cost: s.cost,
-            requirement: s.cost,
             ignoreRestrictions: [],
             initialize: (battle, host) => ({
                 state: {},

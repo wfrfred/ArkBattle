@@ -91,8 +91,6 @@ export function createS1(
     const activation: Activation = {
         trigger: "MANUAL",
         startup: null,
-        requirement: skill.cost,
-        cost: skill.cost,
         ignoreRestrictions: [],
         initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
         onStart(battle, host, self) {

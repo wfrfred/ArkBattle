@@ -38,7 +38,7 @@ test("SPT-X reveals hidden air enemies only while the expanded range covers them
     const allowed = s => damage(host.ref.get(s))(s)(enemy.ref.get(s));
     assert.equal(allowed(state), false);
 
-    state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
+    state = chargeAndRequest(state, host.ref, host.parameters.skill.sp.cost.default);
     state = advanceUntil(state, allowed, 15);
 
     state = advanceUntil(state, s => host.ref.get(s).skill.activation === null, 500);

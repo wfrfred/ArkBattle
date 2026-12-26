@@ -10,8 +10,8 @@ export const operatorId = "char_416_zumama";
 const moduleY = "uniequip_003_zumama";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration } = level;
-    const base = { id, cost, attack: value(blackboard, "atk") };
+    const { blackboard, duration } = level;
+    const base = { id, attack: value(blackboard, "atk") };
 
     switch (id) {
         case "skchr_zumama_1":

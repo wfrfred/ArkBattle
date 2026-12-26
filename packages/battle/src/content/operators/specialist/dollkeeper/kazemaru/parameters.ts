@@ -27,7 +27,7 @@ function talentScale(talents: readonly Talent[]) {
 export function resolve(configuration: Configuration & SkillSelection, tables: Tables) {
     const standard = resolveStandard(operatorId, configuration, tables, ["uniequip_002_kazema"]);
     const { id, level } = standard.skill;
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
     const area = parseRange(tables.ranges, "x-4");
     const hpRatio = value(blackboard, "hp_ratio");
     const skill = (() => {
@@ -35,7 +35,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "ACTION"),
                 hpRatio,
                 scale: value(blackboard, "atk_scale"),
@@ -47,7 +46,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 hpRatio,
                 durationTicks: secondsToTicks(duration),

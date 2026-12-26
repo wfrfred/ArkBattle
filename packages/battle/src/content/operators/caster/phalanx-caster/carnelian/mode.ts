@@ -55,7 +55,7 @@ export function mode(
             return update(
                 battle,
                 host,
-                self.sp!.value >= skill.cost
+                self.sp!.value >= skills.resolveSpCost(battle, host.get(battle)!)
                     ? charging
                     : skills.removeSpContribution("recoverySpeed", speed),
             );
@@ -65,10 +65,10 @@ export function mode(
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            requirement: skill.cost,
-            cost: skill.cost,
-            initialize: (_battle, _host, self) => ({
-                state: { charged: self.sp!.value >= 2 * skill.cost },
+            initialize: (battle, host, self) => ({
+                state: {
+                    charged: self.sp!.value >= 2 * skills.resolveSpCost(battle, host.get(battle)!),
+                },
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart(battle, host, self, skillRef) {

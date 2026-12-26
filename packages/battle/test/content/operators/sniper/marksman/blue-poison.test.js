@@ -29,7 +29,7 @@ test("Blue Poison S1 refreshes existing poison while doubling the new target's p
     const poisoned = advanceUntil(first.state, state => state.events.some(physical), 60);
 
     const second = target(poisoned, [3, 1], { layer: { type: "AIR" } });
-    const fueled = modify(second.state, host.ref, host.parameters.skill.cost, false).state;
+    const fueled = modify(second.state, host.ref, host.parameters.skill.sp.cost.default, false).state;
     const volley = advanceUntil(fueled, state => state.events.some(hitFor(second.ref, "PHYSICAL")), 60);
     assert.equal(volley.events.filter(e => e.type === "DAMAGE" && e.damageType === "PHYSICAL").length, 2);
     near(volley.events.find(physical).amount, host.parameters.attributes.attack * host.parameters.skill.scale);
@@ -46,7 +46,7 @@ test("Blue Poison S2 mastery fires once at three targets then repeats only the p
     const flying = target(ground.state, [3, 1], { layer: { type: "AIR" } });
     const other = target(flying.state, [3, 1]);
     const excluded = target(other.state, [3, 1]);
-    const active = chargeAndActivate(excluded.state, host.ref, host.parameters.skill.cost).state;
+    const active = chargeAndActivate(excluded.state, host.ref, host.parameters.skill.sp.cost.default).state;
     const firstVolley = advanceUntil(active, state => state.events.some(e => e.type === "DAMAGE"), 60);
     const hits = firstVolley.events.filter(e => e.type === "DAMAGE");
     assert.deepEqual(hits.map(e => e.target), [flying.ref, ground.ref, other.ref]);

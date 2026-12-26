@@ -12,8 +12,8 @@ const moduleY = "uniequip_003_heyak";
 const isw = "uniequip_004_heyak";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration, range } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, duration, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_heyak_1":

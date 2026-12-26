@@ -106,7 +106,7 @@ function withdraw(card: Ref<Card>, scale: number) {
 export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
 ): skills.Definition<object, object, Nearl> {
-    const { id, cost, sp, durationTicks } = skill;
+    const { id, sp, durationTicks } = skill;
     const bonus = offense.setAttackContribution({
         id,
         group: null,
@@ -132,8 +132,6 @@ export function createS2(
         activation: {
             trigger: "PASSIVE",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {

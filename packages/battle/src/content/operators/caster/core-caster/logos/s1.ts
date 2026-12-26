@@ -102,8 +102,6 @@ export function createS1(skill: Skill, evolution: Parameters["evolution"]) {
         activation: {
             trigger: "AUTO",
             startup: "logos/startup",
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {

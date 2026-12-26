@@ -4,21 +4,20 @@ import { setTiles, type Range } from "../../../../core/unit/capability/range/ind
 import {
     ref,
     type Definition,
-    type SpDefinition,
+    type ChargedSpDefinition,
 } from "../../../../core/unit/capability/skill/index.js";
 import { compose, update, type Change, type Unit } from "../../../../core/unit/index.js";
 import { resetAttack } from "../../../common/actions/attack.js";
 
 interface Mode {
     readonly id: string;
-    readonly cost: number;
-    readonly sp: SpDefinition;
+    readonly sp: ChargedSpDefinition;
     readonly durationTicks: number;
     readonly range: readonly TilePosition[];
 }
 
 export function attackMode<H extends Unit & ActionCapability & Range>(
-    { id, cost, sp, durationTicks, range }: Mode,
+    { id, sp, durationTicks, range }: Mode,
     normal: string,
     attack: string,
     start: Change<H>,
@@ -34,8 +33,6 @@ export function attackMode<H extends Unit & ActionCapability & Range>(
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            cost,
-            requirement: cost,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {
                 battle = update(battle, host, begin);

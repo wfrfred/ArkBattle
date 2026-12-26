@@ -146,7 +146,7 @@ function evade(skill: Skill): decrease.ReceivingHook {
 }
 
 export function createS3(skill: Skill, range: Parameters["range"]) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const normal = createNormal();
     const begin = startup.create("lee/s3-begin", 10);
     const attack = createAttack(skill.force);
@@ -184,8 +184,6 @@ export function createS3(skill: Skill, range: Parameters["range"]) {
         activation: {
             trigger: "AUTO",
             startup: begin.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host) => resetAttack(update(battle, host, apply), host, attack),

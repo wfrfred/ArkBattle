@@ -11,8 +11,8 @@ const x = "uniequip_002_blaze2";
 const y = "uniequip_003_blaze2";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration, range } = level;
-    const base = { id, sp: resolveSp(level, "TIME"), cost };
+    const { blackboard, duration, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
     if (id === "skchr_blaze2_1") {
         return {
             ...base,

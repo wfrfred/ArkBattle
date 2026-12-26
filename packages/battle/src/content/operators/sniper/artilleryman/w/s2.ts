@@ -64,7 +64,7 @@ function select(battle: BattleState, owner: W) {
     return { state: roll.state, value: pool[roll.value]! };
 }
 
-export function createS2({ id, cost, sp, mine }: Extract<Parameters["skill"], { type: "S2" }>) {
+export function createS2({ id, sp, mine }: Extract<Parameters["skill"], { type: "S2" }>) {
     const action = timed.create<object, { readonly activation: ActivationRef }, W, "PLACE">({
         id: "w/place-mine",
         normalAttack: true,
@@ -110,8 +110,6 @@ export function createS2({ id, cost, sp, mine }: Extract<Parameters["skill"], { 
         activation: {
             trigger: "AUTO",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             accepts(battle, host) {

@@ -18,7 +18,7 @@ import {
 import { fragile } from "../../../../../dist/core/effects/damage.js";
 import { setPosition, update } from "../../../../../dist/core/unit/index.js";
 import { resolveAttack } from "../../../../../dist/core/unit/capability/offense/index.js";
-import { modify } from "../../../../../dist/core/unit/capability/skill/index.js";
+import { modify, resolveSpCapacity } from "../../../../../dist/core/unit/capability/skill/index.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { battle } from "../../../../helpers/battle.js";
 import {
@@ -55,7 +55,7 @@ test("S1 strikes separately and each hit benefits from its own cold or paired fr
     const source = setup(0);
     const enemy = target(source.state, [3, 1]);
     const power = resolveAttack(enemy.state, source.ref.get(enemy.state)) * source.skill.scale;
-    let state = modify(enemy.state, source.ref, source.skill.cost, false).state;
+    let state = modify(enemy.state, source.ref, source.skill.sp.cost.default, false).state;
     state = advanceUntil(state, (current) => hp(current, enemy.ref) < 10000, 25);
     near(10000 - hp(state, enemy.ref), power * 1.25);
     const first = state.tick;
@@ -113,7 +113,7 @@ test("T2 begins after ten seconds, includes later Kjerag allies and ends on retr
 test("S2 spends a partial second charge, resets recovery and inflicts only cold", () => {
     const source = setup(1);
     const enemy = target(advanceTo(source.state, 17), [3, 1]);
-    let state = chargeAndRequest(enemy.state, source.ref, 2 * source.skill.cost - 1);
+    let state = chargeAndRequest(enemy.state, source.ref, 2 * source.skill.sp.cost.default - 1);
     assert.equal(source.ref.get(state).skill.sp.value, 0);
     state = advanceUntil(state, (current) => isCold(current, enemy.ref), 30);
     assert.equal(isFrozen(state, enemy.ref), false);
@@ -133,7 +133,7 @@ test("Charged S2 chooses direct freeze, pairing, immunity or Anti per target bef
     let state = applyColdForEnemy(anti.state, paired.ref, null, 90);
     state = apply(state, immune.ref, frozenImmunity, 90).state;
     state = apply(state, anti.ref, frozenAnti, 90).state;
-    state = chargeAndRequest(state, source.ref, source.skill.sp.capacity);
+    state = chargeAndRequest(state, source.ref, resolveSpCapacity(state, source.ref.get(state)));
     state = advanceUntil(state, (current) => hp(current, direct.ref) < 10000, 30);
     const power = resolveAttack(state, source.ref.get(state)) * source.skill.scale;
     near(10000 - hp(state, direct.ref), power * 0.85 * 1.6);

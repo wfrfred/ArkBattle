@@ -176,7 +176,7 @@ function select(battle: BattleState, self: Lee) {
 }
 
 export function createS2(skill: Skill) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const normal = createNormal();
     const begin = startup.create("lee/s2-begin", 10);
     const definition: Definition<object, object, Lee> = {
@@ -196,12 +196,10 @@ export function createS2(skill: Skill) {
         activation: {
             trigger: "MANUAL",
             startup: begin.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => select(battle, host.get(battle)!) !== undefined,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
-            onStart(battle, host, self) {
+            onStart(battle, _host, self) {
                 const active = ref(self);
 
                 for (const old of effects

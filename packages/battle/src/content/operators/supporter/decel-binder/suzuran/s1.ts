@@ -7,7 +7,7 @@ import type { Parameters } from "./parameters.js";
 import type { Suzuran } from "./unit.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
-    const { id, sp, cost, durationTicks, attack, speed } = skill;
+    const { id, sp, durationTicks, attack, speed } = skill;
     const start = compose(
         offense.setAttackContribution({
             id,
@@ -25,8 +25,6 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         activation: {
             trigger: "AUTO",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host) => update(battle, host, start),

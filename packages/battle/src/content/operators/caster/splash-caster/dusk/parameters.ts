@@ -21,8 +21,8 @@ const moduleX = "uniequip_002_dusk";
 const moduleY = "uniequip_003_dusk";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { range, blackboard, cost, duration } = level;
-    const base = { id, sp: resolveSp(level, "TIME"), cost };
+    const { range, blackboard, duration } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
     if (id === "skchr_dusk_1") {
         return { ...base, type: "S1" as const, scale: value(blackboard, "atk_scale") };
     }

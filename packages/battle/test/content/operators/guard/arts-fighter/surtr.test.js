@@ -26,8 +26,8 @@ function deploy(skillIndex, module = null) {
 
 test("Flameblast refills the paid round on a kill, but not when the victim survives", () => {
     const { state, ref, p } = deploy(0);
-    const charged = skills.modify(state, ref, p.skill.cost, false).state;
-    for (const [maxHp, expected] of [[100, p.skill.cost], [10000, 0]]) {
+    const charged = skills.modify(state, ref, p.skill.sp.cost.default, false).state;
+    for (const [maxHp, expected] of [[100, p.skill.sp.cost.default], [10000, 0]]) {
         const enemy = target(charged, [2, 1], { vitality: vitality(maxHp) });
         const after = advanceTo(enemy.state, 20);
         assert.equal(ref.get(after).skill.sp.value, expected);
@@ -36,7 +36,7 @@ test("Flameblast refills the paid round on a kill, but not when the victim survi
 
 test("Molten Giant extends reach and counts surviving targets at release for its multiplier", () => {
     const { state, ref, p } = deploy(1);
-    const active = chargeAndRequest(state, ref, p.skill.cost);
+    const active = chargeAndRequest(state, ref, p.skill.sp.cost.default);
     const primary = target(active, [3, 1]);
     const attack = resolveAttack(active, ref.get(active));
     const singleHp = 10000 - attack * p.skill.scale;
@@ -61,7 +61,7 @@ function canSelectForHealing(state, ref) {
 test("Twilight heals against the raised maximum, then progressively drains HP into Remnant", () => {
     const { ref, state, p } = deploy(2);
     const wounded = damage(state, { source: null, target: ref, attackHit: null, parameters: parameters(100, "TRUE") }).state;
-    const requested = chargeAndRequest(wounded, ref, p.skill.cost);
+    const requested = chargeAndRequest(wounded, ref, p.skill.sp.cost.default);
     const active = advanceUntil(requested, b => ref.get(b).skill.activation !== null, 24);
     const unit = ref.get(active);
     const hp = resolveMaxHp(unit.definition.vitality, unit.vitality);

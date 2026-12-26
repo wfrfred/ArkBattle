@@ -12,10 +12,9 @@ const x = "uniequip_002_billro";
 const y = "uniequip_003_billro";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard: b, range, cost, duration } = level;
+    const { blackboard: b, range, duration } = level;
     const base = {
         id,
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
         attack: value(b, "atk"),

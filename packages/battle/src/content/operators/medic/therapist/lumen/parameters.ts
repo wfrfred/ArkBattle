@@ -10,8 +10,8 @@ import { resolveTrait } from "../trait.js";
 export const operatorId = "char_4042_lumen";
 
 function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
-    const { blackboard, cost } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_lumen_1":

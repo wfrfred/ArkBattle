@@ -5,7 +5,7 @@ import { sort } from "../../../../core/common/collection/order.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import type {
     SkillCapability,
-    SpDefinition,
+    ChargedSpDefinition,
 } from "../../../../core/unit/capability/skill/index.js";
 import { all, ref } from "../../../../core/unit/index.js";
 import { turn } from "../../../../core/unit/capability/facing/index.js";
@@ -102,8 +102,7 @@ export function createAttack<H extends Operator>(id: string, timing: ScaledAttac
 export function createDoubleStrike<H extends Operator & SkillCapability>(
     skill: {
         readonly id: string;
-        readonly sp: SpDefinition;
-        readonly cost: number;
+        readonly sp: ChargedSpDefinition;
         readonly scale: number;
     },
     normal: ScaledAttackTiming,

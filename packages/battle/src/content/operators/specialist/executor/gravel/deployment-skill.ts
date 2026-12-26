@@ -34,8 +34,6 @@ export function passive(
         activation: {
             trigger: "PASSIVE",
             startup: null,
-            requirement: 0,
-            cost: 0,
             ignoreRestrictions: [],
             // The deployment cast creates an independently timed buff once.
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),

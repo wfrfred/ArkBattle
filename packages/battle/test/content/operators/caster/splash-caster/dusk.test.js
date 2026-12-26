@@ -46,7 +46,7 @@ const wound = (state, target, amount) =>
 
 test("Dusk S1 refunds a lost lock and spends the saved charge on a wider primary-first splash", () => {
     const caster = setup(0);
-    const charged = skills.modify(caster.state, caster.ref, caster.p.skill.cost, false).state;
+    const charged = skills.modify(caster.state, caster.ref, caster.p.skill.sp.cost.default, false).state;
     const lost = target(charged, [3, 1]);
     const started = advanceTo(lost.state, 1);
     assert.equal(caster.ref.get(started).skill.sp.value, 0);
@@ -56,7 +56,7 @@ test("Dusk S1 refunds a lost lock and spends the saved charge on a wider primary
         (state) => caster.ref.get(state).skill.activation === null,
         45,
     );
-    assert.ok(caster.ref.get(ready).skill.sp.value >= caster.p.skill.cost);
+    assert.ok(caster.ref.get(ready).skill.sp.value >= caster.p.skill.sp.cost.default);
     assert.equal(tokens(ready).length, 0);
     const outer = target(ready, [5.5, 1]);
     const main = target(outer.state, [4, 1]);
@@ -87,7 +87,7 @@ test("Dusk S2 hits each eligible unit once, amplifies strictly below half and su
     const below = target(half.state, [5, 1], { layer: { type: "AIR" } });
     const outside = target(below.state, [6, 1]);
     const injured = wound(wound(outside.state, half.ref, 5000), below.ref, 5001);
-    const state = impact(chargeAndRequest(injured, caster.ref, caster.p.skill.cost));
+    const state = impact(chargeAndRequest(injured, caster.ref, caster.p.skill.sp.cost.default));
     assert.equal(hits(state).length, 2);
     const power = caster.p.attributes.attack * 1.55;
     near(hits(state).find((e) => e.target === half.ref).amount, power);
@@ -135,7 +135,7 @@ test("S3 favors the unblocked target and paints only its tile", () => {
     const first = impact(held.state);
     const free = target(advanceTo(first, first.tick + 2), [4, 1]);
     assert.ok(held.ref.get(free.state).blockable.relation);
-    const active = chargeAndRequest(free.state, caster.ref, caster.p.skill.cost);
+    const active = chargeAndRequest(free.state, caster.ref, caster.p.skill.sp.cost.default);
     const state = advanceUntil(active, (current) => tokens(current).length === 2, 45);
     assert.deepEqual(
         tokens(state).map((unit) => unit.position),

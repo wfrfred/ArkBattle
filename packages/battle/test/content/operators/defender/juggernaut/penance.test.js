@@ -79,15 +79,19 @@ test("Penance S1 consumes the remainder and only a full second charge stuns and 
     }
 });
 
-test("Penance S1 refunds one cost when her counter kills the locked enemy before release", () => {
+test("Penance S1 refunds the discounted charge after the discount expires and her counter kills the target", () => {
     const { state, host } = setup(0);
     const enemy = target(state, [2, 1], { vitality: vitality(1) });
-    const started = step(skills.modify(enemy.state, host, 6, false).state, []);
-    const lost = strike(started, enemy.ref, host, 100);
+    const discounted = update(enemy.state, host, skills.setSpContribution("cost", {
+        id: "discount", group: null, value: [modifier({ addition: -1 })],
+    }));
+    const started = step(skills.modify(discounted, host, 4, false).state, []);
+    const expired = update(started, host, skills.removeSpContribution("cost", "discount"));
+    const lost = strike(expired, enemy.ref, host, 100);
     assert.equal(enemy.ref.get(lost), undefined);
     const release = advanceTo(lost, 10);
     assert.equal(host.get(release).skill.activation, null);
-    assert.equal(host.get(release).skill.sp.value, 3);
+    assert.equal(host.get(release).skill.sp.value, 2);
 });
 
 test("Penance S1 applies the charged stun even if both packets inherit the physical miss", () => {

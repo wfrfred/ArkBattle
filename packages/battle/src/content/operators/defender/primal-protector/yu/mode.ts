@@ -30,7 +30,7 @@ export function createMode<E extends object>(
         onLeave?: Transition;
     },
 ) {
-    const { id, sp, cost } = skill;
+    const { id, sp } = skill;
     const { opening, activationOf } = options;
     const start = compose(
         vitality.setMaxHpContribution({
@@ -82,8 +82,6 @@ export function createMode<E extends object>(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

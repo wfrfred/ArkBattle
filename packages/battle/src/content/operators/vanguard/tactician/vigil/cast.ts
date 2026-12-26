@@ -60,8 +60,6 @@ export function createCast(
         activation: {
             trigger: "AUTO",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => select(battle, host) !== null,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

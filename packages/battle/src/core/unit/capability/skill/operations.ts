@@ -133,7 +133,6 @@ function activationCandidate<S extends object, A extends object>(
     completing: ExecutionRef | null = null,
 ) {
     if (parameters !== null) {
-        assertNonnegativeSafeInteger(parameters.requirement, "skill activation SP requirement");
         assertNonnegativeSafeInteger(parameters.cost, "skill activation SP cost");
     }
 
@@ -164,9 +163,9 @@ function activationCandidate<S extends object, A extends object>(
         return null;
     }
 
-    const { requirement, cost } = parameters ?? definition;
+    const cost = parameters?.cost ?? sp.resolveCost(battle, unit);
     const previousSp = self.sp;
-    if ((previousSp?.value ?? 0) < requirement || (previousSp?.value ?? 0) < cost) {
+    if ((previousSp?.value ?? 0) < cost) {
         return null;
     }
     if (
@@ -274,6 +273,7 @@ export function resume<S extends object, A extends object>(
     const active = createActivation(
         source,
         battle.tick - elapsedTicks,
+        0,
         { type: "TIME", endsAtTick: battle.tick + remainingTicks },
         state,
     );
@@ -306,7 +306,7 @@ function commitActivation<S extends object, A extends object>(
     const { source, unit, self, definition, previousSp, cost } = candidate;
     const initialized = definition.initialize(battle, source, self);
     const duration = initialDuration(battle, unit, initialized.duration);
-    const active = createActivation(source, battle.tick, duration, initialized.state);
+    const active = createActivation(source, battle.tick, cost, duration, initialized.state);
 
     const paidSp = previousSp === null ? null : { ...previousSp, value: previousSp.value - cost };
     battle = publishActivation(battle, unit, active, paidSp);

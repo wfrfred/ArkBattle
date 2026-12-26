@@ -11,8 +11,8 @@ const moduleX = "uniequip_002_amgoat";
 const moduleY = "uniequip_003_amgoat";
 
 function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
-    const { cost, duration, blackboard, range } = level;
-    const base = { id, sp: resolveSp(level, "TIME"), cost };
+    const { duration, blackboard, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_amgoat_1":

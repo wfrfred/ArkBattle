@@ -45,7 +45,7 @@ function skillScene(skillIndex) {
     const source = placeOperator(battle(), create(p), [1, 1]);
     const first = target(source.state, [3, 0], { vitality: vitality(1000000) });
     const second = target(first.state, [3, 2], { vitality: vitality(1000000) });
-    const state = chargeAndRequest(second.state, source.ref, p.skill.cost);
+    const state = chargeAndRequest(second.state, source.ref, p.skill.sp.cost.default);
     return { state, source: source.ref, targets: [first.ref, second.ref], p };
 }
 
@@ -86,7 +86,7 @@ test("S2 cycles control once per volley and resets to slow on the next activatio
     for (const target of targets) assert.deepEqual(control(state, target), [sluggish]);
     state = advanceTo(state, state.tick + p.skill.sluggishTicks);
 
-    state = chargeAndRequest(state, source, p.skill.cost);
+    state = chargeAndRequest(state, source, p.skill.sp.cost.default);
     state = nextRound(state, targets);
     for (const target of targets) assert.deepEqual(control(state, target), [sluggish]);
 });

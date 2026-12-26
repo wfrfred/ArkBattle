@@ -39,7 +39,7 @@ export function slowingDot(id: string, power: number, interval: number, slow: nu
 }
 
 export function createThrow(
-    skill: Pick<Parameters["skill"], "id" | "sp" | "cost" | "radius" | "durationTicks">,
+    skill: Pick<Parameters["skill"], "id" | "sp" | "radius" | "durationTicks">,
     normal: Pick<actions.Definition, "id">,
     projectileId: string,
     ...programs: readonly ContactEffect[]

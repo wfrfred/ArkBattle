@@ -8,14 +8,13 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_264_f12yin";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, range, duration } = level;
+    const { blackboard, range, duration } = level;
 
     switch (id) {
         case "skchr_f12yin_1":
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "ACTION"),
                 scale: value(blackboard, "atk_scale"),
                 targets: value(blackboard, "max_target"),
@@ -29,7 +28,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 range,
                 attack: value(blackboard, "atk"),
@@ -46,7 +44,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S3" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 range,
                 durationTicks: secondsToTicks(duration),

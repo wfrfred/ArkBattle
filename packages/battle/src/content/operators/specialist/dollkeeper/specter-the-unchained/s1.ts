@@ -142,7 +142,7 @@ export function createS1(
     area: Parameters["area"],
 ) {
     const cast = exchange(area);
-    const { id, sp, cost, durationTicks, attack } = parameters;
+    const { id, sp, durationTicks, attack } = parameters;
     const bonus = offense.setAttackContribution({
         id,
         group: null,
@@ -156,8 +156,6 @@ export function createS1(
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            cost,
-            requirement: cost,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {
                 battle = update(battle, host, bonus);

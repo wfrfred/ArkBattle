@@ -17,11 +17,10 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         talents,
         skill: { id, level },
     } = resolveStandard(operatorId, configuration, tables, ["uniequip_002_indigo"]);
-    const { cost, duration, blackboard } = level;
+    const { duration, blackboard } = level;
     const talent = talents.find((talent) => talent.key === "1");
     const base = {
         id,
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
     };

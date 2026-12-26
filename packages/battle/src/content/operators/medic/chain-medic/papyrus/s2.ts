@@ -112,8 +112,6 @@ export function createS2(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => anchor(battle, host.get(battle)!) !== null,
             initialize: (battle, host) => ({

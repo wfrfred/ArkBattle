@@ -61,8 +61,6 @@ export function createS3(skill: S3, bloodline: Bloodline, healing: ReceivingHook
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            cost: skill.cost,
-            requirement: skill.cost,
             accepts(battle, host, self) {
                 const { card } = host.get(battle)!.deployable;
 

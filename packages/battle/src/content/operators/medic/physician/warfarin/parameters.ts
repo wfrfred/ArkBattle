@@ -33,7 +33,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     );
     const talent = talents.find(({ key }) => key === "1");
     const { id, level } = skill;
-    const { cost, blackboard } = level;
+    const { blackboard } = level;
     const base = {
         attributes,
         groupTags,
@@ -57,7 +57,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 skill: {
                     type: "S1" as const,
                     id,
-                    cost,
                     sp: resolveSp(level, "ACTION"),
                     ratio: value(blackboard, "hp_ratio"),
                 },
@@ -69,7 +68,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 skill: {
                     type: "S2" as const,
                     id,
-                    cost,
                     sp: resolveSp(level, "TIME"),
                     attack: value(blackboard, "atk"),
                     loss: value(blackboard, "hp_ratio"),

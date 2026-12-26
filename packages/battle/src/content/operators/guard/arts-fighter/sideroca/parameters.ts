@@ -10,7 +10,7 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_333_sidero";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const base = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skcom_heal_self[3]":

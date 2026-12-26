@@ -16,7 +16,7 @@ import type { Parameters } from "./parameters.js";
 import type { Jessica } from "./unit.js";
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, normal: string) {
-    const { id, sp, cost, range, durationTicks } = skill;
+    const { id, sp, range, durationTicks } = skill;
     const opening = startup.create("jessica-the-liberated/s2-startup", 5);
     const launch = shot("projectile_chr_jesca2_s2");
     const attack = create<Jessica>({
@@ -67,8 +67,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {

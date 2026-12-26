@@ -46,19 +46,19 @@ function hit(state, wolf, power, type = "TRUE") {
 test("S1 requires a point, adds a shadow without delaying growth, refills a full pack and restarts growth on revival", () => {
     let { state, owner, card, p } = setup(0, { skillLevel: 1 });
     const balance = account(state).dp.balance;
-    const withoutWolf = step(skills.modify(state, owner, p.skill.cost, false).state, []);
+    const withoutWolf = step(skills.modify(state, owner, p.skill.sp.cost.default, false).state, []);
     assert.equal(account(withoutWolf).dp.balance, balance);
     const placed = deploy(state, card, [3, 1]);
     const wolf = placed.value;
     const due = placed.state.tick + p.wolf.intervalTicks;
     assert.equal(capacity(placed.state, wolf), 2);
     state = advanceTo(placed.state, 60);
-    state = step(skills.modify(state, owner, p.skill.cost, false).state, []);
+    state = step(skills.modify(state, owner, p.skill.sp.cost.default, false).state, []);
     assert.equal(capacity(state, wolf), 3);
     assert.equal(account(state).dp.balance, balance + 7);
 
     state = hit(advanceTo(state, 120), wolf, 300).state;
-    state = step(skills.modify(state, owner, p.skill.cost, false).state, []);
+    state = step(skills.modify(state, owner, p.skill.sp.cost.default, false).state, []);
     assert.equal(wolf.get(state).vitality.health.hp, p.wolf.attributes.maxHp);
     state = hit(state, wolf, 100000).state;
     state = advanceTo(state, due);
@@ -71,7 +71,7 @@ test("S1 requires a point, adds a shadow without delaying growth, refills a full
     assert.equal(card.get(state).supply.stock, 0);
     state = advanceTo(state, state.tick + 50);
     const next = state.tick + p.wolf.intervalTicks;
-    state = step(skills.modify(state, owner, p.skill.cost, false).state, []);
+    state = step(skills.modify(state, owner, p.skill.sp.cost.default, false).state, []);
     assert.equal(capacity(state, wolf), 1);
     state = advanceTo(state, next);
     assert.equal(capacity(state, wolf), 1);
@@ -146,7 +146,7 @@ test("S3 checks blocking at impact, resolves Arts before physical hits, shares p
     }));
     const seed = state.execution.rngState;
     const balance = account(state).dp.balance;
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     state = advanceUntil(state, s => projectiles.all(s).some(() => true), 10);
     assert.equal(state.tick, 4);
     assert.deepEqual(projectiles.all(state).map(item => item.definition.id).toArray().sort(),

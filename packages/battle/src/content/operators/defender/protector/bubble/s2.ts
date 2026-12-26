@@ -63,7 +63,7 @@ function reflection(id: string, scale: number): ReceivingHook {
 export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
 ): skills.Definition<object, object, Bubble> {
-    const { id, sp, cost, durationTicks, defense } = skill;
+    const { id, sp, durationTicks, defense } = skill;
     const bonus = vitality.setContribution("defense", {
         id,
         group: null,
@@ -74,8 +74,6 @@ export function createS2(
     const activation = {
         trigger: "MANUAL" as const,
         startup: null,
-        requirement: cost,
-        cost,
         ignoreRestrictions: [],
         initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
     };

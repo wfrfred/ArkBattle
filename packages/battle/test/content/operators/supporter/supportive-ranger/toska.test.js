@@ -33,7 +33,7 @@ import { setup } from "./scenario.js";
 function friend(
     state,
     position,
-    { initial = 0, capacity = 10, begin = false, accepts, passive = false } = {},
+    { initial = 0, maxCharges = 1, begin = false, accepts, passive = false } = {},
 ) {
     const start = opening("ally/startup", 2);
     return target(state, position, {
@@ -52,7 +52,8 @@ function friend(
                 id: "ally/toggle",
                 sp: {
                     initial,
-                    capacity,
+                    cost: attribute(10, 1),
+                    maxCharges,
                     recovery: { type: "NONE" },
                     recoverySpeed: attribute(0),
                     recoveryMultiplier: attribute(1),
@@ -63,8 +64,6 @@ function friend(
                     : {
                           trigger: "MANUAL",
                           startup: begin ? start.id : null,
-                          requirement: 10,
-                          cost: 10,
                           ignoreRestrictions: [],
                           accepts,
                           initialize: () => ({
@@ -308,7 +307,7 @@ test("S3 charges only after the opening, reselects four projectiles and resumes 
 test("S3 ranks total SP capacity, transfers only after payment and leaves separate decaying bonuses", () => {
     const host = setup(2);
     const first = friend(host.state, [3, 1], { initial: 8 });
-    const second = friend(first.state, [4, 1], { initial: 10, capacity: 20 });
+    const second = friend(first.state, [4, 1], { initial: 10, maxCharges: 2 });
     const fallback = friend(second.state, [3, 2], { initial: 10, passive: true });
     let state = advanceTo(chargeAndRequest(fallback.state, host.ref, 20), 25);
     assert.equal(trigger(state, first.ref, 3), true);

@@ -18,8 +18,8 @@ function resolveSkill(
     configuration: Configuration & SkillSelection,
     tables: Tables,
 ) {
-    const { blackboard, cost, range, duration } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, range, duration } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_ulpia_1":

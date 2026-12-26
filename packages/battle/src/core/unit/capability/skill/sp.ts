@@ -1,4 +1,8 @@
-import { assertNonnegativeSafeInteger, assertSafeInteger } from "../../../common/assert.js";
+import {
+    assertNonnegativeSafeInteger,
+    assertPositiveSafeInteger,
+    assertSafeInteger,
+} from "../../../common/assert.js";
 import type { Ref } from "../../../common/ref.js";
 import type { Result, State as BattleState } from "../../../battle/state.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
@@ -19,20 +23,33 @@ export type Source = "TIME" | "ACTION" | "HIT" | "EXTERNAL";
 
 export type Input = attribute.Input<Unit & Skill>;
 
-export type Parameter = "recoverySpeed" | "recoveryMultiplier";
+export type Parameter = "cost" | "recoverySpeed" | "recoveryMultiplier";
 
 export type Recovery =
     | { readonly type: "TIME" }
     | { readonly type: "ACTION" | "HIT"; readonly amount: number }
     | { readonly type: "NONE" };
 
-export interface Definition {
+interface BaseDefinition {
     readonly initial: number;
-    readonly capacity: number;
     readonly recovery: Recovery;
     readonly recoverySpeed: attribute.Definition;
     readonly recoveryMultiplier: attribute.Definition;
 }
+
+export interface ChargedDefinition extends BaseDefinition {
+    readonly cost: attribute.Definition;
+    readonly maxCharges: number;
+    readonly capacity?: never;
+}
+
+export interface PoolDefinition extends BaseDefinition {
+    readonly capacity: number;
+    readonly cost?: never;
+    readonly maxCharges?: never;
+}
+
+export type Definition = ChargedDefinition | PoolDefinition;
 
 export interface Timer {
     readonly periodTicks: number;
@@ -42,6 +59,7 @@ export interface Timer {
 export interface State {
     readonly value: number;
     readonly recovery: Timer | null;
+    readonly cost: attribute.State<Input> | null;
     readonly recoverySpeed: attribute.State<Input>;
     readonly recoveryMultiplier: attribute.State<Input>;
 }
@@ -87,74 +105,78 @@ export type Outcome =
               "UNAVAILABLE" | "NO_SP" | "RULE" | "WRONG_SOURCE" | "FULL" | "INSUFFICIENT_SP";
       };
 
+function changeParameter(
+    key: Parameter,
+    change: (
+        state: attribute.State<Input>,
+        definition: attribute.Definition,
+    ) => attribute.State<Input>,
+): Change<Unit & Skill> {
+    return createChange<Unit & Skill>((self) => {
+        if (!hasSp(self)) {
+            return self;
+        }
+
+        const parameter = self.skill.definition.sp[key];
+        const sp = self.skill.sp;
+        const current = sp[key];
+        if (current === null || parameter === undefined) {
+            return self;
+        }
+
+        const updated = change(current, parameter);
+
+        return updated === current
+            ? self
+            : { ...self, skill: { ...self.skill, sp: { ...sp, [key]: updated } } };
+    });
+}
+
 export function setContribution(
     key: Parameter,
     entry: contribution.Contribution<Input>,
 ): Change<Unit & Skill> {
-    return createChange<Unit & Skill>((self) => {
-        const sp = self.skill.sp;
-        if (sp === null) {
-            return self;
-        }
-
-        const updated = attribute.setContribution(sp[key], entry);
-
-        return updated === sp[key]
-            ? self
-            : { ...self, skill: { ...self.skill, sp: { ...sp, [key]: updated } } };
-    });
+    return changeParameter(key, (state) => attribute.setContribution(state, entry));
 }
 
 export function removeContribution(key: Parameter, id: string): Change<Unit & Skill> {
-    return createChange<Unit & Skill>((self) => {
-        const sp = self.skill.sp;
-        if (sp === null) {
-            return self;
-        }
-
-        const updated = attribute.removeContribution(sp[key], id);
-
-        return updated === sp[key]
-            ? self
-            : { ...self, skill: { ...self.skill, sp: { ...sp, [key]: updated } } };
-    });
+    return changeParameter(key, (state) => attribute.removeContribution(state, id));
 }
 
 export function setRange(key: Parameter, range: attribute.Range): Change<Unit & Skill> {
-    return createChange<Unit & Skill>((self) => {
-        if (!hasSp(self)) {
-            return self;
-        }
-
-        const sp = self.skill.sp;
-        const updated = attribute.setRange(self.skill.definition.sp[key], sp[key], range);
-
-        return updated === sp[key]
-            ? self
-            : { ...self, skill: { ...self.skill, sp: { ...sp, [key]: updated } } };
-    });
+    return changeParameter(key, (state, definition) =>
+        attribute.setRange(definition, state, range),
+    );
 }
 
 export function clearRange(key: Parameter): Change<Unit & Skill> {
-    return createChange<Unit & Skill>((self) => {
-        if (!hasSp(self)) {
-            return self;
-        }
+    return changeParameter(key, (state, definition) => attribute.clearRange(definition, state));
+}
 
-        const sp = self.skill.sp;
-        const updated = attribute.clearRange(self.skill.definition.sp[key], sp[key]);
+function capacity(cost: number, maxCharges: number): number {
+    const value = cost * maxCharges;
+    assertPositiveSafeInteger(value, "skill SP capacity");
 
-        return updated === sp[key]
-            ? self
-            : { ...self, skill: { ...self.skill, sp: { ...sp, [key]: updated } } };
-    });
+    return value;
 }
 
 export function validateDefinition(definition: Definition): void {
     assertNonnegativeSafeInteger(definition.initial, "skill initial SP");
-    assertNonnegativeSafeInteger(definition.capacity, "skill SP capacity");
+    let maximum: number;
+    if (definition.capacity !== undefined) {
+        if ("cost" in definition || "maxCharges" in definition) {
+            throw new TypeError("fixed SP pools cannot define charges");
+        }
 
-    if (definition.initial > definition.capacity) {
+        assertNonnegativeSafeInteger(definition.capacity, "skill SP capacity");
+        maximum = definition.capacity;
+    } else {
+        assertPositiveSafeInteger(definition.cost.default, "skill SP cost");
+        assertPositiveSafeInteger(definition.maxCharges, "skill maximum charges");
+        maximum = capacity(definition.cost.default, definition.maxCharges);
+    }
+
+    if (definition.initial > maximum) {
         throw new RangeError("skill initial SP exceeds capacity");
     }
 
@@ -174,6 +196,7 @@ export function initialize(definition: Definition): State {
 
     return {
         value: definition.initial,
+        cost: definition.cost === undefined ? null : attribute.initialize<Input>(definition.cost),
         recovery:
             definition.recovery.type === "TIME" && periodTicks !== null
                 ? { periodTicks, remainingTicks: periodTicks }
@@ -181,6 +204,28 @@ export function initialize(definition: Definition): State {
         recoverySpeed,
         recoveryMultiplier,
     };
+}
+
+export function resolveCost(battle: BattleState, self: Unit & Skill): number {
+    const definition = self.skill.definition.sp?.cost;
+    if (definition === undefined) {
+        return 0;
+    }
+
+    const value = attribute.resolve(definition, self.skill.sp!.cost!, battle, self);
+    const cost = Math.max(1, Math.ceil(value));
+    assertPositiveSafeInteger(cost, "skill SP cost");
+
+    return cost;
+}
+
+export function resolveCapacity(battle: BattleState, self: Unit & Skill): number {
+    const definition = self.skill.definition.sp;
+    if (definition === null) {
+        return 0;
+    }
+
+    return definition.capacity ?? capacity(resolveCost(battle, self), definition.maxCharges);
 }
 
 export function resolveRecoverySpeed(battle: BattleState, self: WithSp): number {
@@ -228,7 +273,7 @@ export function recover(
         ((source === "ACTION" || source === "HIT") && definition.recovery.type === source
             ? definition.recovery.amount
             : 1);
-    const capacity = definition.capacity;
+    const capacity = resolveCapacity(battle, self);
     const gained = Math.min(requested, Math.max(0, capacity - state.value));
     if (gained === 0 && requested !== 0) {
         return rejected(battle, "FULL");
@@ -301,17 +346,19 @@ export function modify(
     }
 
     const state = self.skill.sp;
-    const definition = self.skill.definition.sp;
     if (delta > 0 && !forced && !allowsRecovery(battle, self, "EXTERNAL")) {
         return rejected(battle, "RULE");
     }
 
-    const current = Math.min(definition.capacity, Math.max(0, state.value + delta));
-    const amount = current - state.value;
+    const amount =
+        delta > 0
+            ? Math.min(delta, Math.max(0, resolveCapacity(battle, self) - state.value))
+            : Math.max(delta, -state.value);
     if (amount === 0) {
         return applied(battle, 0);
     }
 
+    const current = state.value + amount;
     const event: Modified = { delta, amount, forced, previous: state.value, current };
     battle = replaceUnits(battle, [replaceIn(self, ["skill", "sp", "value"], current)]);
 
@@ -372,7 +419,7 @@ export function advance(battle: BattleState, ref: Ref<Unit & Skill>): BattleStat
                 ? periodTicks
                 : Math.max(0, periodTicks - (previous.periodTicks - previous.remainingTicks));
 
-        const capacity = definition.capacity;
+        const capacity = resolveCapacity(battle, self);
         if (
             previous !== null &&
             available(self) &&
@@ -407,7 +454,11 @@ export function advance(battle: BattleState, ref: Ref<Unit & Skill>): BattleStat
     return pulses === 0 ? battle : recover(battle, ref, "TIME", pulses).state;
 }
 
-function resolve(battle: BattleState, self: WithSp, key: Parameter): number {
+function resolve(
+    battle: BattleState,
+    self: WithSp,
+    key: "recoverySpeed" | "recoveryMultiplier",
+): number {
     return attribute.resolve(self.skill.definition.sp[key], self.skill.sp[key], battle, self);
 }
 

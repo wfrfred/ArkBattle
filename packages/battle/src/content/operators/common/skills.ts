@@ -1,13 +1,12 @@
 import { create as modifier } from "../../../core/common/modifier.js";
 import * as actions from "../../../core/unit/capability/action/index.js";
 import * as offense from "../../../core/unit/capability/offense/index.js";
-import type { Definition, SpDefinition } from "../../../core/unit/capability/skill/index.js";
+import type { Definition, ChargedSpDefinition } from "../../../core/unit/capability/skill/index.js";
 import * as vitality from "../../../core/unit/capability/vitality/index.js";
 import { compose, update } from "../../../core/unit/index.js";
 
 interface TimedSkill {
-    readonly sp: SpDefinition;
-    readonly cost: number;
+    readonly sp: ChargedSpDefinition;
     readonly durationTicks: number;
 }
 
@@ -17,7 +16,7 @@ export interface QuickAttack extends TimedSkill {
     readonly speed: number;
 }
 
-export function createQuickAttack({ id, sp, cost, durationTicks, attack, speed }: QuickAttack) {
+export function createQuickAttack({ id, sp, durationTicks, attack, speed }: QuickAttack) {
     const start = compose(
         offense.setAttackContribution({
             id,
@@ -35,8 +34,6 @@ export function createQuickAttack({ id, sp, cost, durationTicks, attack, speed }
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host) => update(battle, host, start),
@@ -53,7 +50,6 @@ export interface AttackSpeedUp extends TimedSkill {
 export function createAttackSpeedUp({
     id,
     sp,
-    cost,
     durationTicks,
     speed,
 }: AttackSpeedUp): Definition<object, object, actions.ActionCapability> {
@@ -71,8 +67,6 @@ export function createAttackSpeedUp({
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host) => update(battle, host, start),
@@ -89,7 +83,6 @@ export interface AttackUp extends TimedSkill {
 export function createAttackUp({
     id,
     sp,
-    cost,
     durationTicks,
     attack,
 }: AttackUp): Definition<object, object, offense.Offense> {
@@ -107,8 +100,6 @@ export function createAttackUp({
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host) => update(battle, host, start),
@@ -125,7 +116,6 @@ export interface HealUp extends TimedSkill {
 export function createHealUp({
     id,
     sp,
-    cost,
     durationTicks,
     attack,
 }: HealUp): Definition<object, object, offense.Offense> {
@@ -143,8 +133,6 @@ export function createHealUp({
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host) => update(battle, host, start),
@@ -161,7 +149,6 @@ export interface DefenseUp extends TimedSkill {
 export function createDefenseUp({
     id,
     sp,
-    cost,
     durationTicks,
     defense,
 }: DefenseUp): Definition<object, object, vitality.Vitality> {
@@ -179,8 +166,6 @@ export function createDefenseUp({
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host) => update(battle, host, start),

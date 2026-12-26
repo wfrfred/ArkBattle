@@ -9,9 +9,8 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_346_aosta";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, duration, cost } = level;
+    const { blackboard, duration } = level;
     const common = {
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),

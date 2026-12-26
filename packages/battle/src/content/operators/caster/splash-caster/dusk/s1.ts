@@ -26,7 +26,7 @@ export function createS1(
         enhanced: {
             ...withFinishingTouch(enhanced, token),
             hasTarget: (battle, unit) => primaryCandidates(battle, unit).some(() => true),
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
         },
     });
 }

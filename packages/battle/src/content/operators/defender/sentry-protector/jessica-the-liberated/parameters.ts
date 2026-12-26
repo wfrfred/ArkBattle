@@ -18,8 +18,8 @@ export const operatorId = "char_1034_jesca2";
 export const tokenId = "token_10032_jesca2_jckshd";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME"), attack: value(blackboard, "atk") };
+    const { blackboard } = level;
+    const base = { id, sp: resolveSp(level, "TIME"), attack: value(blackboard, "atk") };
 
     switch (id) {
         case "skchr_jesca2_1":

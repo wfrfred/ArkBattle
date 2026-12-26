@@ -19,10 +19,9 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         talents,
         skill: { id, level },
     } = resolveStandard(operatorId, configuration, tables, ["uniequip_002_cammou"]);
-    const { cost, duration, blackboard } = level;
+    const { duration, blackboard } = level;
     const talent = talents.find((talent) => talent.key === "1");
     const base = {
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
         attackBonus: value(blackboard, "atk"),

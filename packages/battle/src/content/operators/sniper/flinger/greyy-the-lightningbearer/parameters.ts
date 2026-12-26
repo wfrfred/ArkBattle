@@ -9,8 +9,8 @@ import { resolveAftershocks } from "../aftershock.js";
 export const operatorId = "char_1027_greyy2";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration } = level;
-    const base = { cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, duration } = level;
+    const base = { sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skcom_quickattack[3]":

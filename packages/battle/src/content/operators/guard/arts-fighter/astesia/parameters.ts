@@ -13,7 +13,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
     const base = {
         id,
         sp: resolveSp(level, "TIME"),
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
         attack: value(level.blackboard, "atk"),
         defense: value(level.blackboard, "def"),

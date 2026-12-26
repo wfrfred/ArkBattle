@@ -30,8 +30,6 @@ export function create(owner: Owner, { attributes, range, durationTicks, skill }
             trigger: "CONTENT",
             startup: null,
             ignoreRestrictions: [],
-            cost: 0,
-            requirement: 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             accepts(battle) {
                 const source = resolveOwner(battle)?.get(battle);

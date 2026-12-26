@@ -22,8 +22,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
         activation: {
             trigger: "AUTO",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

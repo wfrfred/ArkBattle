@@ -31,8 +31,8 @@ function actor(ignoreRestrictions, onEnd = state => state) {
     };
     const skill = {
         id: "control-skill", initialize: state => ({ state, value: {} }),
-        sp: { initial: 10, capacity: 10, recovery: { type: "TIME" }, recoverySpeed: defineAttribute(1), recoveryMultiplier: defineAttribute(1) },
-        activation: { trigger: "MANUAL", startup: null, ignoreRestrictions, requirement: 10, cost: 10, initialize: () => ({ state: {}, duration: { type: "INFINITE" } }) },
+        sp: { initial: 10, cost: defineAttribute(10, 1), maxCharges: 1, recovery: { type: "TIME" }, recoverySpeed: defineAttribute(1), recoveryMultiplier: defineAttribute(1) },
+        activation: { trigger: "MANUAL", startup: null, ignoreRestrictions, initialize: () => ({ state: {}, duration: { type: "INFINITE" } }) },
     };
     const definition = {
         id: "controlled", hooks: Hooks.empty(),

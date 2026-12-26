@@ -22,7 +22,7 @@ type Skill = Extract<Parameters["skill"], { type: "S3" }>;
 const ownTile = fromTiles([[0, 0]], "RIGHT");
 
 export function createS3(skill: Skill, normal: string, cross: Farm["cross"]) {
-    const { id, cost } = skill;
+    const { id } = skill;
     const opening = startup.create("shu/s3-startup", 5);
     const strike = meleeOutput("PHYSICAL");
     const attack = createPrepared<object, { readonly mode: "ATTACK" | "HEAL" }, Shu>({
@@ -78,8 +78,6 @@ export function createS3(skill: Skill, normal: string, cross: Farm["cross"]) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

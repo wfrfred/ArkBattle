@@ -60,7 +60,7 @@ test("S1 selects its enhanced attack and an early Stop hits only the locked targ
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(2, -2, 2), restrictions: [] },
     });
     const nearby = target(main.state, [5.7, 1]);
-    const active = chargeAndActivate(nearby.state, host.ref, parameters.skill.cost).state;
+    const active = chargeAndActivate(nearby.state, host.ref, parameters.skill.sp.cost.default).state;
     const shell = state => projectiles.all(state).find(shot => shot.definition.id === "projectile_chr_bdhkgt_s1");
     const launched = advanceUntil(active, state => shell(state) !== undefined, 60);
 
@@ -71,7 +71,7 @@ test("S1 selects its enhanced attack and an early Stop hits only the locked targ
 test("S2 hits along flight and on the enlarged stationary field with independent target clocks, then releases its occupied cast", () => {
     const parameters = resolve({ ...profile, skillIndex: 1 }, tables);
     const host = placeOperator(battle(), create(parameters), [2, 1]);
-    let state = chargeAndActivate(host.state, host.ref, parameters.skill.cost).state;
+    let state = chargeAndActivate(host.state, host.ref, parameters.skill.sp.cost.default).state;
     const first = movingTarget(state, [4, 1]);
 
     state = advanceUntil(first.state, current => hitTargets(current).includes(first.ref), 60);

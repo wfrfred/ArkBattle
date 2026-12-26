@@ -83,7 +83,7 @@ test("SPC-X extends primary reach, yields to the active skill and restores the d
         false,
     );
     assert.ok(unit.range.tiles.some(([x, y]) => x === 3 && y === 0));
-    const active = chargeAndRequest(caster.state, caster.ref, p.skill.cost);
+    const active = chargeAndRequest(caster.state, caster.ref, p.skill.sp.cost.default);
     assert.ok(caster.ref.get(active).range.tiles.some(([x, y]) => x === 3 && y === 1));
     const end = skills.finish(active, skills.ref(caster.ref.get(active).skill.activation));
     assert.deepEqual(caster.ref.get(end).range.tiles, unit.range.tiles);

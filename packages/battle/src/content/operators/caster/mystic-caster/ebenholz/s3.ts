@@ -49,8 +49,6 @@ export function createS3(
     const activation: skills.ActivationDefinition<object, object, Ebenholz> = {
         trigger: "MANUAL",
         startup: null,
-        requirement: skill.cost,
-        cost: skill.cost,
         ignoreRestrictions: [],
         initialize: () => ({
             state: {},

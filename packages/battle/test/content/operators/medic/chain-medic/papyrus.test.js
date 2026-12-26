@@ -33,7 +33,7 @@ test("Charged replacement scales healing and barrier separately; full-HP recipie
     const bridge = ally(primary.state,[4,2]);
     const token = ally(bridge.state,[5,2],10000,{base:"TOKEN",sub:null,extra:[]});
     let state = hit(hit(token.state,primary.ref,4000),token.ref,4000);
-    state = skills.modify(state,host.ref,p.skill.cost,false).state;
+    state = skills.modify(state,host.ref,p.skill.sp.cost.default,false).state;
     state = advanceUntil(state,current=>current.events.some(event=>event.type==="HEAL"),90);
     const healing = state.events.filter(event=>event.type==="HEAL");
     assert.deepEqual(healing.map(event=>event.target),[primary.ref,bridge.ref,token.ref]);
@@ -70,7 +70,7 @@ test("Focused skill needs a viable anchor, selects full-HP highest max HP, adds 
     const p = resolve({...configuration,skillIndex:1},tables);
     const host = placeOperator(battle(),create(p),[1,1]);
     const airborne = target(host.state,[1,1],{side:{value:"ALLY"},layer:{type:"AIR"},vitality:vitality(30000)});
-    const refused = chargeAndActivate(airborne.state,host.ref,p.skill.cost);
+    const refused = chargeAndActivate(airborne.state,host.ref,p.skill.sp.cost.default);
     assert.equal(refused.value,null);
     const anchor = ally(refused.state,[3,1],20000);
     const injured = ally(anchor.state,[3,2]);

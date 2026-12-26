@@ -47,7 +47,7 @@ export function forwardTile(battle: BattleState, host: Unit & Range & Occupancy)
 export function createManualThrow<
     H extends Operator & actions.ActionCapability & skills.SkillCapability,
 >(
-    skill: { readonly id: string; readonly sp: skills.SpDefinition; readonly cost: number },
+    skill: { readonly id: string; readonly sp: skills.ChargedSpDefinition },
     normal: Pick<actions.Definition, "id">,
     parameters: {
         readonly id: string;
@@ -113,7 +113,7 @@ export function createManualCast<
     H extends Operator & actions.ActionCapability & skills.SkillCapability,
     C extends { readonly activation: skills.ActivationRef },
 >(
-    skill: { readonly id: string; readonly sp: skills.SpDefinition; readonly cost: number },
+    skill: { readonly id: string; readonly sp: skills.ChargedSpDefinition },
     normal: Pick<actions.Definition, "id">,
     program: Pick<ReleaseAttackDefinition<object, C, H>, "id" | "prepare" | "onStart" | "output">,
 ) {
@@ -137,8 +137,6 @@ export function createManualCast<
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, active) {

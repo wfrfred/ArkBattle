@@ -20,7 +20,6 @@ export function resolveFirstAid({ id, level }: SelectedSkill) {
     return {
         type: "S1" as const,
         id,
-        cost: level.cost,
         sp: resolveSp(level, "TIME"),
         range: level.range,
         scale: value(level.blackboard, "heal_scale"),
@@ -68,7 +67,7 @@ export function firstAid<H extends Operator & SkillCapability>(
                 },
             }),
             onStart: faceTarget,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output: (battle, host, self) =>
                 heal(battle, host, self, self.state.round.targets, skill.scale),
         },

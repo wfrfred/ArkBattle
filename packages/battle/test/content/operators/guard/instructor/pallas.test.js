@@ -52,11 +52,11 @@ function minos(state, tile) {
 test("Pallas S1 refunds a lost target before release, but a lethal first hit spends the skill and never redirects", () => {
     const source = setup(0);
     const enemy = target(source.state, [2, 1], { vitality: vitality(100) });
-    const charged = modify(enemy.state, source.ref, source.p.skill.cost, false).state;
+    const charged = modify(enemy.state, source.ref, source.p.skill.sp.cost.default, false).state;
     const started = advanceTo(charged, 2);
     assert.equal(source.ref.get(started).skill.sp.value, 0);
     const lost = advanceTo(wound(started, enemy.ref, 100), 20);
-    assert.equal(source.ref.get(lost).skill.sp.value, source.p.skill.cost);
+    assert.equal(source.ref.get(lost).skill.sp.value, source.p.skill.sp.cost.default);
 
     const reserve = target(started, [3, 1]);
     const first = advanceUntil(reserve.state, released, 20);
@@ -70,7 +70,7 @@ test("Pallas S1 outputs twice on the original target and heals each time even on
     const source = setup(0);
     const enemy = target(wound(source.state, source.ref, 200), [2, 1]);
     const evading = install(enemy.state, enemy.ref, dodge(1, ["PHYSICAL"]), initial).state;
-    const charged = modify(evading, source.ref, source.p.skill.cost, false).state;
+    const charged = modify(evading, source.ref, source.p.skill.sp.cost.default, false).state;
     const first = advanceUntil(charged, released, 20);
     const second = advanceUntil(first, s => s.events.some(e => e.type === "HEAL"), 5);
     assert.equal(second.tick - first.tick, 3);
@@ -83,7 +83,7 @@ test("Pallas S2 reaches the third tile and stuns through dodge but not a failed 
     const source = setup(1);
     const enemy = target(source.state, [4, 1]);
     const evading = install(enemy.state, enemy.ref, dodge(1, ["PHYSICAL"]), initial).state;
-    const active = chargeAndActivate(evading, source.ref, source.p.skill.cost);
+    const active = chargeAndActivate(evading, source.ref, source.p.skill.sp.cost.default);
     const stunned = state => forHost(state, enemy.ref).some(e => e.definition === stun && e.lifecycle === "ACTIVE");
     const hit = advanceUntil(active.state, released, 20);
     assert.ok(stunned(hit));
@@ -96,7 +96,7 @@ test("Pallas S2 reaches the third tile and stuns through dodge but not a failed 
 
 test("S3 transfers to a new lowland ally and back, while X3 and the blessing compete above separate strict thresholds", () => {
     const source = setup(2, x);
-    const active = advanceUntil(chargeAndRequest(source.state, source.ref, source.p.skill.cost),
+    const active = advanceUntil(chargeAndRequest(source.state, source.ref, source.p.skill.sp.cost.default),
         state => source.ref.get(state).skill.activation !== null, 20);
     near(attack(active, source.ref), source.p.attributes.attack * 2.5);
     assert.equal(capacity(active, source.ref), 3);
@@ -129,7 +129,7 @@ test("S3 keeps the blessing on Pallas across high ground while Y3 heals both loc
     const far = minos(front.state, [6, 1]);
     let state = far.state;
     for (const ally of [front.ref, far.ref, source.ref]) state = wound(state, ally, 500);
-    state = chargeAndRequest(state, source.ref, source.p.skill.cost);
+    state = chargeAndRequest(state, source.ref, source.p.skill.sp.cost.default);
     for (let i = 0; i < 4; i++) state = target(state, [2 + 0.25 * i, 1]).state;
     const hit = advanceUntil(state, released, 40);
     assert.equal(capacity(hit, source.ref), 3);

@@ -310,7 +310,8 @@ test("shared SP parsing accepts raw aliases and preserves the selected recovery 
                 assert.equal(result, null);
             } else {
                 assert.equal(result.initial, 3);
-                assert.equal(result.capacity, 34);
+                assert.deepEqual(result.cost, { default: 17, min: 1, max: null });
+                assert.equal(result.maxCharges, 2);
                 assert.equal(result.recovery.type, recovery);
                 if (recovery === "TIME") {
                     assert.equal(result.recoverySpeed.default, 0.5);

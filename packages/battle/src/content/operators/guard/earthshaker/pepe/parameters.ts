@@ -12,7 +12,7 @@ const hmrX = "uniequip_002_pepe";
 const raAlpha = "uniequip_003_pepe";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const base = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const base = { id, sp: resolveSp(level, "TIME") };
     const read = (key: string) => value(level.blackboard, key);
 
     switch (id) {

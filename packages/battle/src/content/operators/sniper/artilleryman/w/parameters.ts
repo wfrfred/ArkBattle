@@ -18,7 +18,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const damage = talents.find((t) => t.key === "2")?.blackboard;
     const growth = talents.find((t) => t.key === "21")?.blackboard;
     const { id, level } = skill;
-    const base = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     function selected() {
         switch (id) {

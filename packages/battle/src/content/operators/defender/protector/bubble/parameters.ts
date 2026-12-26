@@ -11,7 +11,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const { attributes, groupTags, position, range, talents, trait, module, skill } =
         resolveStandard(operatorId, configuration, tables, ["uniequip_002_bubble"]);
     const { id, level } = skill;
-    const { cost, duration, blackboard } = level;
+    const { duration, blackboard } = level;
     if (id !== "skcom_def_up[2]" && id !== "skchr_bubble_2") {
         throw new TypeError(`unsupported Bubble skill ${id}`);
     }
@@ -33,7 +33,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                   },
         skill: {
             sp: resolveSp(level, "TIME"),
-            cost,
             durationTicks: secondsToTicks(duration),
             defense: value(blackboard, "def"),
             ...(id === "skchr_bubble_2"

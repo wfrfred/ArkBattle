@@ -14,7 +14,7 @@ export function readHeadshot(data: EnemyData, board: Blackboard) {
         throw new TypeError("expected HeadShot SP without natural recovery");
     }
 
-    const sp: skills.SpDefinition = {
+    const sp: skills.SpPoolDefinition = {
         initial: numeric(spData, "initSp"),
         capacity: numeric(spData, "maxSp"),
         recovery: { type: "TIME" },
@@ -38,7 +38,7 @@ export interface Mode {
 }
 
 export function createMode(
-    sp: skills.SpDefinition,
+    sp: skills.SpPoolDefinition,
 ): skills.Definition<Mode, object, Blockable & actions.ActionCapability> {
     const interval = 3;
 

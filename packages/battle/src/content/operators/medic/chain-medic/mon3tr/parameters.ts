@@ -17,8 +17,8 @@ export const operatorId = "char_4179_monstr";
 export const tokenId = "token_10050_monstr_prosts";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, duration, cost, range } = level;
-    const common = { id, cost, sp: resolveSp(level, "ACTION") };
+    const { blackboard, duration, range } = level;
+    const common = { id, sp: resolveSp(level, "ACTION") };
 
     switch (id) {
         case "skchr_monstr_1": {

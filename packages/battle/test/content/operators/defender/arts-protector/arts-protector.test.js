@@ -41,7 +41,7 @@ test("AST-X bypasses the source formula, sharing the attack hit only for the add
             value: { ...parameters, attack: { ...parameters.attack, power: parameters.attack.power * 2 } },
         }),
     }));
-    const started = chargeAndActivate(state, host.ref, p.skill.cost);
+    const started = chargeAndActivate(state, host.ref, p.skill.sp.cost.default);
     const attack = resolveAttack(started.state, host.ref.get(started.state));
     state = advanceUntil(started.state, current => hp(current) < 9900, 70);
     near(9900 - hp(state), attack * p.moduleScale);

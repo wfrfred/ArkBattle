@@ -133,8 +133,6 @@ export function createS3(skill: S3, normal: string, baseRange: readonly TilePosi
         activation: {
             trigger: "MANUAL",
             startup: startup.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

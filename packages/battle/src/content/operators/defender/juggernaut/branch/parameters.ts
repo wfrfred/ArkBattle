@@ -12,12 +12,11 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         resolveStandard(operatorId, configuration, tables, ["uniequip_002_branch"]);
 
     const { id, level } = skill;
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
     const talent = talents.find((candidate) => candidate.key === "1");
     const skillDefense = talents.find((candidate) => candidate.key === "10_root");
     const common = {
         id,
-        cost,
         durationTicks: secondsToTicks(duration),
         defense: value(blackboard, "def"),
     };
@@ -45,7 +44,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
 function resolveS2(
     id: string,
     level: SelectedSkill["level"],
-    common: { id: string; cost: number; durationTicks: number; defense: number },
+    common: { id: string; durationTicks: number; defense: number },
 ) {
     if (id !== "skchr_branch_2" || level.range === null) {
         throw new TypeError(`unsupported Branch skill ${id}`);

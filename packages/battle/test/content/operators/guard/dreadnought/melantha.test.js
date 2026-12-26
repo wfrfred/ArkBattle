@@ -21,7 +21,7 @@ test("Melantha's card grants her attack talent once and S1 adds its own multipli
     near(queryUnit(initial, card, resolveAttack), base * 1.08);
     near(resolveAttack(state, ref.get(state)), base * 1.08);
 
-    const active = chargeAndActivate(state, ref, p.s1.cost);
+    const active = chargeAndActivate(state, ref, p.s1.sp.cost.default);
     near(resolveAttack(active.state, ref.get(active.state)), base * (1 + 0.08 + 0.5));
     const ended = finish(active.state, active.value);
     near(resolveAttack(ended, ref.get(ended)), base * 1.08);

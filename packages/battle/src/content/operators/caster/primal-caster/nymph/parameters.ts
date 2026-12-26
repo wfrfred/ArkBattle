@@ -11,8 +11,8 @@ const x = "uniequip_002_nymph";
 const y = "uniequip_003_nymph";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration, range } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, duration, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_nymph_1":

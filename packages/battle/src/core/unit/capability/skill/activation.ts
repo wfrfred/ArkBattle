@@ -29,7 +29,6 @@ export interface Resume<A extends object = object> {
 }
 
 export interface Parameters {
-    readonly requirement: number;
     readonly cost: number;
 }
 
@@ -44,7 +43,7 @@ export interface Definition<
     S extends object = object,
     A extends object = object,
     H extends object = object,
-> extends Parameters {
+> {
     readonly trigger: Trigger;
     readonly startup: ActionId | null;
     readonly ignoreRestrictions: readonly ActivationRestriction[];
@@ -68,6 +67,7 @@ export interface Activation<A extends object = object> extends Lifetime<{
 }> {
     readonly config: Config<Activation, End>;
     readonly startedAtTick: number;
+    readonly cost: number;
     readonly lifecycle: "ACTIVE" | "ENDING";
     readonly duration: DurationState;
     readonly state: A;
@@ -78,6 +78,7 @@ export type ActivationRef = Ref<Activation>;
 export function create<A extends object>(
     host: Ref<Unit & SkillCapability>,
     startedAtTick: number,
+    cost: number,
     duration: DurationState,
     state: A,
 ): Activation<A> {
@@ -85,6 +86,7 @@ export function create<A extends object>(
         ref: createRef<Activation>({ host }, get),
         config,
         startedAtTick,
+        cost,
         lifecycle: "ACTIVE",
         duration,
         state,

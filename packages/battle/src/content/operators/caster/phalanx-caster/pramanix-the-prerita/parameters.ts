@@ -19,8 +19,8 @@ function resolveSkill(
     { elite, level: operatorLevel }: Configuration,
     tables: Tables,
 ) {
-    const { blackboard: b, range, cost, duration } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard: b, range, duration } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_sbell2_1":

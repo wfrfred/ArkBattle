@@ -1,7 +1,7 @@
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import type { Placement } from "../../../../../core/placement.js";
 import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";
-import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
+import type { ChargedSpDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { value } from "../../../../../data/blackboard.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Attributes } from "../../../common/parameters/attributes.js";
@@ -30,8 +30,7 @@ export interface CarParameters extends TokenParameters {
 
 export type Skill = {
     readonly id: string;
-    readonly sp: SpDefinition;
-    readonly cost: number;
+    readonly sp: ChargedSpDefinition;
 } & (
     | {
           readonly type: "S1";
@@ -71,7 +70,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     }
 
     const { id, level } = standard.skill;
-    const common = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const common = { id, sp: resolveSp(level, "TIME") };
     const bb = level.blackboard;
     let skill: Skill;
     if (id === "skchr_mitm_1" && level.range !== null) {

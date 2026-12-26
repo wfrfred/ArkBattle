@@ -10,7 +10,7 @@ export const operatorId = "char_311_mudrok";
 const moduleX = "uniequip_002_mudrok";
 
 function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
-    const { range, cost, duration, blackboard } = level;
+    const { range, duration, blackboard } = level;
 
     switch (id) {
         case "skcom_def_up[3]":
@@ -18,7 +18,6 @@ function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
                 type: "S1" as const,
                 id,
                 sp: resolveSp(level, "TIME"),
-                cost,
                 durationTicks: secondsToTicks(duration),
                 defense: value(blackboard, "def"),
             };
@@ -33,7 +32,6 @@ function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
                 id,
                 range,
                 sp: resolveSp(level, "HIT"),
-                cost,
                 attackScale: value(blackboard, "atk_scale"),
                 healRatio: value(blackboard, "hp_ratio"),
                 stunChance: value(blackboard, "buff_prob"),
@@ -56,7 +54,6 @@ function resolveSkill({ id, level }: ReturnType<typeof selectSkill>) {
                 id,
                 range,
                 sp: resolveSp(level, "TIME"),
-                cost,
                 durationTicks,
                 shelterTicks,
                 moveSpeed: value(blackboard, "move_speed"),

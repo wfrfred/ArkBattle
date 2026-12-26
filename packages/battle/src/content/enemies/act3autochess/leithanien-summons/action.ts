@@ -50,7 +50,7 @@ export function createNormal(range: Range, applyWay: Parameters["applyWay"]) {
     });
 }
 
-export function createDoubleShot(range: Range, { id, sp, cost }: NonNullable<Parameters["skill"]>) {
+export function createDoubleShot(range: Range, { id, sp }: NonNullable<Parameters["skill"]>) {
     const shot = createPrepared<object, object, Host & skills.SkillCapability>({
         id,
         normalAttack: false,
@@ -59,6 +59,7 @@ export function createDoubleShot(range: Range, { id, sp, cost }: NonNullable<Par
         initialize: (battle) => ({ state: battle, value: {} }),
         prepare(battle, host) {
             const self = host.get(battle)!;
+            const cost = skills.resolveSpCost(battle, self);
             if (!skills.hasSp(self) || self.skill.sp.value < cost) {
                 return { state: battle, value: null };
             }

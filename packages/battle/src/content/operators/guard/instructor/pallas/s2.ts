@@ -14,7 +14,7 @@ import type { Parameters } from "./parameters.js";
 import type { Pallas } from "./unit.js";
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, normal: string) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const hit = strike(1);
     const attack = create<Pallas>({
         ...normalMeleeSlot,
@@ -67,8 +67,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

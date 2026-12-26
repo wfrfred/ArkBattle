@@ -215,7 +215,7 @@ test("S2 needs a target, releases once and fears only the locked victim before a
     );
     assert.ok(host.get(advanceTo(splash, 33)).skill.activation);
     assert.equal(host.get(advanceTo(splash, 34)).skill.activation, null);
-    near(host.get(splash).skill.sp.value, p.skill.cost);
+    near(host.get(splash).skill.sp.value, p.skill.sp.cost.default);
 });
 
 test("S2 excludes characters from fear and loses its pending explosion with the caster", () => {

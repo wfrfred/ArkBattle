@@ -111,8 +111,6 @@ export function createS1(skill: Skill, slowTicks: number, normalId: string) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

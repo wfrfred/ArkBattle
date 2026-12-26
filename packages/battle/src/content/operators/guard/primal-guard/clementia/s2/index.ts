@@ -138,7 +138,7 @@ export function createS2(skill: Skill, normal: string) {
             return swing.onStart?.(battle, host, self, action) ?? battle;
         },
     };
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const start = compose(
         setTiles(skill.range),
         actions.setSpeedContribution({
@@ -154,8 +154,6 @@ export function createS2(skill: Skill, normal: string) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: { projectile: null },

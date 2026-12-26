@@ -37,7 +37,7 @@ test("Increased chain capacity counts other recipients, but the caster is a free
     for (const [r, amount] of [[first.ref,9000],[host.ref,hp(state,host.ref)*0.65],[second.ref,2500],[third.ref,2000],[fourth.ref,1500],[fifth.ref,1000]]) {
         state = hit(state,r,amount);
     }
-    state = chargeAndRequest(state,host.ref,p.skill.cost);
+    state = chargeAndRequest(state,host.ref,p.skill.sp.cost.default);
     state = advanceUntil(state,current => current.events.some(e => e.type === "HEAL"),100);
     const events = state.events.filter(e => e.type === "HEAL");
     assert.deepEqual(events.map(e=>e.target),[first.ref,host.ref,second.ref,third.ref,fourth.ref]);
@@ -58,7 +58,7 @@ test("Independent cast loses current HP, then heals and attaches persistent snap
     let state = effects.install(forbidden.state,forbidden.ref,healFree,{source:null,scopes:[],enabled:true,resistable:false,durable:false,expiration:{type:"INFINITE"}}).state;
     state = hit(state,host.ref,hp(state,host.ref)*0.2);
     const before = hp(state,host.ref);
-    const active = chargeAndActivate(state,host.ref,p.skill.cost);
+    const active = chargeAndActivate(state,host.ref,p.skill.sp.cost.default);
     state = active.state;
     near(hp(state,host.ref),before*(1-p.skill.hpLossRatio));
     state = advanceTo(state,17);

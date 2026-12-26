@@ -19,8 +19,6 @@ function modeSkill(skill: Parameters["skill"], talent: Talent, normal: Attack, a
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

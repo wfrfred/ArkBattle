@@ -13,7 +13,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
     const base = {
         id,
         sp: resolveSp(level, "ACTION"),
-        cost: level.cost,
         scale: read("atk_scale"),
         levitateTicks: secondsToTicks(read("levitate")),
     };

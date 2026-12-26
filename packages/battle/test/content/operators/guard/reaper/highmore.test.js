@@ -30,7 +30,7 @@ test("Elemental recovery operates independently at full HP", () => {
 test("S1 reselects targets after its first strike", () => {
     const host = setup({ skillIndex: 0 });
     const victim = target(host.state, [3,1], { vitality: vitality(100) });
-    let state = skills.modify(victim.state, host.ref, host.parameters.skill.cost, false).state;
+    let state = skills.modify(victim.state, host.ref, host.parameters.skill.sp.cost.default, false).state;
     state = advanceUntil(state, current => victim.ref.get(current) === undefined, 30);
     const next = target(state, [3,1]);
     state = advanceTo(next.state, next.state.tick + 2);
@@ -45,7 +45,7 @@ test("S2 heals on contact death, but not nondeath departure or after ending", ()
     const third = target(second.state, [3,2], { layer: { type: "AIR" } });
     const outside = target(third.state, [6,1], { layer: { type: "AIR" } });
     state = install(outside.state, first.ref, untargetable, { source: first.ref, scopes: [], resistable: false, durable: false, enabled: true, expiration: { type: "INFINITE" } }).state;
-    state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
+    state = chargeAndRequest(state, host.ref, host.parameters.skill.sp.cost.default);
     state = advanceUntil(state, s => host.ref.get(s).skill.activation?.lifecycle === "ACTIVE", 20);
     const before = host.ref.get(state).vitality.health.hp;
     state = damage(state, { attackHit: null, source: null, target: first.ref, parameters: parameters(10000,"TRUE") }).state;

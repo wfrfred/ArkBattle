@@ -9,12 +9,12 @@ import { resolveModule } from "../module.js";
 export const operatorId = "char_423_blemsh";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { range, blackboard, cost, duration } = level;
+    const { range, blackboard, duration } = level;
     if (range === null) {
         throw new TypeError("Blemishine requires a healing range");
     }
 
-    const base = { id, cost, range };
+    const base = { id, range };
 
     switch (id) {
         case "skchr_blemsh_1":

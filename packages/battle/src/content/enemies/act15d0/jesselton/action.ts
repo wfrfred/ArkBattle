@@ -150,7 +150,7 @@ export function createAttack(p: Parameters) {
         applyWay: "ALL",
         period: { type: "ATTACK_SPEED" },
         initialize: (battle) => ({ state: battle, value: {} }),
-        skill: { id: "jesselton/charged-strike", cost: p.cost, sp: p.sp },
+        skill: { id: "jesselton/charged-strike", sp: p.sp },
         normal: behavior(p, false),
         enhanced: {
             ...behavior(p, true),

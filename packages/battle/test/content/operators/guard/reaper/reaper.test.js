@@ -15,7 +15,7 @@ import { remove, setPosition, update } from "../../../../../dist/core/unit/index
 test("Reaper clears cooldown only when the first strike finds no targets", () => {
     const host = setup({ skillIndex: 0 });
     const victim = target(host.state, [3, 1]);
-    const started = step(modify(victim.state, host.ref, host.parameters.skill.cost, false).state, []);
+    const started = step(modify(victim.state, host.ref, host.parameters.skill.sp.cost.default, false).state, []);
     const firstHit = advanceUntil(started, state => victim.ref.get(state).vitality.health.hp < 10000, 30);
 
     function replaceAfterMiss(state) {
@@ -63,7 +63,7 @@ test("REA-Y counts concealed air enemies on current S3 tiles but excludes neutra
     let state = install(air.state, air.ref, invisible, {
         source: air.ref, scopes: [], resistable: false, durable: false, enabled: true, expiration: { type: "INFINITE" },
     }).state;
-    state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
+    state = chargeAndRequest(state, host.ref, host.parameters.skill.sp.cost.default);
     const base = host.parameters.attributes.attackSpeed + 100;
     state = advanceTo(state, 16);
     assert.equal(resolveSpeed(host.ref.get(state)), base + 12);

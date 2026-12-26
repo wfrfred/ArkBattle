@@ -2,20 +2,19 @@ import type { Offense } from "../../../../../core/unit/capability/offense/index.
 import {
     ref as activationRef,
     type Definition,
-    type SpDefinition,
+    type ChargedSpDefinition,
 } from "../../../../../core/unit/capability/skill/index.js";
 import { install } from "../../../../../core/effect/index.js";
 import { createAttackBonus } from "./attack-bonus.js";
 
 export interface SkillParameters {
     readonly id: string;
-    readonly cost: number;
     readonly durationTicks: number;
-    readonly sp: SpDefinition;
+    readonly sp: ChargedSpDefinition;
     readonly attackBonus: number;
 }
 
-export function createS1({ id, cost, durationTicks, sp, attackBonus }: SkillParameters) {
+export function createS1({ id, durationTicks, sp, attackBonus }: SkillParameters) {
     const effect = createAttackBonus("melantha/attack-up", attackBonus);
 
     return {
@@ -26,8 +25,6 @@ export function createS1({ id, cost, durationTicks, sp, attackBonus }: SkillPara
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            requirement: cost,
-            cost,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (state, host, self) =>
                 install(state, host, effect, {

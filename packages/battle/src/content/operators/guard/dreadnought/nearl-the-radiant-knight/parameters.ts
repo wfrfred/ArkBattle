@@ -36,7 +36,7 @@ function resolveSkill(
     tables: Tables,
     module: ModuleStage | null,
 ) {
-    const { blackboard, cost, duration, range } = level;
+    const { blackboard, duration, range } = level;
     const attack = value(blackboard, "atk");
 
     switch (id) {
@@ -48,7 +48,6 @@ function resolveSkill(
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 attack,
                 range,
                 sp: resolveSp(level, "TIME"),
@@ -59,7 +58,6 @@ function resolveSkill(
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 attack,
                 sp: resolveSp(level, null),
                 durationTicks: secondsToTicks(duration),
@@ -76,7 +74,6 @@ function resolveSkill(
             return {
                 type: "S3" as const,
                 id,
-                cost,
                 attack,
                 range,
                 sp: resolveSp(level, "TIME"),

@@ -39,8 +39,7 @@ function hit(state) {
 }
 
 function activate(state, host) {
-    const s = host.get(state).skill;
-    return step(skill.modify(state, host, s.definition.activation.cost, false).state, []);
+    return step(skill.modify(state, host, skill.resolveSpCost(state, host.get(state)), false).state, []);
 }
 
 function hp(state, host) {

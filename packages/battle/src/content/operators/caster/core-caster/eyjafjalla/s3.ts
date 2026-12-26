@@ -121,8 +121,6 @@ function createSkill(
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            requirement: skill.cost,
-            cost: skill.cost,
             initialize: () => ({
                 state: {},
                 duration: { type: "TIME", durationTicks: skill.durationTicks },

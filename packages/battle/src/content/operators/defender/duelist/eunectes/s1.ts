@@ -9,7 +9,7 @@ import type { Eunectes } from "./unit.js";
 export function createS1(
     skill: Extract<Parameters["skill"], { type: "S1" }>,
 ): skills.Definition<object, object, Eunectes> {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const bonus = (amount: number) => ({
         id,
         group: null,
@@ -31,8 +31,6 @@ export function createS1(
         activation: {
             trigger: "PASSIVE",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host) => update(battle, host, start),

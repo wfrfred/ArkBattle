@@ -213,8 +213,6 @@ export function createS3(skill: Skill, normal: ReturnType<typeof createNormal>) 
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "AMMO", amount: skill.ammo } }),
             operations: { STOP: (battle, _host, active) => skills.finish(battle, ref(active)) },

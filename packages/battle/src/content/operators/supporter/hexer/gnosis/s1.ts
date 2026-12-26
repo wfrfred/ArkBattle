@@ -75,7 +75,7 @@ export function createS1(
                 };
             },
             onStart: faceTarget,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output(battle, host, self) {
                 const { round } = self.state;
                 const target = round.targets[0];

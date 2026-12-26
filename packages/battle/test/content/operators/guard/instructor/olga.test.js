@@ -83,7 +83,7 @@ test("Olga samples nearby elite enemies for its allied profession aura and S1 lo
         id: "test/attack", group: null, value: [modifier({ addition: 200 })],
     }));
     state = acquire(state, source.ref, held.ref);
-    state = modify(state, source.ref, p.skill.cost, false).state;
+    state = modify(state, source.ref, p.skill.sp.cost.default, false).state;
     const first = hit(state);
     const firstHit = first.events.find(damage);
     assert.equal(firstHit.target, higher.ref);
@@ -112,7 +112,7 @@ test("Olga S2 expands detection and transfers only its taunt while the earlier s
     const source = placeOperator(battle(), create(p), [1, 1]);
     const first = elite(source.state, [4, 1], 200);
     near(atk(first.state, source.ref), p.attributes.attack * (1 + p.talent.attack));
-    const active = chargeAndActivate(first.state, source.ref, p.skill.cost);
+    const active = chargeAndActivate(first.state, source.ref, p.skill.sp.cost.default);
     const total = (p.talent.attack + p.talent.eliteAttack) * p.skill.talentScale;
     near(atk(active.state, source.ref), p.attributes.attack * (1 + p.skill.attack + total));
 
@@ -148,7 +148,7 @@ test("Olga S2 keeps the previous taunt when the next strike is blocked or lethal
     const p = resolve({ ...configuration, skillIndex: 1 }, tables);
     const source = placeOperator(battle(), create(p), [1, 1]);
     const first = elite(source.state, [4, 1], 200);
-    const active = chargeAndActivate(first.state, source.ref, p.skill.cost);
+    const active = chargeAndActivate(first.state, source.ref, p.skill.sp.cost.default);
     const second = elite(hit(active.state), [3, 1], 300, { vitality: vitality(1) });
 
     const shield = install(second.state, second.ref, damageBlockOnce(), effectInitial);

@@ -62,8 +62,7 @@ function available(battle: BattleState, unit: Target) {
     const accepts = activation.accepts as skills.ActivationDefinition["accepts"];
 
     return (
-        sp >= activation.requirement &&
-        sp >= activation.cost &&
+        sp >= skills.resolveSpCost(battle, unit) &&
         allows<skills.ActivationRestrictionContext>(
             battle,
             { self: unit },

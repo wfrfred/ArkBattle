@@ -163,7 +163,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, ra
         enhanced: {
             ...enhanced,
             hasTarget,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
         },
     });
 }

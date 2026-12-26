@@ -38,7 +38,7 @@ function ammoHost(attack, hooks = Hooks.empty(), amount = 1) {
         skill: { definition: {
             id: "ammo", sp: null, initialize: state => ({ state, value: {} }),
             activation: {
-                trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
+                trigger: "MANUAL", startup: null, ignoreRestrictions: [],
                 initialize: () => ({ state: {}, duration: { type: "AMMO", amount } }),
             },
         } },
@@ -48,12 +48,10 @@ function ammoHost(attack, hooks = Hooks.empty(), amount = 1) {
 test("after-output consumption cannot spend a replacement activation's ammunition", () => {
     const program = {
         id: "ammo",
-        sp: { initial: 2, capacity: 2, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
+        sp: { initial: 2, cost: attribute(1, 1), maxCharges: 2, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
         initialize: (state) => ({ state, value: {} }),
         activation: {
             trigger: "MANUAL", startup: null, ignoreRestrictions: [],
-            requirement: 1,
-            cost: 1,
             initialize: (_state, _source, self) => ({
                 state: { charged: self.sp.value === 2 },
                 duration: { type: "AMMO", amount: self.sp.value === 2 ? 20 : 8 },

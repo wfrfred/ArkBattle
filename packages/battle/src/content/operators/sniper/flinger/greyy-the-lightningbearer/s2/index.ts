@@ -57,13 +57,14 @@ function createCast(skill: Skill) {
 
             const [target] = selectTargets(battle, host.get(battle)!);
             if (target === undefined) {
+                const cost = self.state.round.data.activation.get(battle)!.cost;
                 battle = actions.cancel(
                     actions.clearCooldown(battle, action),
                     ref(self),
                     "NO_TARGET",
                 );
 
-                return skills.modify(battle, host, skill.cost, true).state;
+                return skills.modify(battle, host, cost, true).state;
             }
 
             return actions.setExecutionState(battle, ref(self), {
@@ -92,8 +93,6 @@ function createSkill(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => selectTargets(battle, host.get(battle)!).length > 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

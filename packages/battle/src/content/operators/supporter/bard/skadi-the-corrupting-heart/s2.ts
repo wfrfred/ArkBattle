@@ -14,8 +14,6 @@ export function createS2(
         trigger: "AUTO",
         startup: null,
         ignoreRestrictions: [],
-        cost: skill.cost,
-        requirement: skill.cost,
         initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
         onStart(battle, host, self) {
             battle = resonate(battle, host, ref(self), skill.recovery, reduction);

@@ -20,7 +20,6 @@ function schedule({ id, level }: SelectedSkill) {
     return {
         id,
         sp: resolveSp(level, "TIME"),
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
     };
 }

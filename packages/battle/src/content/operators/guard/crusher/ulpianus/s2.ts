@@ -13,7 +13,7 @@ export function createS2(skill: S2) {
     const normal = createNormal(timing(16));
     const begin = startup.create("ulpianus/s2-begin", 5);
     const mode = createAttack("ulpianus/s2-attack", timing(21));
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const bonus = compose(
         enhance(skill),
         blocker.setCapacityContribution({
@@ -30,8 +30,6 @@ export function createS2(skill: S2) {
         activation: {
             trigger: "AUTO",
             startup: begin.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host) => resetAttack(update(battle, host, bonus), host, mode.id),

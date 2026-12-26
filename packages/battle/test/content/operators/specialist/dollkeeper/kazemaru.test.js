@@ -56,7 +56,7 @@ test("S1 replaces one attack and its max-HP LOSS can itself start the lethal tra
     });
     state = update(enemy.state, host, setHook(sourceOutput, observe("output")));
     state = update(state, enemy.ref, setHook(beforeReceive, observe("receive")));
-    state = skills.modify(state, host, p.skill.cost, false).state;
+    state = skills.modify(state, host, p.skill.sp.cost.default, false).state;
     state = advanceUntil(state, current => phase(current, host) === "ENTERING", 39);
     assert.deepEqual(phases, [["output", "BODY"], ["receive", "ENTERING"]]);
     near(hp(state, enemy.ref), 10000 - p.attributes.attack * p.skill.scale);
@@ -70,7 +70,7 @@ test("S2 protects only its own LOSS, summons a paper at the highest taunt tile a
     const preferred = target(other.state, [3, 1], {
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(1, -2, 2), restrictions: [] },
     });
-    state = chargeAndActivate(preferred.state, host, p.skill.cost).state;
+    state = chargeAndActivate(preferred.state, host, p.skill.sp.cost.default).state;
     assert.equal(phase(state, host), "BODY");
     assert.equal(hp(state, host), 1);
     const [paper] = papers(state);
@@ -88,7 +88,7 @@ test("S2 protects only its own LOSS, summons a paper at the highest taunt tile a
 
 test("S2 without a legal paper tile still activates normally", () => {
     let { state, host, p } = setup({}, { rows: 1, columns: 1 }, [0, 0]);
-    state = chargeAndActivate(state, host, p.skill.cost).state;
+    state = chargeAndActivate(state, host, p.skill.sp.cost.default).state;
     assert.equal(papers(state).length, 0);
     assert.ok(host.get(state).skill.activation);
     near(hp(state, host), p.attributes.maxHp * (1 - p.skill.hpRatio));
@@ -96,7 +96,7 @@ test("S2 without a legal paper tile still activates normally", () => {
 
 test("paper can retreat without refund; subsequent activation's own paper ends with the skill", () => {
     let { state, host, p } = setup();
-    state = chargeAndActivate(state, host, p.skill.cost).state;
+    state = chargeAndActivate(state, host, p.skill.sp.cost.default).state;
     const [first] = papers(state);
     assert.ok(first);
     const dp = account(state).dp.balance;
@@ -105,7 +105,7 @@ test("paper can retreat without refund; subsequent activation's own paper ends w
     assert.equal(account(state).dp.balance, dp);
     assert.ok(host.get(state).skill.activation);
     state = advanceTo(state, p.skill.durationTicks + 1);
-    state = chargeAndActivate(state, host, p.skill.cost).state;
+    state = chargeAndActivate(state, host, p.skill.sp.cost.default).state;
     const [next] = papers(state);
     assert.ok(next && next !== first);
     state = advanceTo(state, state.tick + p.skill.durationTicks + 1);

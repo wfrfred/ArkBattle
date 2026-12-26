@@ -26,9 +26,9 @@ test("S1 waits through empty-magazine loading, then replaces one shot and consum
     const source = placeOperator(battle(), create(p), [1, 1]);
     const victim = target(source.state, [3, 1], { vitality: vitality(1000000) });
     let state = advanceUntil(victim.state, s => reload(s, source.ref).execution !== null, 250);
-    state = skills.modify(state, source.ref, p.skill.cost, false).state;
+    state = skills.modify(state, source.ref, p.skill.sp.cost.default, false).state;
     assert.equal(reload(state, source.ref).state.count, 0);
-    assert.equal(source.ref.get(state).skill.sp.value, p.skill.cost);
+    assert.equal(source.ref.get(state).skill.sp.value, p.skill.sp.cost.default);
     assert.equal(skills.canActivate(state, skills.ref(source.ref.get(state).skill), null), false);
     state = advanceUntil(state, s => source.ref.get(s).skill.activation !== null, 50);
     assert.equal(reload(state, source.ref).state.count, 1);
@@ -41,7 +41,7 @@ test("T1 applies cold and independent damage on activation without consuming amm
     const p = resolve(profile, tables);
     const source = placeOperator(battle(), create(p), [1, 1]);
     const victim = target(source.state, [3, 1]);
-    let state = skills.modify(victim.state, source.ref, p.skill.cost, false).state;
+    let state = skills.modify(victim.state, source.ref, p.skill.sp.cost.default, false).state;
     state = advanceUntil(state, s => hits(s, victim.ref).length > 0, 10);
     assert.equal(hits(state, victim.ref).length, 1);
     near(hits(state, victim.ref)[0].amount, p.attributes.attack * p.talent.scale);
@@ -61,7 +61,7 @@ test("S2 fires from an empty magazine, sampling the non-moving multiplier indepe
     }, { locomotion: { mode: "WALK" } });
     let state = advanceUntil(victim.state, s => reload(s, source.ref).execution !== null, 450);
     assert.equal(reload(state, source.ref).state.count, 0);
-    state = chargeAndRequest(state, source.ref, p.skill.cost);
+    state = chargeAndRequest(state, source.ref, p.skill.sp.cost.default);
     assert.equal(reload(state, source.ref).execution, null);
     state = update(state, victim.ref, locomotion.setTarget({ goal: [6, 1], nextPoint: [6, 1] }));
     state = advanceUntil(state, s => hits(s, victim.ref).some(e => e.amount > p.attributes.attack * 2), 45);

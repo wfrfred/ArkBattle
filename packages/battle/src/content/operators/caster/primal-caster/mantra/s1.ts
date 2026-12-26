@@ -43,7 +43,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             prepare,
             onStart: faceTarget,
             hasTarget: (battle, source) => selectTargets(battle, source, 1).length > 0,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output: (battle, host, { state: { round } }) =>
                 launch(battle, host, round.targets[0], {
                     power: resolveAttack(battle, host.get(battle)!),

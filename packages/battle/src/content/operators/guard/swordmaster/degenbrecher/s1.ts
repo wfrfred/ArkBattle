@@ -29,7 +29,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             return battle;
         }
 
-        const ready = self.skill.sp!.value >= skill.cost;
+        const ready = self.skill.sp!.value >= skills.resolveSpCost(battle, self);
 
         return update(
             battle,

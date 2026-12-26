@@ -13,7 +13,7 @@ export function createS1(
     skill: Extract<Parameters["skill"], { type: "S1" }>,
     { trait, fury }: Parameters,
 ) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const attack = createNormal("zima-the-raging-tide/s1-attack", 27, trait, fury, count);
     const bonus = compose(
         offense.setAttackContribution({
@@ -38,8 +38,6 @@ export function createS1(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

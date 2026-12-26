@@ -54,7 +54,7 @@ function protect(host: Ref<Bard>, share: number) {
 }
 
 export function createS1(
-    { cost, durationTicks, share, maxHp, recovery }: Extract<Parameters["skill"], { type: "S1" }>,
+    { durationTicks, share, maxHp, recovery }: Extract<Parameters["skill"], { type: "S1" }>,
     reduction: number | null,
 ): Song {
     const capacity: effects.Definition<object, Unit & vitality.Vitality> = {
@@ -83,8 +83,6 @@ export function createS1(
         trigger: "MANUAL",
         startup: null,
         ignoreRestrictions: [],
-        cost,
-        requirement: cost,
         initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
         onStart(battle, host, self) {
             const source = host.get(battle)!;

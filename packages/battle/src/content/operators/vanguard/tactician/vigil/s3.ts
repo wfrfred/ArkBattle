@@ -193,8 +193,6 @@ export function createS3(skill: Extract<Skill, { type: "S3" }>) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: (battle) => ({
                 state: { next: battle.tick + skill.intervalTicks },

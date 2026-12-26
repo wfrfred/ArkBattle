@@ -47,7 +47,7 @@ export function createS2(skill: Skill, normalAttackId: string, range: Parameters
             turn(battle, host, host.get(battle)!.occupancy.direction === "LEFT" ? "LEFT" : "RIGHT"),
         output: artsOutput,
     });
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const bonus = compose(
         offense.setAttackContribution({
             id,
@@ -64,8 +64,6 @@ export function createS2(skill: Skill, normalAttackId: string, range: Parameters
         activation: {
             trigger: "AUTO",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host) => resetAttack(update(battle, host, bonus), host, attack),

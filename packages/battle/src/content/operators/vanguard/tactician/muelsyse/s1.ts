@@ -43,8 +43,6 @@ export function createS1(skill: Extract<Skill, { type: "S1" }>) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: (battle) => ({
                 state: { next: battle.tick + skill.interval },

@@ -17,8 +17,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         talents,
         skill: { id, level },
     } = resolveStandard(operatorId, configuration, tables, ["uniequip_002_veen"]);
-    const { blackboard: bb, cost, duration } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard: bb, duration } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     function skill() {
         switch (id) {

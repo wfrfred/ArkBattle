@@ -11,7 +11,7 @@ import type { Parameters } from "./parameters.js";
 import type { Nearl } from "./unit.js";
 
 export function createS1(
-    { id, cost, sp, attack, speed, range }: Extract<Parameters["skill"], { type: "S1" }>,
+    { id, sp, attack, speed, range }: Extract<Parameters["skill"], { type: "S1" }>,
     normal: string,
 ) {
     const action = createMeleeAttack({
@@ -35,8 +35,6 @@ export function createS1(
         activation: {
             trigger: "AUTO",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host) => resetAttack(update(battle, host, start), host, action),

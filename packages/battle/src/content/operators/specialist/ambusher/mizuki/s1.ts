@@ -33,12 +33,13 @@ export function createS1(
                     return enhanced.onRelease(battle, host, self);
                 }
 
-                const refund = round.data.activation?.get(battle)?.lifecycle === "ACTIVE";
+                const active = round.data.activation?.get(battle);
+                const refund = active?.lifecycle === "ACTIVE" ? active.cost : 0;
                 battle = actions.clearCooldown(battle, action);
                 battle = actions.cancel(battle, ref(self), "NO_TARGET");
 
-                return refund && host.get(battle)?.lifecycle === "ACTIVE"
-                    ? skills.modify(battle, host, skill.cost, true).state
+                return refund > 0 && host.get(battle)?.lifecycle === "ACTIVE"
+                    ? skills.modify(battle, host, refund, true).state
                     : battle;
             },
         },

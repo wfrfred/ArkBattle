@@ -25,7 +25,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         throw new TypeError(`unsupported Rage Ironhide skill ${id}`);
     }
 
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
 
     return {
         attributes,
@@ -50,7 +50,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                   },
         skill: {
             id,
-            cost,
             sp: resolveSp(level, "ACTION"),
             durationTicks: secondsToTicks(duration),
             intervalTicks: secondsToTicks(value(blackboard, "base_attack_time")),

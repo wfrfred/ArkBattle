@@ -35,8 +35,6 @@ export function createS2(skill: S2, pulse: Parameters["pulse"], normalId: string
         activation: {
             trigger: "AUTO",
             startup: opening.id,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: { card: null }, duration: { type: "INFINITE" } }),
             onStart(battle, host, self) {

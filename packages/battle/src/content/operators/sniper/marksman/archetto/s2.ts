@@ -86,8 +86,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => hasTarget(battle, host.get(battle)!),
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

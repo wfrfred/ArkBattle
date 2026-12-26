@@ -42,8 +42,6 @@ export function createS3(
         activation: {
             trigger: "MANUAL",
             startup,
-            cost: s.cost,
-            requirement: s.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

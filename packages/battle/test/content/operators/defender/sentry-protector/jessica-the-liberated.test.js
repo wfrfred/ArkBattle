@@ -33,7 +33,7 @@ function setup(skillIndex, module) {
     }, tables);
     const host = deployOperator(jessica, parameters, [2, 2], { rows: 5 });
     const shield = cards.all(host.state, player(host.state)).find(card => card.unitDefinition.id === tokenId);
-    return { ...host, shield: shield.ref, cost: parameters.skill.cost };
+    return { ...host, shield: shield.ref, cost: parameters.skill.sp.cost.default };
 }
 
 function deploy(state, card, tilePosition, direction = null) {

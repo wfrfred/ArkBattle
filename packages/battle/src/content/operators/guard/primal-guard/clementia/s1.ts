@@ -30,7 +30,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             hasTarget: hasMeleeTarget,
             prepare,
             onStart: faceTarget,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output: erodingStrike(skill.scale, skill.erosion),
         },
     });

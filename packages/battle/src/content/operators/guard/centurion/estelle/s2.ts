@@ -7,7 +7,7 @@ import { update } from "../../../../../core/unit/index.js";
 import type { Parameters } from "./parameters.js";
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
-    const { id, sp, cost, durationTicks, attackBonus } = skill;
+    const { id, sp, durationTicks, attackBonus } = skill;
     const bonus = offense.setAttackContribution({
         id,
         group: null,
@@ -22,8 +22,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart: (battle, host, activation) =>

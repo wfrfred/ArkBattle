@@ -23,7 +23,7 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
         onStart: faceDeployment,
         output: erodingStrike(skill.scale, skill.erosion),
     });
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const aura = listener(skill.markTicks);
     const fire = createLauncher(skill);
     const definition: skills.Definition<object, object, Clementia> = {
@@ -33,8 +33,6 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "AMMO", amount: skill.ammo } }),
             operations: { STOP: (battle, _host, self) => skills.finish(battle, ref(self)) },

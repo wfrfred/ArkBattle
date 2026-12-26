@@ -288,8 +288,6 @@ export function createS2(skill: Skill, normal: ReturnType<typeof createNormal>) 
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => selectTargets(battle, host.get(battle)!, 1).length > 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

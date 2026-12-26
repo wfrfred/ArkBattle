@@ -13,7 +13,6 @@ const moduleDelta = "uniequip_003_thorns";
 function resolveSkill({ id, level }: SelectedSkill) {
     const { range, blackboard } = level;
     const base = {
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
         attack: value(blackboard, "atk"),
     };

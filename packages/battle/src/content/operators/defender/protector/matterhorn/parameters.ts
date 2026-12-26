@@ -15,7 +15,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_yak"],
     );
     const { id, level } = skill;
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
     if (id !== "skchr_yak_1" && id !== "skchr_yak_2") {
         throw new TypeError(`unsupported Matterhorn skill ${id}`);
     }
@@ -31,7 +31,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         skill: {
             id,
             sp: resolveSp(level, "TIME"),
-            cost,
             durationTicks: secondsToTicks(duration),
             maxHpBonus: value(blackboard, "max_hp"),
             ...(id === "skchr_yak_1"

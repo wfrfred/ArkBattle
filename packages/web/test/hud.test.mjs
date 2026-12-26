@@ -158,9 +158,41 @@ test("the SP bar follows mid-cycle haste without granting the next point early",
     assert.deepEqual(display(advanceTo(faster, 15)), ["100.0%", 2, true]);
 });
 
+test("a fixed SP pool without activation has no charge cost", () => {
+    const skill = skillDefinition({
+        activation: null,
+        sp: {
+            initial: 3, capacity: 5, recovery: { type: "NONE" },
+            recoverySpeed: { default: 0, min: 0, max: null },
+            recoveryMultiplier: { default: 1, min: 0, max: null },
+        },
+    });
+    const enemy = target(battle(), [1, 1], { skill: { definition: skill } });
+    const { units } = projectBattleSnapshot(enemy.state, String);
+    assert.deepEqual(units[0].skill.sp, { current: 3, max: 5, cost: null });
+    assert.equal(units[0].skill.canActivate, false);
+    assert.equal(units[0].skill.trigger, null);
+});
+
+test("an action-paid skill projects its discounted SP cost and caps the HUD fill", async (t) => {
+    const { sync } = await board(t);
+    const ally = target(battle(), [1, 1], {
+        side: { value: "ALLY" },
+        skill: { definition: skillDefinition({ activation: null }) },
+    });
+    const state = update(ally.state, ally.ref, setSpContribution("cost", {
+        id: "discount", group: null, value: [modifier({ addition: -1 })],
+    }));
+    const { units } = projectBattleSnapshot(state, String);
+    const { current, max, cost } = units[0].skill.sp;
+    assert.deepEqual({ current, max, cost }, { current: 2, max: 1, cost: 1 });
+    const [root] = sync(units);
+    assert.equal(find(root, "ark-bar ark-bar-sp").children[0].style.width, "100.0%");
+});
+
 test("manual readiness, skill budget and elemental recovery have independent anchors", async (t) => {
     const { sync } = await board(t);
-    const sp = { current: 40, max: 40, requirement: 20, cost: 20 };
+    const sp = { current: 40, max: 40, cost: 20 };
     const skill = { sp, activation: null, startup: false, canActivate: false, trigger: "MANUAL" };
     const ep = { phase: "INJURY", type: "BURN", current: 75, max: 100 };
     const ally = unit("ally", [4, 4], { skill, ep });

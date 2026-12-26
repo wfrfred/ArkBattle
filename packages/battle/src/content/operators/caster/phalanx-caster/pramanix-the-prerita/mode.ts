@@ -68,8 +68,6 @@ export function sustained(
         attackId: id,
         activation: {
             ...activation,
-            requirement: skill.cost,
-            cost: skill.cost,
             startup: begin.id,
             ignoreRestrictions: [],
             onStart(battle, host, self, reference) {

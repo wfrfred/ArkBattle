@@ -33,7 +33,7 @@ const transformation: Definition<object, Unit> = {
 const protection = composeEffect(transformation, [stunImmunity, frozenImmunity, silenceImmunity]);
 
 export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, normal: string) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const attack = createAttack("eunectes/s3-attack", 45, 17);
     const bonus = (amount: number) => ({
         id,
@@ -100,8 +100,6 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

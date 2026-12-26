@@ -54,7 +54,7 @@ function hit(state, source, target) {
 }
 
 function start(state, owner, p) {
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     return advanceUntil(state, current => owner.get(current).skill.activation !== null, 18);
 }
 
@@ -106,7 +106,7 @@ test("a marked ally gets TAC-X and grants blocked damage only to the marking own
 test("S1 shields only at cast start, never stacks its shield and recalculates the half-interval on recast", () => {
     let { state, owner, center, p } = setup(0);
     const balance = account(state).dp.balance;
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     const late = placeOperator(state, guardUnit, [5, 1]);
     state = advanceTo(late.state, 40);
     assert.equal(account(state).dp.balance, balance);
@@ -116,7 +116,7 @@ test("S1 shields only at cast start, never stacks its shield and recalculates th
     assert.equal(late.ref.get(state).vitality.health.hp, guard.attributes.maxHp - 100);
     state = advanceTo(state, 241);
     assert.equal(account(state).dp.balance, balance + 3);
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     state = advanceTo(state, state.tick + 31);
     assert.equal(account(state).dp.balance, balance + 4);
     state = hit(hit(state, null, center), null, center);
@@ -147,7 +147,7 @@ test("only the winning S2 refunds a free deployment after one tick and ignores b
     const other = placeOperator(state, create(p), [2, 2]);
     const center = cards.all(other.state, player(other.state)).find(card => card.unitDefinition.tacticianOwner === other.ref);
     state = deploy(other.state, center.ref, [4, 2]).state;
-    state = start(chargeAndRequest(state, other.ref, p.skill.cost), owner, p);
+    state = start(chargeAndRequest(state, other.ref, p.skill.sp.cost.default), owner, p);
     const balance = account(state).dp.balance;
     state = cards.deploy(state, { ...request(guardCard, [5, 1], "RIGHT"), quote: { dp: null, slots: 1, stock: 1 } });
     const [unit] = guardCard.get(state).units;

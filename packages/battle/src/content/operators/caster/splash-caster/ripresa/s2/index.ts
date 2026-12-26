@@ -122,8 +122,6 @@ function createSkill(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) =>
                 primaryCandidates(battle, host.get(battle)!).some(() => true),

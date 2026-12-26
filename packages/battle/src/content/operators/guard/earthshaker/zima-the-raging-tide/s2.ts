@@ -15,7 +15,7 @@ export function createS2(
     skill: Extract<Parameters["skill"], { type: "S2" }>,
     { trait, fury }: Parameters,
 ) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const opening = startup.create("zima-the-raging-tide/s2-startup", 15);
     const recover: HighlandTrigger = (battle, host, count) =>
         skills.modify(battle, host, count * skill.spPerHighland, false).state;
@@ -27,8 +27,6 @@ export function createS2(
         activation: {
             trigger: "AUTO",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: (battle, host) => ({
                 state: {},

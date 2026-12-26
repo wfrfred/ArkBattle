@@ -194,7 +194,7 @@ test("Feathershine pays after its opening, replaces vision and combines DEA-X wi
     });
     const startup = chargeAndRequest(far.state, actor.ref, 100);
     const waiting = advanceTo(startup, 5);
-    assert.equal(actor.ref.get(waiting).skill.sp.value, p.skill.cost);
+    assert.equal(actor.ref.get(waiting).skill.sp.value, p.skill.sp.cost.default);
     assert.equal(resolveTaunt(waiting, actor.ref.get(waiting)), 0);
     assert.deepEqual(resolveRangeTiles(actor.ref.get(waiting)), p.range);
     const active = advanceTo(waiting, 6);

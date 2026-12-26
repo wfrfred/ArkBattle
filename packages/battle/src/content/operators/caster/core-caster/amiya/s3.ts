@@ -17,7 +17,7 @@ import type { Parameters } from "./parameters.js";
 import type { Amiya } from "./unit.js";
 
 export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, normal: string) {
-    const { id, cost } = skill;
+    const { id } = skill;
     const attack = createAttack("CHIMERA");
     const begin = compose(
         setAttackContribution({ id, group: null, value: [modifier({ multiplier: skill.attack })] }),
@@ -31,8 +31,6 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>, no
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

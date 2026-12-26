@@ -26,7 +26,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     };
     const common = {
         sp: resolveSp(level, "TIME"),
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
     };
 

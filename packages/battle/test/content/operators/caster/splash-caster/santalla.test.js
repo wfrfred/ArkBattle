@@ -53,7 +53,7 @@ function cast(row) {
     const caster = placeOperator(battle([], { columns: 1 }), create(p), [0, row]);
     return {
         ref: caster.ref,
-        state: chargeAndRequest(caster.state, caster.ref, p.skill.cost),
+        state: chargeAndRequest(caster.state, caster.ref, p.skill.sp.cost.default),
         power: p.attributes.attack * p.skill.scale,
     };
 }

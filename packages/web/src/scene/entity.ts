@@ -43,7 +43,7 @@ export interface SpView {
     /** Fraction of the next point earned by the natural recovery timer. */
     readonly recoveryProgress?: number;
     readonly asAmmo?: boolean;
-    readonly requirement: number | null;
+    /** Current cost per charge, or null for a fixed SP pool. */
     readonly cost: number | null;
 }
 

@@ -103,7 +103,7 @@ export function createS3(skill: Skill, normalAttackId: string, area: Parameters[
     const opening = startup.create("vina-victoria/s3-startup", 12);
     const attack = createAttack(area, skill.targets);
     const vow = goldenVow.create(skill.vow);
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const bonus = compose(
         offense.setAttackContribution({
             id,
@@ -127,8 +127,6 @@ export function createS3(skill: Skill, normalAttackId: string, area: Parameters[
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: { summons: [] },

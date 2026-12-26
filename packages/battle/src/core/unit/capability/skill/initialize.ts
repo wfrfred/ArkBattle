@@ -1,4 +1,3 @@
-import { assertNonnegativeSafeInteger } from "../../../common/assert.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import type { Ref } from "../../../common/ref.js";
 import type { Unit } from "../../unit.js";
@@ -16,13 +15,11 @@ export function initialize<S extends object, A extends object>(
         throw new TypeError("skill identity must be nonempty");
     }
     if (definition.sp !== null) {
-        sp.validateDefinition(definition.sp);
-    }
+        if (definition.sp.capacity !== undefined && definition.activation !== null) {
+            throw new TypeError("fixed SP pools cannot define an activation");
+        }
 
-    const activation = definition.activation;
-    if (activation !== null) {
-        assertNonnegativeSafeInteger(activation.requirement, "skill SP requirement");
-        assertNonnegativeSafeInteger(activation.cost, "skill SP cost");
+        sp.validateDefinition(definition.sp);
     }
 
     const initialized = definition.initialize(battle);

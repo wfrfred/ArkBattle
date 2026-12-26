@@ -10,14 +10,13 @@ import { resolvePlacement } from "../placement.js";
 export const operatorId = "char_485_pallas";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost } = level;
+    const { blackboard } = level;
 
     switch (id) {
         case "skchr_pallas_1":
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "ACTION"),
                 scale: value(blackboard, "atk_scale"),
             };
@@ -26,7 +25,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(level.duration),
                 attack: value(blackboard, "atk"),
@@ -39,7 +37,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S3" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(level.duration),
                 attack: value(blackboard, "atk"),

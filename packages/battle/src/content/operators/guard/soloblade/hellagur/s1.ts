@@ -12,7 +12,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
         enhanced: {
             hasTarget: hasMeleeTarget,
             ...doubleStrike(40, [17, 21], skill.scale),
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
         },
     });
 }

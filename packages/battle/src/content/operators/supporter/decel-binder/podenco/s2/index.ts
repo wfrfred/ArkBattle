@@ -94,8 +94,6 @@ function sporesSkill(
         activation: {
             trigger: "MANUAL" as const,
             startup: null,
-            cost: s.cost,
-            requirement: s.cost,
             ignoreRestrictions: [],
         },
     };

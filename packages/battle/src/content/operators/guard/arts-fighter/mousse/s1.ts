@@ -83,7 +83,7 @@ export function createS1(
             const unit = host.get(state)!;
             let scratch = false;
             if (allows(state, { self: unit }, unit.skill.activationRestrictions)) {
-                const payment = skills.pay(state, host, skill.cost);
+                const payment = skills.pay(state, host, skills.resolveSpCost(state, unit));
                 state = payment.state;
                 scratch = payment.value.type === "APPLIED";
             }

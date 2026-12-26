@@ -8,7 +8,7 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_347_jaksel";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, duration, blackboard } = level;
+    const { duration, blackboard } = level;
 
     switch (id) {
         case "skchr_jaksel_1":
@@ -16,7 +16,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
                 type: "S1" as const,
                 id,
                 sp: resolveSp(level, "ACTION"),
-                cost,
                 attackScale: value(blackboard, "atk_scale"),
             };
 
@@ -25,7 +24,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
                 type: "S2" as const,
                 id,
                 sp: resolveSp(level, "TIME"),
-                cost,
                 durationTicks: secondsToTicks(duration),
                 attackScale: value(blackboard, "attack@atk_scale"),
                 evadeChance: value(blackboard, "jaksel_skill_2[evade].prob"),

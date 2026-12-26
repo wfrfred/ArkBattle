@@ -106,7 +106,7 @@ test("Fang S1 makes two separate releases on the same target and grants extra DP
         targetable: { category: "DEFAULT", hatred: "ROUTE_DISTANCE", taunt: attribute(-2, -2, 2), restrictions: [] },
     });
 
-    let state = modify(other.state, fang.ref, p.skill.cost * 2, false).state;
+    let state = modify(other.state, fang.ref, p.skill.sp.cost.default * 2, false).state;
     const hits = [];
     const releases = [];
     for (let i = 0; i < 65 && releases.length < 4; i++) {

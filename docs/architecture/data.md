@@ -60,7 +60,7 @@ Content 的 `common/actions/attack.ts` 中 `fromFrames` 接收明确的作者帧
 
 原表 `skillType` 保留在未解释的 `Tables` 中，必要时可作为具体资料兼容性的入口核对，但不构成 `SelectedSkill` 或干员 Parameters 的 Core 调度参数。已核实的技能控制流与调度策略由 Content 明确声明；原表 AUTO 可能对应普通 AUTO、机会驱动 CONTENT，或根本无 Activation。见 [Skill](skill.md#5-发动与完整结束)。
 
-共享 `SelectedSkill.level` 保留所选等级数值、范围、黑板及 SP 输入（包括校验用原表 `spType`），具体技能用 `resolveSp(level, "TIME" | "ACTION" | "HIT")` 显式声明回复来源并构造资源：容量为消耗乘充能次数，TIME 的回复速度或 ACTION/HIT 的每次回复量取 increment。声明与原表不符则拒绝，数字和字符串枚举等价。没有 SP 的被动技能调用 `resolveSp(level, null)` 校验原表无回复、初始 SP 与消耗为零；充能次数及回复增量分别接受 0/1 原表占位值，不构造资源。Core 的 NONE 回复模式仍可表达有 SP 资源但不自然回复，不等同于无 SP。仅按当前选中等级校验，不为未接入的特殊模式预设分派。
+共享 `SelectedSkill.level` 保留所选等级数值、范围、黑板及 SP 输入（包括校验用原表 `spType`），具体技能用 `resolveSp(level, "TIME" | "ACTION" | "HIT")` 显式声明回复来源并构造资源：单层消耗成为 `sp.cost` 的基础值，`maxChargeTime` 写入 `sp.maxCharges`，[Skill](skill.md#单层费用与容量) 根据当前费用计算容量。TIME 的回复速度或 ACTION/HIT 的每次回复量取 increment。声明与原表不符则拒绝，数字和字符串枚举等价。没有 SP 的被动技能调用 `resolveSp(level, null)` 校验原表无回复、初始 SP 与消耗为零；充能次数及回复增量分别接受 0/1 原表占位值，不构造资源。Core 的 NONE 回复模式仍可表达有 SP 资源但不自然回复，不等同于无 SP。仅按当前选中等级校验，不为未接入的特殊模式预设分派。
 
 普通干员技能选择入口核对所选技能槽与原表记录的身份一致性，具体 Content 再按确切 SkillID 选择已实现行为；不读取无消费者的原表 prefabId，也不要求它与 SkillID 相同。数值黑板字段通过共同读取规则校验，只有真实存在的可选配置允许缺省。
 

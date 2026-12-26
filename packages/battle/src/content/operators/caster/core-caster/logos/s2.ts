@@ -193,8 +193,6 @@ export function createS2(skill: Skill, evolution: Parameters["evolution"]) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

@@ -54,12 +54,11 @@ function resolveSkill(
     configuration: Configuration & SkillSelection,
     tables: Tables,
 ) {
-    const { cost, blackboard, duration } = level;
+    const { blackboard, duration } = level;
     if (id === "skchr_rosmon_1") {
         return {
             type: "S1" as const,
             id,
-            cost,
             sp: resolveSp(level, "ACTION"),
             arts: value(blackboard, "extra_atk_scale"),
         };
@@ -67,7 +66,6 @@ function resolveSkill(
 
     const base = {
         id,
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),

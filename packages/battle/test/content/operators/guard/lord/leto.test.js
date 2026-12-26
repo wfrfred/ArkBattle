@@ -32,11 +32,11 @@ function student(state, tags, ready, accepts = true) {
         action: { speed: attribute(100, 20), interval: attribute(39), engagementAttack: null, definitions: [] },
         skill: { definition: {
             id: "example-skill", sp: {
-                initial: ready ? 10 : 0, capacity: 10, recovery: { type: "NONE" },
+                initial: ready ? 10 : 0, cost: attribute(10, 1), maxCharges: 1, recovery: { type: "NONE" },
                 recoverySpeed: attribute(0), recoveryMultiplier: attribute(1)
             },
             initialize: state => ({ state, value: {} }),
-            activation: { trigger: "MANUAL", startup: null, requirement: 10, cost: 10, ignoreRestrictions: [],
+            activation: { trigger: "MANUAL", startup: null, ignoreRestrictions: [],
                 initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
                 accepts: () => accepts,
             }
@@ -49,7 +49,7 @@ function enemy(state, position, layer = "GROUND") {
 }
 
 function activate(state, host) {
-    state = skill.modify(state, host, host.get(state).skill.definition.activation.cost, false).state;
+    state = skill.modify(state, host, skill.resolveSpCost(state, host.get(state)), false).state;
     return step(state, [{ type: "SKILL", operation: "ACTIVATE", ref: host }]);
 }
 

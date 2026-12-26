@@ -26,13 +26,11 @@ function clearAttackCooldown(battle: BattleState, host: Ref<Roberta>): BattleSta
 }
 
 function common(parameters: Skill) {
-    const { id, sp, cost, durationTicks, defense } = parameters;
+    const { id, sp, durationTicks, defense } = parameters;
     const base = { id, sp, initialize: (battle: BattleState) => ({ state: battle, value: {} }) };
     const activation = {
         trigger: "MANUAL" as const,
         startup: null,
-        requirement: cost,
-        cost,
         ignoreRestrictions: [],
         initialize: () => ({ state: {}, duration: { type: "TIME" as const, durationTicks } }),
     };

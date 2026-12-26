@@ -91,8 +91,6 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, no
         activation: {
             trigger: "AUTO",
             startup: opening.id,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "AMMO", amount: skill.amount } }),
             operations: { STOP: (battle, _host, active) => skills.finish(battle, ref(active)) },

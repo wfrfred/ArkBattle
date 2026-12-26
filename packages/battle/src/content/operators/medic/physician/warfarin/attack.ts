@@ -37,7 +37,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             ...normal,
             hasTarget: (battle, source) =>
                 targets(battle, source, 1).some((target) => hpRatio(target.get(battle)!) <= 0.5),
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output(battle, host, self) {
                 const target = self.state.round.targets[0];
                 if (!canReceiveHp(battle, target)) {

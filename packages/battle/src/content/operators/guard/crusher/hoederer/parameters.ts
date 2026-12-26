@@ -10,13 +10,12 @@ import { resolveModule } from "../module.js";
 export const operatorId = "char_4088_hodrer";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost } = level;
+    const { blackboard } = level;
 
     switch (id) {
         case "skchr_hodrer_1":
             return {
                 id,
-                cost,
                 type: "S1" as const,
                 sp: resolveSp(level, "ACTION"),
                 scale: value(blackboard, "atk_scale"),
@@ -26,7 +25,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
         case "skchr_hodrer_2":
             return {
                 id,
-                cost,
                 type: "S2" as const,
                 sp: resolveSp(level, "TIME"),
                 attack: value(blackboard, "atk"),
@@ -38,7 +36,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
         case "skchr_hodrer_3":
             return {
                 id,
-                cost,
                 type: "S3" as const,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(level.duration),

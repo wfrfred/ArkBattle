@@ -4,7 +4,7 @@ import {
     assertSafeInteger,
 } from "../../../../core/common/assert.js";
 import { secondsToTicks } from "../../../../core/tick.js";
-import type { SpDefinition } from "../../../../core/unit/capability/skill/index.js";
+import type { SpPoolDefinition } from "../../../../core/unit/capability/skill/index.js";
 import { value, type Blackboard } from "../../../../data/blackboard.js";
 import type { EnemyData } from "../../../../data/enemy-database.js";
 import {
@@ -91,7 +91,7 @@ export function resolve(data: EnemyData, lookup: Lookup) {
         throw new TypeError("unsupported Alistair configuration");
     }
 
-    const sp: SpDefinition = {
+    const sp: SpPoolDefinition = {
         capacity: numeric(raw, "maxSp"),
         initial: numeric(raw, "initSp"),
         recovery: { type: "TIME" },

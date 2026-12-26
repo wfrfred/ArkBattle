@@ -23,7 +23,7 @@ export function createS3(
         damageType: "PHYSICAL",
         timing: timing(48, 14),
     });
-    const { id, sp, cost, durationTicks } = skill;
+    const { id, sp, durationTicks } = skill;
     const bonus = compose(
         offense.setAttackContribution({
             id,
@@ -53,8 +53,6 @@ export function createS3(
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host) {

@@ -46,7 +46,7 @@ test("Sideroca S2 cancels the old attack, shortens range, and regenerates HP fro
     const maxHp = parameters.attributes.maxHp;
     let state = applyAdjustment(front.state, { source: null, killer: null, target: host.ref, delta: -maxHp / 2 }).state;
     state = advanceTo(state, state.tick + 1);
-    const activated = chargeAndActivate(state, host.ref, parameters.skill.cost);
+    const activated = chargeAndActivate(state, host.ref, parameters.skill.sp.cost.default);
     state = advanceTo(activated.state, activated.state.tick + 30);
     near(host.ref.get(state).vitality.health.hp, maxHp * (0.5 + parameters.skill.recovery));
     assert.equal(front.ref.get(state).vitality.health.hp, 10000);

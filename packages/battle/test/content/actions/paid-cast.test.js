@@ -36,7 +36,7 @@ function fixture({ rejected = false, interruptedOnStart = false } = {}) {
             definitions: [cast], select: state => ({ state, value: [] }),
         },
         skill: { definition: skill({ activation: {
-            trigger: "MANUAL", startup: null, requirement: 2, cost: 2, ignoreRestrictions: [],
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (state, host, self) =>
                 paidCast.start(state, host, skills.ref(self), cast, "EXPLICIT"),

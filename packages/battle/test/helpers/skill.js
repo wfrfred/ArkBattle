@@ -6,13 +6,13 @@ export function definition(input = {}) {
         id: "skill-fixture",
         initialize: battle => ({ state: battle, value: {} }),
         sp: {
-            initial: 2, capacity: 2,
+            initial: 2, cost: attribute(2, 1), maxCharges: 1,
             recovery: { type: "TIME" },
             recoverySpeed: attribute(1),
             recoveryMultiplier: attribute(1),
         },
         activation: {
-            trigger: "MANUAL", startup: null, ignoreRestrictions: [], requirement: 2, cost: 2, initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 30 } }),
+            trigger: "MANUAL", startup: null, ignoreRestrictions: [], initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 30 } }),
         },
         ...input,
     });

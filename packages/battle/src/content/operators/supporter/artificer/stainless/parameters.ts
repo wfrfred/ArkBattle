@@ -1,7 +1,7 @@
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import type { Placement } from "../../../../../core/placement.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
-import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
+import type { ChargedSpDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { value } from "../../../../../data/blackboard.js";
 import { denseArray, nonemptyString, record } from "../../../../../data/json.js";
 import { parseRange } from "../../../../../data/range.js";
@@ -60,8 +60,7 @@ export interface Prototype extends Device {
     readonly shot: {
         readonly id: string;
         readonly range: readonly TilePosition[];
-        readonly sp: SpDefinition;
-        readonly cost: number;
+        readonly sp: ChargedSpDefinition;
         readonly hpRatio: number;
         readonly primary: number;
         readonly splash: number;
@@ -70,8 +69,7 @@ export interface Prototype extends Device {
 
 export type Skill = {
     readonly id: string;
-    readonly sp: SpDefinition;
-    readonly cost: number;
+    readonly sp: ChargedSpDefinition;
     readonly durationTicks: number;
 } & (
     | { readonly type: "S1"; readonly scale: number; readonly device: Firepower }
@@ -116,7 +114,6 @@ function resolveSkill(
     const common = {
         id,
         sp: resolveSp(level, "TIME"),
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
     };
     const base = talent(talents, "2");
@@ -173,7 +170,6 @@ function resolveSkill(
                         id: tokenSkill.id,
                         range: device.range,
                         sp: resolveSp(tokenSkill.level, "HIT"),
-                        cost: tokenSkill.level.cost,
                         hpRatio: value(enhanced, "hp_ratio"),
                         primary: value(enhanced, "atk_scale"),
                         splash: value(enhanced, "atk_scale_2"),

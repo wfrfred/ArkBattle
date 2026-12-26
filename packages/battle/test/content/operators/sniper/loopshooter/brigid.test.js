@@ -23,7 +23,7 @@ test("S1 flies to distinct targets and revisits an earlier target only when no n
             taunt: { default: -1, min: -2, max: 2 }, restrictions: [],
         },
     });
-    let state = skills.modify(b.state, source.ref, source.parameters.skill.cost, false).state;
+    let state = skills.modify(b.state, source.ref, source.parameters.skill.sp.cost.default, false).state;
     state = advanceUntil(state, current => shot(current) !== undefined, 30);
     const reference = projectiles.ref(shot(state));
     const hits = [];
@@ -41,7 +41,7 @@ test("S2 can activate empty; missed initial hit still attaches an independent 8/
     let state = update(source.state, source.ref, offense.setHitRateContribution("PHYSICAL", {
         id: "test/miss", group: null, value: [modifier({ finalScaler: 0 })],
     }));
-    state = chargeAndRequest(state, source.ref, source.parameters.skill.cost);
+    state = chargeAndRequest(state, source.ref, source.parameters.skill.sp.cost.default);
     assert.ok(source.ref.get(state).skill.activation);
     const victim = target(state, [3, 1]);
     state = advanceUntil(victim.state, current => forHost(current, victim.ref).some(e => e.definition.id === "brigid/cut"), 30);
@@ -63,7 +63,7 @@ test("S2 can activate empty; missed initial hit still attaches an independent 8/
 
 test("S2 returns before its planned wait if the target disappears", () => {
     const source = brigid({ skillIndex: 1 });
-    let state = chargeAndRequest(source.state, source.ref, source.parameters.skill.cost);
+    let state = chargeAndRequest(source.state, source.ref, source.parameters.skill.sp.cost.default);
     const victim = target(state, [3, 1]);
     state = advanceUntil(victim.state, current => current.events.some(event => event.type === "DAMAGE"), 30);
     const reference = projectiles.ref(shot(state));

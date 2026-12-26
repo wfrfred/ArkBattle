@@ -78,7 +78,7 @@ function counter(skill: Skill, scale: number, poison: Attachment | null) {
 
 export function createS2(skill: Skill, scale: number, poison: Attachment | null) {
     const attack = counter(skill, scale, poison);
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const enemy = side("ENEMY");
     const bonus = compose(
         setTiles([]),
@@ -112,8 +112,6 @@ export function createS2(skill: Skill, scale: number, poison: Attachment | null)
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

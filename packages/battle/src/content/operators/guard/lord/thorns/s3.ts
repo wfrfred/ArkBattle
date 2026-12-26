@@ -14,7 +14,7 @@ export function createS3(
     skill: Extract<Parameters["skill"], { type: "S3" }>,
     poison: Attachment | null,
 ) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const attack = createAttack(
         "thorns/destreza",
         "projectile_chr_thorns_s3",
@@ -55,8 +55,6 @@ export function createS3(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: (battle, host) => ({
                 state: {},

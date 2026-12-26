@@ -49,11 +49,11 @@ test("S2 refunds the paid charge when release-time selection finds no target",()
     const config=resolve({...profile,skillIndex:1},tables);
     const source=placeOperator(battle(),create(config),[1,1]);
     const primary=target(source.state,[2,1]);
-    let state=chargeAndRequest(primary.state,source.ref,config.skill.cost);
+    let state=chargeAndRequest(primary.state,source.ref,config.skill.sp.cost.default);
     state=advanceUntil(state,current=>source.ref.get(current).skill.activation!==null,4);
     assert.equal(source.ref.get(state).skill.sp.value,0);
     state=remove(state,primary.ref,{reason:"SCRIPT"});
     state=advanceUntil(state,current=>source.ref.get(current).skill.activation===null,40);
-    assert.equal(source.ref.get(state).skill.sp.value,config.skill.cost);
+    assert.equal(source.ref.get(state).skill.sp.value,config.skill.sp.cost.default);
     assert.ok(!projectiles.all(state).some(projectile=>projectile.definition.id==="projectile_chr_greyy2_s2"));
 });

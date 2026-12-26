@@ -43,7 +43,7 @@ test("Blocked S1 strikes still heal and apply a phased DOT, without stealing or 
     state = attach(state, host.ref, coldForAlly);
     state = adjust(state, host.ref, -500);
     const before = host.ref.get(state).vitality.health.hp;
-    state = skills.modify(state, host.ref, host.parameters.skill.cost, false).state;
+    state = skills.modify(state, host.ref, host.parameters.skill.sp.cost.default, false).state;
     state = advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE"), 20);
     const first = state.events.find(e => e.type === "DAMAGE").tick;
     state = advanceTo(state, state.tick + 1);
@@ -116,7 +116,7 @@ test("S2 locks the latest ally and overlaps pulses, adding air targets only whil
     const unclassified = target(ally.state, [7,1], { side: { value: "ALLY" } });
     const ground = target(unclassified.state, [3,1], { vitality: vitality(50000) });
     const air = target(ground.state, [3,1], { layer: { type: "AIR" } });
-    let state = chargeAndRequest(air.state, host.ref, host.parameters.skill.cost);
+    let state = chargeAndRequest(air.state, host.ref, host.parameters.skill.sp.cost.default);
     state = advanceTo(state, 15);
     assert.equal(maxHp(ground.ref.get(state)), 50000);
     state = advanceTo(state, 16);
@@ -138,7 +138,7 @@ test("S3 attacks both the enemy and its snapshot, transferring the full floor th
     const enemy = target(host.state, [4,1], { vitality: vitality(20000, { defense: attribute(9999) }) });
     let state = adjust(enemy.state, enemy.ref, -5000);
     state = attach(state, enemy.ref, damageReduction("TRUE", 100));
-    state = chargeAndRequest(state, host.ref, host.parameters.skill.cost);
+    state = chargeAndRequest(state, host.ref, host.parameters.skill.sp.cost.default);
     state = advanceUntil(state, s => candles(s).length > 0, 15);
     const [candle] = candles(state);
     assert.equal(maxHp(candle), 9000);
@@ -158,8 +158,8 @@ test("Each S3 strikes the enemy first, then both casters’ candles once each", 
     const host = entelechia(2);
     const other = placeOperator(host.state, host.ref.get(host.state).definition, [3,1]);
     const enemy = target(other.state, [4,1], { vitality: vitality(50000) });
-    let state = chargeAndRequest(enemy.state, host.ref, host.parameters.skill.cost);
-    state = chargeAndRequest(state, other.ref, host.parameters.skill.cost);
+    let state = chargeAndRequest(enemy.state, host.ref, host.parameters.skill.sp.cost.default);
+    state = chargeAndRequest(state, other.ref, host.parameters.skill.sp.cost.default);
     state = advanceUntil(state, s => s.events.some(e => e.type === "DAMAGE"), 30);
     const [first, second] = candles(state);
     const strikes = state.events.filter(e => e.type === "DAMAGE" && e.damageType === "PHYSICAL");
@@ -185,7 +185,7 @@ test("Candle DOT relays its arts result as a fixed no-source hit while the origi
             },
         }),
     });
-    let state = chargeAndRequest(enemy.state, host.ref, host.parameters.skill.cost);
+    let state = chargeAndRequest(enemy.state, host.ref, host.parameters.skill.sp.cost.default);
     state = advanceUntil(state, s => candles(s).length > 0, 15);
     const [candle] = candles(state);
     state = units.update(state, enemy.ref, units.setPosition([7,1]));
@@ -208,8 +208,8 @@ test("S3 snapshots the three highest current HP targets and clears all owners’
     }
     const other = placeOperator(state, host.ref.get(state).definition, [5,1]);
     const distant = target(other.state, [6,1]);
-    state = chargeAndRequest(distant.state, host.ref, host.parameters.skill.cost);
-    state = chargeAndRequest(state, other.ref, host.parameters.skill.cost);
+    state = chargeAndRequest(distant.state, host.ref, host.parameters.skill.sp.cost.default);
+    state = chargeAndRequest(state, other.ref, host.parameters.skill.sp.cost.default);
     state = advanceUntil(state, s => candles(s).length > 0, 15);
     assert.deepEqual(candles(state).map(maxHp).sort((a,b) => a-b), [1200,1800,2400,6000]);
     state = skills.finish(state, skills.ref(host.ref.get(state).skill.activation));

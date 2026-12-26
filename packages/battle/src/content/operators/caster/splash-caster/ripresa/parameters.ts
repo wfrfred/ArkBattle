@@ -8,8 +8,8 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_4031_liesel";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost } = level;
-    const base = { id, sp: resolveSp(level, "TIME"), cost, scale: value(blackboard, "atk_scale") };
+    const { blackboard } = level;
+    const base = { id, sp: resolveSp(level, "TIME"), scale: value(blackboard, "atk_scale") };
 
     switch (id) {
         case "skchr_liesel_1":

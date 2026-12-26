@@ -57,7 +57,7 @@ function immobilize(
 }
 
 export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, normal: string) {
-    const { id, sp, cost } = skill;
+    const { id, sp } = skill;
     const attack = createAttack("eunectes/s2-attack", 48, 19);
     const bonus = compose(
         offense.setAttackContribution({
@@ -84,8 +84,6 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>, no
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: new Map(),

@@ -12,14 +12,13 @@ const moduleX = "uniequip_002_judge";
 const moduleY = "uniequip_003_judge";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, blackboard, duration, range } = level;
+    const { blackboard, duration, range } = level;
 
     switch (id) {
         case "skchr_judge_1":
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 artsScale: value(blackboard, "atk_scale_2"),
                 chargedScale: value(blackboard, "judge_s_1_enhance_checker.atk_scale"),
@@ -34,7 +33,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
                 range,
@@ -47,7 +45,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S3" as const,
                 id,
-                cost,
                 sp: resolveSp(level, "HIT"),
                 durationTicks: secondsToTicks(duration),
                 barrierRatio: value(blackboard, "hp_ratio"),

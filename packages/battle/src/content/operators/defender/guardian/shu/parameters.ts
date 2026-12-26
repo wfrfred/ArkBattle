@@ -16,7 +16,7 @@ function resolveSkill(skill: SelectedSkill) {
         return resolveFirstAid(skill);
     }
 
-    const { range, blackboard, cost } = level;
+    const { range, blackboard } = level;
     if (range === null) {
         throw new TypeError("Shu requires a healing range");
     }
@@ -24,7 +24,6 @@ function resolveSkill(skill: SelectedSkill) {
     const base = {
         id,
         range,
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(level.duration),
         attack: value(blackboard, "atk"),

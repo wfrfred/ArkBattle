@@ -15,12 +15,12 @@ function resolveSkill(skill: SelectedSkill) {
         return resolveFirstAid(skill);
     }
 
-    const { range, blackboard, cost } = level;
+    const { range, blackboard } = level;
     if (range === null) {
         throw new TypeError("Saria requires a skill range");
     }
 
-    const base = { id, range, cost, sp: resolveSp(level, "TIME") };
+    const base = { id, range, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_demkni_2":

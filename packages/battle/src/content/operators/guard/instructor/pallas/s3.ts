@@ -17,7 +17,7 @@ export function createS3(
     normal: string,
     front: Parameters["front"],
 ) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const opening = startup("pallas/blessing-opening", 15);
     const attack = create<Pallas>({
         ...normalMeleeSlot,
@@ -42,8 +42,6 @@ export function createS3(
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

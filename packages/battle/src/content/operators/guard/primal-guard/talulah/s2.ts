@@ -305,8 +305,6 @@ export function createS2(skill: Skill) {
         activation: {
             trigger: "CONTENT",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: { protection: null }, duration: { type: "INFINITE" } }),
             onStart(battle, host, self) {

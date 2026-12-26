@@ -84,7 +84,7 @@ function createHeal(
 export function createS3(skill: Skill, normal: string) {
     const attack = createAttack(skill);
     const healing = createHeal(skill);
-    const { id, sp, cost } = skill;
+    const { id, sp } = skill;
     const bonus = (amount: number) => ({
         id,
         group: null,
@@ -97,8 +97,6 @@ export function createS3(skill: Skill, normal: string) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

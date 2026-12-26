@@ -15,7 +15,7 @@ test("T1 disarms at inclusive half SP and regenerates even when disarm is suppre
     const { state: initial, ref: host, parameters } = setup();
     const victim = enemy(initial);
     let state = blocking.acquire(victim.state, host, victim.ref);
-    assert.equal(host.get(state).skill.sp.value, parameters.skill.cost / 2);
+    assert.equal(host.get(state).skill.sp.value, parameters.skill.sp.cost.default / 2);
     assert.ok(hasEffectiveEffect(state, host, disarm));
     state = damage(state, { source: null, target: host, parameters: damageParameters(1000, "TRUE") }).state;
     const injuredHp = host.get(state).vitality.health.hp;

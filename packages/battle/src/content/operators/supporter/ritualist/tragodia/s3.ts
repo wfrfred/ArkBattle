@@ -188,8 +188,6 @@ export function createS3(skill: S3, pulse: Parameters["pulse"], normalId: string
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

@@ -2,7 +2,7 @@
 
 本轮修改两项独立的局部执行路径，不更换底层集合，也不调整 Targeting 筛选顺序。
 
-- Skill 在解析限制和调用 `accepts` 前判断本次 SP 门槛及支付额；Action 在解析限制前判断冷却。`prepare` 前后的完整资格复查保持不变。
+- Skill 在解析限制和调用 `accepts` 前判断 SP 余额是否足够支付本次费用；Action 在解析限制前判断冷却。`prepare` 前后的完整资格复查保持不变。
 - Content 的 `tracking.move` 和 `bolt.move` 改为返回纯运动结果 `position / destination / reached`。一般弹道、弩箭和点燃将连续的寿命及位置更新合并；波登可孢子落地、卡达浮游单元攻击也合并各自的相邻纯状态更新。到期优先、命中防重、伤害及结束回调之前的发布边界不变。
 
 ## 实际操作变化

@@ -3,7 +3,7 @@ import {
     assertPositiveSafeInteger,
 } from "../../../../core/common/assert.js";
 import { secondsToTicks } from "../../../../core/tick.js";
-import type { SpDefinition } from "../../../../core/unit/capability/skill/index.js";
+import type { ChargedSpDefinition } from "../../../../core/unit/capability/skill/index.js";
 import { value } from "../../../../data/blackboard.js";
 import type { EnemyData } from "../../../../data/enemy-database.js";
 import {
@@ -39,9 +39,10 @@ export function resolve(data: EnemyData) {
         throw new TypeError("unsupported Jesselton skill cycle");
     }
 
-    const sp: SpDefinition = {
+    const sp: ChargedSpDefinition = {
         initial: numeric(raw, "initSp"),
-        capacity: numeric(raw, "maxSp"),
+        cost: { default: cost, min: 1, max: null },
+        maxCharges: numeric(raw, "maxSp") / cost,
         recovery: { type: "ACTION", amount: numeric(raw, "increment") },
         recoverySpeed: { default: 0, min: 0, max: null },
         recoveryMultiplier: { default: 1, min: 0, max: null },
@@ -70,7 +71,6 @@ export function resolve(data: EnemyData) {
         massLevel: readMassLevel(data.attributes),
         radius: numeric(data.fields, "rangeRadius"),
         sp,
-        cost,
         maxTargets,
         stunTicks,
         penetration,

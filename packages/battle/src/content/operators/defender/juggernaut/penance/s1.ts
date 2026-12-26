@@ -71,7 +71,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             hasTarget: hasMeleeTarget,
             prepare,
             onStart: faceTarget,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output(battle, host, self) {
                 const { round } = self.state;
                 const target = round.targets[0];
@@ -124,7 +124,7 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             initialize: () => ({ state: { charged: false }, duration: { type: "INFINITE" } }),
             onStart(battle, host, self, current) {
                 const remaining = current.get(battle)!.sp!.value;
-                if (remaining >= skill.cost) {
+                if (remaining >= self.cost) {
                     battle = skills.setActivationState(battle, ref(self), { charged: true });
                     battle = update(battle, host, amplify);
                 }

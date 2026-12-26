@@ -13,14 +13,13 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const regeneration = talents.find((candidate) => candidate.key === "1");
     const abyssal = talents.find((candidate) => candidate.key === "2");
     const { id, level } = skill;
-    const { cost, duration, blackboard } = level;
+    const { duration, blackboard } = level;
     if (id !== "skcom_atk_up[3]" && id !== "skchr_ghost_2") {
         throw new TypeError(`unsupported Specter skill ${id}`);
     }
 
     const base = {
         sp: resolveSp(level, "TIME"),
-        cost,
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),
     };

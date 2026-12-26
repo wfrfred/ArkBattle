@@ -77,7 +77,7 @@ export function createS1(skill: Parameters["skill"], normal: string) {
         select: (battle, host) => ({ state: battle, value: targets(battle, host.get(battle)!) }),
         output: (battle, host, self) => strikeTargets(battle, host, self, 1),
     });
-    const { id, cost, sp, durationTicks } = skill;
+    const { id, sp, durationTicks } = skill;
     const bonus = compose(
         offense.setAttackContribution({
             id,
@@ -107,8 +107,6 @@ export function createS1(skill: Parameters["skill"], normal: string) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {

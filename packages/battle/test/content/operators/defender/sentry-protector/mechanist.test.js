@@ -103,7 +103,7 @@ test("Life Equation spends only permitted shields and blocks overflow ahead of a
 test("S1 reselects before release, ignores passersby and samples five areas from a single round", () => {
     let { state, owner, p } = setup(0);
     const first = target(state, [1, 1]);
-    state = step(skills.modify(first.state, owner, p.skill.cost, false).state, []);
+    state = step(skills.modify(first.state, owner, p.skill.sp.cost.default, false).state, []);
     state = update(state, first.ref, setPosition([8, 1]));
     const second = target(state, [2, 1]);
     state = advanceUntil(second.state, s => s.events.some(e => e.type === "ACTION_RELEASED"), 35);

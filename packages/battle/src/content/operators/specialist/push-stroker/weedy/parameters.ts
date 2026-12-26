@@ -41,7 +41,7 @@ function resolveSkill(
     tables: Tables,
 ) {
     const { id, level } = selected;
-    const { blackboard, cost } = level;
+    const { blackboard } = level;
     const sp = resolveSp(level, "TIME");
 
     switch (id) {
@@ -50,7 +50,6 @@ function resolveSkill(
                 type: "S1" as const,
                 id,
                 sp,
-                cost,
                 scale: value(blackboard, "atk_scale"),
                 force: value(blackboard, "force"),
                 stunTicks: secondsToTicks(value(blackboard, "stun")),
@@ -61,7 +60,6 @@ function resolveSkill(
                 type: "S2" as const,
                 id,
                 sp,
-                cost,
                 attack: value(blackboard, "atk"),
                 interval: value(blackboard, "base_attack_time"),
                 extend: value(blackboard, "ability_range_forward_extend"),
@@ -81,7 +79,6 @@ function resolveSkill(
             return {
                 type: "S3" as const,
                 sp,
-                cost,
                 ...nitrogen(selected),
                 distance: value(blackboard, "dist"),
                 remote: nitrogen(remote),

@@ -125,7 +125,7 @@ function groupAttack({ extraScale, lossRatio }: Skill) {
 }
 
 export function createS3(parameters: Skill) {
-    const { id, sp, cost, durationTicks, attack, maxHp, intervalTicks } = parameters;
+    const { id, sp, durationTicks, attack, maxHp, intervalTicks } = parameters;
     const opening = startup.create("specter-the-unchained/s3-startup", 10);
     const mode = groupAttack(parameters);
     const start = compose(
@@ -158,8 +158,6 @@ export function createS3(parameters: Skill) {
             trigger: "MANUAL",
             startup: opening.id,
             ignoreRestrictions: [],
-            cost,
-            requirement: cost,
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {
                 battle = update(battle, host, start);

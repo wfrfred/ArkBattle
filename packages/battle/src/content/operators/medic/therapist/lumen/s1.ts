@@ -137,7 +137,7 @@ export function createS1(skill: Skill) {
                 },
             }),
             onStart: ordinary.onStart,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output: (battle, host, self) =>
                 launch(battle, host, self.state.round.targets[0], {
                     power: resolveAttack(battle, host.get(battle)!),

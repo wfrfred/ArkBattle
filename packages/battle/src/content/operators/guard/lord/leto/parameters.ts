@@ -17,11 +17,10 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     );
     const talent = talents.find((entry) => entry.key === "1");
     const module = talents.find((entry) => entry.key === "10");
-    const { blackboard, cost, duration } = skill.level;
+    const { blackboard, duration } = skill.level;
 
     const baseSkill = {
         sp: resolveSp(skill.level, "TIME"),
-        cost,
         durationTicks: secondsToTicks(duration),
         attack: value(blackboard, "atk"),
     };

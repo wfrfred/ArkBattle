@@ -106,8 +106,6 @@ export function createS2(parameters: Parameters, skill: Labyrinth) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: new Map(),

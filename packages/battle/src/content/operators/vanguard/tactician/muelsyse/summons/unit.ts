@@ -152,7 +152,9 @@ export function createFlow(
 
         battle = support.leave(battle, main);
 
-        return skills.modify(battle, main, -flow.window.sp.capacity, true).state;
+        const balance = main.get(battle)?.skill.sp?.value ?? 0;
+
+        return balance > 0 ? skills.modify(battle, main, -balance, true).state : battle;
     }
 
     function onRevive(battle: BattleState, host: Ref<RallyPoint>) {

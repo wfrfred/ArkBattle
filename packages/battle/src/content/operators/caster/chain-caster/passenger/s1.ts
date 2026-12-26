@@ -20,7 +20,7 @@ export function createS1(
                 timing,
             }),
             hasTarget,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
         },
     });
 }

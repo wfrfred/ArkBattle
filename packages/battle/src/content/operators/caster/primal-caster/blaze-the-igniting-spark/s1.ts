@@ -173,8 +173,6 @@ export function createS1(skill: Skill, normal: ReturnType<typeof createNormal>) 
         activation: {
             trigger: "AUTO",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => select(battle, host.get(battle)!).length > 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

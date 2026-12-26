@@ -17,7 +17,10 @@ import {
 import type { Presence } from "../../../../core/unit/capability/presence/index.js";
 import { hasRoute, type Route } from "../../../../core/unit/capability/route/index.js";
 import type { Shiftable } from "../../../../core/unit/capability/shifting/index.js";
-import type { SkillCapability } from "../../../../core/unit/capability/skill/index.js";
+import {
+    resolveSpCost,
+    type SkillCapability,
+} from "../../../../core/unit/capability/skill/index.js";
 import { living, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import { entered, ref, update, type Unit } from "../../../../core/unit/index.js";
 import { actionAttributes } from "../../../common/capabilities.js";
@@ -142,7 +145,6 @@ export function create(parameters: Parameters): Definition {
     }
 
     const { shot, skill } = createDoubleShot(range, parameters.skill);
-    const { cost } = parameters.skill;
 
     return {
         ...base,
@@ -157,7 +159,11 @@ export function create(parameters: Parameters): Definition {
 
                 return {
                     state: battle,
-                    value: [(self.skill.sp?.value ?? 0) >= cost ? shot.id : normal.id],
+                    value: [
+                        (self.skill.sp?.value ?? 0) >= resolveSpCost(battle, self)
+                            ? shot.id
+                            : normal.id,
+                    ],
                 };
             },
         },

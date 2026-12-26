@@ -18,8 +18,6 @@ export function createS2(s: Extract<Parameters["skill"], { type: "S2" }>, slowTi
     const activation = {
         trigger: "MANUAL" as const,
         startup: null,
-        cost: s.cost,
-        requirement: s.cost,
         ignoreRestrictions: [],
     };
 

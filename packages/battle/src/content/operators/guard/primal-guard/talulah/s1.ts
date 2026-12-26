@@ -106,8 +106,6 @@ export function createS1(skill: Skill) {
         activation: {
             trigger: "AUTO",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => hasMeleeTarget(battle, host.get(battle)!),
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

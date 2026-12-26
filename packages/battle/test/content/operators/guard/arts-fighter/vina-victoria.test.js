@@ -32,7 +32,7 @@ test("S1 strikes the ground cross independently of its single Arts target", () =
     const main = target(host.state, [2, 1]);
     const behind = target(main.state, [0, 1]);
     const air = target(behind.state, [1, 2], { layer: { type: "AIR" } });
-    const charged = skills.modify(air.state, host.ref, config.skill.cost, false).state;
+    const charged = skills.modify(air.state, host.ref, config.skill.sp.cost.default, false).state;
     const state = advanceUntil(charged, state => hits(state).length > 0, 30);
     assert.deepEqual(hits(state).map(event => [event.target, event.damageType]), [
         [main.ref, "TRUE"], [behind.ref, "TRUE"], [main.ref, "ARTS"],
@@ -64,7 +64,7 @@ test("Only other eligible allies receive protection and count towards ATK and th
 test("S2 auto activation keeps its extended two-target attack indefinitely", () => {
     const config = resolve({ ...profile, skillIndex: 1 }, tables);
     const host = placeOperator(battle(), create(config), [1, 1]);
-    let state = skills.modify(host.state, host.ref, config.skill.cost, false).state;
+    let state = skills.modify(host.state, host.ref, config.skill.sp.cost.default, false).state;
     state = advanceUntil(state, current => host.ref.get(current).skill.activation !== null, 30);
     const close = target(state, [2, 1]);
     const far = target(close.state, [3, 1]);
@@ -132,7 +132,7 @@ test("S3 merges ground and live ally blocks at release under one limit, includin
         side: { value: "ALLY" }, occupancy: { slot: "OCCUPANT" },
         blocker: { rule: blocker.air, capacity: 1, restrictions: [], calculateOffset: blocking.calculateOffset },
     }, { occupancy: { tile: [0, 1], direction: "LEFT" } });
-    let state = chargeAndRequest(ally.state, host.ref, config.skill.cost);
+    let state = chargeAndRequest(ally.state, host.ref, config.skill.sp.cost.default);
     state = advanceUntil(state, current => vows(current).length > 0, 20);
     const both = target(state, [1.2, 1], { blockable });
     const air = target(both.state, [0, 1], { blockable, layer: { type: "AIR" } });
@@ -147,7 +147,7 @@ test("S3 merges ground and live ally blocks at release under one limit, includin
 test("S3 retains its living primary target when reselection finds nobody", () => {
     const config = resolve({ ...profile, skillIndex: 2 }, tables);
     const host = placeOperator(battle(), create(config), [1, 1]);
-    const charged = chargeAndRequest(host.state, host.ref, config.skill.cost);
+    const charged = chargeAndRequest(host.state, host.ref, config.skill.sp.cost.default);
     const active = advanceUntil(charged, state => vows(state).length > 0, 20);
     const enemy = target(active, [2, 1]);
     const started = advanceUntil(enemy.state, state => state.events.some(
@@ -164,7 +164,7 @@ test("Golden Vows spawn once on empty tiles, inherit direction and leave with sk
     const host = spawn(battle([], { rows: 1 }), create(config), [1, 0], {
         occupancy: { tile: [1, 0], direction: "LEFT" }, facing: { direction: "LEFT" },
     });
-    let state = chargeAndRequest(host.state, host.ref, config.skill.cost);
+    let state = chargeAndRequest(host.state, host.ref, config.skill.sp.cost.default);
     state = advanceUntil(state, current => vows(current).length > 0, 20);
     const [right, left] = vows(state).sort((a, b) => b.get(state).position[0] - a.get(state).position[0]);
     assert.equal(vows(state).length, 2);

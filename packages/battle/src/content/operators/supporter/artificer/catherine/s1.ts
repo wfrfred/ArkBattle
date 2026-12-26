@@ -143,8 +143,6 @@ export function createS1(parameters: S1): skill.Definition<object, object, Cathe
         activation: {
             trigger: "PASSIVE",
             startup: null,
-            requirement: 0,
-            cost: 0,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host, active) =>

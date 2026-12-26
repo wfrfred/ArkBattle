@@ -24,7 +24,7 @@ export function createS2(
                   ),
               ];
     const action = createNormal(attachments);
-    const { id, sp, cost, durationTicks, attackBonus } = skill;
+    const { id, sp, durationTicks, attackBonus } = skill;
     const bonus = offense.setAttackContribution({
         id,
         group: null,
@@ -39,8 +39,6 @@ export function createS2(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host) {

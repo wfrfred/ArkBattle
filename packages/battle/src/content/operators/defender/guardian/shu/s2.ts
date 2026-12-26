@@ -18,7 +18,7 @@ import type { Shu } from "./unit.js";
 type Skill = Extract<Parameters["skill"], { type: "S2" }>;
 
 export function createS2(skill: Skill, normal: string, farm: ReturnType<typeof createFarm>) {
-    const { id, cost } = skill;
+    const { id } = skill;
     const opening = startup.create("shu/s2-startup", 8);
     const boost = boostFarm(farm, skill.farmScale);
     const attack = create<Shu>({
@@ -66,8 +66,6 @@ export function createS2(skill: Skill, normal: string, farm: ReturnType<typeof c
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

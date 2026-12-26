@@ -21,8 +21,6 @@ export function createS2(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: s.cost,
-            requirement: s.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

@@ -42,8 +42,6 @@ export function createS1(
     const activation: skills.ActivationDefinition<object, object, Ebenholz> = {
         trigger: "MANUAL",
         startup: opening.id,
-        requirement: skill.cost,
-        cost: skill.cost,
         ignoreRestrictions: [],
         initialize: () => ({
             state: {},

@@ -43,8 +43,6 @@ export function createS1(
         activation: {
             trigger: "AUTO",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: (_battle, _host, self) => ({
                 state: {

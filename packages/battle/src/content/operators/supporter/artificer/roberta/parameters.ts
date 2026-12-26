@@ -1,7 +1,7 @@
 import type { Placement } from "../../../../../core/placement.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
-import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
+import type { ChargedSpDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { record } from "../../../../../data/json.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Configuration, SkillSelection } from "../../../common/parameters/configuration.js";
@@ -36,8 +36,7 @@ export interface MachineParameters extends SupplyParameters {
 
 export type Skill = {
     readonly id: string;
-    readonly sp: SpDefinition;
-    readonly cost: number;
+    readonly sp: ChargedSpDefinition;
     readonly durationTicks: number;
     readonly defense: number;
 } & (
@@ -79,7 +78,6 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
     const common = {
         id,
         sp: resolveSp(level, "TIME"),
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
         defense: value(level.blackboard, "def"),
     };

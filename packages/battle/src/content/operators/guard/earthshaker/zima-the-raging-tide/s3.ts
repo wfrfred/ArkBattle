@@ -27,7 +27,7 @@ export function createS3(
     trait: Parameters["trait"],
     fury: NonNullable<Parameters["fury"]>,
 ) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const bonus = (index: number) =>
         offense.setAttackContribution({
             id,
@@ -114,8 +114,6 @@ export function createS3(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart(battle, host, self) {

@@ -39,7 +39,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
                 : { maxHp: value(ash, "max_hp"), resistance: value(ash, "ep_damage_resistance") },
     };
     const { id, level } = skill;
-    const common = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const common = { id, sp: resolveSp(level, "TIME") };
     const board = level.blackboard;
 
     switch (id) {

@@ -14,7 +14,7 @@ function resolveSkill({ id, level }: SelectedSkill) {
         throw new TypeError("Degenbrecher skill requires a range");
     }
 
-    const base = { id, cost: level.cost, range: level.range, count: read("max_target") };
+    const base = { id, range: level.range, count: read("max_target") };
 
     switch (id) {
         case "skchr_blkkgt_1":

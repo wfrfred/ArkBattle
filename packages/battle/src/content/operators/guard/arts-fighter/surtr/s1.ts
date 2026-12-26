@@ -30,7 +30,12 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
                         priority: 0,
                         accepts: (battle) => execution.get(battle)?.lifecycle === "ACTIVE",
                         invoke: (battle) => ({
-                            state: skills.modify(battle, host, skill.sp.capacity, true).state,
+                            state: skills.modify(
+                                battle,
+                                host,
+                                skills.resolveSpCapacity(battle, host.get(battle)!),
+                                true,
+                            ).state,
                             value: undefined,
                         }),
                     }),

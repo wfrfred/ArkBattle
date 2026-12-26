@@ -30,7 +30,7 @@ test("S1 contact installs independent damage and weaken; after source retreat th
     const p = resolve(config,tables);
     const tinman = placeOperator(battle(),create(p),[1,1]);
     const enemy = target(tinman.state,[2,1]);
-    let state = skills.modify(enemy.state,tinman.ref,p.skill.cost,false).state;
+    let state = skills.modify(enemy.state,tinman.ref,p.skill.sp.cost.default,false).state;
     state = advanceUntil(state,s=>field(s)!==undefined,90);
     const power = resolveAttack(state,tinman.ref.get(state));
     const shot = projectiles.ref(field(state));
@@ -52,7 +52,7 @@ test("Second talent scales BUFF damage only, from any source, in its own alchemy
     const p = resolve({...config,skillIndex:1},tables);
     const tinman = placeOperator(battle(), create(p), [1,1]);
     const enemy = target(tinman.state,[2,1]);
-    let state = chargeAndActivate(enemy.state,tinman.ref,p.skill.cost).state;
+    let state = chargeAndActivate(enemy.state,tinman.ref,p.skill.sp.cost.default).state;
     state = advanceUntil(state,s=>field(s)?.state.phase==="FIELD",100);
     const hp = enemy.ref.get(state).vitality.health.hp;
     state = hit(state,enemy.ref,"NORMAL",100);
@@ -73,7 +73,7 @@ test("S2 can throw without enemies, and overlapping units grant additive regener
     let state = hit(ally.state,ally.ref,"NORMAL",1000);
     state = install(state,ally.ref,healFree,{source:null,scopes:[],resistable:false,durable:false,
         expiration:{type:"INFINITE"},enabled:true}).state;
-    const charged = chargeAndActivate(state,tinman.ref,p.skill.cost*2);
+    const charged = chargeAndActivate(state,tinman.ref,p.skill.sp.cost.default*2);
     state = advanceUntil(charged.state,s=>field(s)?.state.phase==="FIELD",120);
     const first = field(state);
     assert.deepEqual(first.position,[3,1]);

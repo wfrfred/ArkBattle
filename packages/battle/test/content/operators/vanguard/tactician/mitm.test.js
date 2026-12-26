@@ -23,7 +23,7 @@ test("S1 grants DP at cast start, explodes with the blocked-target multiplier at
     const neighbor = target(enemy.state, [4, 1], { blockable: { volume: 1, restrictions: [] } });
     state = step(neighbor.state, []);
     const balance = account(state).dp.balance;
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     state = step(state, []);
     assert.equal(account(state).dp.balance, balance + 6);
     assert.equal(enemy.ref.get(state).vitality.health.hp, 10000);
@@ -47,7 +47,7 @@ test("S1 grants DP at cast start, explodes with the blocked-target multiplier at
 test("S1 without a deployed main car still pays and performs its DP cast", () => {
     let { state, owner, p } = setup();
     const balance = account(state).dp.balance;
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     state = advanceUntil(state, current => owner.get(current).skill.activation === null, 35);
     assert.equal(account(state).dp.balance, balance + 6);
     assert.equal(wrecks(state).length, 0);
@@ -59,7 +59,7 @@ test("S2 doubles the live car's capacity without healing, loses defense on fake 
     const car = placed.value;
     state = damage(placed.state, { attackHit: null, source: null, target: car, parameters: parameters(100, "TRUE") }).state;
     const hp = car.get(state).vitality.health.hp;
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     state = advanceUntil(state, current => owner.get(current).skill.activation !== null, 10);
     assert.equal(capacity(car.get(state)), 2);
     near(resolveDefense(state, car.get(state)), p.car.attributes.defense * (1 + p.skill.defense));
@@ -83,7 +83,7 @@ test("S2 retains its opening point Ref without applying defense after refresh, p
     state = retreat(placed.state, car);
     state = advanceTo(state, p.car.refreshTicks - 10);
     const balance = account(state).dp.balance;
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     state = advanceUntil(state, current => owner.get(current).skill.activation !== null, 10);
     const started = owner.get(state).skill.activation.startedAtTick;
     assert.equal(car.get(state).targetable.category, "DEVICE");
@@ -105,7 +105,7 @@ test("S2 retains its opening point Ref without applying defense after refresh, p
 
 test("S2 does not self-destruct a car deployed after activation when the skill finishes", () => {
     let { state, owner, tokenCard, p } = setup({ skillIndex: 1 });
-    state = chargeAndRequest(state, owner, p.skill.cost);
+    state = chargeAndRequest(state, owner, p.skill.sp.cost.default);
     state = advanceUntil(state, current => owner.get(current).skill.activation !== null, 10);
     const placed = deploy(state, tokenCard, [3, 1]);
     const car = placed.value;

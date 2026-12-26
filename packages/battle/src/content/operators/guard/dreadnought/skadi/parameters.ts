@@ -12,7 +12,7 @@ const moduleX = "uniequip_003_skadi";
 const moduleY = "uniequip_002_skadi";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
     const attack = value(blackboard, "atk");
 
     switch (id) {
@@ -20,7 +20,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S1" as const,
                 id,
-                cost,
                 attack,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),
@@ -31,7 +30,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S2" as const,
                 id,
-                cost,
                 attack,
                 sp: resolveSp(level, null),
                 durationTicks: secondsToTicks(value(blackboard, "duration")),
@@ -41,7 +39,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
             return {
                 type: "S3" as const,
                 id,
-                cost,
                 attack,
                 sp: resolveSp(level, "TIME"),
                 durationTicks: secondsToTicks(duration),

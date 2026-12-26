@@ -19,7 +19,7 @@ export function mode(
     clear: Change<Mizuki>,
 ) {
     const normal = createNormal(trauma);
-    const { id, sp, cost, durationTicks } = skill;
+    const { id, sp, durationTicks } = skill;
     const start = compose(
         offense.setAttackContribution({
             id,
@@ -36,8 +36,6 @@ export function mode(
         activation: {
             trigger: "MANUAL",
             startup: opening?.id ?? null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, self) {

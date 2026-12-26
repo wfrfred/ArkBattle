@@ -9,11 +9,10 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_193_frostl";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration } = level;
+    const { blackboard, duration } = level;
     const base = {
         id,
         sp: resolveSp(level, "TIME"),
-        cost,
         moveSpeed: value(blackboard, "move_speed"),
     };
 

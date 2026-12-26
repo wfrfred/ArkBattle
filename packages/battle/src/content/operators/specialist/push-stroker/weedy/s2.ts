@@ -13,7 +13,7 @@ import { snapshot, splash } from "./projectile.js";
 import type { Weedy } from "./unit.js";
 
 export function createS2(skill: Extract<Skill, { type: "S2" }>) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const opening = startup.create("weedy/water-cannon-opening", 7);
     const launch = splash(null);
     const attack = create<Weedy>({
@@ -83,8 +83,6 @@ export function createS2(skill: Extract<Skill, { type: "S2" }>) {
         activation: {
             trigger: "AUTO",
             startup: opening.id,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host) => resetAttack(update(battle, host, boost), host, attack),

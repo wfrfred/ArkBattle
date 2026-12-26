@@ -92,7 +92,7 @@ test("PRI-X boosts the very first remote burn before its recovery damage and exp
 test("rekindle cleanses and interrupts, then PRI-Y retaliates before absorption and elemental HP bypasses the barrier", () => {
     const { state, ref: h, p } = setup(1, y);
     const enemyUnit = target(state, [7, 1], enemy);
-    let s = advanceTo(chargeAndRequest(enemyUnit.state, h, p.skill.cost), 12);
+    let s = advanceTo(chargeAndRequest(enemyUnit.state, h, p.skill.sp.cost.default), 12);
     s = effects.install(s, h, stun, {
         source: null,
         scopes: [],
@@ -130,7 +130,7 @@ test("a burn heals through rekindle, releases a local stun and PRI-Y SP, and the
     const close = target(state, [3, 1], { ...enemy, layer: { type: "AIR" } });
     const far = target(close.state, [7, 1], enemy);
     let s = advanceTo(
-        hurt(advanceTo(chargeAndRequest(far.state, h, p.skill.cost), 14), h, 5000),
+        hurt(advanceTo(chargeAndRequest(far.state, h, p.skill.sp.cost.default), 14), h, 5000),
         47,
     );
     s = increaseHp(s, h, p.attributes.maxHp * 0.9 - hp(s, h)).state;
@@ -163,7 +163,7 @@ test("S1 chooses the highest maximum HP ally, keeps its source-free circle after
     });
     const air = target(ally.state, [4.58, 1], { ...enemy, layer: { type: "AIR" } });
     const far = target(air.state, [4.65, 1], enemy);
-    let s = skills.modify(far.state, h, p.skill.cost, false).state;
+    let s = skills.modify(far.state, h, p.skill.sp.cost.default, false).state;
     for (const key of [damage.targetApplied, ep.targetApplied]) {
         s = update(
             s,
@@ -197,13 +197,13 @@ test("S1 chooses the highest maximum HP ally, keeps its source-free circle after
 test("S1 can refresh on self, retaining pulse phase and resampling attack", () => {
     const { state, ref: h, p } = setup(0);
     const victim = target(state, [3, 1], enemy);
-    let s = advanceTo(skills.modify(victim.state, h, p.skill.cost, false).state, 39);
+    let s = advanceTo(skills.modify(victim.state, h, p.skill.sp.cost.default, false).state, 39);
     s = update(
         s,
         h,
         setAttackContribution({ id: "test", group: null, value: [modifier({ multiplier: 1 })] }),
     );
-    s = advanceTo(skills.modify(s, h, p.skill.cost, false).state, 45);
+    s = advanceTo(skills.modify(s, h, p.skill.sp.cost.default, false).state, 45);
     near(hits(s, victim.ref)[0].amount, p.attributes.attack * 0.7);
     s = advanceTo(s, 75);
     near(hits(s, victim.ref)[0].amount, p.attributes.attack * 1.4);
@@ -229,7 +229,7 @@ test("S2 pays once per round and two shots on one tile create one immediate grou
         { locomotion: { mode: "WALK" } },
     );
     const air = target(ground.state, [4, 1], { ...enemy, layer: { type: "AIR" } });
-    let s = advanceTo(chargeAndRequest(air.state, h, p.skill.cost), 11);
+    let s = advanceTo(chargeAndRequest(air.state, h, p.skill.sp.cost.default), 11);
     near(hp(s, h), p.attributes.maxHp * 0.95);
     const attack = p.attributes.attack * 2.5;
     s = advanceTo(s, 25);
@@ -254,7 +254,7 @@ test("S2 pays once per round and two shots on one tile create one immediate grou
 test("lethal S2 round cost cancels the windup before any projectile or fire tile", () => {
     const { state, ref: h, p } = setup(1);
     const victim = target(hurt(state, h, p.attributes.maxHp - 10), [4, 1], enemy);
-    let s = advanceTo(chargeAndRequest(victim.state, h, p.skill.cost), 11);
+    let s = advanceTo(chargeAndRequest(victim.state, h, p.skill.sp.cost.default), 11);
     assert.equal(hp(s, h), 1);
     assert.equal(activation(s, h), null);
     s = advanceTo(s, 55);
@@ -264,7 +264,7 @@ test("lethal S2 round cost cancels the windup before any projectile or fire tile
 test("S2 keeps the abandoned tile until its 35 second duration ends", () => {
     const { state, ref: h, p } = setup(1);
     const victim = target(state, [4, 1], enemy);
-    let s = advanceTo(chargeAndRequest(victim.state, h, p.skill.cost), 25);
+    let s = advanceTo(chargeAndRequest(victim.state, h, p.skill.sp.cost.default), 25);
     s = advanceTo(update(s, victim.ref, appear([7, 1])), 1059);
     s = advanceTo(update(s, victim.ref, appear([4, 1])), 1060);
     near(hits(s, victim.ref)[0].amount, p.attributes.attack * 2.5 * 0.35);
@@ -279,7 +279,7 @@ test("S2 keeps the abandoned tile until its 35 second duration ends", () => {
 test("S3 follows its target for nine frames and checks burn separately before each arts hit", () => {
     const { state, ref: h, p } = setup(2);
     const main = target(state, [4, 1], enemy);
-    let s = advanceTo(chargeAndRequest(main.state, h, p.skill.cost), 13);
+    let s = advanceTo(chargeAndRequest(main.state, h, p.skill.sp.cost.default), 13);
     const splash = target(s, [7, 1], { ...enemy, layer: { type: "AIR" } });
     const old = target(splash.state, [3, 1], enemy);
     s = update(old.state, main.ref, appear([6, 1]));
@@ -304,7 +304,7 @@ test("S3 grants two rounds on a distant burn without counting replenishment and 
     const { state, ref: h, p } = setup(2);
     const main = target(state, [4, 1], enemy);
     const far = target(main.state, [7, 1], enemy);
-    let s = advanceTo(chargeAndRequest(far.state, h, p.skill.cost), 42);
+    let s = advanceTo(chargeAndRequest(far.state, h, p.skill.sp.cost.default), 42);
     near(hp(s, h), p.attributes.maxHp);
     s = advanceTo(s, 43);
     near(hp(s, h), p.attributes.maxHp * 0.97);
@@ -324,7 +324,7 @@ test("S3 grants two rounds on a distant burn without counting replenishment and 
 test("the final S3 round exhausts the magazine on release and still explodes at full power", () => {
     const { state, ref: h, p } = setup(2);
     const victim = target(state, [4, 1], enemy);
-    let s = advanceTo(chargeAndRequest(victim.state, h, p.skill.cost), 228);
+    let s = advanceTo(chargeAndRequest(victim.state, h, p.skill.sp.cost.default), 228);
     assert.equal(activation(s, h).duration.remaining, 1);
     s = advanceTo(s, 229);
     assert.equal(activation(s, h), null);

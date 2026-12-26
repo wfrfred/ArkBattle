@@ -75,14 +75,14 @@ test("S1's attack mode hits both distinct targets and attaches neural injury to 
     const targetDefinition = { elemental: elemental(enemyBursts) };
     const primary = target(initial, [4, 1], targetDefinition);
     const second = target(primary.state, [4, 2], targetDefinition);
-    const state = chargeAndActivate(second.state, host, parameters.skill.cost).state;
+    const state = chargeAndActivate(second.state, host, parameters.skill.sp.cost.default).state;
     advanceUntil(state, current => primary.ref.get(current).elemental.ep.NEURAL < 1000 && second.ref.get(current).elemental.ep.NEURAL < 1000, 80);
 });
 
 test("S2 leaves a field on the selected root tile and occupies the caster until its termination and recovery", () => {
     const { state: initial, ref: host, parameters } = setup({ skillIndex: 1 });
     const original = target(initial, [4.6, 1]);
-    let state = chargeAndActivate(original.state, host, parameters.skill.cost).state;
+    let state = chargeAndActivate(original.state, host, parameters.skill.sp.cost.default).state;
     state = advanceUntil(state, current => projectiles.all(current).some(shot => shot.definition.id === "projectile_chr_christ_s2"), 30);
     state = update(state, original.ref, appear([7, 1]));
     const arrival = target(state, [5, 1.5], { layer: { type: "AIR" }, elemental: elemental(enemyBursts) });

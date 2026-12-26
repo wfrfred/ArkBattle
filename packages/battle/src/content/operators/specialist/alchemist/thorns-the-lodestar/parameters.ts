@@ -16,10 +16,9 @@ function progression(board: Blackboard, key: string) {
 }
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard: b, cost } = level;
+    const { blackboard: b } = level;
     const common = {
         id,
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(value(b, "projectile_delay_time")),
     };

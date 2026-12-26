@@ -38,7 +38,7 @@ function fixture(onAttackEnd) {
             id: "skill", sp: null,
             initialize: state => ({ state, value: {} }),
             activation: {
-                trigger: "MANUAL", startup: opening.id, requirement: 0, cost: 0,
+                trigger: "MANUAL", startup: opening.id,
                 ignoreRestrictions: [],
                 initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 10 } }),
             },

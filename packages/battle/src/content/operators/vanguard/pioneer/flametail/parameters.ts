@@ -9,8 +9,8 @@ import type { Talent } from "../../../common/parameters/talent.js";
 export const operatorId = "char_420_flamtl";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration, range } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME"), dp: value(blackboard, "cost") };
+    const { blackboard, duration, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME"), dp: value(blackboard, "cost") };
 
     switch (id) {
         case "skchr_flamtl_1":

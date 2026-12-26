@@ -63,8 +63,6 @@ export function createS3(
         trigger: "MANUAL",
         startup: null,
         ignoreRestrictions: [],
-        cost: skill.cost,
-        requirement: skill.cost,
         initialize: () => ({
             state: {},
             duration: { type: "TIME", durationTicks: skill.durationTicks },

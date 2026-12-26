@@ -12,7 +12,7 @@ import type { Parameters } from "./parameters.js";
 import type { Yu } from "./unit.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, normal: string) {
-    const { id, sp, cost } = skill;
+    const { id, sp } = skill;
     const attack = createAttack("yu/s1-attack", "PHYSICAL");
     const start = compose(
         vitality.setMaxHpContribution({
@@ -62,8 +62,6 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>, no
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost,
-            requirement: cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

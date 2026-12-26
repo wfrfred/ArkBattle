@@ -90,7 +90,7 @@ export function createS1(
             },
             onStart: faceTarget,
             hasTarget: (battle, source) => preferred(battle, source).length > 0,
-            onRelease: replacement.refundSingleTargetOnLoss(skill.cost),
+            onRelease: replacement.refundSingleTargetOnLoss,
             output(battle, host, { state: { round } }) {
                 const target = round.targets[0];
                 const unit = target.get(battle);

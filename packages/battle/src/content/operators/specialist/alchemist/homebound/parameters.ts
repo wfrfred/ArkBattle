@@ -8,10 +8,9 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_4232_hbound";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost } = level;
+    const { blackboard } = level;
     const common = {
         id,
-        cost,
         sp: resolveSp(level, "TIME"),
         durationTicks: secondsToTicks(value(blackboard, "projectile_delay_time")),
         radius: value(blackboard, "projectile_range"),

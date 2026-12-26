@@ -34,7 +34,7 @@ test("Ripresa's S1 reaches a fringe target outside normal splash radius", () => 
     const { ref, parameters, state: initialized } = setup(0);
     const primary = target(initialized, [4, 1]);
     const fringe = target(primary.state, [5.5, 1]);
-    let state = modify(fringe.state, ref, parameters.skill.cost, false).state;
+    let state = modify(fringe.state, ref, parameters.skill.sp.cost.default, false).state;
     state = advanceUntil(state, current => damageEvents(current).length > 0, 40);
     assert.ok(damageEvents(state).some(hit => hit.target === fringe.ref));
 
@@ -47,7 +47,7 @@ test("Ripresa's S2 independently reselects primary targets, with no repeated pri
     const first = target(initialized, [3, 1]);
     const second = target(first.state, [5.8, 1]);
     const fringe = target(second.state, [1.3, 1]);
-    let state = chargeAndActivate(fringe.state, ref, parameters.skill.cost).state;
+    let state = chargeAndActivate(fringe.state, ref, parameters.skill.sp.cost.default).state;
     const shots = current => projectiles.all(current).toArray();
     state = advanceUntil(state, current => shots(current).length === 1, 30);
     const firstShot = shots(state)[0];
@@ -73,7 +73,7 @@ test("Ripresa's overlapping S2 impacts refresh one source-partitioned DoT withou
     const { ref, parameters, state: initialized } = setup(1);
     const first = target(initialized, [3, 1]);
     const second = target(first.state, [4, 1]);
-    let state = chargeAndActivate(second.state, ref, parameters.skill.cost).state;
+    let state = chargeAndActivate(second.state, ref, parameters.skill.sp.cost.default).state;
     state = advanceUntil(state, current => projectiles.all(current).toArray().length === 2, 30);
 
     // Change real ATK after launch. Direct impacts and periodic damage have different sampling policies.
@@ -104,8 +104,8 @@ test("Ripresa copies do not exclude one another's targets and retain independent
     const { ref: first, parameters, state: initialized } = setup(1);
     const second = placeOperator(initialized, create(parameters), [1, 1]);
     const victim = target(second.state, [3, 1]);
-    let state = chargeAndActivate(victim.state, first, parameters.skill.cost).state;
-    state = chargeAndActivate(state, second.ref, parameters.skill.cost).state;
+    let state = chargeAndActivate(victim.state, first, parameters.skill.sp.cost.default).state;
+    state = chargeAndActivate(state, second.ref, parameters.skill.sp.cost.default).state;
     state = advanceUntil(state, current => projectiles.all(current).toArray().length === 2, 30);
     state = advanceUntil(state, current => damageEvents(current).length > 0, 50);
     assert.equal(damageEvents(state).length, 2);

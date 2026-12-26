@@ -98,11 +98,11 @@ export function createS2(skill: Extract<Parameters["skill"], { type: "S2" }>) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
-            initialize: (_battle, _host, self) => ({
-                state: { charged: self.sp!.value >= 2 * skill.cost },
+            initialize: (battle, host, self) => ({
+                state: {
+                    charged: self.sp!.value >= 2 * skills.resolveSpCost(battle, host.get(battle)!),
+                },
                 duration: { type: "INFINITE" },
             }),
             onStart(battle, host, self) {

@@ -87,7 +87,7 @@ function resumeScenario(operations) {
             },
         }),
         skill: { definition: skillDefinition({
-            sp: { initial: 2, capacity: 2, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
+            sp: { initial: 2, cost: attribute(2, 1), maxCharges: 1, recovery: { type: "NONE" }, recoverySpeed: attribute(0), recoveryMultiplier: attribute(1) },
             onEnter(state, host, self) {
                 const { card } = host.get(state).deployable;
                 const { saved } = card.get(state).state;
@@ -99,7 +99,7 @@ function resumeScenario(operations) {
                 return resumed.value === null ? state : resumed.state;
             },
             activation: {
-                trigger: "MANUAL", startup: opening.id, ignoreRestrictions: [], requirement: 2, cost: 2,
+                trigger: "MANUAL", startup: opening.id, ignoreRestrictions: [],
                 accepts: (state, host) => host.get(state).occupancy.tile[0] === 1,
                 initialize() {
                     calls.push("initialize");

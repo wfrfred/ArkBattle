@@ -178,8 +178,6 @@ export function createS3(skill: Skill, normal: string) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize(battle, host) {
                 const eye = findEye(battle, host);

@@ -81,8 +81,6 @@ export function createS1(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: restore.cost,
-            requirement: restore.cost,
             ignoreRestrictions: [],
             accepts(battle, host) {
                 const self = host.get(battle)!;

@@ -12,7 +12,7 @@ export const operatorId = "char_4134_cetsyr";
 const x = "uniequip_002_cetsyr";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const base = { id, sp: resolveSp(level, "TIME"), cost: level.cost };
+    const base = { id, sp: resolveSp(level, "TIME") };
     const board = level.blackboard;
 
     switch (id) {

@@ -1,7 +1,7 @@
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import type { Placement } from "../../../../../core/placement.js";
 import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";
-import type { SpDefinition } from "../../../../../core/unit/capability/skill/index.js";
+import type { ChargedSpDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import { value } from "../../../../../data/blackboard.js";
 import type { Tables } from "../../../../../data/tables.js";
 import type { Attributes } from "../../../common/parameters/attributes.js";
@@ -16,8 +16,7 @@ export const tokenId = "token_10066_closur_ourbase";
 
 export type Skill = {
     readonly id: string;
-    readonly sp: SpDefinition;
-    readonly cost: number;
+    readonly sp: ChargedSpDefinition;
     readonly durationTicks: number;
 } & (
     | {
@@ -69,7 +68,6 @@ function resolveSkill({ id, level }: SelectedSkill): Skill {
     const common = {
         id,
         sp: resolveSp(level, "TIME"),
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
     };
     const bb = level.blackboard;

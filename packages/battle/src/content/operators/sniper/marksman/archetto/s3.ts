@@ -22,7 +22,7 @@ import type { Archetto } from "./unit.js";
 const launch = arrow("projectile_chr_archet_s3", 15);
 
 export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const timing: ScaledAttackTiming = {
         type: "SCALED",
         beginTicks: 0,
@@ -103,8 +103,6 @@ export function createS3(skill: Extract<Parameters["skill"], { type: "S3" }>) {
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

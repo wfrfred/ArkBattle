@@ -35,8 +35,6 @@ function create(owner: Owner, p: Nightlight) {
         activation: {
             trigger: "PASSIVE",
             startup: null,
-            requirement: 0,
-            cost: 0,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host) => sanctuary(battle, host, p.shelter, p.scale),

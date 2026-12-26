@@ -15,8 +15,8 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         ["uniequip_002_varkis"],
     );
     const talent = talents.find((entry) => entry.key === "1");
-    const { blackboard, cost, duration } = skill.level;
-    const base = { id: skill.id, cost };
+    const { blackboard, duration } = skill.level;
+    const base = { id: skill.id };
 
     switch (skill.id) {
         case "skchr_varkis_1":

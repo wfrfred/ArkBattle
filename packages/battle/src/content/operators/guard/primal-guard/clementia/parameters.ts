@@ -9,14 +9,13 @@ import { resolveSp, type SelectedSkill } from "../../../common/parameters/skill.
 export const operatorId = "char_4231_clemnt";
 
 function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
-    const { cost, range, blackboard } = level;
+    const { range, blackboard } = level;
     const read = (key: string) => value(blackboard, key);
 
     if (id === "skchr_clemnt_1") {
         return {
             type: "S1" as const,
             id,
-            cost,
             sp: resolveSp(level, "ACTION"),
             scale: read("atk_scale"),
             erosion: read("ep_damage_ratio"),
@@ -28,7 +27,6 @@ function resolveSkill({ id, level }: SelectedSkill, tables: Tables) {
 
     const mode = {
         id,
-        cost,
         range,
         sp: resolveSp(level, "TIME"),
         count: read("attack@max_target"),

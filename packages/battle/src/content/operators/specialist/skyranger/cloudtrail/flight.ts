@@ -39,7 +39,7 @@ type Activation = NonNullable<skills.Definition<Mode, object, Cloudtrail>["activ
 export function createFlight(
     s: Pick<Parameters["skill"], "id" | "sp" | "range" | "durationTicks" | "attackBonus">,
     airAttack: ReturnType<typeof ranged>,
-    activation: Pick<Activation, "trigger" | "cost" | "requirement">,
+    activation: Pick<Activation, "trigger">,
     afterTakeoff: NonNullable<Activation["onStart"]> = (battle) => battle,
 ) {
     const groundAttack = createNormal();

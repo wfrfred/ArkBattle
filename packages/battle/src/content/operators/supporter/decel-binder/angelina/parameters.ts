@@ -31,7 +31,7 @@ export function resolve(configuration: Configuration & SkillSelection, tables: T
         localSpeed: local === undefined ? 0 : value(local.blackboard, "attack_speed"),
     };
     const { id, level } = skill;
-    const common = { id, cost: level.cost, durationTicks: secondsToTicks(level.duration) };
+    const common = { id, durationTicks: secondsToTicks(level.duration) };
 
     switch (id) {
         case "skchr_aglina_1":

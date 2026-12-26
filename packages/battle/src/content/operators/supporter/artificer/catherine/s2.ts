@@ -61,7 +61,7 @@ function recoveryAura(parameters: S2): effects.Definition<RecoveryState, Unit> {
 }
 
 export function createS2(parameters: S2, normalId: string) {
-    const { id, sp, durationTicks, cost } = parameters;
+    const { id, sp, durationTicks } = parameters;
     const opening = startup.create("catherine/skill-startup", 13);
     const aura = recoveryAura(parameters);
     const defense = vitality.setContribution("defense", {
@@ -81,8 +81,6 @@ export function createS2(parameters: S2, normalId: string) {
         activation: {
             trigger: "MANUAL",
             startup: opening.id,
-            requirement: cost,
-            cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks } }),
             onStart(battle, host, active) {

@@ -59,7 +59,7 @@ test("AFT-Y grants arts fragility to actual blockees from any source, and cleans
 test("AFT-Y general fragility follows blocks by Vina and her Golden Vows", () => {
     const config = resolveVina({ ...profile, level: 90, skillIndex: 2, module: { id: "uniequip_003_siege2", level: 1 } }, tables);
     const host = placeOperator(battle(), createVina(config), [1, 1]);
-    const charged = chargeAndRequest(host.state, host.ref, config.skill.cost);
+    const charged = chargeAndRequest(host.state, host.ref, config.skill.sp.cost.default);
     const vow = state => all(state).find(unit => unit.definition.id === tokenId && unit.position[0] === 2 && unit.position[1] === 1);
     const active = advanceUntil(charged, state => vow(state) !== undefined, 20);
     const enemy = target(active, [1.5, 1], { blockable: { volume: 1, restrictions: [] } });

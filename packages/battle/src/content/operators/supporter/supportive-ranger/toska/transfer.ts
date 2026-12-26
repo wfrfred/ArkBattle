@@ -37,10 +37,14 @@ function group(unit: Unit) {
     return unit.skill.activation === null ? 0 : 1;
 }
 
-function ratio(unit: Unit) {
-    return skills.hasSkill(unit) && skills.hasSp(unit) && unit.skill.definition.sp.capacity > 0
-        ? unit.skill.sp.value / unit.skill.definition.sp.capacity
-        : 0;
+function ratio(battle: BattleState, unit: Unit) {
+    if (!skills.hasSkill(unit) || !skills.hasSp(unit)) {
+        return 0;
+    }
+
+    const capacity = skills.resolveSpCapacity(battle, unit);
+
+    return capacity > 0 ? unit.skill.sp.value / capacity : 0;
 }
 
 function bonus(
@@ -186,7 +190,7 @@ function assign(
     const [target] = topK(
         eligible,
         1,
-        (a, b) => group(a) - group(b) || ratio(b) - ratio(a) || b.ref.id - a.ref.id,
+        (a, b) => group(a) - group(b) || ratio(battle, b) - ratio(battle, a) || b.ref.id - a.ref.id,
     );
 
     return target

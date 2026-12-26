@@ -12,8 +12,8 @@ import { selectTrust } from "../../../common/parameters/trust.js";
 export const operatorId = "char_1045_svash2";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { blackboard, cost, duration, range } = level;
-    const base = { id, cost, sp: resolveSp(level, "TIME") };
+    const { blackboard, duration, range } = level;
+    const base = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_svash2_1":

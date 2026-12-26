@@ -100,8 +100,6 @@ export function createS1(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            cost: skill.cost,
-            requirement: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "TIME", durationTicks: 0 } }),
             onStart(battle, host, self) {

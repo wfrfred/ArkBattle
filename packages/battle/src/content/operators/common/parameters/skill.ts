@@ -4,7 +4,10 @@ import {
     assertPositiveSafeInteger,
 } from "../../../../core/common/assert.js";
 import type { TilePosition } from "../../../../core/geometry/coordinate.js";
-import type { Recovery, SpDefinition } from "../../../../core/unit/capability/skill/index.js";
+import type {
+    Recovery,
+    ChargedSpDefinition,
+} from "../../../../core/unit/capability/skill/index.js";
 import { parseBlackboard, type Blackboard } from "../../../../data/blackboard.js";
 import { denseArray, nonemptyString, record, type JsonObject } from "../../../../data/json.js";
 import { parseRange } from "../../../../data/range.js";
@@ -62,12 +65,12 @@ function matchesSpType(value: unknown, recovery: RecoveryMode | null): boolean {
     }
 }
 
-export function resolveSp(level: SpLevel, recovery: RecoveryMode): SpDefinition;
+export function resolveSp(level: SpLevel, recovery: RecoveryMode): ChargedSpDefinition;
 export function resolveSp(level: SpLevel, recovery: null): null;
 export function resolveSp(
     { cost, spData: { spType, initial, maxCharges, increment } }: SpLevel,
     recovery: RecoveryMode | null,
-): SpDefinition | null {
+): ChargedSpDefinition | null {
     if (!matchesSpType(spType, recovery)) {
         throw new TypeError(
             `skill SP recovery ${String(spType)} does not match ${recovery ?? "no SP"}`,
@@ -109,7 +112,8 @@ export function resolveSp(
 
     return {
         initial,
-        capacity,
+        cost: { default: cost, min: 1, max: null },
+        maxCharges,
         recovery: recovery === "TIME" ? { type: "TIME" } : { type: recovery, amount: increment },
         recoverySpeed: { default: recovery === "TIME" ? increment : 0, min: 0, max: null },
         recoveryMultiplier: { default: 1, min: 0, max: null },

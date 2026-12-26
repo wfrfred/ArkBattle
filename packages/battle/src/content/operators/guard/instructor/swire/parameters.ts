@@ -11,7 +11,6 @@ export const operatorId = "char_308_swire";
 function resolveSkill({ id, level }: SelectedSkill) {
     const base = {
         id,
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
         talentScale: value(level.blackboard, "talent_scale"),
     };

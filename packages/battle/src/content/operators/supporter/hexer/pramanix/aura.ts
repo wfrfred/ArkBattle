@@ -10,7 +10,7 @@ export const sourcePartition: NonNullable<Group["partition"]> = (battle, source)
     source === null ? null : (cardForUnit(battle, source) ?? source);
 
 export function createAuraSkill<S extends object>(
-    skill: Pick<Parameters["skill"], "id" | "sp" | "cost" | "durationTicks">,
+    skill: Pick<Parameters["skill"], "id" | "sp" | "durationTicks">,
     field: Definition<S, FieldHost>,
     normal: string,
     special: string,
@@ -22,8 +22,6 @@ export function createAuraSkill<S extends object>(
         activation: {
             trigger: "MANUAL",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({
                 state: {},

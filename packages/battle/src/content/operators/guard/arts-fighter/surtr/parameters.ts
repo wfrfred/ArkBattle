@@ -11,12 +11,11 @@ const x = "uniequip_002_surtr";
 const y = "uniequip_003_surtr";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, blackboard: board } = level;
+    const { blackboard: board } = level;
     if (id === "skchr_surtr_1") {
         return {
             type: "S1" as const,
             id,
-            cost,
             sp: resolveSp(level, "ACTION"),
             scale: value(board, "atk_scale"),
         };
@@ -24,7 +23,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
 
     const common = {
         id,
-        cost,
         sp: resolveSp(level, "TIME"),
         attack: value(board, "atk"),
         forward: value(board, "ability_range_forward_extend"),

@@ -111,7 +111,7 @@ if (isSilenceableAction(erasedDefinition)) {
 const skill: skills.Definition<{ completed: number }, { remaining: number }, Armed> = {
     id: 'skill', sp: null, initialize: state => ({ state, value: { completed: 0 } }),
     activation: {
-        trigger: 'MANUAL', startup: null, ignoreRestrictions: [], requirement: 0, cost: 0,
+        trigger: 'MANUAL', startup: null, ignoreRestrictions: [],
         initialize(state, source, self) {
             const right = source.get(state)!.facing.direction === 'RIGHT';
             return {
@@ -266,6 +266,8 @@ for (const owner of candidates.filter(skills.hasSkill).filter(skills.hasSp)) {
     owner satisfies Unit & actions.ActionCapability;
     skills.resolveRecoverySpeed(battle, owner);
 }
+skills.resolveSpCost(battle, armed) satisfies number;
+skills.resolveSpCapacity(battle, armed) satisfies number;
 // @ts-expect-error selecting Skill alone does not prove that it has SP.
 skills.resolveRecoverySpeed(battle, armed);
 const actionRestriction = actions.setRestriction({ id: 'ready', group: null, value: { allows: () => true } });
@@ -354,18 +356,19 @@ publicExecution.definition;
 const forged: Ref<Unit> = { id: 0 };
 declare const exactSkill: skills.Skill<{ completed: number }, { remaining: number }>;
 const skillRef = skills.ref(exactSkill);
-const activated = skills.activate(battle, skillRef, { requirement: 0, cost: 0 });
+const activated = skills.activate(battle, skillRef, { cost: 0 });
 if (activated.value !== null) {
     const active = activated.value.get(activated.state)!;
     active.state.remaining satisfies number;
+    active.cost satisfies number;
     skillRef.get(activated.state)!.state.completed satisfies number;
     // @ts-expect-error an Activation Ref identifies one round rather than the persistent Skill.
     skills.activate(activated.state, activated.value, null);
     // @ts-expect-error activation eligibility queries the persistent Skill identity too.
     skills.canActivate(activated.state, activated.value, null);
 }
-// @ts-expect-error this call must specify both the gate and the payment.
-skills.activate(battle, skillRef, { requirement: 0 });
+// @ts-expect-error a per-call override must specify its cost.
+skills.activate(battle, skillRef, {});
 
 // Definition shape controls policies that span multiple fields.
 declare const vitalTarget: Ref<Unit & vitality.Vitality>;
@@ -434,13 +437,13 @@ const elementalBehavior = {
         return state;
     },
 } satisfies replacement.ReplacementBehavior<object, { hits: number }, skills.SkillCapability, Unit & elemental.Elemental>;
-declare const replacementSp: skills.SpDefinition;
+declare const replacementSp: skills.ChargedSpDefinition;
 const elementalReplacement = replacement.create<object, { hits: number }, skills.SkillCapability, Unit & elemental.Elemental>({
     id: 'elemental-replacement', normalAttack: false, period: { type: 'FIXED', ticks: 1 }, applyWay: 'NONE',
     initialize: state => ({ state, value: {} }),
     normal: elementalBehavior,
     enhanced: { ...elementalBehavior, hasTarget: () => true },
-    skill: { id: 'replacement-skill', cost: 1, sp: replacementSp },
+    skill: { id: 'replacement-skill', sp: replacementSp },
 });
 elementalReplacement.action satisfies attack.Attack<object, replacement.Round<{ hits: number }>, skills.SkillCapability, Unit & elemental.Elemental>;
 const inferredAttack = attack.create({

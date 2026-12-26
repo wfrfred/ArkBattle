@@ -42,33 +42,30 @@ export interface ReplacementDefinition<
     };
     readonly skill: {
         readonly id: string;
-        readonly cost: number;
-        readonly sp: skills.SpDefinition;
+        readonly sp: skills.ChargedSpDefinition;
     };
 }
 
-export function refundSingleTargetOnLoss(
-    cost: number,
-): NonNullable<ReplacementBehavior<object, object, skills.SkillCapability>["onRelease"]> {
-    return (battle, host, self, action) => {
-        const { round, clock } = self.state;
-        if (canReceiveHp(battle, round.targets[0])) {
-            return battle;
-        }
+export const refundSingleTargetOnLoss: NonNullable<
+    ReplacementBehavior<object, object, skills.SkillCapability>["onRelease"]
+> = (battle, host, self, action) => {
+    const { round, clock } = self.state;
+    if (canReceiveHp(battle, round.targets[0])) {
+        return battle;
+    }
 
-        const first = clock.nextTrigger === 1;
-        const refund = first && round.data.activation?.get(battle)?.lifecycle === "ACTIVE";
-        if (first) {
-            battle = actions.clearCooldown(battle, action);
-        }
+    const first = clock.nextTrigger === 1;
+    const activation = round.data.activation?.get(battle);
+    if (first) {
+        battle = actions.clearCooldown(battle, action);
+    }
 
-        battle = actions.cancel(battle, ref(self), "NO_TARGET");
+    battle = actions.cancel(battle, ref(self), "NO_TARGET");
 
-        return refund && host.get(battle)?.lifecycle === "ACTIVE"
-            ? skills.modify(battle, host, cost, true).state
-            : battle;
-    };
-}
+    return first && activation?.lifecycle === "ACTIVE" && host.get(battle)?.lifecycle === "ACTIVE"
+        ? skills.modify(battle, host, activation.cost, true).state
+        : battle;
+};
 
 /** One attack clock, one choice of behavior per actual attack opportunity. */
 export function create<
@@ -181,8 +178,6 @@ export function create<
         activation: {
             trigger: "CONTENT",
             startup: null,
-            requirement: skill.cost,
-            cost: skill.cost,
             ignoreRestrictions: [],
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             accepts(battle, host) {

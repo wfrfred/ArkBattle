@@ -62,7 +62,7 @@ test("Eunectes S2 stuns current and newly blocked targets only for the lifetime 
     const { state, ref: host, parameters } = setup(1);
     const victim = enemy(state);
     let current = blocking.acquire(victim.state, host, victim.ref);
-    current = chargeAndRequest(current, host, parameters.skill.cost);
+    current = chargeAndRequest(current, host, parameters.skill.sp.cost.default);
     assert.ok(isStunned(current, victim.ref));
     current = blocking.release(current, blocking.relations(current, victim.ref));
     assert.equal(isStunned(current, victim.ref), false);
@@ -83,7 +83,7 @@ test("Eunectes S3 grants stats and regeneration during transformation, then only
         target: host,
         delta: -1200,
     }).state;
-    let current = chargeAndRequest(wounded, host, parameters.skill.cost);
+    let current = chargeAndRequest(wounded, host, parameters.skill.sp.cost.default);
     const transformedAt = current.tick + 45;
     const finishedAt = transformedAt + 35 * 30;
     assert.equal(capacity(current), 3);
@@ -100,7 +100,7 @@ test("Eunectes S3 grants stats and regeneration during transformation, then only
     assert.equal(isStunned(advanceTo(current, finishedAt + 5 * 30 + 1), host), false);
 
     const dozing = install(state, host, doze, { ...effectInitial, expiration: duration(10) }).state;
-    const skipped = chargeAndRequest(dozing, host, parameters.skill.cost);
+    const skipped = chargeAndRequest(dozing, host, parameters.skill.sp.cost.default);
     assert.equal(capacity(skipped), 3);
     assert.equal(hasImmunity(skipped, host, stunImmunity), false);
     const last = advanceTo(skipped, skipped.tick + 35 * 30);

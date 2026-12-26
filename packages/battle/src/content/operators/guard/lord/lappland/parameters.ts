@@ -11,7 +11,6 @@ function resolveSkill({ id, level }: SelectedSkill) {
     const base = {
         id,
         sp: resolveSp(level, "ACTION"),
-        cost: level.cost,
         attack: value(level.blackboard, "atk"),
     };
 

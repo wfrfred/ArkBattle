@@ -8,7 +8,7 @@ import type { Parameters } from "./parameters.js";
 import type { Lee } from "./unit.js";
 
 export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
-    const { id, cost, sp } = skill;
+    const { id, sp } = skill;
     const evade = dodge(skill.dodge, ["ARTS"]);
     const attack = offense.setAttackContribution({
         id,
@@ -24,8 +24,6 @@ export function createS1(skill: Extract<Parameters["skill"], { type: "S1" }>) {
             trigger: "AUTO",
             startup: null,
             ignoreRestrictions: [],
-            cost,
-            requirement: cost,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
             onStart: (battle, host, self) =>
                 install(update(battle, host, attack), host, evade, {

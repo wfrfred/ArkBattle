@@ -59,7 +59,6 @@ function skill(
     const base = {
         id,
         sp: resolveSp(level, "TIME"),
-        cost: level.cost,
         durationTicks: secondsToTicks(level.duration),
     };
     const b = level.blackboard;

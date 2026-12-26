@@ -12,14 +12,13 @@ export const operatorId = "char_337_utage";
 const moduleX = "uniequip_002_utage";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const { cost, duration, blackboard } = level;
+    const { duration, blackboard } = level;
 
     switch (id) {
         case "skchr_utage_1":
             return {
                 id,
                 sp: resolveSp(level, "TIME"),
-                cost,
                 type: "S1" as const,
                 durationTicks: secondsToTicks(duration),
                 defenseBonus: value(blackboard, "def"),

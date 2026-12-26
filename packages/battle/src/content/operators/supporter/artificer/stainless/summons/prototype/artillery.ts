@@ -214,8 +214,6 @@ export function artillery(
         activation: {
             trigger: "AUTO",
             startup: null,
-            requirement: shot.cost,
-            cost: shot.cost,
             ignoreRestrictions: [],
             accepts: (battle, host) => targets(battle, host.get(battle)!).length > 0,
             initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),

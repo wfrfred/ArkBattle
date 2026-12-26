@@ -70,7 +70,7 @@ function select(battle: BattleState, owner: Ebenholz) {
 }
 
 export function createS2(
-    { cost, remnant }: Extract<Parameters["skill"], { type: "S2" }>,
+    { remnant }: Extract<Parameters["skill"], { type: "S2" }>,
     charge: Storage,
 ) {
     const action = timed.create<object, { readonly activation: ActivationRef }, Ebenholz, "PLACE">({
@@ -143,8 +143,6 @@ export function createS2(
     const activation: ActivationDefinition<object, object, Ebenholz> = {
         trigger: "AUTO",
         startup: null,
-        requirement: cost,
-        cost,
         ignoreRestrictions: [],
         initialize: () => ({ state: {}, duration: { type: "INFINITE" } }),
         accepts(battle, host) {

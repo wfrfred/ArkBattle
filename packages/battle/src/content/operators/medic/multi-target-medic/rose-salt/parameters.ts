@@ -9,7 +9,7 @@ import { rinXRange } from "../module.js";
 export const operatorId = "char_4163_rosesa";
 
 function resolveSkill({ id, level }: SelectedSkill) {
-    const common = { id, cost: level.cost, sp: resolveSp(level, "TIME") };
+    const common = { id, sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skchr_rosesa_1":

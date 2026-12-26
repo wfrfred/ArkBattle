@@ -69,8 +69,8 @@ function resolveCage(
 }
 
 function resolveSkill({ id, level }: SelectedSkill, limit: number) {
-    const { blackboard, cost } = level;
-    const common = { cost, sp: resolveSp(level, "TIME") };
+    const { blackboard } = level;
+    const common = { sp: resolveSp(level, "TIME") };
 
     switch (id) {
         case "skcom_heal_up[3]":
