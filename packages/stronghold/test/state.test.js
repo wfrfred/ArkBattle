@@ -19,6 +19,8 @@ const player = {
 
 const input = {
     definition: {
+        matchId: "test",
+        versions: { rules: "1", battle: "1" },
         modeId: "mode_multi_abyss",
         stageId: "test",
         rounds: [{ specialPreparation: false, bossId: null }],
@@ -61,7 +63,11 @@ test("opening a shared selection preserves its queue before players can ready up
     };
     const selection = {
         id: "equipment",
-        options: [{ id: "item", price: 0 }],
+        options: ["a", "b"].map((id) => ({
+            id,
+            price: 0,
+            result: { type: "REWARD", reward: { type: "FUNDS", amount: 2 } },
+        })),
         queue: [1, 0],
         currentIndex: 0,
     };
@@ -71,5 +77,6 @@ test("opening a shared selection preserves its queue before players can ready up
         encounter: input.encounter,
         selection,
     });
-    assert.throws(() => createMatchState({ ...input, definition }), RangeError);
+    assert.equal(createMatchState({ ...input, definition }).phase.type, "SPECIAL_PREPARATION");
+    assert.throws(() => createMatchState({ ...input, selection }), RangeError);
 });

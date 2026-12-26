@@ -1,6 +1,12 @@
-import type { ChessDefinition } from "../chess/chess.js";
-import { acquireEquipment } from "../equipment/acquire.js";
+import type { ChessDefinition } from "../../core/chess/index.js";
+import { acquireEquipment } from "../../core/equipment/index.js";
+import type { GarrisonContext } from "../../core/garrison.js";
+import type { Hook } from "../../core/hook.js";
 import { leithanienDrum } from "../equipment/leithanien-drum.js";
+
+const grantDrum: Hook<GarrisonContext> = {
+    invoke: (match, { player }) => acquireEquipment(match, player, leithanienDrum),
+};
 
 const shared = {
     normalId: "chess_char_3_01_a",
@@ -25,10 +31,7 @@ const goldenCzerny: ChessDefinition = {
         module: { id: "uniequip_002_pianst", level: 1 },
     },
     promotion: null,
-    onAcquire(player) {
-        const next = acquireEquipment(player, leithanienDrum);
-        return acquireEquipment(next, leithanienDrum);
-    },
+    garrisons: [{ id: "garrison_210_b", hooks: { gain: [grantDrum, grantDrum] } }],
 };
 
 export const czerny: ChessDefinition = {
@@ -45,7 +48,5 @@ export const czerny: ChessDefinition = {
         module: null,
     },
     promotion: { count: 3, target: goldenCzerny },
-    onAcquire(player) {
-        return acquireEquipment(player, leithanienDrum);
-    },
+    garrisons: [{ id: "garrison_210_a", hooks: { gain: [grantDrum] } }],
 };

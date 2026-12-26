@@ -2,13 +2,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
     confirmChoice,
-    createIngeniousDesign,
+    move,
     createMatchState,
-    czerny,
-    leithanienDrum,
     purchase,
     quotePurchase,
 } from "arkbattle-stronghold";
+import { restoreCovenant } from "arkbattle-stronghold/core";
+import {
+    investor as investorDefinition,
+    czerny,
+    leithanienDrum,
+    ingeniousDesign,
+} from "arkbattle-stronghold/content";
 
 const operator = {
     id: "normal",
@@ -53,11 +58,22 @@ function openShop(slots, strategy = { id: "standard", command: null }) {
     };
     return createMatchState({
         definition: {
+            matchId: "test",
+            versions: { rules: "1", battle: "1" },
             modeId: "mode_multi_abyss",
             stageId: "test",
             rounds: [{ specialPreparation: false, bossId: null }],
             enemyTypes: [],
             covenants: new Set(["INVESTOR"]),
+            covenantDefinitions: [investorDefinition],
+            shop: {
+                equipment: [
+                    leithanienDrum,
+                    { id: "sword", upgrade: null },
+                    { id: "shield", upgrade: null },
+                    badge,
+                ].map((definition) => ({ definition, price: 2 })),
+            },
             benchSize: 10,
             equipmentSlots: 5,
             initialDeploymentLimit: 8,
@@ -111,21 +127,15 @@ function beforeCzerny(third, strategy) {
         match = purchase(match, 0, quotePurchase(match, 0, slot));
     }
 
-    const [player, other] = match.players;
-    const bench = player.formation.bench.slice();
-    const placements = [{ entry: bench[9], tile: [1, 1], direction: "RIGHT" }];
-    bench[9] = null;
-    const formation = { ...player.formation, bench, placements };
-    return { ...match, players: [{ ...player, formation }, other] };
+    const entry = match.players[0].formation.bench[9];
+    return move(match, 0, { from: { bench: 9, entry }, to: { tile: [1, 1] } });
 }
 
 test("Investor counts distinct operators across board and bench before applying stacks", () => {
     function drums(third, temporary) {
         const match = beforeCzerny(third);
-        const [player, other] = match.players;
         const balance = { permanent: 99, temporary, claimedMilestones: new Set() };
-        const covenants = new Map([["INVESTOR", balance]]);
-        const ready = { ...match, players: [{ ...player, covenants }, other] };
+        const ready = restoreCovenant(match, 0, "INVESTOR", balance);
         const after = purchase(ready, 0, quotePurchase(ready, 0, 0));
         return after.players[0].inventory.equipment.filter(Boolean).map((item) => item.definition);
     }
@@ -137,13 +147,7 @@ test("Investor counts distinct operators across board and bench before applying 
 
 test("Czerny triggers twice, then the free pick can merge without reopening the reward", () => {
     function prepare() {
-        const strategy = createIngeniousDesign([
-            leithanienDrum,
-            { id: "sword", upgrade: null },
-            { id: "shield", upgrade: null },
-            badge,
-        ]);
-        const start = beforeCzerny(investor("C"), strategy);
+        const start = beforeCzerny(investor("C"), ingeniousDesign);
         return purchase(start, 0, quotePurchase(start, 0, 1));
     }
 
@@ -158,6 +162,10 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
     assert.equal(player.inventory.equipment[1].definition, leithanienDrum.upgrade);
 
     const [choice] = player.choices;
+    assert.deepEqual(choice.options.find((item) => item.id === badge.id).result, {
+        type: "REWARD",
+        reward: { type: "EQUIPMENT", definition: badge },
+    });
     const replay = purchase(prepare(), 0, quote);
     assert.notEqual(player.rngState, before.rngState);
     assert.equal(recruited.players[1], match.players[1]);
@@ -170,7 +178,7 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
         choice.options.map((option) => option.id),
     );
     assert.equal(quotePurchase(recruited, 0, 5), null);
-    assert.equal(confirmChoice(recruited, 0, "expired", badge.id), recruited);
+    assert.equal(confirmChoice(recruited, 0, choice.id + 1, badge.id), recruited);
 
     const concurrent = purchase(recruited, 1, quotePurchase(recruited, 1, 0));
     assert.equal(concurrent.players[1].funds, recruited.players[1].funds - 3);
