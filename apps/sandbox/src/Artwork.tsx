@@ -6,6 +6,7 @@ type Kind =
     | "avatar"
     | "portrait"
     | "profession"
+    | "professionMark"
     | "branch"
     | "module"
     | "skill"
@@ -61,12 +62,15 @@ export function Artwork(props: { kind: Kind; id: string; elite?: number; class?:
     const key =
         kind === "module"
             ? modules.get(id)
-            : kind === "profession"
+            : kind === "profession" || kind === "professionMark"
               ? profession
               : kind === "branch"
                 ? option?.branchId
                 : id;
     let url = key && index[kind]?.[key];
+    if (kind === "professionMark") {
+        url ??= index.profession?.[profession];
+    }
     if (kind === "avatar" || kind === "portrait") {
         if (elite === 2) {
             url = index[kind === "avatar" ? "avatarE2" : "portraitE2"]?.[id] ?? url;

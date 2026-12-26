@@ -37,7 +37,7 @@ export function Goods({ offer, frozen, blocked, inspect, buy }: GoodsProps) {
                     {"operatorId" in offer ? (
                         <>
                             <Artwork
-                                kind="profession"
+                                kind="professionMark"
                                 id={offer.operatorId}
                                 class="shop-watermark"
                             />
@@ -61,7 +61,7 @@ export function Goods({ offer, frozen, blocked, inspect, buy }: GoodsProps) {
                 )}
                 <span class="shop-label">
                     {"operatorId" in offer ? (
-                        <Artwork kind="profession" id={offer.operatorId} />
+                        <Artwork kind="professionMark" id={offer.operatorId} />
                     ) : (
                         <Artwork kind="theme" id="icon_item" />
                     )}

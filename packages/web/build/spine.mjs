@@ -364,6 +364,7 @@ function artwork(source, localGroups, root, files) {
         theme: localIndex("themes/ac_n_initial", true),
         module: index(source.modules, "module"),
         profession: index(prof.battlecard, "prof"),
+        professionMark: index(prof.mark, "prof"),
         branch: index(prof.sub, "prof/sub"),
         enemy: Object.fromEntries(
             Object.entries(record(source.enemies)).map(([id, item]) => [

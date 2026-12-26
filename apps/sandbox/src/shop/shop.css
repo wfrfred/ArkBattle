@@ -146,22 +146,23 @@
 }
 .shop-portrait {
     position: absolute;
-    width: 90%;
-    height: 90%;
-    right: -4%;
-    top: 0;
-    object-fit: cover;
-    object-position: 50% 17%;
-    mask-image: linear-gradient(90deg, transparent, #000 28%);
+    height: 110%;
+    width: auto;
+    max-width: 78%;
+    right: 0;
+    top: -9%;
+    object-fit: contain;
+    object-position: right top;
+    mask-image: linear-gradient(90deg, transparent, #000 24%);
 }
 .shop-watermark {
     position: absolute;
     width: 46%;
     height: 46%;
     top: 17%;
-    left: 6%;
+    left: 1%;
     object-fit: contain;
-    opacity: 0.17;
+    opacity: 0.12;
 }
 .shop-item {
     position: absolute;
