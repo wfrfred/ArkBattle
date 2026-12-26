@@ -64,6 +64,10 @@ function StartBattle({ controller }: { controller: SandboxController }) {
 
 export function App({ initial }: { initial: SandboxScenario }) {
     const [rosterOpen, setRosterOpen] = useState(false);
+    const [shop, setShop] = useState<typeof import("./shop/Shop.js")>();
+    const [shopOpen, setShopOpen] = useState(false);
+    const shopLoader = useRef<HTMLDialogElement>(null);
+    const [shopError, setShopError] = useState("");
     const [setup, setSetup] = useState<{ page: SetupPage; resume: boolean } | null>(null);
     const stageHostRef = useRef<HTMLDivElement | null>(null);
     const [ui, setUi] = useState<UiSnapshot | null>(null);
@@ -100,11 +104,35 @@ export function App({ initial }: { initial: SandboxScenario }) {
         controller.pauseForSetup();
     }
 
-    function replace(next: SandboxScenario) {
+    async function openShop() {
+        controller.pauseForSetup();
+        if (!shop) {
+            const loader = shopLoader.current!;
+            setShopError("");
+            loader.showModal();
+            try {
+                const panel = await import("./shop/Shop.js");
+                if (!loader.open) {
+                    return;
+                }
+                loader.close();
+                setShop(panel);
+            } catch (error) {
+                setShopError(error instanceof Error ? error.message : String(error));
+                return;
+            }
+        }
+        setShopOpen(true);
+    }
+
+    function replace(next: SandboxScenario, layout: "KEEP" | "AUTO" = "KEEP") {
         if (controller.currentScenario() !== scenario || controller.hasStarted() !== started) {
             return;
         }
-        controller.reset(next);
+        controller.reset(next, layout);
+        if (next.options.seed !== scenario.options.seed) {
+            setShop(undefined);
+        }
         setSetup(null);
     }
 
@@ -138,6 +166,15 @@ export function App({ initial }: { initial: SandboxScenario }) {
                         </button>
                         {!manual && (
                             <>
+                                <button
+                                    class="ark-btn ark-shop-open"
+                                    onClick={() => {
+                                        void openShop();
+                                    }}
+                                >
+                                    <Artwork kind="shop" id="shopPanel/icon" />
+                                    调度中心
+                                </button>
                                 <span class="ark-placed">
                                     部署位 {view.slotsUsed} / {view.slotsLimit ?? "∞"}
                                 </span>
@@ -260,6 +297,38 @@ export function App({ initial }: { initial: SandboxScenario }) {
                 </div>
             )}
 
+            {shop ? (
+                <shop.Shop
+                    seed={scenario.options.seed}
+                    started={started}
+                    open={shopOpen}
+                    close={() => {
+                        setShopOpen(false);
+                    }}
+                    apply={async (selections) => {
+                        const next = await createSandboxScenario({
+                            ...scenario.options,
+                            squad: selections,
+                        });
+                        replace(next, "AUTO");
+                        setShopOpen(false);
+                    }}
+                />
+            ) : (
+                <dialog class="ark-setup ark-loading" ref={shopLoader} aria-label="加载调度中心">
+                    <div class="ark-setup-body">{shopError || "正在加载调度中心…"}</div>
+                    <footer>
+                        <button
+                            class="ark-btn"
+                            onClick={() => {
+                                shopLoader.current?.close();
+                            }}
+                        >
+                            返回布阵
+                        </button>
+                    </footer>
+                </dialog>
+            )}
             {rosterOpen && (
                 <Roster
                     squad={squad.map((entry) => entry.selection)}

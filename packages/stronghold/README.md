@@ -33,13 +33,30 @@
 
 输入和返回值都按不可变值使用。定义、选配、商店和来敌可以与历史版本共享引用，传入后调用方也要遵守只读约定。更新一位玩家时沿用其余玩家的引用，无变化时沿用原对局。
 
+## 源码组织
+
+按拥有规则和状态的领域分文件。当前保留单文件，领域长出独立操作后再把同名文件展开成目录，包外统一从 [src/index.ts](src/index.ts) 进入。下面列的是演进方向。
+
+| 入口或目录 | 职责 |
+| --- | --- |
+| [match.ts](src/match.ts)、[phase.ts](src/phase.ts) | 建局、阶段切换、配对、战果交接和终局 |
+| [player.ts](src/player.ts) | 玩家持有的状态、资金与收入、个人随机序列和淘汰记录 |
+| [shop.ts](src/shop.ts) → `shop/` | 商品栏、报价、购买、刷新、冻结和中心升级 |
+| [chess.ts](src/chess.ts) → `chess/`、`equipment/` | 棋子身份、持有与晋升。装备负责取得、槽位、合成与返还 |
+| [formation.ts](src/formation.ts) → `formation/` | 候补、落点、换位、朝向、召唤物与锁阵 |
+| [choice.ts](src/choice.ts) → `choice/` | 个人待选项与公共轮选。产生奖励的机制决定候选和交付行为 |
+| [covenant.ts](src/covenant.ts) → `covenant/`，以及 `strategy/`、`garrison/` | 盟约、策略和驻守特质各自的资格、进度与行为 |
+| `battle/` | 从锁阵结果装配战斗输入、部署命令和战斗效果，读取战果 |
+
+例如招募车尔尼时，商店负责报价和付款，棋子领域负责取得实例，车尔尼的驻守特质决定发放小鼓，装备领域处理进阶。投资人改变特质触发次数，精巧设计响应进阶并产生待选奖励。各领域按事件发生的顺序协作。商店无需识别这些具体内容。
+
 ## 依赖与重算
 
 本包单向依赖 `arkbattle`。规则代码使用显式输入和随机种子，保持在浏览器与 Node.js 中可运行。应用负责计时、网络、持久化和[按需加载战斗内容](../../docs/architecture/build.md)。Web 使用的 `packages/web/vendor/stronghold` 是第三方特效运行时的来源，与本包相互独立。
 
 对局协议由玩法层定义。重算所需的资料包括匹配的规则与战斗内容版本、初始配置、种子和服务端接受的有序输入，包括超时和阶段推进。客户端取得输入后在本地装配并推进战斗。玩家效果可以捕获固定参数，重放授予操作时重建。序列化范围不包含函数、运行时 Ref 或中途 BattleState。
 
-[沙盒](../../apps/sandbox/)目前保留[布阵](../../apps/sandbox/src/formation.ts)、[波次](../../apps/sandbox/src/waves.ts)和[双人首领](../../apps/sandbox/src/boss-pair.ts)演示。正式接入时按确认的玩法规则迁移，调试选项和演示预设留在沙盒。
+[沙盒](../../apps/sandbox/)目前保留[调度中心](../../apps/sandbox/README.md#调度中心)、[布阵](../../apps/sandbox/src/formation.ts)、[波次](../../apps/sandbox/src/waves.ts)和[双人首领](../../apps/sandbox/src/boss-pair.ts)演示。正式接入时按确认的玩法规则迁移，调试选项和演示预设留在沙盒。
 
 ## 开发
 

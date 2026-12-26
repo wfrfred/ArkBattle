@@ -548,10 +548,12 @@ export class SandboxController {
         }
     }
 
-    reset(scenario = this.scenario): void {
+    reset(scenario = this.scenario, layout: "KEEP" | "AUTO" = "KEEP"): void {
         const initial = scenario.createInitialState();
         const keep =
-            scenario.plan.map.id === this.scenario.plan.map.id && !this.scenario.options.manual;
+            layout === "KEEP" &&
+            scenario.plan.map.id === this.scenario.plan.map.id &&
+            !this.scenario.options.manual;
         let previous = keep ? this.placements() : null;
         if (previous) {
             const dy = initial.battlefield.map.rows - this.currentState().battlefield.map.rows;

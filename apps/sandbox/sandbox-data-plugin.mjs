@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { operatorCatalog } from "./operator-catalog.mjs";
 
 const DATA = "virtual:sandbox-data";
+const SHOP = "virtual:sandbox-shop";
 const CONTENT = "virtual:arkbattle-content";
 const PREFIX = "\0" + CONTENT + "/";
 
@@ -28,9 +29,9 @@ async function resolveSandboxData(repoRoot) {
     ]);
 
     const { prepareSandbox } = await import("./sandbox-prepare.mjs");
-    const { data, build } = await prepareSandbox(excelUrl, tables, enemyDb);
+    const { data, build, shop } = await prepareSandbox(excelUrl, tables, enemyDb);
     const catalog = operatorCatalog(tables, build.operatorModules);
-    return { data, catalog, modules: build.modules };
+    return { data, shop, catalog, modules: build.modules };
 }
 
 export function sandboxDataPlugin(repoRoot = path.resolve(import.meta.dirname, "../..")) {
@@ -39,7 +40,7 @@ export function sandboxDataPlugin(repoRoot = path.resolve(import.meta.dirname, "
     return {
         name: "arkbattle-sandbox-data",
         resolveId(id, importer) {
-            if (id === DATA) return "\0" + DATA;
+            if (id === DATA || id === SHOP) return "\0" + id;
             if (id === CONTENT) return PREFIX + "index.mjs";
             if (importer?.startsWith(PREFIX) && id.startsWith("./")) {
                 return PREFIX + id.slice(2);
@@ -47,12 +48,13 @@ export function sandboxDataPlugin(repoRoot = path.resolve(import.meta.dirname, "
             return null;
         },
         async load(id) {
-            if (id !== "\0" + DATA && !id.startsWith(PREFIX)) return null;
+            if (id !== "\0" + DATA && id !== "\0" + SHOP && !id.startsWith(PREFIX)) return null;
             cachedCode ??= resolveSandboxData(repoRoot).catch((error) => {
                 cachedCode = null;
                 throw error;
             });
-            const { data, catalog, modules } = await cachedCode;
+            const { data, shop, catalog, modules } = await cachedCode;
+            if (id === "\0" + SHOP) return `export const shopCatalog = ${JSON.stringify(shop)};\n`;
             if (id === "\0" + DATA) return `export const sandboxData = ${JSON.stringify(data)};\n`;
             const file = id.slice(PREFIX.length);
             const source = modules.get(file);

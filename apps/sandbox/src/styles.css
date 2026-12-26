@@ -143,6 +143,21 @@ body,
     border-color: rgba(148, 163, 184, 0.5);
 }
 
+.ark-shop-open {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffdf98;
+    background: #322b1f;
+    border-color: #836339;
+}
+.ark-shop-open img {
+    width: 18px;
+    height: 18px;
+}
+.ark-shop-open:hover {
+    background: #4b3a24;
+}
 .ark-btn-primary {
     background: #c3f575;
     border-color: #c3f575;
@@ -909,5 +924,14 @@ select:disabled {
     }
     .ark-table-scroll {
         max-height: 40dvh;
+    }
+}
+@media (max-width: 450px) {
+    .is-preview .ark-placed,
+    .ark-shop-open img {
+        display: none;
+    }
+    .is-preview .ark-controls .ark-btn {
+        padding-inline: 6px;
     }
 }

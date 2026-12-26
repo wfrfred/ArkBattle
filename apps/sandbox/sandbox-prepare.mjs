@@ -6,6 +6,7 @@ import { prepareLevel } from "arkbattle/build/level.js";
 import { enemyFactories } from "arkbattle/content/enemies/catalog.js";
 import { createSpawnResolver } from "arkbattle/content/enemies/resolver.js";
 import { enemyCatalog } from "./enemy-catalog.mjs";
+import { shopCatalog } from "./shop-catalog.mjs";
 
 const deploymentLimit = 8;
 const mode = "mode_multi_abyss";
@@ -410,5 +411,5 @@ export async function prepareSandbox(excel, source, database) {
         ...enemyCatalog(database, build.enemyLevels, attr, required),
         ...parameters(database, new Set([...required, ...slots.keys()]), attr, c),
     };
-    return { data, build };
+    return { data, build, shop: shopCatalog(season, mode, build.operatorModules) };
 }
