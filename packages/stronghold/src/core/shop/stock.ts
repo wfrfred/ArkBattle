@@ -184,19 +184,37 @@ export function planStock(
 
     // 同一商品可以满足多项保底。只按剩余栏位和缺额判定可行性，预览不抽样。
     const feasible = new Map<string, boolean>();
-    function canFill(index: number, needs: readonly number[]): boolean {
+    function canFill(
+        index: number,
+        needs: readonly number[],
+        pendingAllowances: readonly number[] = [],
+    ): boolean {
         if (needs.some((n) => n > draws.length - index)) {
             return false;
         }
         if (index === draws.length) {
             return true;
         }
-        const key = `${index}:${needs.join(",")}`;
+        const key = `${index}:${needs.join(",")}:${pendingAllowances.join(",")}`;
         let possible = feasible.get(key);
         if (possible === undefined) {
-            possible = draws[index]!.pool.some(
-                (item) => allowed(item, needs) && canFill(index + 1, remaining(needs, item)),
-            );
+            possible = draws[index]!.pool.some((item) => {
+                const pending = pendingAllowances.length
+                    ? remaining(pendingAllowances, item)
+                    : pendingAllowances;
+                if (allowed(item, needs)) {
+                    return canFill(index + 1, remaining(needs, item), pending);
+                }
+                // 只有借用后项的越级资格时，才必须同时补齐该项的剩余缺额。
+                return pendingAllowances.some((count, i) => {
+                    if (!count || !item.hits[i]) {
+                        return false;
+                    }
+                    const next = remaining(needs, item);
+                    next[i] = count - 1;
+                    return canFill(index + 1, next, pending);
+                });
+            });
             feasible.set(key, possible);
         }
         return possible;
@@ -205,11 +223,22 @@ export function planStock(
     // 自动补货按贡献顺序优先保留前面的保底，绝不放宽禁用和池限制。
     const dropped = new Set<number>();
     if (automatic && !canFill(0, required)) {
-        const counts = required.slice();
+        const pendingAllowances = active.map((rule, i) =>
+            rule.type === "GUARANTEE" &&
+            rule.allowNextTier &&
+            pools.OPERATOR.some((item) => item.aboveLevel && item.hits[i])
+                ? rule.count
+                : 0,
+        );
         required.fill(0);
-        for (const [i, count] of counts.entries()) {
-            required[i] = count;
-            if (count && !canFill(0, required)) {
+        for (const [i, rule] of active.entries()) {
+            if (rule.type !== "GUARANTEE" || !rule.count) {
+                continue;
+            }
+            pendingAllowances[i] = 0;
+            required[i] = rule.count;
+            const pending = pendingAllowances.some(Boolean) ? pendingAllowances : [];
+            if (!canFill(0, required, pending)) {
                 required[i] = 0;
                 dropped.add(i);
             }

@@ -5,6 +5,7 @@ import {
     drawPromotionOptions,
     grantRefreshes,
     grantShopBenefit,
+    lockFormation,
     openingShop,
     purchase,
     quotePurchase,
@@ -16,10 +17,11 @@ import {
     replenish,
     rerollOffer,
     setShopFrozen,
+    settleBatch,
     takeOffer,
     upgradeShop,
 } from "arkbattle-stronghold/core";
-import { buy, makeMatch, offer, operator } from "./helpers.js";
+import { buy, makeMatch, offer, operator, victory } from "./helpers.js";
 
 const levels = [
     { operatorSlots: 2, equipmentSlots: 0, upgradePrice: 5 },
@@ -208,31 +210,39 @@ test("failed manual guarantees preserve the random stream and the next targeted 
     assert.equal(next.players[0].shop.benefits.has("pair"), false);
 });
 
-test("round refill keeps the first feasible guarantee and defers conflicting benefits", () => {
+test("round refill uses a later tier allowance to honor the first guarantee", () => {
+    const a = operator("A");
+    const b = operator("B", { tier: 2 });
+    function guarantee(unit, benefit) {
+        return { type: "GUARANTEE", count: 1, benefit, matches: (p) => p.definition === unit };
+    }
     const strategy = {
         id: "priority",
         command: null,
         contributions: {
             refresh: [
-                (_, context) =>
-                    context.reason === "ROUND"
-                        ? ["A", "B"].map((id) => ({
-                              type: "GUARANTEE",
-                              count: 2,
-                              benefit: id,
-                              matches: (product) => product.definition.id === id,
-                          }))
-                        : [],
+                () => [
+                    guarantee(b, "first"),
+                    guarantee(a, "conflict"),
+                    { ...guarantee(b, "higher"), allowNextTier: true },
+                ],
             ],
         },
     };
-    const first = stocked([operator("A"), operator("B")], {}, strategy);
-    const both = grantShopBenefit(grantShopBenefit(first, 0, "A"), 0, "B");
-    const second = replenish({ ...both, round: 2 }, 0);
-    assert.deepEqual(ids(second), ["A", "A"]);
-    assert.deepEqual([...second.players[0].shop.benefits], [["B", 1]]);
-    const third = replenish({ ...second, round: 3 }, 0);
-    assert.deepEqual(ids(third), ["B", "B"]);
+    function nextRound(match) {
+        const locked = lockFormation(match, match.round, "TIMEOUT");
+        return settleBatch(locked, victory(locked));
+    }
+    const shop = { levels: [{ operatorSlots: 1, equipmentSlots: 0, upgradePrice: null }] };
+    let match = stocked([a, b], shop, strategy);
+    for (const benefit of ["first", "conflict", "higher"]) {
+        match = grantShopBenefit(match, 0, benefit);
+    }
+    const second = nextRound(match);
+    assert.deepEqual(ids(second), ["B"]);
+    assert.deepEqual([...second.players[0].shop.benefits], [["conflict", 1]]);
+    const third = nextRound(second);
+    assert.deepEqual(ids(third), ["A"]);
     assert.equal(third.players[0].shop.benefits.size, 0);
 });
 
