@@ -1,6 +1,7 @@
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { dispatch } from "../hook.js";
-import { replacePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { balanceOf, layerLimit, resolveLayerGrant } from "./balance.js";
 import type {
@@ -105,7 +106,7 @@ export function grantLayers(
         return match;
     }
 
-    match = replacePlayer(match, player, { ...self, covenants });
+    match = replaceIn(match, ["players", player, "covenants"], covenants);
 
     if (budget !== null) {
         match = budget.consume(match, player, budget.charge === "RECEIVED" ? received : granted);
@@ -126,7 +127,7 @@ function writeBalance(
     const self = match.players[player]!;
     const covenants = new Map(self.covenants).set(id, balance);
 
-    return replacePlayer(match, player, { ...self, covenants });
+    return replaceIn(match, ["players", player, "covenants"], covenants);
 }
 
 export function restoreCovenant(
@@ -211,5 +212,5 @@ export function clearTemporaryLayers(match: MatchState, player: PlayerIndex): Ma
         }
     }
 
-    return changed ? replacePlayer(match, player, { ...self, covenants }) : match;
+    return changed ? replaceIn(match, ["players", player, "covenants"], covenants) : match;
 }

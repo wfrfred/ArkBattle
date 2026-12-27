@@ -1,8 +1,9 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { gainCount, memberships, type Covenant } from "../covenant/index.js";
 import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
 import { dispatch, type Invocation } from "../hook.js";
-import { replacePlayer, type MatchState, type Result } from "../match.js";
+import type { MatchState, Result } from "../match.js";
 import { occupyOperator } from "../pool/index.js";
 import type { PlayerIndex } from "../player.js";
 import {
@@ -43,7 +44,7 @@ function storeChess(match: MatchState, player: PlayerIndex, item: Chess): Result
     const self = match.players[player]!;
     const { roundStats } = self;
     const ordinal = roundStats.acquired + 1;
-    match = replacePlayer(match, player, {
+    match = replaceIn(match, ["players", player], {
         ...beginAcquisition(insert(self, item, null), item.id),
         roundStats: {
             ...roundStats,
@@ -93,7 +94,8 @@ function finishGain(
         };
         match = settlePromotion(promotion);
     } else {
-        match = replacePlayer(match, player, endAcquisition(match.players[player]!, item.id));
+        const next = endAcquisition(match.players[player]!, item.id);
+        match = replaceIn(match, ["players", player], next);
     }
 
     return dispatch(refill(match, player), strategy.definition.hooks?.operatorGained, context);
@@ -133,7 +135,7 @@ export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId
 
         return copy.item;
     });
-    const next = replacePlayer(match, player, { ...self, inventory });
+    const next = replaceIn(match, ["players", player, "inventory"], inventory);
 
     const { state, value: finish } = storeChess(next, player, {
         ...createChess(self, original.definition, original.form),

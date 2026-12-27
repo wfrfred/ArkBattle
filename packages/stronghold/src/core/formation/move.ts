@@ -1,8 +1,9 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { Vec2 } from "arkbattle/core/common/vector.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Direction } from "arkbattle/core/geometry/direction.js";
 import { refill } from "../chess/pending.js";
-import { editablePlayer, replacePlayer, type MatchState } from "../match.js";
+import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import { acceptsFormation, slotOf } from "./board.js";
 import {
@@ -233,10 +234,7 @@ export function move(match: MatchState, player: PlayerIndex, request: FormationM
         return match;
     }
 
-    const next = replacePlayer(match, player, {
-        ...match.players[player]!,
-        formation: plan.formation,
-    });
+    const next = replaceIn(match, ["players", player, "formation"], plan.formation);
 
     return refill(next, player);
 }

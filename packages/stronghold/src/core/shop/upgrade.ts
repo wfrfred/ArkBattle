@@ -1,7 +1,8 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { spend } from "../economy.js";
 import { dispatch } from "../hook.js";
-import { editablePlayer, replacePlayer, requirePlayer, type MatchState } from "../match.js";
+import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { sameStock, snapshot, type Offer, type Product, type ShopSnapshot } from "./shop.js";
 import { drawStock, planStock, type StockTarget } from "./stock.js";
@@ -31,15 +32,14 @@ export function discountUpgrade(
         return match;
     }
 
-    const self = requirePlayer(match, player);
-    const { shop } = self;
+    const { shop } = match.players[player]!;
     if (shop.upgradePrice === null || shop.upgradePrice === 0) {
         return match;
     }
 
     const upgradePrice = Math.max(0, shop.upgradePrice - amount);
 
-    return replacePlayer(match, player, { ...self, shop: { ...shop, upgradePrice } });
+    return replaceIn(match, ["players", player, "shop", "upgradePrice"], upgradePrice);
 }
 
 function prepareUpgrade(match: MatchState, player: PlayerIndex) {
@@ -120,10 +120,7 @@ export function upgradeShop(
     const self = match.players[player]!;
     const result = stock && drawStock(match, player, stock);
     const paid = spend(result?.state ?? match, player, current.price);
-    const next = replacePlayer(paid, player, {
-        ...paid.players[player]!,
-        shop: result?.value.shop ?? shop,
-    });
+    const next = replaceIn(paid, ["players", player, "shop"], result?.value.shop ?? shop);
 
     return dispatch(next, self.strategy.definition.hooks?.shopUpgraded, {
         player,

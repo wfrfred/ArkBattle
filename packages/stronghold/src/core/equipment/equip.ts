@@ -1,7 +1,8 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { isPendingChess, type ChessId } from "../chess/chess.js";
 import { refill } from "../chess/pending.js";
 import { consumeDecision, currentDecision, type ChoiceId } from "../decision/decision.js";
-import { editablePlayer, type MatchState, preparingPlayer, replacePlayer } from "../match.js";
+import { editablePlayer, type MatchState, preparingPlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { releaseEquipment } from "../pool/index.js";
 import type {
@@ -53,7 +54,7 @@ function wear(
             previous: previous.id,
         };
 
-        return replacePlayer(match, player, {
+        return replaceIn(match, ["players", player], {
             ...self,
             nextChoiceId: nextChoiceId + 1,
             choices: [...self.choices, proposal],
@@ -63,13 +64,11 @@ function wear(
     const remaining = setSlot(inventory, null, source.slot, null);
     const replaced = previous ? releaseEquipment(match, previous) : match;
     const next = usage === "WEAR" ? replaced : releaseEquipment(replaced, item);
-    const worn = replacePlayer(next, player, {
-        ...next.players[player]!,
-        inventory:
-            slot === null
-                ? remaining
-                : setSlot(remaining, chess, slot, usage === "WEAR" ? item : null),
-    });
+    const worn = replaceIn(
+        next,
+        ["players", player, "inventory"],
+        slot === null ? remaining : setSlot(remaining, chess, slot, usage === "WEAR" ? item : null),
+    );
 
     return refill(onEquip ? onEquip(worn, context) : worn, player);
 }
@@ -116,7 +115,7 @@ export function consumeEquipment(match: MatchState, context: EquipmentContext): 
     }
 
     const { player, equipment, chess } = context;
-    const consumed = replacePlayer(match, player, {
+    const consumed = replaceIn(match, ["players", player], {
         ...invalidateReplacements(self, equipment),
         inventory: setSlot(self.inventory, chess, source.slot, null),
     });

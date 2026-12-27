@@ -1,6 +1,7 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { restoreCovenant } from "../covenant/index.js";
 import { scheduleIncome } from "../economy.js";
-import { activePlayers, replacePlayer, type MatchState } from "../match.js";
+import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { MatchOutcome } from "../phase.js";
 import { releaseHoldings } from "../pool/index.js";
@@ -110,11 +111,8 @@ function roundResults(
 function settleRound(match: MatchState, contexts: readonly BattleSettledContext[]): MatchState {
     for (const { player, lifeLoss, bounties } of contexts) {
         if (lifeLoss > 0) {
-            const self = match.players[player]!;
-            match = replacePlayer(match, player, {
-                ...self,
-                lifePoints: Math.max(0, self.lifePoints - lifeLoss),
-            });
+            const lifePoints = Math.max(0, match.players[player]!.lifePoints - lifeLoss);
+            match = replaceIn(match, ["players", player, "lifePoints"], lifePoints);
         }
         for (const bounty of bounties) {
             match = scheduleIncome(match, player, { source: bounty.id, amount: bounty.reward });
@@ -130,7 +128,7 @@ function settleRound(match: MatchState, contexts: readonly BattleSettledContext[
                 ...equipment,
                 ...pending.flatMap((entry) => (entry.type === "EQUIPMENT" ? [entry.item] : [])),
             ]);
-            match = replacePlayer(match, player, {
+            match = replaceIn(match, ["players", player], {
                 ...match.players[player]!,
                 eliminatedRound: match.round,
                 choices: [],

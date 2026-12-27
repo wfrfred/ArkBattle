@@ -1,11 +1,12 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { resolveForm } from "../chess/chess.js";
 import { acquireChess } from "../chess/acquire.js";
 import type { ItemReward } from "../decision/decision.js";
 import { spend } from "../economy.js";
 import { acquireEquipment } from "../equipment/index.js";
 import { dispatch } from "../hook.js";
-import { editablePlayer, replacePlayer, type MatchState } from "../match.js";
+import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { purchaseAdjustments } from "../rules/shop.js";
 import {
@@ -180,8 +181,7 @@ export function takeOffer(match: MatchState, player: PlayerIndex, offerId: Offer
         return match;
     }
 
-    const shop = removeOffer(self.shop, offer);
-    const removed = replacePlayer(match, player, { ...self, shop });
+    const removed = replaceIn(match, ["players", player, "shop"], removeOffer(self.shop, offer));
 
     return deliver(removed, player, standardDelivery(offer.definition));
 }
@@ -204,7 +204,7 @@ export function purchase(match: MatchState, player: PlayerIndex, quote: Purchase
     const hooks = match.players[player]!.strategy.definition.hooks?.purchased;
     const paid = spend(match, player, current.price);
     const self = paid.players[player]!;
-    const next = replacePlayer(paid, player, {
+    const next = replaceIn(paid, ["players", player], {
         ...self,
         shop: consumeBenefits(removeOffer(self.shop, current.offer), current.benefits),
         roundStats: { ...self.roundStats, purchases: self.roundStats.purchases + 1 },

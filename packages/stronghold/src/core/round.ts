@@ -9,13 +9,7 @@ import { settleIncome } from "./economy.js";
 import { consumeBattleEffects, expireRoundEffects, withBattleEffects } from "./effects.js";
 import { createEncounter } from "./encounter.js";
 import { reconcileFormation } from "./formation/summons.js";
-import {
-    activePlayer,
-    activePlayers,
-    replacePlayer,
-    type MatchState,
-    type RoundDefinition,
-} from "./match.js";
+import { activePlayer, activePlayers, type MatchState, type RoundDefinition } from "./match.js";
 import type { MatchPhase } from "./phase.js";
 import { emptyStatistics, type PlayerIndex, type PlayerState } from "./player.js";
 import { notifyPreparation } from "./rules/round.js";
@@ -170,7 +164,7 @@ export function lockFormation(
     for (const { participants } of plan.battles) {
         for (const { player, grants } of participants) {
             const next = consumeBattleEffects(match.players[player]!, grants);
-            match = replacePlayer(match, player, next);
+            match = replaceIn(match, ["players", player], next);
         }
     }
 

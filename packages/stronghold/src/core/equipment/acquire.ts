@@ -1,6 +1,7 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { refill } from "../chess/pending.js";
 import type { Invocation } from "../hook.js";
-import { type MatchState, replacePlayer, type Result } from "../match.js";
+import type { MatchState, Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { occupyEquipment, releaseEquipment } from "../pool/index.js";
 import type { EquipmentDefinition, EquipmentId, EquipmentSource } from "./equipment.js";
@@ -42,7 +43,7 @@ export function storeAcquiredEquipment(
 ): Result<Invocation> {
     const self = match.players[player]!;
     const { inventory, item } = createEquipment(self.inventory, definition, source);
-    const acquired = replacePlayer(match, player, {
+    const acquired = replaceIn(match, ["players", player], {
         ...self,
         inventory: store(inventory, item),
         roundStats: {
@@ -76,7 +77,7 @@ export function upgradeEquipment(
 
     const upgraded = createEquipment(inventory, definition, "GRANT");
     const released = releaseEquipment(match, source.item);
-    const next = replacePlayer(released, player, {
+    const next = replaceIn(released, ["players", player], {
         ...invalidateReplacements(released.players[player]!, equipment),
         inventory: setSlot(upgraded.inventory, source.chess, source.slot, upgraded.item),
     });

@@ -1,6 +1,7 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import type { InventoryState } from "../chess/chess.js";
 import { dispatch } from "../hook.js";
-import { type MatchState, replacePlayer } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { releaseEquipment } from "../pool/index.js";
 import type {
@@ -89,7 +90,7 @@ export function mergeEquipment(
             upgradeOrdinal: upgrade ? equipmentUpgrades : null,
         };
         const released = context.materials.reduce(releaseEquipment, match);
-        const merged = replacePlayer(released, player, {
+        const merged = replaceIn(released, ["players", player], {
             ...invalidateReplacements(released.players[player]!, item.id, partner.item.id),
             inventory: store(next, product),
             roundStats: { ...roundStats, equipmentMerges, equipmentUpgrades },

@@ -9,7 +9,7 @@ import { currentDecision } from "./decision/decision.js";
 import { spend } from "./economy.js";
 import type { EquipmentId } from "./equipment/index.js";
 import { boardTile } from "./formation/board.js";
-import { preparingPlayer, replacePlayer, requirePlayer, type MatchState } from "./match.js";
+import { preparingPlayer, type MatchState } from "./match.js";
 import type { PlayerIndex } from "./player.js";
 import { canAffordChoices } from "./decision/eligibility.js";
 import { locateOffer, type OfferId } from "./shop/shop.js";
@@ -86,9 +86,7 @@ export function initialCommand(definition: CommandDefinition, generation: number
 }
 
 function setCommand(match: MatchState, player: PlayerIndex, command: CommandState): MatchState {
-    const self = requirePlayer(match, player);
-
-    return replacePlayer(match, player, replaceIn(self, ["strategy", "command"], command));
+    return replaceIn(match, ["players", player, "strategy", "command"], command);
 }
 
 export function replaceCommand(

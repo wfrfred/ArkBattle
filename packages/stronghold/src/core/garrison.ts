@@ -5,7 +5,7 @@ import { isPendingChess, type ChessId } from "./chess/chess.js";
 import type { SoldContext } from "./chess/sale.js";
 import { targetEffects, type PlayerEffectId } from "./effects.js";
 import { dispatch, invokeAll, type Hook, type Invocation } from "./hook.js";
-import { replacePlayer, type MatchState } from "./match.js";
+import type { MatchState } from "./match.js";
 import type { PlayerIndex } from "./player.js";
 import type { ShopRefreshedContext } from "./shop/index.js";
 
@@ -132,14 +132,14 @@ export function setGarrisonProgress(
             effect.id === binding.grant.id ? { ...binding.grant, progress: value } : effect,
         );
 
-        return replacePlayer(match, player, { ...self, effects });
+        return replaceIn(match, ["players", player, "effects"], effects);
     }
 
     const { owner, slot } = binding;
     const progress = new Map(owner.progress).set(slot, value);
     const chess = new Map(self.inventory.chess).set(owner.id, { ...owner, progress });
 
-    return replacePlayer(match, player, replaceIn(self, ["inventory", "chess"], chess));
+    return replaceIn(match, ["players", player, "inventory", "chess"], chess);
 }
 
 function eligible(match: MatchState, player: PlayerIndex, binding: GarrisonBinding): boolean {

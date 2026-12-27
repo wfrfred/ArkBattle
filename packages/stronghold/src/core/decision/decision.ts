@@ -1,4 +1,5 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import type { CommandDefinition } from "../command.js";
 import type { ChessDefinition, ChessFormKind } from "../chess/chess.js";
 import type {
@@ -6,7 +7,7 @@ import type {
     EquipmentReplacement,
     EquipmentSource,
 } from "../equipment/index.js";
-import { replacePlayer, type MatchState } from "../match.js";
+import { activePlayer, type MatchState } from "../match.js";
 import { validateEnemy } from "../encounter.js";
 import type { BountyDefinition, MatchPhase } from "../phase.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
@@ -220,7 +221,7 @@ export function offerChoice(
         pending: input.deliverTogether ? [] : null,
     };
 
-    const next = replacePlayer(match, player, {
+    const next = replaceIn(match, ["players", player], {
         ...self,
         choices: [...self.choices, choice],
         nextChoiceId: self.nextChoiceId + 1,
@@ -258,15 +259,15 @@ export function consumeDecision(
         choices[index] = next;
     }
 
-    return replacePlayer(match, player, { ...self, choices });
+    return replaceIn(match, ["players", player, "choices"], choices);
 }
 
 export function currentDecision(
     match: MatchState,
     player: PlayerIndex,
 ): PersonalDecision | undefined {
-    const self = match.players[player];
-    if (!Number.isSafeInteger(player) || self?.eliminatedRound !== null) {
+    const self = activePlayer(match, player);
+    if (!self) {
         return undefined;
     }
 

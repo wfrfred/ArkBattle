@@ -1,6 +1,6 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import * as rng from "arkbattle/core/common/rng.js";
-import { replacePlayer, requirePlayer, type MatchState, type Result } from "./match.js";
+import type { MatchState, Result } from "./match.js";
 import type { PlayerIndex } from "./player.js";
 
 function commitDraw<T>(
@@ -8,13 +8,11 @@ function commitDraw<T>(
     player: PlayerIndex,
     { state: rngState, value }: rng.Result<T>,
 ): Result<T> {
-    const next = replaceIn(match.players[player]!, ["rngState"], rngState);
-
-    return { state: replacePlayer(match, player, next), value };
+    return { state: replaceIn(match, ["players", player, "rngState"], rngState), value };
 }
 
 export function next(match: MatchState, player: PlayerIndex): Result<number> {
-    return commitDraw(match, player, rng.next(requirePlayer(match, player).rngState));
+    return commitDraw(match, player, rng.next(match.players[player]!.rngState));
 }
 
 export function sample<T>(
@@ -23,11 +21,7 @@ export function sample<T>(
     items: Iterable<T>,
     count: number,
 ): Result<readonly T[]> {
-    return commitDraw(
-        match,
-        player,
-        rng.sample(requirePlayer(match, player).rngState, items, count),
-    );
+    return commitDraw(match, player, rng.sample(match.players[player]!.rngState, items, count));
 }
 
 export function deriveSeed(seed: rng.Seed, ...coordinates: readonly number[]): rng.Seed {

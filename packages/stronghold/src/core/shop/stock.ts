@@ -1,4 +1,5 @@
-import { replacePlayer, type MatchState, type Result } from "../match.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
+import type { MatchState, Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { pool } from "../pool/index.js";
 import {
@@ -160,5 +161,5 @@ export function rerollOffer(
 
     const { state, value } = drawStock(match, player, plan);
 
-    return replacePlayer(state, player, { ...state.players[player]!, shop: value.shop });
+    return replaceIn(state, ["players", player, "shop"], value.shop);
 }

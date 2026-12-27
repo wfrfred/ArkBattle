@@ -48,6 +48,4 @@ function consumer(
     });
     // @ts-expect-error 房间请求不能发放规则奖励。
     room.acquireChess;
-    // @ts-expect-error 内容规则不能绕过领域操作重写玩家。
-    rules.replacePlayer;
 }

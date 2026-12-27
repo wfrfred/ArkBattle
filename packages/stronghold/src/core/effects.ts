@@ -1,4 +1,5 @@
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { create, type Query } from "arkbattle/core/common/query.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { BattleSettledContext } from "./battle/index.js";
@@ -6,7 +7,7 @@ import { isPendingChess, type ChessId } from "./chess/chess.js";
 import type { Covenant } from "./covenant/index.js";
 import type { GarrisonDefinition } from "./garrison.js";
 import type { Contribution, Hook } from "./hook.js";
-import { replacePlayer, requirePlayer, type MatchState } from "./match.js";
+import type { MatchState } from "./match.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
 import type {
     PurchaseContext,
@@ -188,7 +189,7 @@ export function installPlayerEffect(
                       : { type: "PLAYER" },
           };
 
-    return replacePlayer(match, player, {
+    return replaceIn(match, ["players", player], {
         ...self,
         effects: [...self.effects, effect],
         nextEffectId: self.nextEffectId + 1,
@@ -206,10 +207,10 @@ export function removePlayerEffect(
     player: PlayerIndex,
     id: PlayerEffectId,
 ): MatchState {
-    const self = requirePlayer(match, player);
+    const self = match.players[player]!;
     const next = removeEffects(self, (effect) => effect.id === id);
 
-    return replacePlayer(match, player, next);
+    return replaceIn(match, ["players", player], next);
 }
 
 export function expireRoundEffects(self: PlayerState, round: number): PlayerState {

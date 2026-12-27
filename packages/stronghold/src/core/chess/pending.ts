@@ -1,7 +1,8 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { releaseHoldings } from "../pool/index.js";
 import { setSlot } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
-import { replacePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { removeFromInventory } from "./inventory.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
@@ -26,17 +27,18 @@ export function refill(match: MatchState, player: PlayerIndex): MatchState {
             pending: inventory.pending.filter((entry) => entry !== item),
         };
         if (item.type === "EQUIPMENT") {
-            match = replacePlayer(match, player, {
-                ...self,
-                inventory: setSlot(remaining, null, hand, item.item),
-            });
+            match = replaceIn(
+                match,
+                ["players", player, "inventory"],
+                setSlot(remaining, null, hand, item.item),
+            );
             match = mergeEquipment(match, player, item.item.id);
             continue;
         }
 
         const bench = formation.bench.slice();
         bench[slot] = item;
-        match = replacePlayer(match, player, {
+        match = replaceIn(match, ["players", player], {
             ...self,
             formation: { ...formation, bench },
             inventory: remaining,
@@ -69,5 +71,8 @@ export function discardOverflow(match: MatchState, player: PlayerIndex): MatchSt
 
     const next = removeFromInventory(match.players[player]!, ids, null);
 
-    return replacePlayer(match, player, { ...next, inventory: { ...next.inventory, pending: [] } });
+    return replaceIn(match, ["players", player], {
+        ...next,
+        inventory: { ...next.inventory, pending: [] },
+    });
 }

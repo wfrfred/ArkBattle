@@ -1,10 +1,11 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { releaseTargets } from "../effects.js";
 import { store } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
 import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
-import { replacePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import type { Chess, ChessDefinition, ChessForm, ChessId } from "./chess.js";
 
@@ -61,20 +62,15 @@ export function insert(state: PlayerState, item: Chess, placement: Placement | n
 }
 
 export function beginAcquisition(state: PlayerState, id: ChessId): PlayerState {
-    const { inventory } = state;
+    const acquiring = new Set(state.inventory.acquiring).add(id);
 
-    return {
-        ...state,
-        inventory: { ...inventory, acquiring: new Set(inventory.acquiring).add(id) },
-    };
+    return replaceIn(state, ["inventory", "acquiring"], acquiring);
 }
 
 export function endAcquisition(state: PlayerState, id: ChessId): PlayerState {
-    const { inventory } = state;
-    const acquiring = new Set(inventory.acquiring);
-    acquiring.delete(id);
+    const acquiring = new Set(state.inventory.acquiring);
 
-    return { ...state, inventory: { ...inventory, acquiring } };
+    return acquiring.delete(id) ? replaceIn(state, ["inventory", "acquiring"], acquiring) : state;
 }
 
 export function removeFromInventory(
@@ -164,11 +160,9 @@ export function setSellPrice(
         return match;
     }
 
-    return replacePlayer(match, player, {
-        ...self,
-        inventory: {
-            ...self.inventory,
-            chess: new Map(self.inventory.chess).set(id, { ...item, sellPrice: price }),
-        },
-    });
+    return replaceIn(
+        match,
+        ["players", player, "inventory", "chess"],
+        new Map(self.inventory.chess).set(id, { ...item, sellPrice: price }),
+    );
 }

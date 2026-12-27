@@ -2,7 +2,7 @@ import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { create, type Query } from "arkbattle/core/common/query.js";
 import type { ChessDefinition } from "../chess/chess.js";
 import type { EquipmentDefinition } from "../equipment/equipment.js";
-import { requirePlayer, type MatchState, type Result } from "../match.js";
+import type { MatchState, Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import * as rng from "../random.js";
 import { remaining, type State } from "./state.js";
@@ -28,7 +28,7 @@ export function view<D>(pool: State<D>): View<D> {
 }
 
 export function operators(match: MatchState, player: PlayerIndex): View<ChessDefinition> {
-    const { personalPool } = requirePlayer(match, player);
+    const { personalPool } = match.players[player]!;
 
     return view(match.operatorPool).concat(() => view(personalPool));
 }

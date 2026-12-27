@@ -1,6 +1,7 @@
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { spend } from "../economy.js";
-import { editablePlayer, replacePlayer, requirePlayer, type MatchState } from "../match.js";
+import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { notifyRefresh, refreshRequirements } from "../rules/shop.js";
 import {
@@ -54,11 +55,11 @@ export function grantRefreshes(
 
     const key = kind === "SPECIAL" ? "specialRefreshes" : "freeRefreshes";
 
-    const self = requirePlayer(match, player);
+    const self = match.players[player]!;
     const total = self.shop[key] + count;
     assertNonnegativeSafeInteger(total, "refresh balance");
 
-    return replacePlayer(match, player, { ...self, shop: { ...self.shop, [key]: total } });
+    return replaceIn(match, ["players", player, "shop", key], total);
 }
 
 interface RefreshPlan {
@@ -137,7 +138,7 @@ function commitRefresh(match: MatchState, plan: RefreshPlan): MatchState {
     const manual = reason === "MANUAL" || reason === "SPECIAL";
     const automatic = reason === "OPENING" || reason === "ROUND";
     const manualRefreshes = roundStats.manualRefreshes + Number(manual);
-    const next = replacePlayer(paid, player, {
+    const next = replaceIn(paid, ["players", player], {
         ...self,
         shop: {
             ...shop,

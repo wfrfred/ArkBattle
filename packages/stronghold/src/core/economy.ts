@@ -1,11 +1,11 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { activePlayers, replacePlayer, requirePlayer, type MatchState } from "./match.js";
+import { activePlayers, type MatchState } from "./match.js";
 import type { Income, PlayerIndex } from "./player.js";
 
 export function credit(match: MatchState, player: PlayerIndex, amount: number): MatchState {
     assertNonnegativeSafeInteger(amount, "income");
-    const self = requirePlayer(match, player);
+    const self = match.players[player]!;
     if (amount === 0) {
         return match;
     }
@@ -13,12 +13,12 @@ export function credit(match: MatchState, player: PlayerIndex, amount: number): 
     const funds = self.funds + amount;
     assertNonnegativeSafeInteger(funds, "balance");
 
-    return replacePlayer(match, player, { ...self, funds });
+    return replaceIn(match, ["players", player, "funds"], funds);
 }
 
 export function spend(match: MatchState, player: PlayerIndex, amount: number): MatchState {
     assertNonnegativeSafeInteger(amount, "payment");
-    const self = requirePlayer(match, player);
+    const self = match.players[player]!;
     if (amount === 0) {
         return match;
     }
@@ -29,7 +29,7 @@ export function spend(match: MatchState, player: PlayerIndex, amount: number): M
     const totalSpent = self.totalSpent + amount;
     assertNonnegativeSafeInteger(totalSpent, "total expenditure");
 
-    return replacePlayer(match, player, {
+    return replaceIn(match, ["players", player], {
         ...self,
         funds: self.funds - amount,
         totalSpent,
@@ -39,15 +39,16 @@ export function spend(match: MatchState, player: PlayerIndex, amount: number): M
 
 export function scheduleIncome(match: MatchState, player: PlayerIndex, income: Income): MatchState {
     assertNonnegativeSafeInteger(income.amount, "scheduled income");
-    const self = requirePlayer(match, player);
+    const self = match.players[player]!;
     if (income.amount === 0) {
         return match;
     }
 
-    return replacePlayer(match, player, {
-        ...self,
-        nextRoundIncome: [...self.nextRoundIncome, income],
-    });
+    return replaceIn(
+        match,
+        ["players", player, "nextRoundIncome"],
+        [...self.nextRoundIncome, income],
+    );
 }
 
 export interface IncomeContext {
@@ -57,7 +58,7 @@ export interface IncomeContext {
 }
 
 function resolveIncome(match: MatchState, player: PlayerIndex): number {
-    const self = requirePlayer(match, player);
+    const self = match.players[player]!;
     const context = {
         player,
         balance: self.funds,
