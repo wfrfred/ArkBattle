@@ -2,11 +2,21 @@ import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { isPendingChess, type ChessId, type InventoryState } from "../chess/chess.js";
 import { type MatchState, updatePlayer } from "../match.js";
 import type { PlayerState } from "../player.js";
-import type { Equipment, EquipmentContext, EquipmentDefinition, EquipmentId } from "./equipment.js";
+import type {
+    Equipment,
+    EquipmentContext,
+    EquipmentDefinition,
+    EquipmentId,
+    EquipmentSource,
+} from "./equipment.js";
 
-export function createEquipment(inventory: InventoryState, definition: EquipmentDefinition) {
+export function createEquipment(
+    inventory: InventoryState,
+    definition: EquipmentDefinition,
+    source: EquipmentSource,
+) {
     const id = inventory.nextEquipmentId as EquipmentId;
-    const item: Equipment = { id, definition, progress: 0 };
+    const item: Equipment = { id, definition, poolExempt: source === "GRANT", progress: 0 };
 
     return { item, inventory: { ...inventory, nextEquipmentId: id + 1 } };
 }
@@ -17,7 +27,7 @@ export interface EquipmentLocation {
     readonly item: Equipment;
 }
 
-export function availableEquipment(inventory: InventoryState): EquipmentLocation[] {
+export function accessibleEquipment(inventory: InventoryState): EquipmentLocation[] {
     const result: EquipmentLocation[] = [];
     inventory.equipment.forEach((item, slot) => {
         if (item) {

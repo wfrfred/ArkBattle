@@ -9,7 +9,8 @@ import { purchaseAdjustments } from "../rules/shop.js";
 import {
     canUseBenefit,
     consumeBenefits,
-    replaceOffer,
+    locateOffer,
+    removeOffer,
     sameIdentifiers,
     type Offer,
     type OfferId,
@@ -18,7 +19,6 @@ import {
 
 export interface PurchaseContext {
     readonly player: PlayerIndex;
-    readonly slot: number;
     readonly offer: Offer;
 }
 
@@ -37,9 +37,8 @@ export interface PurchasedContext extends PurchaseContext {
 export interface PurchaseQuote {
     readonly round: number;
     readonly player: PlayerIndex;
-    readonly slot: number;
     readonly offer: OfferId;
-    readonly deliveryId: string;
+    readonly deliveryId: Product["definition"]["id"];
     readonly price: number;
     readonly benefits: readonly string[];
 }
@@ -59,15 +58,11 @@ function upgraded(product: Product): Product | null {
 function resolvePurchase(
     match: MatchState,
     player: PlayerIndex,
-    slot: number,
+    offerId: OfferId,
 ): PurchasedContext | null {
     const self = editablePlayer(match, player);
-    if (!self || !Number.isSafeInteger(slot) || slot < 0) {
-        return null;
-    }
-
-    const offer = self.shop.slots[slot];
-    if (!offer) {
+    const offer = self && locateOffer(self.shop, offerId)?.offer;
+    if (!self || !offer) {
         return null;
     }
 
@@ -78,7 +73,7 @@ function resolvePurchase(
         return null;
     }
 
-    const context = { player, slot, offer };
+    const context = { player, offer };
     const adjustments = purchaseAdjustments(match, context);
     const benefits: string[] = [];
     let fixed: Extract<PurchaseAdjustment, { type: "PRICE" }> | null = null;
@@ -99,7 +94,7 @@ function resolvePurchase(
     }
 
     let price = fixed ? fixed.price : offer.price;
-    let delivery = product;
+    let upgrade: Product | null = null;
 
     for (const change of adjustments) {
         if (change.type === "PRICE" || !canUseBenefit(self.shop, benefits, change.benefit)) {
@@ -115,27 +110,29 @@ function resolvePurchase(
 
             price = reduced;
         } else {
-            const target = delivery === product && upgraded(product);
+            const target: Product | null = upgrade === null ? upgraded(product) : null;
             if (!target) {
                 continue;
             }
 
-            delivery = target;
+            upgrade = target;
         }
         if (change.benefit !== null) {
             benefits.push(change.benefit);
         }
     }
 
-    return price <= self.funds ? { ...context, price, delivery, benefits } : null;
+    return price <= self.funds
+        ? { ...context, price, delivery: upgrade ?? product, benefits }
+        : null;
 }
 
 export function quotePurchase(
     match: MatchState,
     player: PlayerIndex,
-    slot: number,
+    offerId: OfferId,
 ): PurchaseQuote | null {
-    const current = resolvePurchase(match, player, slot);
+    const current = resolvePurchase(match, player, offerId);
     if (!current) {
         return null;
     }
@@ -144,7 +141,6 @@ export function quotePurchase(
 
     return {
         player,
-        slot,
         round: match.round,
         offer: offer.id,
         deliveryId: delivery.definition.id,
@@ -153,31 +149,45 @@ export function quotePurchase(
     };
 }
 
-function deliver(match: MatchState, player: PlayerIndex, product: Product): MatchState {
-    return product.type === "OPERATOR"
-        ? acquireChess(match, player, product.definition)
-        : acquireEquipment(match, player, product.definition);
+function deliver(
+    match: MatchState,
+    player: PlayerIndex,
+    offer: Offer,
+    product: Product,
+): MatchState {
+    if (product.type === "OPERATOR") {
+        return acquireChess(match, player, product.definition);
+    }
+
+    const source = product.definition.id === offer.product.definition.id ? "POOL" : "GRANT";
+
+    return acquireEquipment(match, player, product.definition, source);
 }
 
 export function takeOffer(match: MatchState, player: PlayerIndex, offerId: OfferId): MatchState {
-    const offer = match.players[player]?.shop.slots.find((item) => item?.id === offerId);
+    const self = match.players[player];
+    if (self?.eliminatedRound !== null) {
+        return match;
+    }
+
+    const offer = locateOffer(self.shop, offerId)?.offer;
     if (!offer) {
         return match;
     }
 
-    const removed = replaceOffer(match, player, offerId, null);
+    const shop = removeOffer(self.shop, offer);
+    const removed = updatePlayer(match, player, (current) => ({ ...current, shop }));
 
-    return removed === match ? match : deliver(removed, player, offer.product);
+    return deliver(removed, player, offer, offer.product);
 }
 
 export function purchase(match: MatchState, player: PlayerIndex, quote: PurchaseQuote): MatchState {
-    const current = resolvePurchase(match, player, quote.slot);
+    const current = resolvePurchase(match, player, quote.offer);
     if (!current) {
         return match;
     }
     if (
         match.round !== quote.round ||
-        current.offer.id !== quote.offer ||
         current.player !== quote.player ||
         current.delivery.definition.id !== quote.deliveryId ||
         current.price !== quote.price ||
@@ -187,16 +197,11 @@ export function purchase(match: MatchState, player: PlayerIndex, quote: Purchase
     }
 
     const hooks = match.players[player]!.strategy.definition.hooks?.purchased;
-    const paid = updatePlayer(spend(match, player, current.price), player, (self) => {
-        const slots = self.shop.slots.slice();
-        slots[current.slot] = null;
+    const paid = updatePlayer(spend(match, player, current.price), player, (self) => ({
+        ...self,
+        shop: consumeBenefits(removeOffer(self.shop, current.offer), current.benefits),
+        roundStats: { ...self.roundStats, purchases: self.roundStats.purchases + 1 },
+    }));
 
-        return {
-            ...self,
-            shop: { ...consumeBenefits(self.shop, current.benefits), slots },
-            roundStats: { ...self.roundStats, purchases: self.roundStats.purchases + 1 },
-        };
-    });
-
-    return dispatch(deliver(paid, player, current.delivery), hooks, current);
+    return dispatch(deliver(paid, player, current.offer, current.delivery), hooks, current);
 }

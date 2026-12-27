@@ -1,9 +1,10 @@
+import type { ChessDefinitionId } from "../chess/chess.js";
 import { activeCovenants, memberships } from "../covenant/index.js";
 import { battleGrants } from "../effects.js";
 import { garrisonsOf } from "../garrison.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { Encounter } from "../phase.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerIndex, PlayerState } from "../player.js";
 import { deriveSeed } from "../random.js";
 import type {
     BatchId,
@@ -17,7 +18,12 @@ import type {
 } from "./contract.js";
 import { lockCovenants, resumeCovenants } from "./covenants.js";
 
-function lockConfiguration(input: LockedChess["configuration"]): LockedChess["configuration"] {
+function lockConfiguration(self: PlayerState, id: ChessDefinitionId): LockedChess["configuration"] {
+    const input = self.loadouts.get(id);
+    if (!input) {
+        throw new RangeError("missing operator configuration for " + id);
+    }
+
     const { module } = input;
 
     return {
@@ -39,7 +45,7 @@ function lockPlayer(match: MatchState, player: PlayerIndex, region: number): Loc
         definitionId: definition.id,
         normalId: definition.normalId,
         operatorId: definition.operatorId,
-        configuration: lockConfiguration(definition.configuration),
+        configuration: lockConfiguration(self, definition.id),
         isGolden: definition.isGolden,
         tier: definition.tier,
         equipment: equipment.map((item) =>

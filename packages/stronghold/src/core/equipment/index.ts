@@ -1,4 +1,6 @@
 export type {
+    EquipmentDefinitionId,
+    EquipmentSource,
     EquipmentId,
     EquipmentDefinition,
     Equipment,

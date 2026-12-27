@@ -6,6 +6,16 @@ export {
     type Result,
 } from "./match.js";
 
+export {
+    remaining,
+    availableOperators,
+    availableEquipment,
+    type PoolEntry,
+    type PoolDefinition,
+    type PoolState,
+    type PoolCandidate,
+} from "./pool/index.js";
+
 export { startMatch, createMatchState, type StartInput, type MatchInput } from "./initialize.js";
 
 export {
@@ -115,7 +125,6 @@ export {
     type ChessId,
     type InventoryState,
     type PendingItem,
-    type PlayerRoster,
     type Tier,
     type OperatorGainedContext,
     type PromotedContext,
@@ -139,6 +148,8 @@ export {
     equipmentProgress,
     setEquipmentProgress,
     type EquipmentId,
+    type EquipmentDefinitionId,
+    type EquipmentSource,
     type EquipmentDefinition,
     type Equipment,
     type EquipmentContext,
@@ -194,7 +205,8 @@ export {
     type InitialShop,
     type ShopDefinition,
     type ShopLevel,
-    type EquipmentListing,
+    type OperatorProduct,
+    type EquipmentProduct,
     type PurchaseContext,
     type PurchaseAdjustment,
     type PurchasedContext,

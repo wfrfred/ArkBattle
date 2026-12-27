@@ -1,4 +1,5 @@
 import type { Seed } from "arkbattle/core/common/rng.js";
+import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
 import type { ChessDefinition, ChessId } from "../chess/chess.js";
 import type { Covenant, LayerBalance, LayerRewards } from "../covenant/index.js";
 import type { BattleGrant } from "../effects.js";
@@ -38,7 +39,7 @@ export interface LockedChess {
     readonly definitionId: string;
     readonly normalId: string;
     readonly operatorId: string;
-    readonly configuration: ChessDefinition["configuration"];
+    readonly configuration: OperatorConfiguration;
     readonly isGolden: boolean;
     readonly tier: ChessDefinition["tier"];
     readonly equipment: readonly (LockedEquipment | null)[];

@@ -11,13 +11,13 @@ import { boardTile } from "./formation/board.js";
 import { preparingPlayer, updatePlayer, type MatchState } from "./match.js";
 import type { PlayerIndex } from "./player.js";
 import { canAffordChoices } from "./decision/eligibility.js";
-import type { OfferId } from "./shop/index.js";
+import { locateOffer, type OfferId } from "./shop/shop.js";
 
 export type CommandTarget =
     | { readonly type: "NONE" }
     | { readonly type: "CHESS"; readonly chess: ChessId }
     | { readonly type: "EQUIPMENT"; readonly equipment: EquipmentId }
-    | { readonly type: "OFFER"; readonly slot: number; readonly offer: OfferId }
+    | { readonly type: "OFFER"; readonly offer: OfferId }
     | { readonly type: "TILE"; readonly tile: TilePosition };
 
 export type CommandTargetType = CommandTarget["type"];
@@ -153,11 +153,7 @@ function hasTarget(match: MatchState, player: PlayerIndex, target: CommandTarget
             );
 
         case "OFFER":
-            return (
-                Number.isSafeInteger(target.slot) &&
-                Number.isSafeInteger(target.offer) &&
-                shop.slots[target.slot]?.id === target.offer
-            );
+            return locateOffer(shop, target.offer) !== null;
 
         case "TILE":
             return boardTile(match, player, target.tile) !== undefined;

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { grantLayers, lockFormation, scheduleIncome, settleBatch } from "arkbattle-stronghold/core";
-import { buy, makeMatch, offer, operator, victory } from "./helpers.js";
+import { buy, configuration, makeMatch, offer, operator, pool, victory } from "./helpers.js";
 
 const permanent = { kind: "permanent", allowInactive: false, budget: null };
 
@@ -116,23 +116,27 @@ test("disabled assistance settles capped losses and eliminates the original seat
             return match;
         },
     };
-    const initial = lock(
-        makeMatch({
-            definition: {
-                battle: { assistStageId: null },
-                rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
-            },
-            strategy: {
-                id: "defense",
-                initialCommand: null,
-                hooks: { battleSettled: [checkLoss] },
-            },
-        }),
-    );
+    const defender = operator("defender");
+    const start = makeMatch({
+        shop: { operators: [offer(defender)] },
+        definition: {
+            operatorPool: pool([defender], 1),
+            shop: { operatorPrices: new Map([[defender.id, 2]]) },
+            battle: { assistStageId: null },
+            rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
+        },
+        strategy: {
+            id: "defense",
+            initialCommand: null,
+            hooks: { battleSettled: [checkLoss] },
+        },
+    });
+    const initial = lock(buy(start, start.players[0].shop.operators[0].id));
     const result = victory(initial);
     leak(result.battles[0], 0, 15);
     const next = settleBatch(initial, result);
     assert.equal(next.players[0].eliminatedRound, 1);
+    assert.equal(next.players[1].shop.operators[0].product.definition, defender);
     assert.deepEqual(
         lock(next).phase.plan.battles.map((b) => b.participants[0].player),
         [1],
@@ -140,11 +144,10 @@ test("disabled assistance settles capped losses and eliminates the original seat
 });
 
 test("assistance resumes locked membership and grants layers once from the normal survivors", () => {
-    const configuration = operator("a").configuration;
-    const unit = operator("a", {
-        covenants: ["YAN"],
-        configuration: { ...configuration, extra: "private" },
-    });
+    const unit = operator("a", { covenants: ["YAN"] });
+    const units = [unit, operator("b"), operator("c")];
+    const loadouts = new Map(units.map(({ id }) => [id, configuration()]));
+    loadouts.set(unit.id, configuration({ level: 42, extra: "private" }));
     const reward = {
         accepts: (_, { covenant }) => covenant.newMilestones.includes(7),
         invoke: (match, { player, survivingOperators, assist }) => {
@@ -154,7 +157,8 @@ test("assistance resumes locked membership and grants layers once from the norma
         },
     };
     const start = makeMatch({
-        slots: [offer(unit), offer(operator("b")), offer(operator("c"))],
+        loadouts,
+        shop: { operators: units.map((item) => offer(item)) },
         definition: {
             rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
             covenants: [
@@ -170,9 +174,11 @@ test("assistance resumes locked membership and grants layers once from the norma
             ],
         },
     });
-    const initial = lock([0, 1, 2].reduce((match, slot) => buy(match, slot, 1), start));
+    const initial = lock(
+        start.players[1].shop.operators.reduce((match, item) => buy(match, item.id, 1), start),
+    );
     const [chess] = initial.phase.plan.battles[1].participants[0].chess;
-    assert.deepEqual(chess.configuration, configuration);
+    assert.deepEqual(chess.configuration, configuration({ level: 42 }));
     const normal = victory(initial);
     leak(normal.battles[0], 0, 0);
     const helper = normal.battles[1].players[0];

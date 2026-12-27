@@ -3,6 +3,7 @@ import { refill } from "../chess/pending.js";
 import { consumeDecision, currentDecision, type ChoiceId } from "../decision/decision.js";
 import { editablePlayer, type MatchState, preparingPlayer, updatePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
+import { releaseEquipment } from "../pool/index.js";
 import type {
     EquipContext,
     EquipmentContext,
@@ -59,7 +60,9 @@ function wear(
     }
 
     const remaining = setSlot(inventory, null, source.slot, null);
-    const worn = updatePlayer(match, player, (state) => ({
+    const replaced = previous ? releaseEquipment(match, previous) : match;
+    const next = usage === "WEAR" ? replaced : releaseEquipment(replaced, item);
+    const worn = updatePlayer(next, player, (state) => ({
         ...state,
         inventory:
             slot === null
@@ -101,6 +104,10 @@ export function confirmReplacement(
 }
 
 export function consumeEquipment(match: MatchState, context: EquipmentContext): MatchState {
+    if (match.players[context.player]?.eliminatedRound !== null) {
+        return match;
+    }
+
     const source = locateEquipment(match, context);
     if (!source) {
         return match;
@@ -112,7 +119,7 @@ export function consumeEquipment(match: MatchState, context: EquipmentContext): 
         inventory: setSlot(state.inventory, chess, source.slot, null),
     }));
 
-    return refill(consumed, player);
+    return refill(releaseEquipment(consumed, source.item), player);
 }
 
 export function destroyEquipment(

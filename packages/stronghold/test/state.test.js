@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { finishSpecialPreparation, selectShared } from "arkbattle-stronghold";
 import { createMatchState } from "arkbattle-stronghold/core";
-import { matchDefinition } from "./helpers.js";
+import { matchDefinition, pool } from "./helpers.js";
 
 const player = {
-    roster: [],
+    personalPool: pool([]),
+    loadouts: new Map(),
     lifePoints: 10,
     funds: 4,
     shop: {
@@ -13,7 +14,8 @@ const player = {
         upgradePrice: null,
         freeRefreshes: 0,
         specialRefreshes: 0,
-        slots: [],
+        operators: [],
+        equipment: [],
     },
     strategy: { id: "standard", initialCommand: null },
 };

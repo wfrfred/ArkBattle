@@ -16,12 +16,12 @@ import {
     setReady,
 } from "arkbattle-stronghold/core";
 import { boardFromMap } from "arkbattle-stronghold";
-import { makeMatch, operator } from "./helpers.js";
+import { makeMatch, operator, pool } from "./helpers.js";
 
 function recruit(definitions, definition = {}) {
     return definitions.reduce(
         (match, chess) => acquireChess(match, 0, chess),
-        makeMatch({ definition }),
+        makeMatch({ definition: { ...definition, operatorPool: pool(definitions) } }),
     );
 }
 
@@ -247,7 +247,7 @@ test("an explicit summon exchange must be legal, and manual returns merge into t
 });
 
 test("preview places the original operator and only committing refills the bench and promotes", () => {
-    const elite = operator("elite", { isGolden: true });
+    const elite = operator("elite", { normalId: "a", isGolden: true });
     const pair = operator("a", { promotion: { target: elite, count: 2 } });
     let match = recruit([operator("one"), pair, pair], { benchSize: 1 });
     match = place(match, hand(match, 0), [0, 0], "RIGHT");

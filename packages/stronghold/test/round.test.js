@@ -36,6 +36,7 @@ import {
     offer,
     opening,
     operator,
+    pool,
     victory,
 } from "./helpers.js";
 
@@ -94,10 +95,13 @@ test("opening stocks once and personal decisions do not consume another seat's s
         ],
     };
     const start = opening({
-        roster: [unit],
         definition: {
+            operatorPool: pool([unit]),
             rounds: [{ specialPreparation: { selection }, income: 4 }],
-            shop: { levels: [{ operatorSlots: 1, equipmentSlots: 0, upgradePrice: null }] },
+            shop: {
+                levels: [{ operatorSlots: 1, equipmentSlots: 0, upgradePrice: null }],
+                operatorPrices: new Map([[unit.id, 2]]),
+            },
         },
     });
     let match = offerChoice(start, 0, pick([reward("later", 1)]));
@@ -115,7 +119,7 @@ test("opening stocks once and personal decisions do not consume another seat's s
     );
     assert.equal(currentDecision(ordinary, 0).options[0].id, "later");
     assert.equal(ordinary.players[0].shop, start.players[0].shop);
-    assert.equal(ordinary.players[0].shop.slots[0].product.definition, unit);
+    assert.equal(ordinary.players[0].shop.operators[0].product.definition, unit);
 });
 
 test("multi-pick consumes the current option before appending nested rewards", () => {
@@ -144,7 +148,7 @@ test("multi-pick consumes the current option before appending nested rewards", (
         reward("c", 7),
     ];
     const start = offerChoice(
-        setReady(makeMatch({ funds: 0 }), 0, true),
+        setReady(makeMatch({ funds: 0, definition: { operatorPool: pool([unit]) } }), 0, true),
         0,
         pick(choices, { remaining: 2 }),
     );
@@ -176,7 +180,11 @@ test("phase candidates are fixed for all seats and lock resolves new decisions o
                 {
                     accepts: (_, ctx) => ctx.player === 0,
                     invoke: (state) => {
-                        const removed = removePlayerEffect(buy(state, 0), 1, 0);
+                        const removed = removePlayerEffect(
+                            buy(state, state.players[0].shop.operators[0].id),
+                            1,
+                            0,
+                        );
                         return installPlayerEffect(removed, 1, {
                             definition: effect(gift.id, gift),
                             source: null,
@@ -189,7 +197,7 @@ test("phase candidates are fixed for all seats and lock resolves new decisions o
             ],
         },
     };
-    let match = makeMatch({ strategy, funds: 0, slots: [offer(operator("a"))] });
+    let match = makeMatch({ strategy, funds: 0, shop: { operators: [offer(operator("a"))] } });
     for (const player of [0, 1]) {
         match = installPlayerEffect(match, player, {
             definition: effect(gift.id, gift),
@@ -246,17 +254,6 @@ test("overflow grants start contributing after refill and cannot join a phase al
             },
         ],
     });
-    const start = makeMatch({
-        definition: {
-            benchSize: 1,
-            shop: {
-                levels: [{ operatorSlots: 0, equipmentSlots: 1, upgradePrice: null }],
-                equipment: [{ definition: equipment("item"), price: 4, weight: 1 }],
-            },
-        },
-        roster: [recipient],
-        slots: [offer(equipment("item"), 4)],
-    });
     const makeRoom = {
         id: "make-room",
         location: "BOARD_AND_BENCH",
@@ -266,24 +263,39 @@ test("overflow grants start contributing after refill and cannot join a phase al
             ],
         },
     };
-    const full = acquireChess(start, 0, operator("first", { garrisons: [makeRoom] }));
+    const host = operator("first", { garrisons: [makeRoom] });
+    const item = equipment("item");
+    const start = makeMatch({
+        definition: {
+            benchSize: 1,
+            operatorPool: pool([host, recipient]),
+            shop: { equipmentPrices: new Map([[item.id, 4]]) },
+        },
+        shop: { equipment: [offer(item, 4)] },
+    });
+    const offerId = start.players[0].shop.equipment[0].id;
+    const full = acquireChess(start, 0, host);
     const first = full.players[0].formation.bench[0].chess;
     const pending = acquireChess(full, 0, recipient);
-    assert.equal(quotePurchase(pending, 0, 0).price, 4);
+    assert.equal(quotePurchase(pending, 0, offerId).price, 4);
     assert.ok(quoteRefresh(pending, 0, "MANUAL"));
     assert.equal(lockFormation(pending, 1, "TIMEOUT").players[0].funds, 21);
 
     const refilled = sellChess(pending, 0, first);
-    assert.equal(quotePurchase(refilled, 0, 0).price, 2);
+    assert.equal(quotePurchase(refilled, 0, offerId).price, 2);
     assert.equal(quoteRefresh(refilled, 0, "MANUAL"), null);
     assert.equal(lockFormation(refilled, 1, "TIMEOUT").players[0].funds, 28);
 });
 
 test("inherited garrison progress belongs only to the current host", () => {
     const unit = operator("base", {
-        promotion: { count: 2, target: operator("elite", { isGolden: true }) },
+        promotion: { count: 2, target: operator("elite", { normalId: "base", isGolden: true }) },
     });
-    const start = acquireChess(makeMatch({ definition: { benchSize: 1 } }), 0, unit);
+    const start = acquireChess(
+        makeMatch({ definition: { benchSize: 1, operatorPool: pool([unit]) } }),
+        0,
+        unit,
+    );
     const chess = start.players[0].formation.bench[0].chess;
     const granted = installPlayerEffect(start, 0, {
         definition: chessEffect("gift", {
@@ -308,11 +320,11 @@ test("inherited garrison progress belongs only to the current host", () => {
 
 test("effect inputs use map bounds and retain historical source identity", () => {
     const board = { rows: 1, columns: 2, inArea: () => false };
-    const start = acquireChess(
-        makeMatch({ definition: { board, benchSize: 1 } }),
-        1,
-        operator("source"),
-    );
+    const source = operator("source");
+    const initial = makeMatch({
+        definition: { board, benchSize: 1, operatorPool: pool([source]) },
+    });
+    const start = acquireChess(initial, 1, source);
     const chess = start.players[1].formation.bench[0].chess;
     const match = sellChess(start, 1, chess);
     const input = {
@@ -337,15 +349,17 @@ test("effect inputs use map bounds and retain historical source identity", () =>
 });
 
 test("only selected battle grants expire and recurring income survives the one-off payment", () => {
+    const unit = operator("a");
     const start = makeMatch({
         definition: {
+            operatorPool: pool([unit]),
             covenants: [{ id: "YAN", area: "BOARD_AND_BENCH", tiers: [{ count: 1 }] }],
             rounds: Array.from({ length: 3 }, () => ({
                 income: 4,
             })),
         },
     });
-    let match = acquireChess(start, 0, operator("a"));
+    let match = acquireChess(start, 0, unit);
     match = installPlayerEffect(match, 0, {
         definition: chessEffect("bonus", {
             battle: "DEPLOYED",
@@ -463,7 +477,7 @@ test("multiple picks reserve distinct bounties and enough funds to complete the 
         bounty("second", "b", 1),
     ];
     const start = offerChoice(
-        makeMatch({ funds: 1 }),
+        makeMatch({ funds: 1, definition: { operatorPool: pool([unit]) } }),
         0,
         pick(options, { remaining: 3, deliverTogether: true }),
     );

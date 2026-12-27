@@ -1,9 +1,11 @@
-import type { ChoiceOption, ChoiceResult, PersonalChoice } from "./decision.js";
+import { registeredProduct } from "../shop/shop.js";
+import type { ChoiceOption, ChoiceResult, PersonalChoice, Reward } from "./decision.js";
 import { bountyIds } from "../encounter.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 
 interface Budget {
+    readonly player: PlayerIndex;
     readonly funds: number;
     readonly bounties: ReadonlySet<string>;
 }
@@ -11,24 +13,43 @@ interface Budget {
 function reserve(match: MatchState, budget: Budget, option: ChoiceOption): Budget | null {
     const funds = budget.funds - option.price;
     const { result } = option;
-    if (funds < 0 || !hasRecipient(match, result)) {
+    if (funds < 0 || !canDeliver(match, budget.player, result)) {
         return null;
     }
 
     const { bounties } = budget;
     if (result.type !== "BOUNTY") {
-        return { funds, bounties };
+        return { ...budget, funds };
     }
 
     const { id } = result.bounty;
 
-    return bounties.has(id) ? null : { funds, bounties: new Set(bounties).add(id) };
+    return bounties.has(id) ? null : { ...budget, funds, bounties: new Set(bounties).add(id) };
 }
 
-export function hasRecipient(match: MatchState, result: ChoiceResult): boolean {
+function acceptsReward(match: MatchState, player: PlayerIndex, reward: Reward): boolean {
     return (
-        result.type !== "COOPERATION" ||
-        result.players.some((index) => match.players[index]?.eliminatedRound === null)
+        reward.type === "FUNDS" ||
+        (reward.type === "EQUIPMENT" && reward.source === "GRANT") ||
+        registeredProduct(match, player, reward)
+    );
+}
+
+export function canDeliver(match: MatchState, player: PlayerIndex, result: ChoiceResult): boolean {
+    if (result.type === "REWARD") {
+        return acceptsReward(match, player, result.reward);
+    }
+    if (result.type !== "COOPERATION") {
+        return true;
+    }
+
+    const recipients = result.players.filter(
+        (index) => match.players[index]?.eliminatedRound === null,
+    );
+
+    return (
+        recipients.length > 0 &&
+        recipients.every((index) => acceptsReward(match, index, result.reward))
     );
 }
 
@@ -98,7 +119,7 @@ function remainingBudget(match: MatchState, player: PlayerIndex, funds: number):
         }
     }
 
-    return { funds, bounties };
+    return { player, funds, bounties };
 }
 
 export function canAffordChoices(match: MatchState, player: PlayerIndex, funds: number): boolean {

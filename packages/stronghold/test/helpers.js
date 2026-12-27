@@ -1,4 +1,3 @@
-import { operatorPrices } from "arkbattle-stronghold/content";
 import { createMatchState, purchase, quotePurchase, startMatch } from "arkbattle-stronghold/core";
 
 const placement = { position: "ALL", slot: "OCCUPANT", deploymentCost: 1 };
@@ -21,6 +20,19 @@ export function chessEffect(id, overrides = {}) {
     };
 }
 
+export function configuration(overrides = {}) {
+    return {
+        elite: 2,
+        level: 1,
+        skillLevel: 4,
+        potential: 1,
+        trust: 0,
+        skillIndex: 1,
+        module: null,
+        ...overrides,
+    };
+}
+
 export function operator(id, overrides = {}) {
     return {
         id,
@@ -28,15 +40,6 @@ export function operator(id, overrides = {}) {
         tier: 1,
         isGolden: false,
         operatorId: id,
-        configuration: {
-            elite: 2,
-            level: 1,
-            skillLevel: 4,
-            potential: 1,
-            trust: 0,
-            skillIndex: 1,
-            module: null,
-        },
         sellPrice: 1,
         equipmentSlots: 2,
         covenants: [],
@@ -61,19 +64,37 @@ export function offer(definition, price = 0) {
     return { product: { type, definition }, price, frozen: false };
 }
 
+export function pool(definitions, capacity = 10) {
+    return {
+        entries: new Map(
+            definitions.map((definition) => [definition.id, { definition, capacity }]),
+        ),
+    };
+}
+
+function defaultLoadouts(operatorPool, personalPool) {
+    const loadouts = new Map();
+    for (const source of [operatorPool, personalPool]) {
+        for (const { definition } of source.entries.values()) {
+            loadouts.set(definition.id, configuration());
+            if (definition.promotion) {
+                loadouts.set(definition.promotion.target.id, configuration());
+            }
+        }
+    }
+    return loadouts;
+}
+
 export function shopDefinition(overrides = {}) {
     return {
-        levels: [{ operatorSlots: 1, equipmentSlots: 0, upgradePrice: null }],
-        operatorPrices,
-        operatorWeight: () => 1,
-        disabledOperators: new Set(),
+        levels: [{ operatorSlots: 0, equipmentSlots: 0, upgradePrice: null }],
+        operatorPrices: new Map(),
+        equipmentPrices: new Map(),
         refreshPrice: 1,
         upgradeDiscount: 1,
         stockOnUpgrade: false,
         retainFrozenOnRefresh: false,
-        promotionOptions: 3,
         ...overrides,
-        equipment: (overrides.equipment ?? []).map((item) => ({ weight: 1, ...item })),
     };
 }
 
@@ -122,7 +143,10 @@ export function matchDefinition(overrides = {}) {
         covenants: covenants.map(covenant),
         battle: { assistStageId: "assist", ...battle },
         recipes: [],
-        shop: shop ? shopDefinition(shop) : null,
+        operatorPool: pool([]),
+        equipmentPool: pool([]),
+        promotionOptions: 3,
+        shop: shopDefinition(shop),
         ...rest,
     };
 }
@@ -132,40 +156,51 @@ function input(
         matchId = "test",
         seed = 3,
         players = 2,
-        slots = [],
         shop = {},
         definition = {},
         strategy = { id: "standard", initialCommand: null },
-        roster,
+        personalPool = pool([]),
+        loadouts,
         funds = 20,
         rounds = 3,
     },
     income,
 ) {
+    const { level = 1, operators = [], equipment = [] } = shop;
     const rules = matchDefinition({
         rounds: Array.from({ length: rounds }, () => ({ income })),
+        operatorPool: pool(
+            operators
+                .filter(Boolean)
+                .map(({ product }) => product.definition)
+                .filter((unit) => !unit.isGolden && !personalPool.entries.has(unit.id)),
+        ),
+        equipmentPool: pool(equipment.filter(Boolean).map(({ product }) => product.definition)),
         ...definition,
+        shop: {
+            levels: [
+                {
+                    operatorSlots: operators.length,
+                    equipmentSlots: equipment.length,
+                    upgradePrice: null,
+                },
+            ],
+            ...definition.shop,
+        },
     });
-    const level = shop.level ?? 1;
     const player = {
-        roster: roster ?? [
-            ...new Map(
-                slots.flatMap((entry) =>
-                    entry?.product.type === "OPERATOR"
-                        ? [[entry.product.definition.id, entry.product.definition]]
-                        : [],
-                ),
-            ).values(),
-        ],
+        personalPool,
+        loadouts: loadouts ?? defaultLoadouts(rules.operatorPool, personalPool),
         lifePoints: 10,
         funds,
         strategy,
         shop: {
             level,
-            upgradePrice: rules.shop?.levels[level - 1]?.upgradePrice ?? null,
+            upgradePrice: rules.shop.levels[level - 1]?.upgradePrice ?? null,
             freeRefreshes: 0,
             specialRefreshes: 0,
-            slots,
+            operators,
+            equipment,
             ...shop,
         },
     };
@@ -185,16 +220,17 @@ export function opening(options = {}) {
     const { initialPlayers, ...setup } = input(options, options.funds ?? 20);
     return startMatch({
         ...setup,
-        players: initialPlayers.map(({ roster, lifePoints, strategy }) => ({
-            roster,
+        players: initialPlayers.map(({ personalPool, loadouts, lifePoints, strategy }) => ({
+            personalPool,
+            loadouts,
             lifePoints,
             strategy,
         })),
     });
 }
 
-export function buy(match, slot, player = 0) {
-    const quote = quotePurchase(match, player, slot);
+export function buy(match, offerId, player = 0) {
+    const quote = quotePurchase(match, player, offerId);
     return quote ? purchase(match, player, quote) : match;
 }
 

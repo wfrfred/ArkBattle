@@ -1,28 +1,57 @@
 import {
     assert,
-    assertNonnegativeNumber,
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
-import type { ChessDefinition, Tier } from "../chess/chess.js";
-import type { EquipmentDefinition } from "../equipment/index.js";
+import type { ChessDefinition, ChessDefinitionId } from "../chess/chess.js";
+import type { EquipmentDefinition, EquipmentDefinitionId } from "../equipment/index.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
-import type { PlayerIndex, PlayerState } from "../player.js";
+import type { PlayerIndex } from "../player.js";
 
 export type OfferId = number & { readonly offer: unique symbol };
 
-export type Product =
-    | { readonly type: "OPERATOR"; readonly definition: ChessDefinition }
-    | { readonly type: "EQUIPMENT"; readonly definition: EquipmentDefinition };
+export interface OperatorProduct {
+    readonly type: "OPERATOR";
+    readonly definition: ChessDefinition;
+}
 
-export interface InitialOffer {
-    readonly product: Product;
+export interface EquipmentProduct {
+    readonly type: "EQUIPMENT";
+    readonly definition: EquipmentDefinition;
+}
+
+export type Product = OperatorProduct | EquipmentProduct;
+
+export function registeredProduct(
+    match: MatchState,
+    player: PlayerIndex,
+    product: Product,
+): boolean {
+    if (product.type === "EQUIPMENT") {
+        return match.equipmentPool.definition.entries.has(product.definition.id);
+    }
+
+    const { normalId, id } = product.definition;
+    const { personalPool, loadouts } = match.players[player]!;
+
+    return (
+        loadouts.has(id) &&
+        (match.operatorPool.definition.entries.has(normalId) ||
+            personalPool.definition.entries.has(normalId))
+    );
+}
+
+export interface InitialOffer<P extends Product = Product> {
+    readonly product: P;
     readonly price: number;
     readonly frozen: boolean;
 }
 
-export interface Offer extends InitialOffer {
+export interface Offer<P extends Product = Product> {
     readonly id: OfferId;
+    readonly product: P;
+    readonly price: number;
+    readonly frozen: boolean;
 }
 
 export interface InitialShop {
@@ -30,11 +59,18 @@ export interface InitialShop {
     readonly upgradePrice: number | null;
     readonly freeRefreshes: number;
     readonly specialRefreshes: number;
-    readonly slots: readonly (InitialOffer | null)[];
+    readonly operators: readonly (InitialOffer<OperatorProduct> | null)[];
+    readonly equipment: readonly (InitialOffer<EquipmentProduct> | null)[];
 }
 
-export interface ShopState extends InitialShop {
-    readonly slots: readonly (Offer | null)[];
+export interface ShopState {
+    readonly definition: ShopDefinition;
+    readonly level: number;
+    readonly upgradePrice: number | null;
+    readonly freeRefreshes: number;
+    readonly specialRefreshes: number;
+    readonly operators: readonly (Offer<OperatorProduct> | null)[];
+    readonly equipment: readonly (Offer<EquipmentProduct> | null)[];
     readonly nextOfferId: number;
     readonly benefits: ReadonlyMap<string, number>;
 }
@@ -45,39 +81,20 @@ export interface ShopLevel {
     readonly upgradePrice: number | null;
 }
 
-export interface EquipmentListing {
-    readonly definition: EquipmentDefinition;
-    readonly price: number;
-    readonly weight: number;
-}
-
 export interface ShopDefinition {
     readonly levels: readonly ShopLevel[];
-    readonly equipment: readonly EquipmentListing[];
-    readonly operatorPrices: Readonly<Record<Tier, number>>;
-    readonly operatorWeight: (definition: ChessDefinition, level: number) => number;
-    readonly disabledOperators: ReadonlySet<string>;
+    readonly operatorPrices: ReadonlyMap<ChessDefinitionId, number>;
+    readonly equipmentPrices: ReadonlyMap<EquipmentDefinitionId, number>;
     readonly refreshPrice: number;
     readonly upgradeDiscount: number;
     readonly stockOnUpgrade: boolean;
     readonly retainFrozenOnRefresh: boolean;
-    readonly promotionOptions: number;
-}
-
-export function availableOperators(
-    self: PlayerState,
-    definition: ShopDefinition,
-): readonly ChessDefinition[] {
-    return self.roster.filter(
-        (item) => !item.isGolden && !definition.disabledOperators.has(item.id),
-    );
 }
 
 function validateDefinition(definition: ShopDefinition): void {
-    const { levels, equipment } = definition;
+    const { levels } = definition;
     assertNonnegativeSafeInteger(definition.refreshPrice, "refresh price");
     assertNonnegativeSafeInteger(definition.upgradeDiscount, "round upgrade discount");
-    assertNonnegativeSafeInteger(definition.promotionOptions, "promotion options");
     assert(
         typeof definition.stockOnUpgrade === "boolean",
         "missing upgrade stock policy",
@@ -88,13 +105,12 @@ function validateDefinition(definition: ShopDefinition): void {
         "missing refresh retention policy",
         RangeError,
     );
-    assert(typeof definition.operatorWeight === "function", "missing operator weights", RangeError);
-    assert(definition.disabledOperators, "missing operator exclusions", RangeError);
 
-    for (const listing of equipment) {
-        assertPositiveSafeInteger(listing.definition.tier, "equipment tier");
-        assertNonnegativeSafeInteger(listing.price, "equipment price");
-        assertNonnegativeNumber(listing.weight, "equipment weight");
+    for (const price of definition.operatorPrices.values()) {
+        assertNonnegativeSafeInteger(price, "operator price");
+    }
+    for (const price of definition.equipmentPrices.values()) {
+        assertNonnegativeSafeInteger(price, "equipment price");
     }
     for (const [i, row] of levels.entries()) {
         const previous = levels[i - 1];
@@ -113,32 +129,7 @@ function validateDefinition(definition: ShopDefinition): void {
         } else {
             assertNonnegativeSafeInteger(row.upgradePrice, "level upgrade price");
         }
-        if (
-            row.equipmentSlots &&
-            !equipment.some((item) => item.weight > 0 && item.definition.tier <= i + 1)
-        ) {
-            throw new RangeError("shop level has no eligible equipment");
-        }
     }
-}
-
-// 新栏追加到末尾，升级不改变已有商品的栏号。
-export function slotTypes(definition: ShopDefinition, level: number): Product["type"][] {
-    const slots: Product["type"][] = [];
-
-    for (let i = 0; i < level; i++) {
-        const row = definition.levels[i]!;
-        const previous = definition.levels[i - 1];
-
-        for (let n = previous?.operatorSlots ?? 0; n < row.operatorSlots; n++) {
-            slots.push("OPERATOR");
-        }
-        for (let n = previous?.equipmentSlots ?? 0; n < row.equipmentSlots; n++) {
-            slots.push("EQUIPMENT");
-        }
-    }
-
-    return slots;
 }
 
 function validateOffer(offer: InitialOffer): void {
@@ -147,7 +138,7 @@ function validateOffer(offer: InitialOffer): void {
     assertPositiveSafeInteger(offer.product.definition.tier, "product tier");
 }
 
-export function initializeShop(input: InitialShop, definition: ShopDefinition | null): ShopState {
+export function initializeShop(input: InitialShop, definition: ShopDefinition): ShopState {
     const { level, upgradePrice, freeRefreshes, specialRefreshes } = input;
     assertPositiveSafeInteger(level, "shop level");
 
@@ -157,61 +148,98 @@ export function initializeShop(input: InitialShop, definition: ShopDefinition | 
 
     assertNonnegativeSafeInteger(freeRefreshes, "free refreshes");
     assertNonnegativeSafeInteger(specialRefreshes, "special refreshes");
-    let types: Product["type"][] | null = null;
-    if (definition !== null) {
-        validateDefinition(definition);
-        const row = definition.levels[level - 1];
-        assert(row, "unknown shop level", RangeError);
+    validateDefinition(definition);
+    const row = definition.levels[level - 1];
+    assert(row, "unknown shop level", RangeError);
 
-        if (row.upgradePrice === null) {
-            assert(upgradePrice === null, "maximum shop level cannot be upgraded", RangeError);
-        } else if (upgradePrice === null || upgradePrice > row.upgradePrice) {
-            throw new RangeError("upgrade price outside the current level");
-        }
-
-        types = slotTypes(definition, level);
+    if (row.upgradePrice === null) {
+        assert(upgradePrice === null, "maximum shop level cannot be upgraded", RangeError);
+    } else if (upgradePrice === null || upgradePrice > row.upgradePrice) {
+        throw new RangeError("upgrade price outside the current level");
     }
 
-    const slots = new Array<Offer | null>(types?.length ?? input.slots.length).fill(null);
     let nextOfferId = 0;
 
-    for (const [slot, offer] of input.slots.entries()) {
-        if (offer === null) {
-            continue;
+    function initializeRow<P extends Product>(
+        type: P["type"],
+        offers: readonly (InitialOffer<P> | null)[],
+        capacity: number,
+    ): (Offer<P> | null)[] {
+        assert(offers.length <= capacity, "too many initial offers", RangeError);
+        const result = new Array<Offer<P> | null>(capacity).fill(null);
+
+        for (const [index, offer] of offers.entries()) {
+            if (offer !== null) {
+                assert(offer.product.type === type, "offer on wrong shelf", RangeError);
+                validateOffer(offer);
+                result[index] = { ...offer, id: nextOfferId++ as OfferId };
+            }
         }
 
-        validateOffer(offer);
-
-        if (types && types[slot] !== offer.product.type) {
-            throw new RangeError("offer does not fit this shop slot");
-        }
-
-        slots[slot] = { ...offer, id: nextOfferId++ as OfferId };
+        return result;
     }
 
+    const operators = initializeRow("OPERATOR", input.operators, row.operatorSlots);
+    const equipment = initializeRow("EQUIPMENT", input.equipment, row.equipmentSlots);
+
     return {
+        definition,
         level,
         upgradePrice,
         freeRefreshes,
         specialRefreshes,
-        slots,
+        operators,
+        equipment,
         nextOfferId,
         benefits: new Map(),
     };
 }
 
-export function openingShop(definition: ShopDefinition | null): InitialShop {
-    if (definition !== null && !definition.levels.length) {
-        throw new RangeError("a shop requires at least one level");
-    }
+export function openingShop(definition: ShopDefinition): InitialShop {
+    const first = definition.levels[0];
+    assert(first, "a shop requires at least one level", RangeError);
 
     return {
         level: 1,
-        upgradePrice: definition === null ? null : definition.levels[0]!.upgradePrice,
+        upgradePrice: first.upgradePrice,
         specialRefreshes: 0,
         freeRefreshes: 0,
-        slots: [],
+        operators: [],
+        equipment: [],
     };
+}
+
+export function locateOffer(shop: ShopState, id: OfferId) {
+    if (!Number.isSafeInteger(id)) {
+        return null;
+    }
+
+    for (const row of [shop.operators, shop.equipment]) {
+        const index = row.findIndex((offer) => offer?.id === id);
+        if (index >= 0) {
+            return { index, offer: row[index]! };
+        }
+    }
+
+    return null;
+}
+
+export interface ShopSnapshot {
+    readonly operators: readonly (OfferId | null)[];
+    readonly equipment: readonly (OfferId | null)[];
+}
+
+export function snapshot(shop: ShopState): ShopSnapshot {
+    const id = (offer: Offer | null) => offer?.id ?? null;
+
+    return { operators: shop.operators.map(id), equipment: shop.equipment.map(id) };
+}
+
+export function sameStock(current: ShopSnapshot, quoted: ShopSnapshot): boolean {
+    return (
+        sameIdentifiers(current.operators, quoted.operators) &&
+        sameIdentifiers(current.equipment, quoted.equipment)
+    );
 }
 
 export function grantShopBenefit(
@@ -283,22 +311,68 @@ export function setShopFrozen(
     offerId: OfferId | null,
 ): MatchState {
     const self = editablePlayer(match, player);
-    if (!match.definition.shop || !self || typeof frozen !== "boolean") {
+    if (!self || typeof frozen !== "boolean") {
         return match;
     }
 
     const { shop } = self;
-    const applies = (offer: Offer | null) =>
-        offer && (offerId === null || offer.id === offerId) && offer.frozen !== frozen;
-    if (!shop.slots.some(applies)) {
+
+    function freeze<P extends Product>(row: readonly (Offer<P> | null)[]) {
+        const applies = (offer: Offer<P> | null) =>
+            offer && (offerId === null || offer.id === offerId) && offer.frozen !== frozen;
+
+        return row.some(applies)
+            ? row.map((offer) => (offer && applies(offer) ? { ...offer, frozen } : offer))
+            : row;
+    }
+
+    const operators = freeze(shop.operators);
+    const equipment = freeze(shop.equipment);
+    if (operators === shop.operators && equipment === shop.equipment) {
         return match;
     }
 
-    const slots = shop.slots.map((offer) =>
-        offer && applies(offer) ? { ...offer, frozen } : offer,
-    );
+    return updatePlayer(match, player, (current) => ({
+        ...current,
+        shop: { ...shop, operators, equipment },
+    }));
+}
 
-    return updatePlayer(match, player, (current) => ({ ...current, shop: { ...shop, slots } }));
+export function removeOffer(shop: ShopState, offer: Offer): ShopState {
+    const remove = <P extends Product>(item: Offer<P> | null) =>
+        item?.id === offer.id ? null : item;
+
+    return offer.product.type === "OPERATOR"
+        ? { ...shop, operators: shop.operators.map(remove) }
+        : { ...shop, equipment: shop.equipment.map(remove) };
+}
+
+export interface StockItem {
+    readonly index: number;
+    readonly offer: InitialOffer;
+}
+
+export function stockOffers(shop: ShopState, items: readonly StockItem[]) {
+    let { nextOfferId } = shop;
+    const operators = shop.operators.slice();
+    const equipment = shop.equipment.slice();
+    const offers: Offer[] = [];
+
+    for (const { index, offer } of items) {
+        const { product, price, frozen } = offer;
+        const id = nextOfferId++ as OfferId;
+        if (product.type === "OPERATOR") {
+            const added = { id, product, price, frozen };
+            operators[index] = added;
+            offers.push(added);
+        } else {
+            const added = { id, product, price, frozen };
+            equipment[index] = added;
+            offers.push(added);
+        }
+    }
+
+    return { shop: { ...shop, operators, equipment, nextOfferId }, offers };
 }
 
 // 规则直接取走、销毁或换入商品，均不登记成交或整店刷新。
@@ -309,25 +383,26 @@ export function replaceOffer(
     replacement: InitialOffer | null,
 ): MatchState {
     const current = match.players[player];
-    if (current?.eliminatedRound !== null || !Number.isSafeInteger(offerId)) {
+    if (current?.eliminatedRound !== null) {
         return match;
     }
 
     const { shop } = current;
-    const slot = shop.slots.findIndex((offer) => offer?.id === offerId);
-    if (slot < 0 || (replacement && shop.slots[slot]!.product.type !== replacement.product.type)) {
+    const found = locateOffer(shop, offerId);
+    if (!found || (replacement && replacement.product.type !== found.offer.product.type)) {
         return match;
     }
     if (replacement) {
+        if (!registeredProduct(match, player, replacement.product)) {
+            return match;
+        }
+
         validateOffer(replacement);
     }
 
-    const slots = shop.slots.slice();
-    let nextOfferId = shop.nextOfferId;
-    slots[slot] = replacement && { ...replacement, id: nextOfferId++ as OfferId };
+    const updated = replacement
+        ? stockOffers(shop, [{ index: found.index, offer: replacement }]).shop
+        : removeOffer(shop, found.offer);
 
-    return updatePlayer(match, player, (self) => ({
-        ...self,
-        shop: { ...shop, slots, nextOfferId },
-    }));
+    return updatePlayer(match, player, (self) => ({ ...self, shop: updated }));
 }

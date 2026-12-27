@@ -1,16 +1,19 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { CommandDefinition } from "../command.js";
-import type { EquipmentReplacement } from "../equipment/index.js";
+import type { EquipmentReplacement, EquipmentSource } from "../equipment/index.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import { validateEnemy } from "../encounter.js";
 import type { BountyDefinition, MatchPhase } from "../phase.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import { canCompleteSelections } from "./eligibility.js";
-import type { Product } from "../shop/index.js";
+import type { EquipmentProduct, OperatorProduct } from "../shop/index.js";
 
 export type ChoiceId = number & { readonly choice: unique symbol };
 
-export type Reward = Product | { readonly type: "FUNDS"; readonly amount: number };
+export type Reward =
+    | OperatorProduct
+    | (EquipmentProduct & { readonly source: EquipmentSource })
+    | { readonly type: "FUNDS"; readonly amount: number };
 
 export type ChoiceResult =
     | { readonly type: "REWARD"; readonly reward: Reward }
@@ -67,7 +70,7 @@ function copyReward(reward: Reward): Reward {
             return { type: reward.type, definition: reward.definition };
 
         case "EQUIPMENT":
-            return { type: reward.type, definition: reward.definition };
+            return { type: reward.type, definition: reward.definition, source: reward.source };
     }
 }
 

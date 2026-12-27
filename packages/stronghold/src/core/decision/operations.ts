@@ -1,4 +1,4 @@
-import { acquireChess } from "../chess/acquire.js";
+import { storeAcquiredChess } from "../chess/acquire.js";
 import { replaceCommand } from "../command.js";
 import {
     consumeDecision,
@@ -11,23 +11,30 @@ import {
 } from "./decision.js";
 import { credit, spend } from "../economy.js";
 import { addEnemies, bountyIds } from "../encounter.js";
-import { acquireEquipment } from "../equipment/index.js";
+import { storeAcquiredEquipment } from "../equipment/acquire.js";
+import { invokeAll, type Invocation } from "../hook.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { EncounterEnemy } from "../phase.js";
 import type { PlayerIndex } from "../player.js";
-import { canCompleteSelections, hasRecipient } from "./eligibility.js";
+import { canCompleteSelections, canDeliver } from "./eligibility.js";
 
-function grantReward(match: MatchState, player: PlayerIndex, reward: Reward): MatchState {
-    switch (reward.type) {
-        case "FUNDS":
-            return credit(match, player, reward.amount);
-
-        case "OPERATOR":
-            return acquireChess(match, player, reward.definition);
-
-        case "EQUIPMENT":
-            return acquireEquipment(match, player, reward.definition);
+function storeReward(
+    match: MatchState,
+    player: PlayerIndex,
+    reward: Reward,
+    pending: Invocation[],
+): MatchState {
+    if (reward.type === "FUNDS") {
+        return credit(match, player, reward.amount);
     }
+
+    const acquired =
+        reward.type === "OPERATOR"
+            ? storeAcquiredChess(match, player, reward.definition)
+            : storeAcquiredEquipment(match, player, reward.definition, reward.source);
+    pending.push(acquired.value);
+
+    return acquired.state;
 }
 
 function settleChoice(
@@ -49,7 +56,7 @@ function settleChoice(
     const claimed = bountyIds(phase.encounter, player);
 
     for (const result of results) {
-        if (!hasRecipient(match, result)) {
+        if (!canDeliver(match, player, result)) {
             return null;
         }
         if (result.type === "BOUNTY") {
@@ -67,13 +74,17 @@ function settleChoice(
     if (!canCompleteSelections(match)) {
         return null;
     }
+
+    // 同批持有物全部入库后，首个获得或合成回调才能按最终占用抽选。
+    const pending: Invocation[] = [];
+
     for (const result of results) {
         switch (result.type) {
             case "BOUNTY":
                 break;
 
             case "REWARD":
-                match = grantReward(match, player, result.reward);
+                match = storeReward(match, player, result.reward, pending);
                 break;
 
             case "COMMAND":
@@ -83,13 +94,15 @@ function settleChoice(
             case "COOPERATION":
                 for (const recipient of result.players) {
                     if (match.players[recipient]?.eliminatedRound === null) {
-                        match = grantReward(match, recipient, result.reward);
+                        match = storeReward(match, recipient, result.reward, pending);
                     }
                 }
 
                 break;
         }
     }
+
+    match = invokeAll(match, pending);
 
     return canCompleteSelections(match) ? match : null;
 }
@@ -121,7 +134,7 @@ function choose(
     choice: PersonalChoice,
     option: ChoiceOption,
 ): MatchState {
-    if (!hasRecipient(match, option.result)) {
+    if (!canDeliver(match, player, option.result)) {
         return match;
     }
 

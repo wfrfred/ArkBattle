@@ -3,6 +3,7 @@ import { scheduleIncome } from "../economy.js";
 import { activePlayers, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { MatchOutcome } from "../phase.js";
+import { releaseHoldings } from "../pool/index.js";
 import { advanceRound } from "../round.js";
 import { notifyBattleSettled } from "../rules/round.js";
 import type {
@@ -123,6 +124,11 @@ function settleRound(match: MatchState, contexts: readonly BattleSettledContext[
 
     for (const player of activePlayers(match)) {
         if (match.players[player]!.lifePoints === 0) {
+            const { chess, equipment, pending } = match.players[player]!.inventory;
+            match = releaseHoldings(match, player, chess.values(), [
+                ...equipment,
+                ...pending.flatMap((entry) => (entry.type === "EQUIPMENT" ? [entry.item] : [])),
+            ]);
             match = updatePlayer(match, player, (self) => ({
                 ...self,
                 eliminatedRound: match.round,

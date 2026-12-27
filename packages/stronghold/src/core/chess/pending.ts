@@ -1,3 +1,4 @@
+import { releaseHoldings } from "../pool/index.js";
 import { setSlot } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
 import { updatePlayer, type MatchState } from "../match.js";
@@ -6,7 +7,7 @@ import { removeFromInventory } from "./inventory.js";
 import { promote } from "./promotion.js";
 
 export function refill(match: MatchState, player: PlayerIndex): MatchState {
-    for (;;) {
+    while (match.players[player]!.eliminatedRound === null) {
         const { inventory, formation } = match.players[player]!;
         const slot = formation.bench.lastIndexOf(null);
         const hand = inventory.equipment.indexOf(null);
@@ -41,16 +42,25 @@ export function refill(match: MatchState, player: PlayerIndex): MatchState {
         }));
         match = promote(match, player, item.chess, "REFILL");
     }
+
+    return match;
 }
 
 export function discardOverflow(match: MatchState, player: PlayerIndex): MatchState {
-    const { pending } = match.players[player]!.inventory;
+    const { pending, chess } = match.players[player]!.inventory;
     if (!pending.length) {
         return match;
     }
 
     const ids = new Set(
         pending.flatMap((entry) => (entry.type === "OPERATOR" ? [entry.chess] : [])),
+    );
+
+    match = releaseHoldings(
+        match,
+        player,
+        Array.from(ids, (id) => chess.get(id)!),
+        pending.flatMap((entry) => (entry.type === "EQUIPMENT" ? [entry.item] : [])),
     );
 
     return updatePlayer(match, player, (state) => {

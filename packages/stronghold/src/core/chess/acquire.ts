@@ -2,8 +2,9 @@ import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { activeCovenants, memberships, type Covenant } from "../covenant/index.js";
 import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
-import { dispatch } from "../hook.js";
-import { updatePlayer, type MatchState } from "../match.js";
+import { dispatch, type Invocation } from "../hook.js";
+import { updatePlayer, type MatchState, type Result } from "../match.js";
+import { occupyOperator } from "../pool/index.js";
 import type { PlayerIndex } from "../player.js";
 import { isPendingChess, type Chess, type ChessDefinition, type ChessId } from "./chess.js";
 import { createChess, insert } from "./inventory.js";
@@ -31,8 +32,17 @@ function gainCount(match: MatchState, player: PlayerIndex, chess: ChessId): numb
     return count;
 }
 
-function receive(match: MatchState, player: PlayerIndex, item: Chess): MatchState {
-    const { strategy, roundStats } = match.players[player]!;
+export function storeAcquiredChess(
+    match: MatchState,
+    player: PlayerIndex,
+    definition: ChessDefinition,
+): Result<Invocation> {
+    return storeChess(match, player, createChess(match.players[player]!, definition));
+}
+
+function storeChess(match: MatchState, player: PlayerIndex, item: Chess): Result<Invocation> {
+    const { roundStats } = match.players[player]!;
+    match = occupyOperator(match, player, item);
     const ordinal = roundStats.acquired + 1;
     match = updatePlayer(match, player, (state) => {
         const next = insert(state, item, null);
@@ -50,12 +60,24 @@ function receive(match: MatchState, player: PlayerIndex, item: Chess): MatchStat
             },
         };
     });
+
     const context: OperatorGainedContext = {
         player,
         chess: item,
         ordinal,
         covenants: memberships(match, player, item.id),
     };
+
+    return { state: match, value: (current) => finishGain(current, context) };
+}
+
+function finishGain(match: MatchState, context: OperatorGainedContext): MatchState {
+    const { player, chess: item } = context;
+    const { strategy, eliminatedRound } = match.players[player]!;
+    if (eliminatedRound !== null) {
+        return match;
+    }
+
     match = repeatGain(match, player, item.id, gainCount(match, player, item.id));
     match = updatePlayer(match, player, (self) => {
         const acquiring = new Set(self.inventory.acquiring);
@@ -78,7 +100,9 @@ export function acquireChess(
         return match;
     }
 
-    return receive(match, player, createChess(self, definition));
+    const { state, value: finish } = storeAcquiredChess(match, player, definition);
+
+    return finish(state);
 }
 
 export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId): MatchState {
@@ -94,14 +118,19 @@ export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId
             return null;
         }
 
-        const copy = createEquipment(inventory, item.definition);
+        const copy = createEquipment(inventory, item.definition, "GRANT");
         inventory = copy.inventory;
 
         return copy.item;
     });
     const next = updatePlayer(match, player, (state) => ({ ...state, inventory }));
 
-    return receive(next, player, { ...createChess(self, original.definition), equipment });
+    const { state, value: finish } = storeChess(next, player, {
+        ...createChess(self, original.definition),
+        equipment,
+    });
+
+    return finish(state);
 }
 
 export function promoteChess(match: MatchState, player: PlayerIndex, chess: ChessId): MatchState {

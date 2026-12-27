@@ -4,19 +4,21 @@ import {
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
+import type { ChessDefinition } from "./chess/chess.js";
 import { initialCommand } from "./command.js";
 import { assertCovenants } from "./covenant/covenant.js";
 import { emptyFormation } from "./formation/formation.js";
-import type { MatchDefinition, MatchState } from "./match.js";
+import { activePlayers, type MatchDefinition, type MatchState } from "./match.js";
 import {
     emptyStatistics,
     type InitialPlayer,
     type PlayerState,
     type SelectedPlayer,
 } from "./player.js";
+import { initialize as initializePool, type Definition as PoolDefinition } from "./pool/pool.js";
 import { enterPreparation, preparationPhase } from "./round.js";
 import { assertCompletable } from "./decision/eligibility.js";
-import { initializeShop, openingShop } from "./shop/shop.js";
+import { initializeShop, openingShop, registeredProduct } from "./shop/shop.js";
 
 export interface StartInput {
     readonly matchId: string;
@@ -29,6 +31,22 @@ export interface MatchInput extends Omit<StartInput, "players"> {
     readonly initialPlayers: readonly InitialPlayer[];
 }
 
+function operatorPool(definition: PoolDefinition<ChessDefinition>) {
+    for (const [id, { definition: chess }] of definition.entries) {
+        if (
+            chess.isGolden ||
+            id !== chess.normalId ||
+            (chess.promotion && chess.promotion.target.normalId !== id)
+        ) {
+            throw new RangeError(
+                "an operator pool requires normal forms with a common promotion identity",
+            );
+        }
+    }
+
+    return initializePool(definition);
+}
+
 function createPlayerState(
     definition: MatchDefinition,
     initial: InitialPlayer,
@@ -36,13 +54,28 @@ function createPlayerState(
 ): PlayerState {
     assertPositiveSafeInteger(initial.lifePoints, "initial life points");
     assertNonnegativeSafeInteger(initial.funds, "initial funds");
-    const { strategy, roster } = initial;
-    if (new Set(roster.map((chess) => chess.id)).size !== roster.length) {
-        throw new RangeError("a roster requires distinct chess definitions");
+    const { strategy, personalPool, loadouts } = initial;
+
+    for (const id of personalPool.entries.keys()) {
+        if (definition.operatorPool.entries.has(id)) {
+            throw new RangeError("shared and personal operator pools must be disjoint");
+        }
+    }
+
+    for (const pool of [definition.operatorPool, personalPool]) {
+        for (const { definition: chess } of pool.entries.values()) {
+            if (
+                !loadouts.has(chess.id) ||
+                (chess.promotion && !loadouts.has(chess.promotion.target.id))
+            ) {
+                throw new RangeError("missing operator configuration for " + chess.id);
+            }
+        }
     }
 
     return {
-        roster,
+        personalPool: operatorPool(personalPool),
+        loadouts,
         lifePoints: initial.lifePoints,
         eliminatedRound: null,
         funds: initial.funds,
@@ -130,6 +163,7 @@ function initialize({
         throw new RangeError("a match needs an identity and the rules and battle versions");
     }
 
+    assertNonnegativeSafeInteger(definition.promotionOptions, "promotion options");
     validateRounds(definition);
     assertCovenants(definition.covenants);
     const seed = normalizeSeed(inputSeed);
@@ -140,14 +174,28 @@ function initialize({
         return createPlayerState(definition, player, (firstPlayerSeed + index) >>> 0);
     });
 
-    return {
+    const match: MatchState = {
         matchId,
         definition,
         players: seats,
+        operatorPool: operatorPool(definition.operatorPool),
+        equipmentPool: initializePool(definition.equipmentPool),
         round: 1,
         phase: preparationPhase(first, seats),
         seed,
     };
+
+    for (const player of activePlayers(match)) {
+        const { operators, equipment } = match.players[player]!.shop;
+
+        for (const offer of [...operators, ...equipment]) {
+            if (offer && !registeredProduct(match, player, offer.product)) {
+                throw new RangeError("initial offer has no corresponding pool entry or loadout");
+            }
+        }
+    }
+
+    return match;
 }
 
 export function createMatchState(input: MatchInput): MatchState {

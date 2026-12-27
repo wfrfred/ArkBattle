@@ -5,10 +5,14 @@ import type { Hook } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 
+export type EquipmentDefinitionId = string;
+
+export type EquipmentSource = "POOL" | "GRANT";
+
 export type EquipmentId = number & { readonly equipment: unique symbol };
 
 export interface EquipmentDefinition {
-    readonly id: string;
+    readonly id: EquipmentDefinitionId;
     readonly upgrade: EquipmentDefinition | null;
     readonly tier: number;
     readonly memberships?: (item: Equipment, carrier: Chess) => readonly Covenant[];
@@ -24,6 +28,7 @@ export interface EquipmentDefinition {
 export interface Equipment {
     readonly id: EquipmentId;
     readonly definition: EquipmentDefinition;
+    readonly poolExempt: boolean;
     readonly progress: number;
 }
 
@@ -50,7 +55,7 @@ export interface EquipmentReplacement {
 }
 
 export interface Recipe {
-    readonly materials: readonly [string, string];
+    readonly materials: readonly [EquipmentDefinitionId, EquipmentDefinitionId];
     readonly product: EquipmentDefinition;
     readonly upgrade: boolean;
 }

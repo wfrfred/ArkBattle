@@ -1,4 +1,3 @@
-import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
 import type { Covenant } from "../covenant/index.js";
 import type { Equipment } from "../equipment/index.js";
 import type { PlacementDefinition, SummonDefinition } from "../formation/index.js";
@@ -18,7 +17,6 @@ export interface ChessDefinition {
     readonly tier: Tier;
     readonly isGolden: boolean;
     readonly operatorId: string;
-    readonly configuration: OperatorConfiguration;
     readonly sellPrice: number;
     readonly equipmentSlots: number;
     readonly covenants: readonly Covenant[];
@@ -33,8 +31,6 @@ export interface ChessDefinition {
     readonly placement: PlacementDefinition;
     readonly summons: readonly SummonDefinition[];
 }
-
-export type PlayerRoster = readonly ChessDefinition[];
 
 export interface Chess {
     readonly id: ChessId;

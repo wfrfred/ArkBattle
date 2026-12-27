@@ -14,10 +14,12 @@ import {
     setEquipmentProgress,
     upgradeEquipment,
 } from "arkbattle-stronghold/core";
-import { equipment, makeMatch, operator } from "./helpers.js";
+import { equipment, makeMatch, operator, pool } from "./helpers.js";
 
 function withCarrier(definition = {}) {
-    return acquireChess(makeMatch({ definition }), 0, operator("A"));
+    const carrier = operator("A");
+    const start = makeMatch({ definition: { ...definition, operatorPool: pool([carrier]) } });
+    return acquireChess(start, 0, carrier);
 }
 
 function worn(match) {
@@ -25,12 +27,12 @@ function worn(match) {
 }
 
 test("replacement preserves both items until acceptance and never compacts fixed slots", () => {
-    const first = acquireEquipment(withCarrier(), 0, equipment("first"));
+    const first = acquireEquipment(withCarrier(), 0, equipment("first"), "GRANT");
     const equipped = equip(first, 0, 0, 0, 1);
     assert.deepEqual(worn(equipped), [null, first.players[0].inventory.equipment[0]]);
     assert.equal(destroyEquipment(equipped, 0, 0), equipped);
 
-    const ready = acquireEquipment(equipped, 0, equipment("next"));
+    const ready = acquireEquipment(equipped, 0, equipment("next"), "GRANT");
     const proposal = equip(ready, 0, 1, 0, 1);
     const [choice] = proposal.players[0].choices;
     assert.equal(proposal.players[0].inventory, ready.players[0].inventory);
@@ -50,15 +52,15 @@ test("replacement preserves both items until acceptance and never compacts fixed
 test("consuming either proposed item invalidates a replacement even if the same slot is reused", () => {
     const old = equipment("old", { upgrade: equipment("old+") });
     const next = equipment("new", { upgrade: equipment("new+") });
-    const start = equip(acquireEquipment(withCarrier(), 0, old), 0, 0, 0, 1);
-    const proposal = equip(acquireEquipment(start, 0, next), 0, 1, 0, 1);
+    const start = equip(acquireEquipment(withCarrier(), 0, old, "GRANT"), 0, 0, 0, 1);
+    const proposal = equip(acquireEquipment(start, 0, next, "GRANT"), 0, 1, 0, 1);
     const [choice] = proposal.players[0].choices;
-    assert.deepEqual(acquireEquipment(proposal, 0, next).players[0].choices, []);
-    const merged = acquireEquipment(proposal, 0, old);
+    assert.deepEqual(acquireEquipment(proposal, 0, next, "GRANT").players[0].choices, []);
+    const merged = acquireEquipment(proposal, 0, old, "GRANT");
     assert.deepEqual(merged.players[0].choices, []);
     assert.deepEqual(worn(merged), [null, null]);
     assert.equal(merged.players[0].inventory.equipment[1].definition, old.upgrade);
-    const reused = equip(acquireEquipment(merged, 0, old), 0, 4, 0, 1);
+    const reused = equip(acquireEquipment(merged, 0, old, "GRANT"), 0, 4, 0, 1);
     assert.equal(worn(reused)[1].definition, old);
     assert.equal(confirmReplacement(reused, 0, choice.id, true), reused);
 });
@@ -71,9 +73,14 @@ test("ordered recipes can consume worn material and chain upgrades through a ful
         { materials: ["A", "C"], product: equipment("other"), upgrade: false },
     ];
     const start = withCarrier({ recipes, equipmentSlots: 2 });
-    const equipped = equip(acquireEquipment(start, 0, equipment("B")), 0, 0, 0, 0);
-    const full = acquireEquipment(acquireEquipment(equipped, 0, equipment("C")), 0, middle);
-    const after = acquireEquipment(full, 0, equipment("A"));
+    const equipped = equip(acquireEquipment(start, 0, equipment("B"), "GRANT"), 0, 0, 0, 0);
+    const full = acquireEquipment(
+        acquireEquipment(equipped, 0, equipment("C"), "GRANT"),
+        0,
+        middle,
+        "GRANT",
+    );
+    const after = acquireEquipment(full, 0, equipment("A"), "GRANT");
     const { inventory, roundStats } = after.players[0];
     assert.deepEqual(worn(after), [null, null]);
     assert.equal(inventory.equipment[0], full.players[0].inventory.equipment[0]);
@@ -95,17 +102,17 @@ test("a nested reward can consume the first product without repeating its merge"
                 {
                     accepts: (_, context) => context.upgradeOrdinal === 1,
                     invoke(match, { player, product }) {
-                        return acquireEquipment(match, player, product.definition);
+                        return acquireEquipment(match, player, product.definition, "GRANT");
                     },
                 },
             ],
         },
     };
-    const first = acquireEquipment(makeMatch({ strategy }), 0, base);
-    const after = acquireEquipment(first, 0, base);
+    const first = acquireEquipment(makeMatch({ strategy }), 0, base, "GRANT");
+    const after = acquireEquipment(first, 0, base, "GRANT");
     const { inventory, roundStats } = after.players[0];
     assert.deepEqual(inventory.equipment.filter(Boolean), [
-        { id: 4, definition: final, progress: 0 },
+        { id: 4, definition: final, poolExempt: true, progress: 0 },
     ]);
     assert.equal(roundStats.equipmentMerges, 2);
     assert.equal(roundStats.equipmentUpgrades, 2);
@@ -114,7 +121,7 @@ test("a nested reward can consume the first product without repeating its merge"
 
 test("progress follows the item and a direct upgrade does not claim a merge reward", () => {
     const base = equipment("base", { upgrade: equipment("advanced") });
-    const start = acquireEquipment(withCarrier(), 0, base);
+    const start = acquireEquipment(withCarrier(), 0, base, "GRANT");
     const hand = { player: 0, equipment: 0, chess: null };
     const grown = setEquipmentProgress(start, hand, 3);
     const equipped = equip(grown, 0, 0, 0, 1);
@@ -131,14 +138,14 @@ test("progress follows the item and a direct upgrade does not claim a merge rewa
 test("older overflow waits for a vacancy and retains its identity when refilled", () => {
     const base = equipment("base", { upgrade: equipment("product") });
     const start = makeMatch({ definition: { equipmentSlots: 1 } });
-    const full = acquireEquipment(start, 0, equipment("blocker"));
-    const waiting = acquireEquipment(acquireEquipment(full, 0, base), 0, base);
+    const full = acquireEquipment(start, 0, equipment("blocker"), "GRANT");
+    const waiting = acquireEquipment(acquireEquipment(full, 0, base, "GRANT"), 0, base, "GRANT");
     const [first, second] = waiting.players[0].inventory.pending;
     assert.equal(destroyEquipment(waiting, 0, first.item.id), waiting);
     const refilled = destroyEquipment(waiting, 0, 0);
     assert.equal(refilled.players[0].inventory.equipment[0], first.item);
     assert.deepEqual(refilled.players[0].inventory.pending, [second]);
-    const merged = acquireEquipment(refilled, 0, base);
+    const merged = acquireEquipment(refilled, 0, base, "GRANT");
     assert.equal(merged.players[0].inventory.equipment[0].definition, base.upgrade);
     assert.deepEqual(merged.players[0].inventory.pending, [second]);
     assert.equal(merged.players[0].inventory.nextEquipmentId, 5);
@@ -167,9 +174,13 @@ test("a merge can consume a later returned item before its turn without restorin
     const target = operator("elite", { normalId: "a", isGolden: true });
     const unit = operator("a", { promotion: { count: 3, target } });
     const first = equipment("first", { upgrade: equipment("advanced") });
-    let match = acquireChess(makeMatch({ strategy }), 0, unit);
-    match = equip(acquireEquipment(match, 0, first), 0, 0, 0, 0);
-    match = equip(acquireEquipment(match, 0, equipment("second")), 0, 1, 0, 1);
+    let match = acquireChess(
+        makeMatch({ strategy, definition: { operatorPool: pool([unit]) } }),
+        0,
+        unit,
+    );
+    match = equip(acquireEquipment(match, 0, first, "GRANT"), 0, 0, 0, 0);
+    match = equip(acquireEquipment(match, 0, equipment("second"), "GRANT"), 0, 1, 0, 1);
     const promoted = promoteChess(copyChess(match, 0, 0), 0, 1);
     const { inventory } = promoted.players[0];
     assert.deepEqual(
@@ -184,10 +195,15 @@ test("slot-free consumption only accepts a null slot, even on a carrier with no 
     const reward = equipment("reward");
     const instant = equipment("instant", {
         usage: "CONSUME",
-        onEquip: (match, { player }) => acquireEquipment(match, player, reward),
+        onEquip: (match, { player }) => acquireEquipment(match, player, reward, "GRANT"),
     });
     const carrier = operator("a", { equipmentSlots: 0 });
-    const start = acquireEquipment(acquireChess(makeMatch(), 0, carrier), 0, instant);
+    const start = acquireEquipment(
+        acquireChess(makeMatch({ definition: { operatorPool: pool([carrier]) } }), 0, carrier),
+        0,
+        instant,
+        "GRANT",
+    );
     assert.equal(equip(start, 0, 0, 0, 0), start);
     const used = equip(start, 0, 0, 0, null);
     assert.deepEqual(worn(used), []);
@@ -206,9 +222,9 @@ test("slot consumption waits for confirmation and delayed consumption checks its
         },
     });
     const instant = equipment("instant", { usage: "CONSUME_SLOT" });
-    const start = equip(acquireEquipment(withCarrier(), 0, delayed), 0, 0, 0, 0);
+    const start = equip(acquireEquipment(withCarrier(), 0, delayed, "GRANT"), 0, 0, 0, 0);
     assert.equal(consumeEquipment(start, { player: 0, equipment: 0, chess: null }), start);
-    const ready = acquireEquipment(start, 0, instant);
+    const ready = acquireEquipment(start, 0, instant, "GRANT");
     const proposal = equip(ready, 0, 1, 0, 0);
     assert.equal(worn(proposal)[0].definition, delayed);
     const accepted = confirmReplacement(proposal, 0, proposal.players[0].choices[0].id, true);

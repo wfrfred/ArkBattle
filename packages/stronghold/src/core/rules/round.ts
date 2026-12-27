@@ -1,7 +1,7 @@
 import type { BattleSettledContext } from "../battle/index.js";
 import { activeCovenants } from "../covenant/index.js";
 import { activePlayerEffects, type PlayerEffect, type PlayerEffectContext } from "../effects.js";
-import { availableEquipment, locateEquipment } from "../equipment/inventory.js";
+import { accessibleEquipment, locateEquipment } from "../equipment/inventory.js";
 import { collectGarrisons, collectPreparationFinished } from "../garrison.js";
 import { dispatch, invokeAll, invokeHook, type Hook, type Invocation } from "../hook.js";
 import { activePlayers, type MatchState } from "../match.js";
@@ -21,7 +21,7 @@ function equipmentCandidates(
     const { inventory } = match.players[player]!;
     const candidates: Invocation[] = [];
 
-    for (const { item, chess } of availableEquipment(inventory)) {
+    for (const { item, chess } of accessibleEquipment(inventory)) {
         const hooks = item.definition.hooks?.[timing];
         if (!hooks?.length) {
             continue;

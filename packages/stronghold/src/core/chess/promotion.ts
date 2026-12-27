@@ -5,7 +5,7 @@ import { dispatch } from "../hook.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { sampleForPlayer } from "../random.js";
-import { availableOperators } from "../shop/shop.js";
+import { availableOperators, occupyOperator, releaseOperator } from "../pool/index.js";
 import { isPendingChess, type Chess, type ChessId, type InventoryState } from "./chess.js";
 import { createChess, insert, mergeReturnedEquipment, removeCarriers } from "./inventory.js";
 
@@ -18,15 +18,17 @@ export interface PromotedContext {
 }
 
 function recruit(match: MatchState, player: PlayerIndex): MatchState {
-    const shop = match.definition.shop;
-    if (!shop?.promotionOptions) {
+    const { promotionOptions } = match.definition;
+    if (!promotionOptions) {
         return match;
     }
 
     const self = match.players[player]!;
     const tier = Math.min(6, self.shop.level + 1);
-    const pool = availableOperators(self, shop).filter((item) => item.tier === tier);
-    const { state, value } = sampleForPlayer(match, player, pool, shop.promotionOptions);
+    const pool = availableOperators(match, player)
+        .filter(({ definition }) => definition.tier === tier)
+        .map(({ definition }) => definition);
+    const { state, value } = sampleForPlayer(match, player, pool, promotionOptions);
     if (!value.length) {
         return state;
     }
@@ -86,7 +88,7 @@ export function promote(
     const current = self?.inventory.chess.get(chess);
     const promotion = current?.definition.promotion;
     if (
-        !self ||
+        self?.eliminatedRound !== null ||
         !current ||
         !promotion ||
         (trigger === "DIRECT" && isPendingChess(self.inventory, chess))
@@ -112,7 +114,13 @@ export function promote(
         cause: trigger === "DIRECT" ? "DIRECT" : "MERGE",
     };
     const ids = new Set(materials.map((item) => item.id));
-    const remaining = removeCarriers(self, ids, product.id);
+
+    for (const item of materials) {
+        match = releaseOperator(match, player, item);
+    }
+
+    match = occupyOperator(match, player, product);
+    const remaining = removeCarriers(match.players[player]!, ids, product.id);
     const state = { ...remaining, roundStats: { ...remaining.roundStats, promotions: ordinal } };
 
     for (const placement of self.formation.placements) {

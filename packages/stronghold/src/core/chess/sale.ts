@@ -5,6 +5,7 @@ import { garrisonsOf } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import { editablePlayer, type MatchState, updatePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
+import { releaseOperator } from "../pool/index.js";
 import { sampleForPlayer } from "../random.js";
 import {
     canUseBenefit,
@@ -13,7 +14,7 @@ import {
     type Offer,
     type OfferId,
 } from "../shop/shop.js";
-import { acquireChess } from "./acquire.js";
+import { storeAcquiredChess } from "./acquire.js";
 import type { Chess, ChessDefinition, ChessId } from "./chess.js";
 import { mergeReturnedEquipment, removeCarriers } from "./inventory.js";
 import { refill } from "./pending.js";
@@ -74,8 +75,8 @@ function resolveSale(match: MatchState, player: PlayerIndex, id: ChessId): Sale 
         return { context, candidates: [] };
     }
 
-    const candidates = self.shop.slots.flatMap((offer) => {
-        if (offer?.product.type !== "OPERATOR") {
+    const candidates = self.shop.operators.flatMap((offer) => {
+        if (!offer) {
             return [];
         }
 
@@ -145,6 +146,7 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
     const { chess, player } = context;
     const { id } = chess;
     const sold = candidates.length ? [] : garrisonsOf(match, player, id);
+    match = releaseOperator(match, player, chess);
     match = updatePlayer(match, player, (state) => removeCarriers(state, new Set([id]), null));
     match = reconcileFormation(match, player);
 
@@ -164,9 +166,9 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
             }));
         }
 
-        match = mergeReturnedEquipment(match, player, [chess]);
+        const { state, value: finish } = storeAcquiredChess(match, player, definition);
 
-        return acquireChess(match, player, definition);
+        return finish(mergeReturnedEquipment(state, player, [chess]));
     }
 
     const ordinal = match.players[player]!.roundStats.sold + 1;

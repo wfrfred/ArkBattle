@@ -16,7 +16,7 @@ import {
     setGarrisonProgress,
     settleBatch,
 } from "arkbattle-stronghold/core";
-import { equipment, makeMatch, operator, victory } from "./helpers.js";
+import { equipment, makeMatch, operator, pool, victory } from "./helpers.js";
 
 const permanent = { kind: "permanent", allowInactive: false, budget: null };
 const temporary = { kind: "temporary", allowInactive: false, budget: null };
@@ -53,15 +53,14 @@ test("count bonuses use natural membership and extend benefits without changing 
             },
         },
     ];
-    let match = makeMatch({ definition: { covenants } });
-    match = acquireChess(match, 0, operator("a", { covenants: ["YAN"] }));
-    match = acquireChess(
-        match,
-        0,
-        operator("elite", { normalId: "a", isGolden: true, covenants: ["YAN"] }),
-    );
-    match = acquireChess(match, 0, operator("b", { covenants: ["HARMONY"] }));
-    match = acquireChess(match, 0, operator("c", { covenants: ["AEGIR"] }));
+    const elite = operator("elite", { normalId: "a", isGolden: true, covenants: ["YAN"] });
+    const a = operator("a", { covenants: ["YAN"], promotion: { count: 3, target: elite } });
+    const b = operator("b", { covenants: ["HARMONY"] });
+    const c = operator("c", { covenants: ["AEGIR"] });
+    let match = makeMatch({ definition: { covenants, operatorPool: pool([a, b, c]) } });
+    for (const unit of [a, elite, b, c]) {
+        match = acquireChess(match, 0, unit);
+    }
     match = deploy(match, 0, 1, 2);
 
     const [yan, aegir] = listCovenants(match, 0);
@@ -84,19 +83,21 @@ test("equipment grants an ordered identity while a custom count grants no benefi
             countKey: (_, { chess }) => chess.id,
         },
     ];
-    let match = makeMatch({ definition: { covenants } });
-    const elite = operator("a", { isGolden: true, covenants: ["KJERAG"] });
+    const elite = operator("elite", { normalId: "a", isGolden: true, covenants: ["KJERAG"] });
+    const a = operator("a", { covenants: ["KJERAG"], promotion: { count: 3, target: elite } });
+    const b = operator("b", { covenants: ["YAN"] });
+    let match = makeMatch({ definition: { covenants, operatorPool: pool([a, b]) } });
     match = acquireChess(match, 0, elite);
     match = acquireChess(match, 0, elite);
     match = deploy(match, 0, 1);
-    match = acquireEquipment(match, 0, equipment("badge", { memberships: () => ["YAN"] }));
+    match = acquireEquipment(match, 0, equipment("badge", { memberships: () => ["YAN"] }), "GRANT");
     match = equip(match, 0, 0, 1, 0);
     assert.deepEqual(memberships(match, 0, 0), ["KJERAG"]);
     assert.deepEqual(memberships(match, 0, 1), ["KJERAG", "YAN"]);
     assert.equal(benefitsFrom(match, 0, 1, "YAN"), true);
     assert.equal(benefitsFrom(match, 0, 1, "MASTERY"), false);
 
-    match = acquireChess(match, 0, operator("b", { covenants: ["YAN"] }));
+    match = acquireChess(match, 0, b);
     const [yan, mastery] = listCovenants(match, 0);
     assert.deepEqual([yan.count, yan.tier], [2, 0]);
     assert.deepEqual([mastery.count, mastery.tier], [2, 1]);
@@ -160,8 +161,12 @@ test("only settlement can grant after lock and conversion uses the remaining tem
             ],
         },
     };
-    const initial = makeMatch({ players: 1, definition: { covenants: [covenant] } });
-    const bench = acquireChess(initial, 0, operator("a", { covenants: ["URSUS"] }));
+    const unit = operator("a", { covenants: ["URSUS"] });
+    const initial = makeMatch({
+        players: 1,
+        definition: { covenants: [covenant], operatorPool: pool([unit]) },
+    });
+    const bench = acquireChess(initial, 0, unit);
     assert.equal(grantLayers(bench, 0, ["URSUS"], 1, permanent), bench);
     const earned = grantLayers(bench, 0, ["URSUS"], 1, { ...permanent, allowInactive: true });
     const locked = lockFormation(deploy(earned, 0), earned.round, "TIMEOUT");
@@ -197,11 +202,11 @@ test("one binding pays the largest receipt once before either target responds", 
         ],
     };
     const covenants = ["YAN", "AEGIR"].map((id) => ({ id, tiers: [{ count: 1 }], hooks }));
-    const initial = makeMatch({ definition: { covenants } });
     const source = operator("a", {
         covenants: ["YAN", "AEGIR"],
         garrisons: [{ id: "limited", location: "BOARD" }],
     });
+    const initial = makeMatch({ definition: { covenants, operatorPool: pool([source]) } });
     let match = deploy(acquireChess(initial, 0, source), 0);
     const binding = { player: 0, source: garrisonsOf(match, 0, 0)[0].source };
     const budget = {

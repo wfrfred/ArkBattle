@@ -1,9 +1,11 @@
 import { refill } from "../chess/pending.js";
-import { type MatchState, updatePlayer } from "../match.js";
+import type { Invocation } from "../hook.js";
+import { type MatchState, updatePlayer, type Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import type { EquipmentDefinition, EquipmentId } from "./equipment.js";
+import { occupyEquipment, releaseEquipment } from "../pool/index.js";
+import type { EquipmentDefinition, EquipmentId, EquipmentSource } from "./equipment.js";
 import {
-    availableEquipment,
+    accessibleEquipment,
     createEquipment,
     invalidateReplacements,
     setSlot,
@@ -15,13 +17,34 @@ export function acquireEquipment(
     match: MatchState,
     player: PlayerIndex,
     definition: EquipmentDefinition,
+    source: EquipmentSource,
 ): MatchState {
     const state = match.players[player];
     if (state?.eliminatedRound !== null) {
         return match;
     }
 
-    const { inventory, item } = createEquipment(state.inventory, definition);
+    const { state: acquired, value: finish } = storeAcquiredEquipment(
+        match,
+        player,
+        definition,
+        source,
+    );
+
+    return finish(acquired);
+}
+
+export function storeAcquiredEquipment(
+    match: MatchState,
+    player: PlayerIndex,
+    definition: EquipmentDefinition,
+    source: EquipmentSource,
+): Result<Invocation> {
+    const { inventory, item } = createEquipment(
+        match.players[player]!.inventory,
+        definition,
+        source,
+    );
     const acquired = updatePlayer(match, player, (current) => ({
         ...current,
         inventory: store(inventory, item),
@@ -31,7 +54,10 @@ export function acquireEquipment(
         },
     }));
 
-    return refill(mergeEquipment(acquired, player, item.id), player);
+    return {
+        state: occupyEquipment(acquired, item),
+        value: (current) => refill(mergeEquipment(current, player, item.id), player),
+    };
 }
 
 export function upgradeEquipment(
@@ -39,19 +65,20 @@ export function upgradeEquipment(
     player: PlayerIndex,
     equipment: EquipmentId,
 ): MatchState {
-    const inventory = match.players[player]?.inventory;
-    if (!inventory) {
+    const self = match.players[player];
+    if (self?.eliminatedRound !== null) {
         return match;
     }
 
-    const source = availableEquipment(inventory).find((entry) => entry.item.id === equipment);
+    const { inventory } = self;
+    const source = accessibleEquipment(inventory).find((entry) => entry.item.id === equipment);
     const definition = source?.item.definition.upgrade;
     if (!source || !definition) {
         return match;
     }
 
-    const upgraded = createEquipment(inventory, definition);
-    const next = updatePlayer(match, player, (state) => ({
+    const upgraded = createEquipment(inventory, definition, "GRANT");
+    const next = updatePlayer(releaseEquipment(match, source.item), player, (state) => ({
         ...invalidateReplacements(state, equipment),
         inventory: setSlot(upgraded.inventory, source.chess, source.slot, upgraded.item),
     }));

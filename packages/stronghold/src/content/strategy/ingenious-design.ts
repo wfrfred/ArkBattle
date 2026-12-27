@@ -1,4 +1,5 @@
 import {
+    availableEquipment,
     offerChoice,
     sampleForPlayer,
     type EquipmentMergedContext,
@@ -8,14 +9,11 @@ import {
 
 function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): MatchState {
     const self = match.players[player]!;
-    const listings = match.definition.shop?.equipment ?? [];
-    const pool = listings
-        .filter(({ definition, weight }) => definition.tier <= self.shop.level + 1 && weight > 0)
+    const pool = availableEquipment(match)
+        .filter(({ definition }) => definition.tier <= self.shop.level + 1)
         .map((item) => item.definition);
-    if (pool.length < 3 || new Set(pool.map((item) => item.id)).size !== pool.length) {
-        throw new RangeError(
-            "Ingenious Design requires at least three distinct equipment candidates",
-        );
+    if (!pool.length) {
+        return match;
     }
 
     const { state, value } = sampleForPlayer(match, player, pool, 3);
@@ -29,7 +27,7 @@ function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): 
         options: value.map((definition) => ({
             id: definition.id,
             price: 0,
-            result: { type: "REWARD", reward: { type: "EQUIPMENT", definition } },
+            result: { type: "REWARD", reward: { type: "EQUIPMENT", definition, source: "POOL" } },
         })),
     });
 }

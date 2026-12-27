@@ -5,7 +5,6 @@ export type {
     ChessId,
     InventoryState,
     PendingItem,
-    PlayerRoster,
     Tier,
 } from "./chess.js";
 

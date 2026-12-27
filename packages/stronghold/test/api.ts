@@ -25,13 +25,19 @@ export const targetCommand = {
         }),
 } satisfies rules.CommandDefinition;
 
-function consumer(match: room.MatchState, player: room.PlayerIndex, chess: room.ChessId) {
+function consumer(
+    match: room.MatchState,
+    player: room.PlayerIndex,
+    chess: room.ChessId,
+    offer: room.OfferId,
+) {
     const quote = room.quoteCommand(match, player, { type: "CHESS", chess });
     if (quote) {
         room.useCommand(match, player, quote);
     }
+    room.quotePurchase(match, player, offer);
     // @ts-expect-error 席位和棋子编号不能互用。
-    room.quotePurchase(match, chess, 0);
+    room.quotePurchase(match, chess, offer);
     // @ts-expect-error 玩家目标没有棋子的晋升和驻守语义。
     rules.installPlayerEffect(match, player, {
         target: { type: "PLAYER" },

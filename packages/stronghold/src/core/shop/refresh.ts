@@ -3,13 +3,21 @@ import { spend } from "../economy.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { notifyRefresh, refreshRequirements } from "../rules/shop.js";
-import { sameIdentifiers, slotTypes, type Offer, type OfferId } from "./shop.js";
+import {
+    sameIdentifiers,
+    sameStock,
+    snapshot,
+    type Offer,
+    type OfferId,
+    type Product,
+    type ShopSnapshot,
+} from "./shop.js";
 import {
     planStock,
     type RefreshRequirement,
     type RefreshTerm,
     type StockPlan,
-    type StockSlot,
+    type StockTarget,
 } from "./stock.js";
 import { discountUpgrade } from "./upgrade.js";
 
@@ -29,11 +37,10 @@ export interface ShopRefreshedContext extends RefreshContext {
     readonly manualNumber: number | null;
 }
 
-export interface RefreshQuote extends RefreshContext {
+export interface RefreshQuote extends RefreshContext, ShopSnapshot {
     readonly reason: "MANUAL" | "SPECIAL";
     readonly round: number;
     readonly manualNumber: number;
-    readonly slots: readonly (OfferId | null)[];
     readonly terms: readonly RefreshTerm[];
 }
 
@@ -46,7 +53,7 @@ export function grantRefreshes(
     assertNonnegativeSafeInteger(count, "refresh count");
     assert(["FREE", "SPECIAL"].includes(kind), "invalid refresh grant", RangeError);
 
-    if (count === 0 || !match.definition.shop) {
+    if (count === 0) {
         return match;
     }
 
@@ -72,12 +79,12 @@ function prepareRefresh(
     extra: readonly RefreshRequirement[],
 ): RefreshPlan | null {
     const self = match.players[player];
-    const definition = match.definition.shop;
-    if (self?.eliminatedRound !== null || !definition) {
+    if (self?.eliminatedRound !== null) {
         return null;
     }
 
     const { shop } = self;
+    const { definition } = shop;
     if (reason === "SPECIAL" && shop.specialRefreshes <= 0) {
         return null;
     }
@@ -91,24 +98,30 @@ function prepareRefresh(
 
     const automatic = reason === "ROUND" || reason === "OPENING";
     const retained: OfferId[] = [];
-    const empty: StockSlot[] = [];
-    const slots = slotTypes(definition, shop.level).map((type, slot) => {
-        const offer = shop.slots[slot];
-        if (offer?.frozen && (automatic || definition.retainFrozenOnRefresh)) {
-            retained.push(offer.id);
+    const empty: StockTarget[] = [];
 
-            return automatic ? { ...offer, frozen: false } : offer;
-        }
+    function clearRow<P extends Product>(type: P["type"], row: readonly (Offer<P> | null)[]) {
+        return row.map((offer, index) => {
+            if (offer?.frozen && (automatic || definition.retainFrozenOnRefresh)) {
+                retained.push(offer.id);
 
-        empty.push({ slot, type });
+                return automatic ? { ...offer, frozen: false } : offer;
+            }
 
-        return null;
-    });
+            empty.push({ type, index });
+
+            return null;
+        });
+    }
+
+    const operators = clearRow("OPERATOR", shop.operators);
+    const equipment = clearRow("EQUIPMENT", shop.equipment);
     const context = { player, reason, level: shop.level, retained, price, useFreeRefresh };
     const requirements = [...extra, ...refreshRequirements(match, context)];
     const stock = planStock(
-        { ...self, shop: { ...shop, slots } },
-        definition,
+        match,
+        player,
+        { ...shop, operators, equipment },
         empty,
         requirements,
         automatic,
@@ -163,7 +176,7 @@ function manualRefresh(match: MatchState, player: PlayerIndex, reason: string) {
         reason,
         round: match.round,
         manualNumber: self.roundStats.manualRefreshes + 1,
-        slots: self.shop.slots.map((offer) => offer?.id ?? null),
+        ...snapshot(self.shop),
         terms: plan.stock.terms,
     };
 
@@ -221,7 +234,7 @@ export function refreshShop(
         current.level !== quote.level ||
         current.player !== quote.player ||
         current.manualNumber !== quote.manualNumber ||
-        !sameIdentifiers(current.slots, quote.slots) ||
+        !sameStock(current, quote) ||
         current.price !== quote.price ||
         current.useFreeRefresh !== quote.useFreeRefresh ||
         !sameTerms(current.terms, quote.terms) ||
@@ -252,13 +265,12 @@ export function refreshByRule(
 }
 
 export function replenish(match: MatchState, player: PlayerIndex): MatchState {
-    const definition = match.definition.shop;
     const self = match.players[player];
-    if (!definition || self?.eliminatedRound !== null) {
+    if (self?.eliminatedRound !== null) {
         return match;
     }
     if (match.round > 1) {
-        match = discountUpgrade(match, player, definition.upgradeDiscount);
+        match = discountUpgrade(match, player, self.shop.definition.upgradeDiscount);
     }
 
     const plan = prepareRefresh(match, player, match.round === 1 ? "OPENING" : "ROUND", []);

@@ -2,6 +2,8 @@ export {
     grantShopBenefit,
     replaceOffer,
     setShopFrozen,
+    type OperatorProduct,
+    type EquipmentProduct,
     type Product,
     type Offer,
     type OfferId,
@@ -10,7 +12,6 @@ export {
     type InitialShop,
     type ShopDefinition,
     type ShopLevel,
-    type EquipmentListing,
 } from "./shop.js";
 
 export {

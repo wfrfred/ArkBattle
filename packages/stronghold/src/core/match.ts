@@ -2,10 +2,12 @@ import type { Seed } from "arkbattle/core/common/rng.js";
 import type { BattleRules, BossDefinition, VersionSet } from "./battle/index.js";
 import type { SharedSelectionInput } from "./decision/decision.js";
 import type { CovenantDefinition } from "./covenant/index.js";
-import type { Recipe } from "./equipment/index.js";
+import type { ChessDefinition } from "./chess/chess.js";
+import type { EquipmentDefinition, Recipe } from "./equipment/index.js";
 import type { BoardDefinition } from "./formation/index.js";
 import type { Encounter, MatchPhase } from "./phase.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
+import type { PoolDefinition, PoolState } from "./pool/index.js";
 import type { ShopDefinition } from "./shop/index.js";
 
 export interface RoundDefinition {
@@ -24,7 +26,10 @@ export interface MatchDefinition {
     readonly equipmentSlots: number;
     readonly initialDeploymentLimit: number;
     readonly board: BoardDefinition;
-    readonly shop: ShopDefinition | null;
+    readonly shop: ShopDefinition;
+    readonly operatorPool: PoolDefinition<ChessDefinition>;
+    readonly equipmentPool: PoolDefinition<EquipmentDefinition>;
+    readonly promotionOptions: number;
     readonly recipes: readonly Recipe[];
     readonly covenants: readonly CovenantDefinition[];
     readonly battle: BattleRules;
@@ -34,6 +39,8 @@ export interface MatchState {
     readonly matchId: string;
     readonly definition: MatchDefinition;
     readonly players: readonly PlayerState[];
+    readonly operatorPool: PoolState<ChessDefinition>;
+    readonly equipmentPool: PoolState<EquipmentDefinition>;
     readonly round: number;
     readonly phase: MatchPhase;
     readonly seed: Seed;

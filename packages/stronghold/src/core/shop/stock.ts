@@ -1,20 +1,21 @@
 import {
-    assertNonnegativeNumber,
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
 import { weighted, type Seed } from "arkbattle/core/common/rng.js";
 import { updatePlayer, type MatchState } from "../match.js";
-import type { PlayerIndex, PlayerState } from "../player.js";
+import type { PlayerIndex } from "../player.js";
+import { availableEquipment, availableOperators } from "../pool/index.js";
 import {
-    availableOperators,
     canUseBenefit,
     consumeBenefits,
+    locateOffer,
+    stockOffers,
     type Offer,
     type OfferId,
     type Product,
-    type ShopDefinition,
     type ShopState,
+    type StockItem,
 } from "./shop.js";
 
 export type RefreshTerm = {
@@ -56,48 +57,57 @@ interface Candidate extends Listing {
     readonly hits: readonly boolean[];
 }
 
-function listings(self: PlayerState, definition: ShopDefinition): Listing[] {
-    const { level } = self.shop;
+export interface StockTarget {
+    readonly index: number;
+    readonly type: Product["type"];
+}
+
+function listings(
+    match: MatchState,
+    player: PlayerIndex,
+    shop: ShopState,
+    targets: readonly StockTarget[],
+): Listing[] {
+    const {
+        level,
+        definition: { operatorPrices, equipmentPrices },
+    } = shop;
     const items: Listing[] = [];
 
-    for (const item of availableOperators(self, definition)) {
-        assertPositiveSafeInteger(item.tier, "operator tier");
+    if (targets.some(({ type }) => type === "OPERATOR")) {
+        for (const { definition, remaining } of availableOperators(match, player)) {
+            const price = operatorPrices.get(definition.id);
+            if (price === undefined || definition.tier > level + 1) {
+                continue;
+            }
 
-        if (item.tier > level + 1) {
-            continue;
-        }
-
-        const weight = definition.operatorWeight(item, level);
-        assertNonnegativeNumber(weight, "operator weight");
-
-        if (weight > 0) {
-            const price = definition.operatorPrices[item.tier];
-            assertNonnegativeSafeInteger(price, "operator price");
+            assertPositiveSafeInteger(definition.tier, "operator tier");
             items.push({
-                product: { type: "OPERATOR", definition: item },
+                product: { type: "OPERATOR", definition },
                 price,
-                weight,
-                aboveLevel: item.tier > level,
+                weight: remaining,
+                aboveLevel: definition.tier > level,
             });
         }
     }
-    for (const listing of definition.equipment) {
-        if (listing.definition.tier <= level && listing.weight > 0) {
+    if (targets.some(({ type }) => type === "EQUIPMENT")) {
+        for (const { definition, remaining } of availableEquipment(match)) {
+            const price = equipmentPrices.get(definition.id);
+            if (price === undefined || definition.tier > level) {
+                continue;
+            }
+
+            assertPositiveSafeInteger(definition.tier, "equipment tier");
             items.push({
-                product: { type: "EQUIPMENT", definition: listing.definition },
-                price: listing.price,
-                weight: listing.weight,
+                product: { type: "EQUIPMENT", definition },
+                price,
+                weight: remaining,
                 aboveLevel: false,
             });
         }
     }
 
     return items;
-}
-
-export interface StockSlot {
-    readonly slot: number;
-    readonly type: Product["type"];
 }
 
 export interface StockPlan {
@@ -114,13 +124,13 @@ function remaining(needs: readonly number[], candidate: Candidate): number[] {
 }
 
 interface Draw {
-    readonly slot: number;
+    readonly index: number;
+    readonly optional: boolean;
     readonly pool: readonly Candidate[];
 }
 
 function eligibleRules(
     shop: ShopState,
-    slots: readonly StockSlot[],
     pool: readonly Listing[],
     requirements: readonly RefreshRequirement[],
 ): readonly RefreshRequirement[] {
@@ -135,13 +145,7 @@ function eligibleRules(
                 continue;
             }
         }
-        if (
-            rule.type === "PREFER" &&
-            !pool.some(
-                ({ product }) =>
-                    slots.some(({ type }) => type === product.type) && rule.matches(product),
-            )
-        ) {
+        if (rule.type === "PREFER" && !pool.some(({ product }) => rule.matches(product))) {
             continue;
         }
         if (!canUseBenefit(shop, reserved, rule.benefit)) {
@@ -158,20 +162,31 @@ function eligibleRules(
 }
 
 function prepareDraws(
-    slots: readonly StockSlot[],
+    targets: readonly StockTarget[],
     pool: readonly Listing[],
     active: readonly RefreshRequirement[],
 ): readonly Draw[] {
     const pools: Record<Product["type"], Candidate[]> = { OPERATOR: [], EQUIPMENT: [] };
 
+    const stocked = new Set<Product["type"]>();
+
     for (const item of pool) {
+        if (!item.aboveLevel) {
+            stocked.add(item.product.type);
+        }
+
         const hits = active.map((rule) => rule.matches(item.product));
         if (active.every((rule, i) => rule.type !== "FILTER" || hits[i])) {
             pools[item.product.type].push({ ...item, hits });
         }
     }
 
-    return slots.map(({ slot, type }) => ({ slot, pool: pools[type] }));
+    // 余量不足允许空栏，临时筛选排空了本来可抽的类别仍按无解处理。
+    return targets.map(({ index, type }) => ({
+        index,
+        optional: !stocked.has(type),
+        pool: pools[type],
+    }));
 }
 
 function availability(draws: readonly Draw[], allowances: readonly number[]) {
@@ -203,24 +218,27 @@ function availability(draws: readonly Draw[], allowances: readonly number[]) {
             return cached;
         }
 
-        const possible = draws[index]!.pool.some((item) => {
-            const pending = remaining(pendingAllowances, item);
-            if (allowed(item, needs)) {
-                return canFill(index + 1, remaining(needs, item), pending);
-            }
-
-            // 只有借用后项的越级资格时，才必须同时补齐该项的剩余缺额。
-            return pendingAllowances.some((count, i) => {
-                if (!count || !item.hits[i]) {
-                    return false;
+        const draw = draws[index]!;
+        const possible =
+            draw.pool.some((item) => {
+                const pending = remaining(pendingAllowances, item);
+                if (allowed(item, needs)) {
+                    return canFill(index + 1, remaining(needs, item), pending);
                 }
 
-                const next = remaining(needs, item);
-                next[i] = count - 1;
+                // 只有借用后项的越级资格时，才必须同时补齐该项的剩余缺额。
+                return pendingAllowances.some((count, i) => {
+                    if (!count || !item.hits[i]) {
+                        return false;
+                    }
 
-                return canFill(index + 1, next, pending);
-            });
-        });
+                    const next = remaining(needs, item);
+                    next[i] = count - 1;
+
+                    return canFill(index + 1, next, pending);
+                });
+            }) ||
+            (draw.optional && canFill(index + 1, needs, pendingAllowances));
         feasible.set(key, possible);
 
         return possible;
@@ -244,7 +262,7 @@ function planGuarantees(
         rule.type === "GUARANTEE" && rule.allowNextTier ? rule.count : 0,
     );
     const { canFill, allowed } = availability(draws, allowances);
-    // 自动补货按贡献顺序优先保留前面的保底，绝不放宽禁用和池限制。
+    // 自动补货按贡献顺序优先保留可兑现的保底。
     if (automatic && !canFill(0, required, [])) {
         const pendingAllowances = allowances.slice();
         required.fill(0);
@@ -290,39 +308,37 @@ function prioritize(
 }
 
 function drawStock(
-    self: PlayerState,
+    rngState: Seed,
+    shop: ShopState,
     draws: readonly Draw[],
     terms: readonly RefreshTerm[],
     guarantees: Guarantees,
 ) {
-    let { rngState } = self;
-    let { nextOfferId } = self.shop;
-    const slots = self.shop.slots.slice();
-    const offers: Offer[] = [];
+    const items: StockItem[] = [];
     let needs = guarantees.required;
     let preferences = terms.map((rule) => (rule.type === "PREFER" ? rule.count : 0));
 
-    for (const [index, { slot, pool }] of draws.entries()) {
-        const legal = pool.filter((item) => guarantees.canPick(index, item, needs));
+    for (const [index, draw] of draws.entries()) {
+        const legal = draw.pool.filter((item) => guarantees.canPick(index, item, needs));
+        if (!legal.length) {
+            continue;
+        }
+
         const options = prioritize(legal, preferences);
         const entries = options.map((item) => [item, item.weight] as const);
         const { state, value } = weighted(rngState, [entries[0]!, ...entries.slice(1)]);
         rngState = state;
         needs = remaining(needs, value);
         preferences = remaining(preferences, value);
-        const offer = {
-            id: nextOfferId++ as OfferId,
-            product: value.product,
-            price: value.price,
-            frozen: false,
-        };
-        slots[slot] = offer;
-        offers.push(offer);
+        items.push({
+            index: draw.index,
+            offer: { product: value.product, price: value.price, frozen: false },
+        });
     }
 
     const benefits = terms.flatMap((rule, i) => {
         if (
-            !draws.length ||
+            !items.length ||
             rule.benefit === null ||
             (rule.type === "GUARANTEE" && !guarantees.required[i]) ||
             (rule.type === "PREFER" && preferences[i] === rule.count)
@@ -333,53 +349,45 @@ function drawStock(
         return [rule.benefit];
     });
 
-    return {
-        rngState,
-        offers,
-        shop: { ...consumeBenefits(self.shop, benefits), slots, nextOfferId },
-    };
-}
-
-function solve(
-    self: PlayerState,
-    slots: readonly StockSlot[],
-    pool: readonly Listing[],
-    requirements: readonly RefreshRequirement[],
-    automatic: boolean,
-): StockPlan | null {
-    const active = eligibleRules(self.shop, slots, pool, requirements);
-    const draws = prepareDraws(slots, pool, active);
-    const terms = active.map(term);
-    const guarantees = planGuarantees(draws, terms, automatic);
-
-    return guarantees && { terms, draw: () => drawStock(self, draws, terms, guarantees) };
+    return { rngState, ...stockOffers(consumeBenefits(shop, benefits), items) };
 }
 
 export function planStock(
-    self: PlayerState,
-    definition: ShopDefinition,
-    slots: readonly StockSlot[],
+    match: MatchState,
+    player: PlayerIndex,
+    shop: ShopState,
+    targets: readonly StockTarget[],
     requirements: readonly RefreshRequirement[],
     automatic: boolean,
 ): StockPlan | null {
-    if (!automatic && slots.length === 0) {
-        return null;
+    const pool = listings(match, player, shop, targets);
+    const { rngState } = match.players[player]!;
+
+    function solve(rules: readonly RefreshRequirement[]): StockPlan | null {
+        const active = eligibleRules(shop, pool, rules);
+        const draws = prepareDraws(targets, pool, active);
+        const terms = active.map(term);
+        const guarantees = planGuarantees(draws, terms, automatic);
+        if (!guarantees) {
+            return null;
+        }
+        if (
+            !automatic &&
+            draws.every((draw) => draw.optional) &&
+            !guarantees.required.some(Boolean)
+        ) {
+            return null;
+        }
+
+        return { terms, draw: () => drawStock(rngState, shop, draws, terms, guarantees) };
     }
 
-    const pool = listings(self, definition);
-    const plan = solve(self, slots, pool, requirements, automatic);
+    const plan = solve(requirements);
     if (plan || !automatic || !requirements.some((rule) => rule.type === "FILTER")) {
         return plan;
     }
 
-    // 临时筛选不能中断入轮，重试时仍限定在同一实选池和禁用表内。
-    return solve(
-        self,
-        slots,
-        pool,
-        requirements.filter((rule) => rule.type !== "FILTER"),
-        true,
-    );
+    return solve(requirements.filter((rule) => rule.type !== "FILTER"));
 }
 
 export function rerollOffer(
@@ -389,34 +397,23 @@ export function rerollOffer(
     requirements: readonly RefreshRequirement[],
 ): MatchState {
     const self = match.players[player];
-    const definition = match.definition.shop;
-    if (!definition || self?.eliminatedRound !== null || !Number.isSafeInteger(offerId)) {
+    if (self?.eliminatedRound !== null) {
         return match;
     }
 
     const { shop } = self;
-    const slot = shop.slots.findIndex((offer) => offer?.id === offerId);
-    const offer = shop.slots[slot];
-    if (!offer) {
+    const found = locateOffer(shop, offerId);
+    if (!found) {
         return match;
     }
 
-    const plan = planStock(
-        self,
-        definition,
-        [{ slot, type: offer.product.type }],
-        requirements,
-        false,
-    );
+    const target = { index: found.index, type: found.offer.product.type };
+    const plan = planStock(match, player, shop, [target], requirements, false);
     if (!plan) {
         return match;
     }
 
-    const result = plan.draw();
+    const { rngState, shop: updated } = plan.draw();
 
-    return updatePlayer(match, player, (current) => ({
-        ...current,
-        rngState: result.rngState,
-        shop: result.shop,
-    }));
+    return updatePlayer(match, player, (current) => ({ ...current, rngState, shop: updated }));
 }

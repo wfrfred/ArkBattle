@@ -1,4 +1,4 @@
-import type { ShopDefinition, ShopLevel } from "../core/index.js";
+import type { ShopLevel, Tier } from "../core/index.js";
 
 export const shopLevels: readonly ShopLevel[] = [
     { operatorSlots: 3, equipmentSlots: 1, upgradePrice: 5 },
@@ -9,7 +9,7 @@ export const shopLevels: readonly ShopLevel[] = [
     { operatorSlots: 5, equipmentSlots: 1, upgradePrice: null },
 ];
 
-export const operatorPrices: ShopDefinition["operatorPrices"] = {
+export const operatorPrices: Readonly<Record<Tier, number>> = {
     1: 2,
     2: 3,
     3: 3,
