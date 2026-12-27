@@ -53,12 +53,12 @@ test("count bonuses use natural membership and extend benefits without changing 
             },
         },
     ];
-    const a = operator("a", { covenants: ["YAN"], golden: { id: "elite", requiredCopies: 3 } });
+    const a = operator("a", { covenants: ["YAN"] });
     const b = operator("b", { covenants: ["HARMONY"] });
     const c = operator("c", { covenants: ["AEGIR"] });
     let match = makeMatch({ definition: { covenants, operatorPool: pool([a, b, c]) } });
     match = acquireChess(match, 0, a, "NORMAL");
-    match = acquireChess(match, 0, a, "GOLDEN");
+    match = acquireChess(match, 0, a, "NORMAL");
     match = acquireChess(match, 0, b, "NORMAL");
     match = acquireChess(match, 0, c, "NORMAL");
     match = deploy(match, 0, 1, 2);

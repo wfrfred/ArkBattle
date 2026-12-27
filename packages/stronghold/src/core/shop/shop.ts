@@ -6,28 +6,12 @@ import {
 import type { ChessDefinition } from "../chess/chess.js";
 import type { EquipmentDefinition } from "../equipment/index.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
+import { hasPoolEntry } from "../pool/index.js";
 import type { PlayerIndex } from "../player.js";
 
 export type OfferId = number & { readonly offer: unique symbol };
 
 export type Product = ChessDefinition | EquipmentDefinition;
-
-export function registeredProduct(
-    match: MatchState,
-    player: PlayerIndex,
-    definition: Product,
-): boolean {
-    if (definition.type === "EQUIPMENT") {
-        return match.equipmentPool.definition.has(definition);
-    }
-
-    const { personalPool, loadouts } = match.players[player]!;
-
-    return (
-        loadouts.has(definition.normal) &&
-        (match.operatorPool.definition.has(definition) || personalPool.definition.has(definition))
-    );
-}
 
 export interface InitialOffer<P extends Product = Product> {
     readonly definition: P;
@@ -381,7 +365,7 @@ export function replaceOffer(
         return match;
     }
     if (replacement) {
-        if (!registeredProduct(match, player, replacement.definition)) {
+        if (!hasPoolEntry(match, player, replacement.definition)) {
             return match;
         }
 

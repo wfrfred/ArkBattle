@@ -1,4 +1,4 @@
-import { registeredProduct } from "../shop/shop.js";
+import { hasPoolEntry } from "../pool/index.js";
 import type { ChoiceOption, ChoiceResult, PersonalChoice, Reward } from "./decision.js";
 import { bountyIds } from "../encounter.js";
 import { activePlayers, type MatchState } from "../match.js";
@@ -33,12 +33,12 @@ function acceptsReward(match: MatchState, player: PlayerIndex, reward: Reward): 
             return true;
 
         case "EQUIPMENT":
-            return reward.source === "GRANT" || registeredProduct(match, player, reward.definition);
+            return reward.source === "GRANT" || hasPoolEntry(match, player, reward.definition);
 
         case "OPERATOR":
             return (
                 (reward.form === "NORMAL" || reward.definition.golden !== null) &&
-                registeredProduct(match, player, reward.definition)
+                hasPoolEntry(match, player, reward.definition)
             );
     }
 }

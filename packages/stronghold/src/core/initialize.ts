@@ -14,10 +14,10 @@ import {
     type PlayerState,
     type SelectedPlayer,
 } from "./player.js";
-import { initialize as initializePool } from "./pool/pool.js";
+import { hasPoolEntry, initializePool } from "./pool/index.js";
 import { enterPreparation, preparationPhase } from "./round.js";
 import { assertCompletable } from "./decision/eligibility.js";
-import { initializeShop, openingShop, registeredProduct } from "./shop/shop.js";
+import { initializeShop, openingShop } from "./shop/shop.js";
 
 export interface StartInput {
     readonly matchId: string;
@@ -199,8 +199,8 @@ function initialize({
         const { operators, equipment } = match.players[player]!.shop;
 
         for (const offer of [...operators, ...equipment]) {
-            if (offer && !registeredProduct(match, player, offer.definition)) {
-                throw new RangeError("initial offer has no corresponding pool entry or loadout");
+            if (offer && !hasPoolEntry(match, player, offer.definition)) {
+                throw new RangeError("initial offer has no corresponding pool entry");
             }
         }
     }

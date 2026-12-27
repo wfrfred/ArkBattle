@@ -4,6 +4,21 @@ import { requirePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { available, occupy, release, type Candidate, type State } from "./pool.js";
 
+export function hasPoolEntry(
+    match: MatchState,
+    player: PlayerIndex,
+    definition: ChessDefinition | EquipmentDefinition,
+): boolean {
+    if (definition.type === "EQUIPMENT") {
+        return match.equipmentPool.definition.has(definition);
+    }
+
+    return (
+        match.operatorPool.definition.has(definition) ||
+        requirePlayer(match, player).personalPool.definition.has(definition)
+    );
+}
+
 export function availableOperators(
     match: MatchState,
     player: PlayerIndex,
