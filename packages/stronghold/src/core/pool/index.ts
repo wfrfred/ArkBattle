@@ -7,7 +7,6 @@ export {
 } from "./state.js";
 
 export {
-    hasPoolEntry,
     occupyOperator,
     releaseOperator,
     occupyEquipment,

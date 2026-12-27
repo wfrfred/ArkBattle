@@ -1,11 +1,9 @@
-import { hasPoolEntry } from "../pool/index.js";
-import type { ChoiceOption, ChoiceResult, PersonalChoice, Reward } from "./decision.js";
+import type { ChoiceOption, ChoiceResult, PersonalChoice } from "./decision.js";
 import { bountyIds } from "../encounter.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 
 interface Budget {
-    readonly player: PlayerIndex;
     readonly funds: number;
     readonly bounties: ReadonlySet<string>;
 }
@@ -13,51 +11,35 @@ interface Budget {
 function reserve(match: MatchState, budget: Budget, option: ChoiceOption): Budget | null {
     const funds = budget.funds - option.price;
     const { result } = option;
-    if (funds < 0 || !canDeliver(match, budget.player, result)) {
+    if (funds < 0 || !canDeliver(match, result)) {
         return null;
     }
 
     const { bounties } = budget;
     if (result.type !== "BOUNTY") {
-        return { ...budget, funds };
+        return { funds, bounties };
     }
 
     const { id } = result.bounty;
 
-    return bounties.has(id) ? null : { ...budget, funds, bounties: new Set(bounties).add(id) };
+    return bounties.has(id) ? null : { funds, bounties: new Set(bounties).add(id) };
 }
 
-function acceptsReward(match: MatchState, player: PlayerIndex, reward: Reward): boolean {
-    switch (reward.type) {
-        case "FUNDS":
-            return true;
-
-        case "EQUIPMENT":
-            return reward.source === "GRANT" || hasPoolEntry(match, player, reward.definition);
-
-        case "OPERATOR":
-            return (
-                (reward.form === "NORMAL" || reward.definition.golden !== null) &&
-                hasPoolEntry(match, player, reward.definition)
-            );
-    }
-}
-
-export function canDeliver(match: MatchState, player: PlayerIndex, result: ChoiceResult): boolean {
-    if (result.type === "REWARD") {
-        return acceptsReward(match, player, result.reward);
-    }
-    if (result.type !== "COOPERATION") {
+export function canDeliver(match: MatchState, result: ChoiceResult): boolean {
+    if (result.type !== "REWARD" && result.type !== "COOPERATION") {
         return true;
     }
+    if (
+        result.type === "COOPERATION" &&
+        !result.players.some((index) => match.players[index]?.eliminatedRound === null)
+    ) {
+        return false;
+    }
 
-    const recipients = result.players.filter(
-        (index) => match.players[index]?.eliminatedRound === null,
-    );
+    const { reward } = result;
 
     return (
-        recipients.length > 0 &&
-        recipients.every((index) => acceptsReward(match, index, result.reward))
+        reward.type !== "OPERATOR" || reward.form === "NORMAL" || reward.definition.golden !== null
     );
 }
 
@@ -127,7 +109,7 @@ function remainingBudget(match: MatchState, player: PlayerIndex, funds: number):
         }
     }
 
-    return { player, funds, bounties };
+    return { funds, bounties };
 }
 
 export function canAffordChoices(match: MatchState, player: PlayerIndex, funds: number): boolean {

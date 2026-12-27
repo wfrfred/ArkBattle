@@ -56,7 +56,7 @@ function settleChoice(
     const claimed = bountyIds(phase.encounter, player);
 
     for (const result of results) {
-        if (!canDeliver(match, player, result)) {
+        if (!canDeliver(match, result)) {
             return null;
         }
         if (result.type === "BOUNTY") {
@@ -134,7 +134,7 @@ function choose(
     choice: PersonalChoice,
     option: ChoiceOption,
 ): MatchState {
-    if (!canDeliver(match, player, option.result)) {
+    if (!canDeliver(match, option.result)) {
         return match;
     }
 

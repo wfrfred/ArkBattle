@@ -1,24 +1,9 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
-import type { Chess, ChessDefinition } from "../chess/chess.js";
-import type { Equipment, EquipmentDefinition } from "../equipment/equipment.js";
+import type { Chess } from "../chess/chess.js";
+import type { Equipment } from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { occupy, release } from "./state.js";
-
-export function hasPoolEntry(
-    match: MatchState,
-    player: PlayerIndex,
-    definition: ChessDefinition | EquipmentDefinition,
-): boolean {
-    if (definition.type === "EQUIPMENT") {
-        return match.equipmentPool.definition.has(definition);
-    }
-
-    return (
-        match.operatorPool.definition.has(definition) ||
-        match.players[player]!.personalPool.definition.has(definition)
-    );
-}
 
 function copies({ definition, form }: Chess): number {
     return form === definition.golden ? 3 : 1;

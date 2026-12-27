@@ -7,14 +7,14 @@ import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
 import { initialCommand } from "./command.js";
 import { assertCovenants } from "./covenant/covenant.js";
 import { emptyFormation } from "./formation/formation.js";
-import { activePlayers, type MatchDefinition, type MatchState } from "./match.js";
+import type { MatchDefinition, MatchState } from "./match.js";
 import {
     emptyStatistics,
     type InitialPlayer,
     type PlayerState,
     type SelectedPlayer,
 } from "./player.js";
-import { hasPoolEntry, initializePool } from "./pool/index.js";
+import { initializePool } from "./pool/index.js";
 import { enterPreparation, preparationPhase } from "./round.js";
 import { assertCompletable } from "./decision/eligibility.js";
 import { initializeShop, openingShop } from "./shop/shop.js";
@@ -188,7 +188,7 @@ function initialize({
         return createPlayerState(definition, player, (firstPlayerSeed + index) >>> 0);
     });
 
-    const match: MatchState = {
+    return {
         matchId,
         definition,
         players: seats,
@@ -198,18 +198,6 @@ function initialize({
         phase: preparationPhase(first, seats),
         seed,
     };
-
-    for (const player of activePlayers(match)) {
-        const { operators, equipment } = match.players[player]!.shop;
-
-        for (const offer of [...operators, ...equipment]) {
-            if (offer && !hasPoolEntry(match, player, offer.definition)) {
-                throw new RangeError("initial offer has no corresponding pool entry");
-            }
-        }
-    }
-
-    return match;
 }
 
 export function createMatchState(input: MatchInput): MatchState {

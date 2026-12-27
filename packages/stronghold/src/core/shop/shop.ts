@@ -7,7 +7,6 @@ import { replaceIn } from "arkbattle/core/common/object.js";
 import type { ChessDefinition } from "../chess/chess.js";
 import type { EquipmentDefinition } from "../equipment/index.js";
 import { editablePlayer, type MatchState } from "../match.js";
-import { hasPoolEntry } from "../pool/index.js";
 import type { PlayerIndex } from "../player.js";
 
 export type OfferId = number & { readonly offer: unique symbol };
@@ -362,10 +361,6 @@ export function replaceOffer(
         return match;
     }
     if (replacement) {
-        if (!hasPoolEntry(match, player, replacement.definition)) {
-            return match;
-        }
-
         validateOffer(replacement);
     }
 
