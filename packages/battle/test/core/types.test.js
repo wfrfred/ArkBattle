@@ -1,4 +1,5 @@
 // Contract: [api-conventions](../../../../docs/architecture/api-conventions.md#统一-typed-ref-与类型恢复).
+// Contract: [api-conventions](../../../../docs/architecture/api-conventions.md#5-数值输入查询与字段写回).
 // Contract: [action](../../../../docs/architecture/action.md#3-definitionaction-与-execution).
 // Contract: [deployment](../../../../docs/architecture/deployment.md#静态内容与-card).
 import assert from "node:assert/strict";
@@ -12,6 +13,7 @@ test("typed construction and identities retain private state and capability proo
     const file = fileURLToPath(new URL("../../../../.cache/semantic-contract.mts", import.meta.url));
     const source = `
 import type { Ref } from ${module("common/ref")};
+import { replaceIn } from ${module("common/object")};
 import { create as query } from ${module("common/query")};
 import { chain } from ${module("common/collection/order")};
 import type { State } from ${module("battle/state")};
@@ -47,6 +49,18 @@ import { emitCoreEvent } from ${module("battle/event")};
 import * as runtime from ${module("battle/index")};
 import * as cards from ${module("battle/deployment/deck/card/index")};
 import * as projectiles from ${module("projectile/index")};
+
+declare const slots: readonly { readonly counts: readonly [number, string] }[];
+replaceIn(slots, [0, "counts", 1], "ready");
+declare const tupleIndex: 0 | 1;
+// @ts-expect-error a write must be valid at every possible position.
+replaceIn(slots, [0, "counts", tupleIndex], "ready");
+// @ts-expect-error tuple positions retain their individual types.
+replaceIn(slots, [0, "counts", 0], "ready");
+// @ts-expect-error a fixed tuple cannot be extended by replacing an element.
+replaceIn(slots, [0, "counts", 2], undefined);
+// @ts-expect-error array paths can only select numeric indices.
+replaceIn(slots, ["length"], 1);
 
 const release = { type: 'RELEASE', offsetTicks: 0 } as const;
 const output = { type: 'OUTPUT', offsetTicks: 1 } as const;

@@ -19,3 +19,20 @@ test("field replacement copies only the changed path and preserves identical sta
     assert.equal(next.deployment.slot, slot);
     assert.equal(next.deployment.dp.min, entries);
 });
+
+test("indexed replacement preserves arrays and shares unchanged elements", () => {
+    const state = { slots: [{ count: 1 }, { count: 2 }] };
+    const path = ["slots", 1, "count"];
+    assert.equal(replaceIn(state, path, 2), state);
+
+    const next = replaceIn(state, path, 3);
+    assert.deepEqual(next.slots, [{ count: 1 }, { count: 3 }]);
+    assert.equal(next.slots[0], state.slots[0]);
+    assert.equal(state.slots[1].count, 2);
+});
+
+test("an invalid array index fails even when the replacement is undefined", () => {
+    for (const index of [-1, 0.5, 1, "0", "length"]) {
+        assert.throws(() => replaceIn([1], [index], undefined), RangeError);
+    }
+});
