@@ -9,7 +9,7 @@ import type { Equipment, EquipmentDefinition } from "../equipment/equipment.js";
 import type { MatchState, Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { Definition, State } from "./pool.js";
-import type { Entry as Candidate, View } from "./query.js";
+import type { Entry, View } from "./query.js";
 
 export function draw<D>(
     match: MatchState,
@@ -23,7 +23,7 @@ export function draw<D>(
         return { state: match, value: [] };
     }
 
-    const entries: Candidate<D>[] = [];
+    const entries: Entry<D>[] = [];
     let total = 0;
 
     for (const entry of candidates) {
@@ -57,15 +57,15 @@ export function draw<D>(
     return { state: replaceIn(match, ["players", player, "rngState"], seed), value: selected };
 }
 
-interface Entry<D> {
+interface Change<D> {
     readonly definition: D;
     readonly count: number;
 }
 
-function occupy<D>(pool: State<D>, entries: Iterable<Entry<D>>): State<D> {
+function occupy<D>(pool: State<D>, changes: Iterable<Change<D>>): State<D> {
     let occupied: Map<D, number> | undefined;
 
-    for (const { definition, count } of entries) {
+    for (const { definition, count } of changes) {
         assertPositiveSafeInteger(count, "copies to occupy");
 
         if (!pool.definition.has(definition)) {
@@ -86,10 +86,10 @@ function occupy<D>(pool: State<D>, entries: Iterable<Entry<D>>): State<D> {
     return { ...pool, occupied };
 }
 
-function release<D>(pool: State<D>, entries: Iterable<Entry<D>>): State<D> {
+function release<D>(pool: State<D>, changes: Iterable<Change<D>>): State<D> {
     let occupied: Map<D, number> | undefined;
 
-    for (const { definition, count } of entries) {
+    for (const { definition, count } of changes) {
         assertPositiveSafeInteger(count, "copies to release");
         occupied ??= new Map(pool.occupied);
         const total = (occupied.get(definition) ?? 0) - count;
@@ -110,18 +110,18 @@ function release<D>(pool: State<D>, entries: Iterable<Entry<D>>): State<D> {
 }
 
 function partitionOperators(chess: Iterable<Chess>, personalPool: Definition<ChessDefinition>) {
-    const shared: Entry<ChessDefinition>[] = [];
-    const personal: Entry<ChessDefinition>[] = [];
+    const shared: Change<ChessDefinition>[] = [];
+    const personal: Change<ChessDefinition>[] = [];
 
     for (const { definition, form } of chess) {
-        const entries = personalPool.has(definition) ? personal : shared;
-        entries.push({ definition, count: form === definition.golden ? 3 : 1 });
+        const changes = personalPool.has(definition) ? personal : shared;
+        changes.push({ definition, count: form === definition.golden ? 3 : 1 });
     }
 
     return { shared, personal };
 }
 
-function* equipmentEntries(items: Iterable<Equipment>): Iterable<Entry<EquipmentDefinition>> {
+function* equipmentChanges(items: Iterable<Equipment>): Iterable<Change<EquipmentDefinition>> {
     for (const item of items) {
         if (!item.poolExempt) {
             yield { definition: item.definition, count: 1 };
@@ -157,7 +157,7 @@ export function occupyEquipment(match: MatchState, items: Iterable<Equipment>): 
     return replaceIn(
         match,
         ["equipmentPool"],
-        occupy(match.equipmentPool, equipmentEntries(items)),
+        occupy(match.equipmentPool, equipmentChanges(items)),
     );
 }
 
@@ -165,6 +165,6 @@ export function releaseEquipment(match: MatchState, items: Iterable<Equipment>):
     return replaceIn(
         match,
         ["equipmentPool"],
-        release(match.equipmentPool, equipmentEntries(items)),
+        release(match.equipmentPool, equipmentChanges(items)),
     );
 }
