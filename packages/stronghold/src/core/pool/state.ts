@@ -10,7 +10,7 @@ export interface State<D> {
     readonly occupied: ReadonlyMap<D, number>;
 }
 
-export interface BatchEntry<D> {
+export interface Entry<D> {
     readonly definition: D;
     readonly count: number;
 }
@@ -32,24 +32,37 @@ export function remaining<D>(pool: State<D>, definition: D): number {
     return Math.max(0, capacity - (pool.occupied.get(definition) ?? 0));
 }
 
-function apply<D>(
-    pool: State<D>,
-    entries: Iterable<BatchEntry<D>>,
-    operation: "OCCUPY" | "RELEASE",
-): State<D> {
+export function occupy<D>(pool: State<D>, entries: Iterable<Entry<D>>): State<D> {
     let occupied: Map<D, number> | undefined;
 
     for (const { definition, count } of entries) {
-        assertPositiveSafeInteger(count, "copies");
+        assertPositiveSafeInteger(count, "copies to occupy");
 
-        if (operation === "OCCUPY" && !pool.definition.has(definition)) {
+        if (!pool.definition.has(definition)) {
             throw new RangeError("unknown pool definition");
         }
 
-        occupied ??= new Map(pool.occupied);
-        const current = occupied.get(definition) ?? 0;
         // 已上架的最后一份可以在多个席位成交，超额部分也必须等量归还。
-        const total = operation === "OCCUPY" ? current + count : current - count;
+        occupied ??= new Map(pool.occupied);
+        const total = (occupied.get(definition) ?? 0) + count;
+        assertPositiveSafeInteger(total, "occupied copies");
+        occupied.set(definition, total);
+    }
+
+    if (!occupied) {
+        return pool;
+    }
+
+    return { ...pool, occupied };
+}
+
+export function release<D>(pool: State<D>, entries: Iterable<Entry<D>>): State<D> {
+    let occupied: Map<D, number> | undefined;
+
+    for (const { definition, count } of entries) {
+        assertPositiveSafeInteger(count, "copies to release");
+        occupied ??= new Map(pool.occupied);
+        const total = (occupied.get(definition) ?? 0) - count;
         assertNonnegativeSafeInteger(total, "occupied copies");
 
         if (total === 0) {
@@ -59,13 +72,9 @@ function apply<D>(
         }
     }
 
-    return occupied ? { ...pool, occupied } : pool;
-}
+    if (!occupied) {
+        return pool;
+    }
 
-export function occupy<D>(pool: State<D>, entries: Iterable<BatchEntry<D>>): State<D> {
-    return apply(pool, entries, "OCCUPY");
-}
-
-export function release<D>(pool: State<D>, entries: Iterable<BatchEntry<D>>): State<D> {
-    return apply(pool, entries, "RELEASE");
+    return { ...pool, occupied };
 }

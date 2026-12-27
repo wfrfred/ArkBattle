@@ -3,11 +3,11 @@ import type { Chess, ChessDefinition } from "../chess/chess.js";
 import type { Equipment, EquipmentDefinition } from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { occupy, release, type BatchEntry, type Definition } from "./state.js";
+import { occupy, release, type Definition, type Entry } from "./state.js";
 
 function partitionOperators(chess: Iterable<Chess>, personalPool: Definition<ChessDefinition>) {
-    const shared: BatchEntry<ChessDefinition>[] = [];
-    const personal: BatchEntry<ChessDefinition>[] = [];
+    const shared: Entry<ChessDefinition>[] = [];
+    const personal: Entry<ChessDefinition>[] = [];
 
     for (const { definition, form } of chess) {
         const entries = personalPool.has(definition) ? personal : shared;
@@ -17,7 +17,7 @@ function partitionOperators(chess: Iterable<Chess>, personalPool: Definition<Che
     return { shared, personal };
 }
 
-function* equipmentEntries(items: Iterable<Equipment>): Iterable<BatchEntry<EquipmentDefinition>> {
+function* equipmentEntries(items: Iterable<Equipment>): Iterable<Entry<EquipmentDefinition>> {
     for (const item of items) {
         if (!item.poolExempt) {
             yield { definition: item.definition, count: 1 };
