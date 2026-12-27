@@ -3,11 +3,11 @@ import {
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
+import * as rng from "arkbattle/core/common/rng.js";
 import type { Chess, ChessDefinition } from "../chess/chess.js";
 import type { Equipment, EquipmentDefinition } from "../equipment/equipment.js";
 import type { MatchState, Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import * as rng from "../random.js";
 import type { Definition, State } from "./pool.js";
 import type { Entry as Candidate, View } from "./query.js";
 
@@ -34,11 +34,12 @@ export function draw<D>(
     assertNonnegativeSafeInteger(total, "total remaining copies");
 
     const selected: D[] = [];
+    let seed = match.players[player]!.rngState;
 
     while (selected.length < count && total > 0) {
-        const roll = rng.next(match, player);
-        match = roll.state;
-        let offset = Math.floor(roll.value * total);
+        const roll = rng.int(seed, total);
+        seed = roll.state;
+        let offset = roll.value;
 
         for (let i = 0; i < entries.length; i++) {
             const { definition, remaining } = entries[i]!;
@@ -53,7 +54,7 @@ export function draw<D>(
         }
     }
 
-    return { state: match, value: selected };
+    return { state: replaceIn(match, ["players", player, "rngState"], seed), value: selected };
 }
 
 interface Entry<D> {
