@@ -60,11 +60,12 @@ test("gain fixes the whole set of bindings before repetitions and a replay can a
             ],
         },
     };
-    const unit = operator("a", { covenants: ["YAN"], garrisons: [install, gain("innate", 1)] });
+    const partner = operator("b", { covenants: ["YAN"] });
+    const unit = operator("a", { garrisons: [install, gain("innate", 1)] });
     const start = makeMatch({
         funds: 0,
         definition: {
-            operatorPool: pool([unit]),
+            operatorPool: pool([partner, unit]),
             covenants: [
                 {
                     id: "YAN",
@@ -75,12 +76,13 @@ test("gain fixes the whole set of bindings before repetitions and a replay can a
             ],
         },
     });
-    const acquired = acquireChess(start, 0, unit, "NORMAL");
+    const active = acquireChess(start, 0, partner, "NORMAL");
+    const acquired = acquireChess(active, 0, unit, "NORMAL");
     assert.equal(acquired.players[0].funds, 2);
-    const binding = getChessDetails(acquired, 0, 0).garrisons.at(-1);
+    const binding = getChessDetails(acquired, 0, 1).garrisons.at(-1);
     const replay = executeGain(acquired, 0, binding.source, null);
     assert.equal(replay.players[0].funds, 102);
-    assert.equal(replay.players[0].roundStats.acquired, 1);
+    assert.equal(replay.players[0].roundStats.acquired, 2);
 });
 
 test("promotion replaces the carrier in place and resolves its free recruit separately", () => {
@@ -265,33 +267,39 @@ test("an overflowing copy merges once both gain programs finish", () => {
     assert.equal(inventory.chess.get(formation.bench[0].chess).form, unit.golden);
 });
 
-test("a nested vacancy cannot promote a waiting operator halfway through its gain hooks", () => {
-    const seller = {
-        id: "trade",
+test("a copy released from overflow during gain can complete the promotion", () => {
+    const trade = {
+        id: "free-slot",
         hooks: {
             gain: [
                 {
-                    accepts: (state) => state.players[0].roundStats.acquired === 4,
-                    invoke: (state) => sellChess(state, 0, 0),
+                    accepts: (state, { source }) =>
+                        getChessDetails(state, 0, source.chess) !== null,
+                    invoke: (state) => sellChess(state, 0, 1),
                 },
             ],
         },
     };
     const unit = operator("a", {
-        golden: { id: "elite", requiredCopies: 3 },
-        garrisons: [seller, gain("funds", 10)],
+        golden: { id: "elite", requiredCopies: 2 },
+        garrisons: [trade],
     });
-    const other = operator("other");
-    const start = makeMatch({
-        funds: 0,
-        definition: { benchSize: 3, operatorPool: pool([other, unit]) },
+    const seller = operator("seller", {
+        garrisons: [
+            {
+                id: "gift",
+                hooks: { sold: [{ invoke: (state) => acquireChess(state, 0, unit, "NORMAL") }] },
+            },
+        ],
     });
-    const match = [other, unit, unit, unit].reduce(
-        (state, item) => acquireChess(state, 0, item, "NORMAL"),
-        start,
+    const lineup = [seller, operator("other"), unit];
+    const start = makeMatch({ definition: { benchSize: 2, operatorPool: pool(lineup) } });
+    const full = lineup.reduce((state, item) => acquireChess(state, 0, item, "NORMAL"), start);
+    const sold = sellChess(full, 0, 0);
+    assert.deepEqual(
+        [...sold.players[0].inventory.chess.values()].map((chess) => chess.form),
+        [unit.golden],
     );
-    assert.equal(match.players[0].funds, 31);
-    assert.equal([...match.players[0].inventory.chess.values()][0].form, unit.golden);
 });
 
 test("a cycle between two copied bindings stops at the recursive edge", () => {

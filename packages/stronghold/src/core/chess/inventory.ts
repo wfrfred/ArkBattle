@@ -60,6 +60,23 @@ export function insert(state: PlayerState, item: Chess, placement: Placement | n
     };
 }
 
+export function beginAcquisition(state: PlayerState, id: ChessId): PlayerState {
+    const { inventory } = state;
+
+    return {
+        ...state,
+        inventory: { ...inventory, acquiring: new Set(inventory.acquiring).add(id) },
+    };
+}
+
+export function endAcquisition(state: PlayerState, id: ChessId): PlayerState {
+    const { inventory } = state;
+    const acquiring = new Set(inventory.acquiring);
+    acquiring.delete(id);
+
+    return { ...state, inventory: { ...inventory, acquiring } };
+}
+
 export function removeFromInventory(
     state: PlayerState,
     ids: ReadonlySet<ChessId>,
@@ -67,9 +84,11 @@ export function removeFromInventory(
 ): PlayerState {
     const { formation, inventory } = state;
     const chess = new Map(inventory.chess);
+    const acquiring = new Set(inventory.acquiring);
 
     for (const id of ids) {
         chess.delete(id);
+        acquiring.delete(id);
     }
     function removed(entry: FormationEntry): boolean {
         return ids.has(entry.type === "OPERATOR" ? entry.chess : entry.owner);
@@ -80,6 +99,7 @@ export function removeFromInventory(
         inventory: {
             ...inventory,
             chess,
+            acquiring,
             pending: inventory.pending.filter(
                 (item) => item.type !== "OPERATOR" || !ids.has(item.chess),
             ),

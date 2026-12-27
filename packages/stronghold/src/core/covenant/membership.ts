@@ -1,5 +1,5 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
-import type { ChessDefinition, ChessId } from "../chess/chess.js";
+import type { Chess, ChessDefinition, ChessId } from "../chess/chess.js";
 import { additionalCovenants } from "../effects.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
@@ -209,4 +209,18 @@ export function receivesBenefit(
     }
 
     return active.some((source) => source.definition.extendsBenefits?.({ ...context, source }));
+}
+
+export function gainCount(match: MatchState, player: PlayerIndex, chess: Chess): number {
+    let count = 1;
+
+    for (const covenant of activeCovenants(match, player)) {
+        for (const resolve of covenant.definition.contributions?.gainCount ?? []) {
+            const value = resolve(match, { player, chess, covenant });
+            assertNonnegativeSafeInteger(value, "gain count");
+            count = Math.max(count, value);
+        }
+    }
+
+    return count;
 }

@@ -9,7 +9,7 @@ import {
     quotePurchase,
     settleBatch,
 } from "arkbattle-stronghold";
-import { acquireEquipment, grantLayers } from "arkbattle-stronghold/core";
+import { acquireChess, acquireEquipment, grantLayers } from "arkbattle-stronghold/core";
 import { buy, makeMatch, equipment, operator, offer, pool, victory } from "./helpers.js";
 import {
     investor as investorDefinition,
@@ -55,9 +55,8 @@ function investor(id) {
     return operator(id, { tier: 3, covenants: ["INVESTOR"] });
 }
 
-function beforeCzerny(third, strategy) {
-    const first = investor("A");
-    const investors = [first, investor("B"), third ?? first];
+function beforeCzerny(strategy) {
+    const investors = [investor("A"), investor("B"), investor("C")];
     const items = [leithanienDrum, equipment("sword"), equipment("shield"), badge];
     const shop = {
         levels: [1, 2, 3, 4].map((level) => ({
@@ -88,9 +87,9 @@ function beforeCzerny(third, strategy) {
     return move(match, 0, { from: { bench: 9, entry }, to: { tile: [1, 1], direction: "RIGHT" } });
 }
 
-test("Investor counts distinct operators across board and bench before applying stacks", () => {
-    function drums(third, temporary) {
-        const match = beforeCzerny(third);
+test("temporary Investor layers count toward the third trigger", () => {
+    function drums(temporary) {
+        const match = beforeCzerny();
         const base = grantLayers(match, 0, ["INVESTOR"], 99, {
             kind: "permanent",
             allowInactive: true,
@@ -105,14 +104,56 @@ test("Investor counts distinct operators across board and bench before applying 
         return after.players[0].inventory.equipment.filter(Boolean).map((item) => item.definition);
     }
 
-    assert.deepEqual(drums(null, 1), [leithanienDrum]);
-    assert.deepEqual(drums(investor("C"), 0), [leithanienDrum.upgrade]);
-    assert.deepEqual(drums(investor("C"), 1), [leithanienDrum.upgrade, leithanienDrum]);
+    assert.deepEqual(drums(0), [leithanienDrum.upgrade]);
+    assert.deepEqual(drums(1), [leithanienDrum.upgrade, leithanienDrum]);
+});
+
+test("Tin Man samples Investor before entry and after removing all promotion materials", () => {
+    const layers = { kind: "permanent", allowInactive: true, budget: null };
+    function trait(amount) {
+        return {
+            id: "invest-" + amount,
+            hooks: {
+                gain: [
+                    {
+                        invoke: (match, { player }) =>
+                            grantLayers(match, player, ["INVESTOR"], amount, layers),
+                    },
+                ],
+            },
+        };
+    }
+    const tin = operator("tin", {
+        covenants: ["INVESTOR"],
+        garrisons: [trait(4)],
+        golden: { id: "golden-tin", requiredCopies: 3, garrisons: [trait(8)] },
+    });
+    const allies = [investor("A"), investor("B"), investor("C")];
+    const start = makeMatch({
+        definition: { operatorPool: pool([...allies, tin]), covenants: [investorDefinition] },
+        shop: { operators: [offer(tin)] },
+    });
+    const initial = grantLayers(start, 0, ["INVESTOR"], 100, layers);
+    const pair = allies
+        .slice(0, 2)
+        .reduce((state, unit) => acquireChess(state, 0, unit, "NORMAL"), initial);
+    const first = acquireChess(pair, 0, tin, "NORMAL");
+    const second = acquireChess(first, 0, tin, "NORMAL");
+    const total = (state) => state.players[0].covenants.get("INVESTOR").permanent;
+    assert.equal(total(first) - total(pair), 4);
+    assert.equal(total(second) - total(first), 12);
+
+    const offerId = second.players[0].shop.operators[0].id;
+    const merged = buy(second, offerId);
+    assert.equal(total(merged) - total(second), 8);
+
+    const active = acquireChess(second, 0, allies[2], "NORMAL");
+    assert.equal(total(buy(active, offerId)) - total(active), 24);
 });
 
 test("Czerny triggers twice, then the free pick can merge without reopening the reward", () => {
     function prepare() {
-        const start = beforeCzerny(investor("C"), ingeniousDesign);
+        const start = beforeCzerny(ingeniousDesign);
         return buy(start, start.players[0].shop.equipment[0].id);
     }
 

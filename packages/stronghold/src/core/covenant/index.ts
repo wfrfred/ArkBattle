@@ -19,7 +19,13 @@ export type {
     CovenantDefinition,
 } from "./covenant.js";
 
-export { activeCovenants, benefitsFrom, listCovenants, memberships } from "./membership.js";
+export {
+    activeCovenants,
+    benefitsFrom,
+    gainCount,
+    listCovenants,
+    memberships,
+} from "./membership.js";
 
 export {
     clearTemporaryLayers,

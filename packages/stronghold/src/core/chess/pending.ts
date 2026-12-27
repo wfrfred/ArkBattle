@@ -4,7 +4,7 @@ import { mergeEquipment } from "../equipment/merge.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { removeFromInventory } from "./inventory.js";
-import { promote } from "./promotion.js";
+import { preparePromotion, settlePromotion } from "./promotion.js";
 
 export function refill(match: MatchState, player: PlayerIndex): MatchState {
     while (match.players[player]!.eliminatedRound === null) {
@@ -40,7 +40,10 @@ export function refill(match: MatchState, player: PlayerIndex): MatchState {
             formation: { ...formation, bench },
             inventory: remaining,
         }));
-        match = promote(match, player, item.chess, "REFILL");
+        const promotion = preparePromotion(match, player, item.chess, "REFILL");
+        if (promotion) {
+            match = settlePromotion(promotion);
+        }
     }
 
     return match;
