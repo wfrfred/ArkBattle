@@ -5,7 +5,7 @@ import { dispatch, invokeAll } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PurchaseAdjustment, PurchaseContext } from "../shop/purchase.js";
 import type { RefreshContext, ShopRefreshedContext } from "../shop/refresh.js";
-import type { RefreshRequirement } from "../shop/stock.js";
+import type { RefreshRequirement } from "../shop/requirements.js";
 
 export function purchaseAdjustments(
     match: MatchState,

@@ -2,7 +2,7 @@ import type { Chess, ChessDefinition } from "../chess/chess.js";
 import type { Equipment, EquipmentDefinition } from "../equipment/equipment.js";
 import { requirePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { available, occupy, release, type Candidate, type State } from "./pool.js";
+import { occupy, release, type State } from "./state.js";
 
 export function hasPoolEntry(
     match: MatchState,
@@ -17,19 +17,6 @@ export function hasPoolEntry(
         match.operatorPool.definition.has(definition) ||
         requirePlayer(match, player).personalPool.definition.has(definition)
     );
-}
-
-export function availableOperators(
-    match: MatchState,
-    player: PlayerIndex,
-): readonly Candidate<ChessDefinition>[] {
-    const self = requirePlayer(match, player);
-
-    return [...available(match.operatorPool), ...available(self.personalPool)];
-}
-
-export function availableEquipment(match: MatchState): readonly Candidate<EquipmentDefinition>[] {
-    return available(match.equipmentPool);
 }
 
 function changeOperatorPool(

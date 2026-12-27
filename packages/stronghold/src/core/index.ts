@@ -6,14 +6,7 @@ export {
     type Result,
 } from "./match.js";
 
-export {
-    remaining,
-    availableOperators,
-    availableEquipment,
-    type PoolDefinition,
-    type PoolState,
-    type PoolCandidate,
-} from "./pool/index.js";
+export { pool, type PoolDefinition, type PoolState } from "./pool/index.js";
 
 export { startMatch, createMatchState, type StartInput, type MatchInput } from "./initialize.js";
 
@@ -46,7 +39,7 @@ export type { PreparationContext } from "./rules/round.js";
 
 export { credit, scheduleIncome, type IncomeContext } from "./economy.js";
 
-export { sampleForPlayer } from "./random.js";
+export { sample } from "./random.js";
 
 export {
     offerChoice,

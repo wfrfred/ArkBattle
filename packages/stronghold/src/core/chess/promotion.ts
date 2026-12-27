@@ -6,8 +6,8 @@ import { repeatGain } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { sampleForPlayer } from "../random.js";
-import { availableOperators, occupyOperator, releaseOperator } from "../pool/index.js";
+import { occupyOperator, pool, releaseOperator } from "../pool/index.js";
+import { sample } from "../random.js";
 import { isPendingChess, type Chess, type ChessId, type InventoryState } from "./chess.js";
 import {
     beginAcquisition,
@@ -34,10 +34,11 @@ function recruit(match: MatchState, player: PlayerIndex): MatchState {
 
     const self = match.players[player]!;
     const tier = Math.min(6, self.shop.level + 1);
-    const pool = availableOperators(match, player)
+    const candidates = pool
+        .operators(match, player)
         .filter(({ definition }) => definition.tier === tier)
         .map(({ definition }) => definition);
-    const { state, value } = sampleForPlayer(match, player, pool, promotionOptions);
+    const { state, value } = sample(match, player, candidates, promotionOptions);
     if (!value.length) {
         return state;
     }

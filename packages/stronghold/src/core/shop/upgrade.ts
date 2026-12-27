@@ -4,7 +4,7 @@ import { dispatch } from "../hook.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { sameStock, snapshot, type Offer, type Product, type ShopSnapshot } from "./shop.js";
-import { planStock, type StockTarget } from "./stock.js";
+import { drawStock, planStock, type StockTarget } from "./stock.js";
 
 export interface UpgradeQuote extends ShopSnapshot {
     readonly player: PlayerIndex;
@@ -119,12 +119,15 @@ export function upgradeShop(
 
     const { quote: current, shop, stock } = plan;
     const self = match.players[player]!;
-    const result = stock?.draw();
-    const next = updatePlayer(spend(match, player, current.price), player, (paid) => ({
-        ...paid,
-        rngState: result?.rngState ?? paid.rngState,
-        shop: result?.shop ?? shop,
-    }));
+    const result = stock && drawStock(match, player, stock);
+    const next = updatePlayer(
+        spend(result?.state ?? match, player, current.price),
+        player,
+        (paid) => ({
+            ...paid,
+            shop: result?.value.shop ?? shop,
+        }),
+    );
 
     return dispatch(next, self.strategy.definition.hooks?.shopUpgraded, {
         player,

@@ -6,7 +6,7 @@ import { dispatch } from "../hook.js";
 import { editablePlayer, type MatchState, updatePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { releaseOperator } from "../pool/index.js";
-import { sampleForPlayer } from "../random.js";
+import { sample } from "../random.js";
 import {
     canUseBenefit,
     consumeBenefits,
@@ -151,7 +151,7 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
     match = reconcileFormation(match, player);
 
     if (candidates.length) {
-        const draw = sampleForPlayer(match, player, candidates, 1);
+        const draw = sample(match, player, candidates, 1);
         const { definition, option } = draw.value[0]!;
         match = replaceOffer(draw.state, player, option.offer, {
             definition: chess.definition,

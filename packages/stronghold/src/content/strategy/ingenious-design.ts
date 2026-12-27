@@ -1,7 +1,7 @@
 import {
-    availableEquipment,
     offerChoice,
-    sampleForPlayer,
+    pool,
+    sample,
     type EquipmentMergedContext,
     type MatchState,
     type StrategyDefinition,
@@ -9,14 +9,14 @@ import {
 
 function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): MatchState {
     const self = match.players[player]!;
-    const pool = availableEquipment(match)
+    const candidates = pool
+        .equipment(match)
         .filter(({ definition }) => definition.tier <= self.shop.level + 1)
-        .map((item) => item.definition);
-    if (!pool.length) {
-        return match;
+        .map(({ definition }) => definition);
+    const { state, value } = sample(match, player, candidates, 3);
+    if (!value.length) {
+        return state;
     }
-
-    const { state, value } = sampleForPlayer(match, player, pool, 3);
 
     return offerChoice(state, player, {
         deliverTogether: false,

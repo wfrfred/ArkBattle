@@ -34,6 +34,8 @@ function validateEquipment({ equipmentPool, recipes }: MatchDefinition): void {
     const ids = new Set<string>();
 
     for (const item of equipmentPool.keys()) {
+        assertPositiveSafeInteger(item.tier, "equipment tier");
+
         if (!item.id || ids.has(item.id)) {
             throw new RangeError("equipment definitions require unique nonempty ids");
         }
@@ -68,6 +70,8 @@ function createPlayerState(
 
     for (const pool of [definition.operatorPool, personalPool]) {
         for (const chess of pool.keys()) {
+            assertPositiveSafeInteger(chess.tier, "operator tier");
+
             const { normal, golden } = chess;
             if (
                 golden &&

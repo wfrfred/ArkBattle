@@ -12,13 +12,8 @@ import {
     type Product,
     type ShopSnapshot,
 } from "./shop.js";
-import {
-    planStock,
-    type RefreshRequirement,
-    type RefreshTerm,
-    type StockPlan,
-    type StockTarget,
-} from "./stock.js";
+import type { RefreshRequirement, RefreshTerm, StockPlan } from "./requirements.js";
+import { drawStock, planStock, type StockTarget } from "./stock.js";
 import { discountUpgrade } from "./upgrade.js";
 
 export type RefreshReason = "OPENING" | "ROUND" | "MANUAL" | "SPECIAL" | "RULE";
@@ -133,14 +128,16 @@ function prepareRefresh(
 function commitRefresh(match: MatchState, plan: RefreshPlan): MatchState {
     const { context, stock } = plan;
     const { player, reason, price, useFreeRefresh } = context;
-    const { shop, offers, rngState } = stock.draw();
-    const { roundStats } = match.players[player]!;
+    const {
+        state,
+        value: { shop, offers },
+    } = drawStock(match, player, stock);
+    const { roundStats } = state.players[player]!;
     const manual = reason === "MANUAL" || reason === "SPECIAL";
     const automatic = reason === "OPENING" || reason === "ROUND";
     const manualRefreshes = roundStats.manualRefreshes + Number(manual);
-    const next = updatePlayer(spend(match, player, price), player, (self) => ({
+    const next = updatePlayer(spend(state, player, price), player, (self) => ({
         ...self,
-        rngState,
         shop: {
             ...shop,
             freeRefreshes: shop.freeRefreshes - Number(useFreeRefresh),

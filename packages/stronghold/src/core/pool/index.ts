@@ -1,15 +1,13 @@
+export * as pool from "./pool.js";
+
 export {
     initialize as initializePool,
-    remaining,
     type Definition as PoolDefinition,
     type State as PoolState,
-    type Candidate as PoolCandidate,
-} from "./pool.js";
+} from "./state.js";
 
 export {
     hasPoolEntry,
-    availableOperators,
-    availableEquipment,
     occupyOperator,
     releaseOperator,
     occupyEquipment,

@@ -252,6 +252,62 @@ test("overlapping guarantees precede preferences and cannot force extra above-le
     assert.equal(refreshByRule(match, 0, [high, conflict]), null);
 });
 
+test("a restricted refill leaves excess slots empty without reserving the available copies", () => {
+    const unit = operator("A");
+    const other = operator("B");
+    const match = opening({
+        definition: {
+            operatorPool: pool([unit, other], 2),
+            shop: {
+                levels: [{ operatorSlots: 3, equipmentSlots: 0, upgradePrice: null }],
+                operatorPrices: new Map([
+                    [unit, 2],
+                    [other, 2],
+                ]),
+            },
+        },
+    });
+    const onlyA = {
+        id: "only-a",
+        type: "FILTER",
+        benefit: null,
+        matches: (product) => product === unit,
+    };
+    const first = refreshByRule(match, 0, [onlyA]);
+    assert.deepEqual(ids(first), ["A", "A", undefined]);
+    assert.deepEqual(ids(refreshByRule(first, 0, [onlyA])), ids(first));
+});
+
+test("a single remaining copy can satisfy only one slot of a guarantee", () => {
+    const unit = operator("A");
+    const other = operator("B");
+    const match = opening({
+        definition: {
+            operatorPool: pool([unit, other], 1),
+            shop: {
+                levels,
+                operatorPrices: new Map([
+                    [unit, 2],
+                    [other, 2],
+                ]),
+            },
+        },
+    });
+    const pair = {
+        id: "pair",
+        type: "GUARANTEE",
+        count: 2,
+        benefit: null,
+        allowNextTier: false,
+        matches: (product) => product === unit,
+    };
+    assert.equal(canRefreshByRule(match, 0, [pair]), false);
+    assert.equal(refreshByRule(match, 0, [pair]), null);
+
+    const one = refreshByRule(match, 0, [{ ...pair, count: 1 }]);
+    assert.deepEqual(ids(one).sort(), ["A", "B"]);
+});
+
 test("an unavailable rule refresh refuses the command before or after payment", () => {
     const requirements = [
         {
@@ -339,6 +395,7 @@ test("failed manual guarantees preserve the random stream and the next targeted 
 test("automatic refill can drop an impossible filter without admitting unpriced operators", () => {
     const unit = operator("A");
     const unpriced = operator("unpriced");
+    const higher = operator("higher", { tier: 2 });
     const strategy = {
         id: "filter",
         initialCommand: null,
@@ -346,16 +403,40 @@ test("automatic refill can drop an impossible filter without admitting unpriced 
             refresh: [
                 () => [
                     {
-                        id: "unpriced",
+                        id: "exclude-base",
                         type: "FILTER",
                         benefit: "target",
-                        matches: (p) => p === unpriced,
+                        matches: (p) => p !== unit,
+                    },
+                    {
+                        id: "higher-pair",
+                        type: "GUARANTEE",
+                        count: 2,
+                        allowNextTier: true,
+                        benefit: null,
+                        matches: (p) => p === higher,
                     },
                 ],
             ],
         },
     };
-    const match = stocked([unit, unpriced], { operatorPrices: new Map([[unit, 2]]) }, strategy);
+    const match = opening({
+        strategy,
+        definition: {
+            operatorPool: new Map([
+                [unit, 2],
+                [higher, 1],
+                [unpriced, 1],
+            ]),
+            shop: {
+                levels,
+                operatorPrices: new Map([
+                    [unit, 2],
+                    [higher, 3],
+                ]),
+            },
+        },
+    });
     const ready = grantShopBenefit(match, 0, "target", 1);
     assert.equal(quoteRefresh(ready, 0, "MANUAL"), null);
     const next = nextRound(ready);

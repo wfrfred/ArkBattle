@@ -1,28 +1,39 @@
-import { int, sample, type Seed } from "arkbattle/core/common/rng.js";
+import * as rng from "arkbattle/core/common/rng.js";
 import { requirePlayer, updatePlayer, type MatchState, type Result } from "./match.js";
 import type { PlayerIndex } from "./player.js";
 
-export function sampleForPlayer<T>(
+function commitDraw<T>(
+    match: MatchState,
+    player: PlayerIndex,
+    { state: rngState, value }: rng.Result<T>,
+): Result<T> {
+    const state = updatePlayer(match, player, (self) =>
+        self.rngState === rngState ? self : { ...self, rngState },
+    );
+
+    return { state, value };
+}
+
+export function next(match: MatchState, player: PlayerIndex): Result<number> {
+    return commitDraw(match, player, rng.next(requirePlayer(match, player).rngState));
+}
+
+export function sample<T>(
     match: MatchState,
     player: PlayerIndex,
     items: Iterable<T>,
     count: number,
 ): Result<readonly T[]> {
-    const self = requirePlayer(match, player);
-    const { state: rngState, value } = sample(self.rngState, items, count);
-
-    return {
-        state:
-            rngState === self.rngState
-                ? match
-                : updatePlayer(match, player, (current) => ({ ...current, rngState })),
-        value,
-    };
+    return commitDraw(
+        match,
+        player,
+        rng.sample(requirePlayer(match, player).rngState, items, count),
+    );
 }
 
-export function deriveSeed(seed: Seed, ...coordinates: readonly number[]): Seed {
+export function deriveSeed(seed: rng.Seed, ...coordinates: readonly number[]): rng.Seed {
     for (const coordinate of coordinates) {
-        seed = int((seed ^ coordinate) >>> 0, 2 ** 32).value;
+        seed = rng.int((seed ^ coordinate) >>> 0, 2 ** 32).value;
     }
 
     return seed;

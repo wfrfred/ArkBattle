@@ -1,74 +1,84 @@
-import {
-    assertNonnegativeSafeInteger,
-    assertPositiveSafeInteger,
-} from "arkbattle/core/common/assert.js";
+import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { create, type Query } from "arkbattle/core/common/query.js";
+import type { ChessDefinition } from "../chess/chess.js";
+import type { EquipmentDefinition } from "../equipment/equipment.js";
+import { requirePlayer, type MatchState, type Result } from "../match.js";
+import type { PlayerIndex } from "../player.js";
+import * as rng from "../random.js";
+import { remaining, type State } from "./state.js";
 
-export type Definition<D> = ReadonlyMap<D, number>;
+export { remaining, type State, type Definition } from "./state.js";
 
-export interface State<D> {
-    readonly definition: Definition<D>;
-    readonly occupied: ReadonlyMap<D, number>;
-}
-
-export interface Candidate<D> {
+export interface Entry<D> {
     readonly definition: D;
     readonly remaining: number;
 }
 
-export function initialize<D>(definition: Definition<D>): State<D> {
-    for (const capacity of definition.values()) {
-        assertNonnegativeSafeInteger(capacity, "pool capacity");
-    }
+export type View<D> = Query<Entry<D>>;
 
-    return { definition, occupied: new Map() };
+export function view<D>(pool: State<D>): View<D> {
+    return create(function* () {
+        for (const definition of pool.definition.keys()) {
+            const count = remaining(pool, definition);
+            if (count > 0) {
+                yield { definition, remaining: count };
+            }
+        }
+    });
 }
 
-export function remaining<D>(pool: State<D>, definition: D): number {
-    const capacity = pool.definition.get(definition);
-    if (capacity === undefined) {
-        throw new RangeError("unknown pool definition");
-    }
+export function operators(match: MatchState, player: PlayerIndex): View<ChessDefinition> {
+    const { personalPool } = requirePlayer(match, player);
 
-    return Math.max(0, capacity - (pool.occupied.get(definition) ?? 0));
+    return view(match.operatorPool).concat(() => view(personalPool));
 }
 
-export function available<D>(pool: State<D>): Candidate<D>[] {
-    const candidates: Candidate<D>[] = [];
+export function equipment(match: MatchState): View<EquipmentDefinition> {
+    return view(match.equipmentPool);
+}
 
-    for (const definition of pool.definition.keys()) {
-        const count = remaining(pool, definition);
-        if (count > 0) {
-            candidates.push({ definition, remaining: count });
+export function draw<D>(
+    match: MatchState,
+    player: PlayerIndex,
+    candidates: View<D>,
+    count: number,
+): Result<readonly D[]> {
+    assertNonnegativeSafeInteger(count, "draw count");
+
+    if (count === 0) {
+        return { state: match, value: [] };
+    }
+
+    const entries = new Map<D, Entry<D>>();
+    let total = 0;
+
+    for (const entry of candidates) {
+        if (!entries.has(entry.definition)) {
+            entries.set(entry.definition, entry);
+            total += entry.remaining;
         }
     }
 
-    return candidates;
-}
+    assertNonnegativeSafeInteger(total, "total remaining copies");
 
-export function occupy<D>(pool: State<D>, definition: D, count: number): State<D> {
-    assertPositiveSafeInteger(count, "copies to occupy");
+    const selected: D[] = [];
 
-    if (!pool.definition.has(definition)) {
-        throw new RangeError("unknown pool definition");
+    while (selected.length < count && total > 0) {
+        const roll = rng.next(match, player);
+        match = roll.state;
+        let offset = Math.floor(roll.value * total);
+
+        for (const { definition, remaining } of entries.values()) {
+            if (offset < remaining) {
+                selected.push(definition);
+                entries.set(definition, { definition, remaining: remaining - 1 });
+                total--;
+                break;
+            }
+
+            offset -= remaining;
+        }
     }
 
-    // 已上架的最后一份可以在多个席位成交，超额部分也必须等量归还。
-    const total = (pool.occupied.get(definition) ?? 0) + count;
-    assertPositiveSafeInteger(total, "occupied copies");
-
-    return { ...pool, occupied: new Map(pool.occupied).set(definition, total) };
-}
-
-export function release<D>(pool: State<D>, definition: D, count: number): State<D> {
-    assertPositiveSafeInteger(count, "copies to release");
-    const total = (pool.occupied.get(definition) ?? 0) - count;
-    assertNonnegativeSafeInteger(total, "occupied copies");
-    const occupied = new Map(pool.occupied);
-    if (total === 0) {
-        occupied.delete(definition);
-    } else {
-        occupied.set(definition, total);
-    }
-
-    return { ...pool, occupied };
+    return { state: match, value: selected };
 }
