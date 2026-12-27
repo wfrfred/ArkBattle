@@ -69,12 +69,17 @@ test("opening stocks once and personal decisions do not consume another seat's s
                 hooks: {
                     gain: [
                         {
-                            invoke: (state, { player }) =>
-                                offerChoice(
+                            invoke: (state, { player }) => {
+                                const offered = offerChoice(
                                     state,
                                     player,
                                     pick([reward("invited", 3)], { phase: "SPECIAL_PREPARATION" }),
-                                ),
+                                );
+
+                                assert.equal(selectShared(offered, 0, 1, "a"), offered);
+
+                                return offered;
+                            },
                         },
                     ],
                 },
@@ -107,8 +112,8 @@ test("opening stocks once and personal decisions do not consume another seat's s
     let match = offerChoice(start, 0, pick([reward("later", 1)]));
     match = offerChoice(match, 0, pick([reward("early", 5)], { phase: "SPECIAL_PREPARATION" }));
     assert.equal(selectShared(match, 0, 1, "b"), match);
-    match = selectShared(match, 1, 1, "b");
     match = confirmChoice(match, 0, currentDecision(match, 0).id, "early");
+    match = selectShared(match, 1, 1, "b");
     assert.equal(selectShared(match, 0, 1, "a"), match);
     match = confirmChoice(match, 1, currentDecision(match, 1).id, "invited");
     assert.equal(finishSpecialPreparation(match, 1, "COMPLETE"), match);

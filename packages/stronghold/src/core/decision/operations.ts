@@ -193,32 +193,8 @@ export function selectShared(
         ...match,
         phase: { ...phase, selection: next, encounter: { ...encounter, selections } },
     };
-    const paid = settleChoice(consumed, player, option.price, [option.result]);
-    if (!paid) {
-        return match;
-    }
-    if (
-        !selection.waitForPersonalChoice ||
-        paid.phase.type !== "SPECIAL_PREPARATION" ||
-        !paid.phase.selection
-    ) {
-        return paid;
-    }
 
-    const pending = paid.players[player]!.choices.filter(
-        (item) => item.type === "CHOICE" && item.phase === "SPECIAL_PREPARATION",
-    ).at(-1);
-    if (!pending) {
-        return paid;
-    }
-
-    return {
-        ...paid,
-        phase: {
-            ...paid.phase,
-            selection: { ...paid.phase.selection, waiting: { player, choice: pending.id } },
-        },
-    };
+    return settleChoice(consumed, player, option.price, [option.result]) ?? match;
 }
 
 function chooseFirst(

@@ -184,6 +184,17 @@ export function offerChoice(
         match = { ...match, phase: { ...phase, ready } };
     }
 
+    const id = match.players[player]!.nextChoiceId as ChoiceId;
+    if (
+        phase.type === "SPECIAL_PREPARATION" &&
+        input.phase === phase.type &&
+        phase.selection?.waitForPersonalChoice &&
+        phase.encounter.selections.at(-1)?.player === player
+    ) {
+        const selection = { ...phase.selection, waiting: { player, choice: id } };
+        match = { ...match, phase: { ...phase, selection } };
+    }
+
     const next = updatePlayer(match, player, (self) => {
         const choice: PersonalChoice = {
             type: "CHOICE",
@@ -192,7 +203,7 @@ export function offerChoice(
             remaining: input.remaining,
             recruitment: input.recruitment,
             options,
-            id: self.nextChoiceId as ChoiceId,
+            id,
             pending: input.deliverTogether ? [] : null,
         };
 
