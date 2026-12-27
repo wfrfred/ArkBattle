@@ -7,7 +7,7 @@ import type { EquipmentDefinition, Recipe } from "./equipment/index.js";
 import type { BoardDefinition } from "./formation/index.js";
 import type { Encounter, MatchPhase } from "./phase.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
-import type { PoolDefinition, PoolState } from "./pool/index.js";
+import type { Definition as PoolDefinition, State as PoolState } from "./pool/pool.js";
 import type { ShopDefinition } from "./shop/index.js";
 
 export interface RoundDefinition {

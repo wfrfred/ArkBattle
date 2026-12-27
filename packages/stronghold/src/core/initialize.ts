@@ -14,7 +14,7 @@ import {
     type PlayerState,
     type SelectedPlayer,
 } from "./player.js";
-import { initializePool } from "./pool/index.js";
+import { initialize as initializePool } from "./pool/pool.js";
 import { enterPreparation, preparationPhase } from "./round.js";
 import { assertCompletable } from "./decision/eligibility.js";
 import { initializeShop, openingShop } from "./shop/shop.js";

@@ -4,7 +4,7 @@ import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
 import { dispatch, type Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
-import { occupyOperators } from "../pool/index.js";
+import { occupyOperators } from "../pool/operations.js";
 import type { PlayerIndex } from "../player.js";
 import {
     isPendingChess,

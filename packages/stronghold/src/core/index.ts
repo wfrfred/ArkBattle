@@ -6,7 +6,9 @@ export {
     type Result,
 } from "./match.js";
 
-export { pool, type PoolDefinition, type PoolState } from "./pool/index.js";
+export * as pool from "./pool/index.js";
+
+export type { Definition as PoolDefinition, State as PoolState } from "./pool/index.js";
 
 export { startMatch, createMatchState, type StartInput, type MatchInput } from "./initialize.js";
 

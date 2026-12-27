@@ -6,7 +6,7 @@ import type { PersonalDecision } from "./decision/decision.js";
 import type { Covenant, CovenantState } from "./covenant/index.js";
 import type { PlayerEffect } from "./effects.js";
 import type { FormationState } from "./formation/index.js";
-import type { PoolDefinition, PoolState } from "./pool/index.js";
+import type { Definition as PoolDefinition, State as PoolState } from "./pool/pool.js";
 import type { InitialShop, ShopState } from "./shop/index.js";
 import type { StrategyDefinition, StrategyState } from "./strategy.js";
 

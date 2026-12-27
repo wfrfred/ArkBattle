@@ -1,14 +1,11 @@
-export * as pool from "./pool.js";
+export { initialize, type Definition, type State } from "./pool.js";
+
+export { remaining, view, operators, equipment, type Entry, type View } from "./query.js";
 
 export {
-    initialize as initializePool,
-    type Definition as PoolDefinition,
-    type State as PoolState,
-} from "./state.js";
-
-export {
+    draw,
     occupyOperators,
     releaseOperators,
     occupyEquipment,
     releaseEquipment,
-} from "./holdings.js";
+} from "./operations.js";

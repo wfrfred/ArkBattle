@@ -4,7 +4,7 @@ import { refill } from "../chess/pending.js";
 import { consumeDecision, currentDecision, type ChoiceId } from "../decision/decision.js";
 import { editablePlayer, type MatchState, preparingPlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { releaseEquipment } from "../pool/index.js";
+import { releaseEquipment } from "../pool/operations.js";
 import type {
     EquipContext,
     EquipmentContext,

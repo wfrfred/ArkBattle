@@ -1,7 +1,7 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { MatchState, Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { pool } from "../pool/index.js";
+import * as pool from "../pool/index.js";
 import {
     consumeBenefits,
     locateOffer,

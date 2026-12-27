@@ -4,7 +4,7 @@ import { setSlot, wornEquipment } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { releaseEquipment, releaseOperators } from "../pool/index.js";
+import { releaseEquipment, releaseOperators } from "../pool/operations.js";
 import type { Chess, ChessId } from "./chess.js";
 import { removeFromInventory } from "./inventory.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";

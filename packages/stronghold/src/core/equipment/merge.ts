@@ -3,7 +3,7 @@ import type { InventoryState } from "../chess/chess.js";
 import { dispatch } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { releaseEquipment } from "../pool/index.js";
+import { releaseEquipment } from "../pool/operations.js";
 import type {
     Equipment,
     EquipmentDefinitionId,

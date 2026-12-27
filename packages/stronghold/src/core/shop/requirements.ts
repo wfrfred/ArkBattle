@@ -1,5 +1,5 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
-import type { pool } from "../pool/index.js";
+import type { Entry, View } from "../pool/query.js";
 import { canUseBenefit, type Product, type ShopState } from "./shop.js";
 
 export type RefreshTerm = {
@@ -36,7 +36,7 @@ function term(rule: RefreshTerm): RefreshTerm {
 
 export interface StockRow {
     readonly slots: readonly number[];
-    readonly candidates: pool.View<Product>;
+    readonly candidates: View<Product>;
 }
 
 export interface StockPlan {
@@ -255,7 +255,7 @@ export function resolveRequirements(
             return null;
         }
 
-        const available = ({ definition }: pool.Entry<Product>) =>
+        const available = ({ definition }: Entry<Product>) =>
             allowed(shop.level, rules, required, definition);
         if (!automatic && !rows.some((row) => row.candidates.some(available))) {
             return null;
@@ -291,7 +291,7 @@ export function candidatesForSlot(
     later: readonly StockRow[],
     needs: readonly number[],
     preferences: readonly number[],
-): pool.View<Product> {
+): View<Product> {
     const { rules, shop } = plan;
     let candidates = row.candidates.filter(({ definition }) =>
         allowed(shop.level, rules, needs, definition),

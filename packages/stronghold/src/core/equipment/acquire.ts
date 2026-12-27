@@ -3,7 +3,7 @@ import { refill } from "../chess/pending.js";
 import type { Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { occupyEquipment, releaseEquipment } from "../pool/index.js";
+import { occupyEquipment, releaseEquipment } from "../pool/operations.js";
 import type { EquipmentDefinition, EquipmentId, EquipmentSource } from "./equipment.js";
 import {
     accessibleEquipment,

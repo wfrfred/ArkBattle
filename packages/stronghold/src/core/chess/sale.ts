@@ -6,7 +6,7 @@ import { garrisonsOf } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { releaseOperators } from "../pool/index.js";
+import { releaseOperators } from "../pool/operations.js";
 import { sample } from "../random.js";
 import {
     canUseBenefit,

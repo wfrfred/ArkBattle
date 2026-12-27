@@ -56,7 +56,9 @@
 
 ## 有限牌库与商店
 
-[牌库](src/core/pool/state.ts)以定义引用为键，分别记录容量和实际占用。建局、定价和发放须复用相同的定义对象。模式可按等阶生成容量，也可覆盖单品。对局持有公共干员池 `operatorPool` 和公共装备池 `equipmentPool`。每席持有自选干员池 `personalPool`，同席自选与公共干员身份互斥。每种干员只登记一次，普通和精锐共用份额。禁抽可配置容量为零，未登记的种类不能从该池取得。
+[`pool` 领域入口](src/core/pool/index.ts)提供构造、查询、抽样和库存变更。建局用 [`pool.initialize`](src/core/pool/pool.ts) 按定义引用建立牌库，分别记录容量和实际占用。建局、定价和发放须复用相同的定义对象。模式可按等阶生成容量，也可覆盖单品。
+
+对局持有公共干员池 `operatorPool` 和公共装备池 `equipmentPool`。每席持有自选干员池 `personalPool`，同席自选与公共干员身份互斥。每种干员只登记一次，普通和精锐共用份额。禁抽可配置容量为零，未登记的种类不能从该池取得。
 
 | 操作 | 占用变化 |
 | --- | --- |
@@ -67,15 +69,15 @@
 | 暂存、补位、穿戴、返装、上场、撤回 | 持有权不变。覆盖销毁旧装备时只归还被销毁的一件 |
 | 出售、消耗、销毁、锁阵清理溢出、淘汰 | 归还离开持有表的份数。淘汰一次性释放该席全部占用，历史持有物保留 |
 
-[持有物操作](src/core/pool/holdings.ts)分别批量占用或归还干员和装备。每批对每个受影响的池只复制一次占用表。归还棋子只释放干员份数。出售和晋升时穿戴装备退回背包。锁阵丢弃溢出物和淘汰时由 [Inventory](src/core/equipment/inventory.ts) 列出随棋子一起归还的装备。
+[库存变更](src/core/pool/operations.ts)由持有物所属领域负责。干员使用 `occupyOperators` 和 `releaseOperators`，装备使用 `occupyEquipment` 和 `releaseEquipment`。每批对每个受影响的池只复制一次占用表。归还棋子只释放干员份数。出售和晋升时穿戴装备退回背包。锁阵丢弃溢出物和淘汰时由 [Inventory](src/core/equipment/inventory.ts) 列出随棋子一起归还的装备。
 
 合成晋升先归还并移除全部材料，再按当时的盟约状态确定获得特质触发次数，最后占用精锐份数。
 
-[可抽余量](src/core/pool/state.ts)为 `max(0, capacity - occupied)`。多家店成交造成超额占用时，须等归还到容量以下才会重新出现。房间按输入顺序提交各席操作，刷新直接读取当前对局的余量。整批选奖先入库，再执行各自的获得和合成程序。
+[可抽余量](src/core/pool/query.ts)为 `max(0, capacity - occupied)`。多家店成交造成超额占用时，须等归还到容量以下才会重新出现。房间按输入顺序提交各席操作，刷新直接读取当前对局的余量。整批选奖先入库，再执行各自的获得和合成程序。
 
-规则通过 [`pool`](src/core/pool/pool.ts) 读取牌库。`pool.view` 返回绑定输入版本的 `View<D>`，按登记顺序惰性列出余量为正的 `Entry<D>`。每个定义一项，包含 `definition` 和 `remaining`。`pool.operators(match, player)` 先遍历公共池，再遍历本席自选池。`pool.equipment(match)` 遍历公共装备池。持有物变化后，读取新余量应从新对局重新取视图。
+规则通过 [`pool`](src/core/pool/query.ts) 读取牌库。`pool.view` 返回绑定输入版本的 `View<D>`，按登记顺序惰性列出余量为正的 `Entry<D>`。每个定义一项，包含 `definition` 和 `remaining`。`pool.operators(match, player)` 先遍历公共池，再遍历本席自选池。`pool.equipment(match)` 遍历公共装备池。持有物变化后，读取新余量应从新对局重新取视图。
 
-`pool.draw(match, player, candidates, count)` 按余量加权。同批每抽一份只从本批余量中扣除。某定义还剩两份就最多出现两次，候选总份数不足时只返回可抽出的份数。抽取只推进本席随机序列，抽取零份或候选为空时保留原对局。选奖若按不同模板等概率抽取，先将视图投影为定义序列，再交给 [`sample`](src/core/random.ts)。同批不放回是项目采用的抽样规则，证据边界见[案例 118](../../docs/research/cases/118-stronghold-pool-and-shop.md#刷新和占用)。
+[`pool.draw(match, player, candidates, count)`](src/core/pool/operations.ts) 按余量加权。同批每抽一份只从本批余量中扣除。某定义还剩两份就最多出现两次，候选总份数不足时只返回可抽出的份数。抽取只推进本席随机序列，抽取零份或候选为空时保留原对局。选奖若按不同模板等概率抽取，先将视图投影为定义序列，再交给 [`sample`](src/core/random.ts)。同批不放回是项目采用的抽样规则，证据边界见[案例 118](../../docs/research/cases/118-stronghold-pool-and-shop.md#刷新和占用)。
 
 [商店](src/core/shop/shop.ts)的 `operators` 与 `equipment` 各自维护固定栏位。`Offer.definition` 直接引用干员或装备定义。干员默认交付普通形态，购买修正可改为精锐。报价中的 `deliveryId` 记录实际交付的形态或装备 ID。按等级扩容时旧商品保留原位置。购买、单件冻结、换货、重抽和指令都按本席 `OfferId` 寻址。冻结保留编号，换货分配新编号，成交后对应栏位留空。`InitialShop` 可以预置两类商品，未填满的栏位置空。只需演示整备操作的样本可以使用单级零栏商店。
 
