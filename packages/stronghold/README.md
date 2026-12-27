@@ -69,7 +69,7 @@
 
 规则通过 [`pool`](src/core/pool/pool.ts) 读取牌库。`pool.view` 返回绑定输入版本的 `View<D>`，按登记顺序惰性列出余量为正的 `Entry<D>`。每个定义一项，包含 `definition` 和 `remaining`。`pool.operators(match, player)` 先遍历公共池，再遍历本席自选池。`pool.equipment(match)` 遍历公共装备池。持有物变化后，读取新余量应从新对局重新取视图。
 
-`pool.draw(match, player, candidates, count)` 按余量加权。拼接视图中同一定义只取首次出现项。同批每抽一份只从本批余量中扣除。某定义还剩两份就最多出现两次，候选总份数不足时只返回可抽出的份数。抽取只推进本席随机序列，抽取零份或候选为空时保留原对局。选奖若按不同模板等概率抽取，先将视图投影为定义序列，再交给 [`sample`](src/core/random.ts)。同批不放回是项目采用的抽样规则，证据边界见[案例 118](../../docs/research/cases/118-stronghold-pool-and-shop.md#刷新和占用)。
+`pool.draw(match, player, candidates, count)` 按余量加权。同批每抽一份只从本批余量中扣除。某定义还剩两份就最多出现两次，候选总份数不足时只返回可抽出的份数。抽取只推进本席随机序列，抽取零份或候选为空时保留原对局。选奖若按不同模板等概率抽取，先将视图投影为定义序列，再交给 [`sample`](src/core/random.ts)。同批不放回是项目采用的抽样规则，证据边界见[案例 118](../../docs/research/cases/118-stronghold-pool-and-shop.md#刷新和占用)。
 
 [商店](src/core/shop/shop.ts)的 `operators` 与 `equipment` 各自维护固定栏位。`Offer.definition` 直接引用干员或装备定义。干员默认交付普通形态，购买修正可改为精锐。报价中的 `deliveryId` 记录实际交付的形态或装备 ID。按等级扩容时旧商品保留原位置。购买、单件冻结、换货、重抽和指令都按本席 `OfferId` 寻址。冻结保留编号，换货分配新编号，成交后对应栏位留空。`InitialShop` 可以预置两类商品，未填满的栏位置空。只需演示整备操作的样本可以使用单级零栏商店。
 

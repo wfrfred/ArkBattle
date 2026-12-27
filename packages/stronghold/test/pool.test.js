@@ -109,12 +109,11 @@ test("a filtered draw replays without reserving copies or advancing another play
         personalPool: makePool([personal], 2),
     });
     const view = pool.operators(start, 1).filter(({ definition }) => definition.tier === 1);
-    const combined = view.concat(() => pool.view(start.players[1].personalPool));
-    const draw = pool.draw(start, 1, combined, 5);
+    const draw = pool.draw(start, 1, view, 5);
     assert.equal(draw.value.length, 3);
     assert.equal(draw.value.filter((unit) => unit === shared).length, 1);
     assert.equal(draw.value.filter((unit) => unit === personal).length, 2);
-    assert.deepEqual(pool.draw(start, 1, combined, 5), draw);
+    assert.deepEqual(pool.draw(start, 1, view, 5), draw);
     assert.notEqual(draw.state.players[1].rngState, start.players[1].rngState);
     assert.equal(draw.state.players[0].rngState, start.players[0].rngState);
     assert.deepEqual(pool.operators(draw.state, 1).toArray(), pool.operators(start, 1).toArray());

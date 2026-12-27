@@ -49,14 +49,12 @@ export function draw<D>(
         return { state: match, value: [] };
     }
 
-    const entries = new Map<D, Entry<D>>();
+    const entries: Entry<D>[] = [];
     let total = 0;
 
     for (const entry of candidates) {
-        if (!entries.has(entry.definition)) {
-            entries.set(entry.definition, entry);
-            total += entry.remaining;
-        }
+        entries.push(entry);
+        total += entry.remaining;
     }
 
     assertNonnegativeSafeInteger(total, "total remaining copies");
@@ -68,10 +66,11 @@ export function draw<D>(
         match = roll.state;
         let offset = Math.floor(roll.value * total);
 
-        for (const { definition, remaining } of entries.values()) {
+        for (let i = 0; i < entries.length; i++) {
+            const { definition, remaining } = entries[i]!;
             if (offset < remaining) {
                 selected.push(definition);
-                entries.set(definition, { definition, remaining: remaining - 1 });
+                entries[i] = { definition, remaining: remaining - 1 };
                 total--;
                 break;
             }
