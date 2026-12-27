@@ -1,10 +1,11 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { restoreCovenant } from "../covenant/index.js";
 import { scheduleIncome } from "../economy.js";
+import { allEquipment } from "../equipment/inventory.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { MatchOutcome } from "../phase.js";
-import { releaseHoldings } from "../pool/index.js";
+import { releaseEquipment, releaseOperators } from "../pool/index.js";
 import { advanceRound } from "../round.js";
 import { notifyBattleSettled } from "../rules/round.js";
 import type {
@@ -123,11 +124,9 @@ function settleRound(match: MatchState, contexts: readonly BattleSettledContext[
 
     for (const player of activePlayers(match)) {
         if (match.players[player]!.lifePoints === 0) {
-            const { chess, equipment, pending } = match.players[player]!.inventory;
-            match = releaseHoldings(match, player, chess.values(), [
-                ...equipment,
-                ...pending.flatMap((entry) => (entry.type === "EQUIPMENT" ? [entry.item] : [])),
-            ]);
+            const { inventory } = match.players[player]!;
+            match = releaseOperators(match, player, inventory.chess.values());
+            match = releaseEquipment(match, allEquipment(inventory));
             match = replaceIn(match, ["players", player], {
                 ...match.players[player]!,
                 eliminatedRound: match.round,

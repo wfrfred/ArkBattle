@@ -89,7 +89,7 @@ export function mergeEquipment(
             ordinal: equipmentMerges,
             upgradeOrdinal: upgrade ? equipmentUpgrades : null,
         };
-        const released = context.materials.reduce(releaseEquipment, match);
+        const released = releaseEquipment(match, context.materials);
         const merged = replaceIn(released, ["players", player], {
             ...invalidateReplacements(released.players[player]!, item.id, partner.item.id),
             inventory: store(next, product),

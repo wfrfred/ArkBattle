@@ -1,7 +1,7 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { releaseTargets } from "../effects.js";
-import { store } from "../equipment/inventory.js";
+import { store, wornEquipment } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
 import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
@@ -136,12 +136,8 @@ export function mergeReturnedEquipment(
     player: PlayerIndex,
     materials: readonly Chess[],
 ): MatchState {
-    for (const carrier of materials) {
-        for (const item of carrier.equipment) {
-            if (item) {
-                match = mergeEquipment(match, player, item.id);
-            }
-        }
+    for (const item of wornEquipment(materials)) {
+        match = mergeEquipment(match, player, item.id);
     }
 
     return match;

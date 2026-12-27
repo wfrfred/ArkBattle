@@ -6,7 +6,7 @@ import { garrisonsOf } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { releaseOperator } from "../pool/index.js";
+import { releaseOperators } from "../pool/index.js";
 import { sample } from "../random.js";
 import {
     canUseBenefit,
@@ -147,7 +147,7 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
     const { chess, player } = context;
     const { id } = chess;
     const sold = candidates.length ? [] : garrisonsOf(match, player, id);
-    match = releaseOperator(match, player, chess);
+    match = releaseOperators(match, player, [chess]);
     match = replaceIn(
         match,
         ["players", player],

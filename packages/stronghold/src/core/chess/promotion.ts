@@ -7,7 +7,7 @@ import { repeatGain } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { occupyOperator, pool, releaseOperator } from "../pool/index.js";
+import { occupyOperators, pool, releaseOperators } from "../pool/index.js";
 import { sample } from "../random.js";
 import { isPendingChess, type Chess, type ChessId, type InventoryState } from "./chess.js";
 import {
@@ -138,17 +138,14 @@ export function preparePromotion(
     };
     const ids = new Set(materials.map((item) => item.id));
 
-    for (const item of materials) {
-        match = releaseOperator(match, player, item);
-    }
-
+    match = releaseOperators(match, player, materials);
     match = replaceIn(
         match,
         ["players", player],
         removeCarriers(match.players[player]!, ids, product.id),
     );
     const repetitions = context.cause === "MERGE" ? gainCount(match, player, product) : 0;
-    match = occupyOperator(match, player, product);
+    match = occupyOperators(match, player, [product]);
     const remaining = match.players[player]!;
     const state = { ...remaining, roundStats: { ...remaining.roundStats, promotions: ordinal } };
 

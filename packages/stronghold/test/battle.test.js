@@ -1,8 +1,26 @@
 // Contract: ../README.md#回合与战果
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { grantLayers, lockFormation, scheduleIncome, settleBatch } from "arkbattle-stronghold/core";
-import { buy, configuration, makeMatch, offer, operator, pool, victory } from "./helpers.js";
+import {
+    acquireChess,
+    acquireEquipment,
+    equip,
+    grantLayers,
+    lockFormation,
+    pool,
+    scheduleIncome,
+    settleBatch,
+} from "arkbattle-stronghold/core";
+import {
+    buy,
+    configuration,
+    equipment,
+    makeMatch,
+    offer,
+    operator,
+    pool as makePool,
+    victory,
+} from "./helpers.js";
 
 const permanent = { kind: "permanent", allowInactive: false, budget: null };
 
@@ -120,7 +138,7 @@ test("disabled assistance settles capped losses and eliminates the original seat
     const start = makeMatch({
         shop: { operators: [offer(defender)] },
         definition: {
-            operatorPool: pool([defender], 1),
+            operatorPool: makePool([defender], 1),
             shop: { operatorPrices: new Map([[defender, 2]]) },
             battle: { assistStageId: null },
             rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
@@ -141,6 +159,40 @@ test("disabled assistance settles capped losses and eliminates the original seat
         lock(next).phase.plan.battles.map((b) => b.participants[0].player),
         [1],
     );
+});
+
+test("locking returns only overflow and elimination returns both carried and stored equipment", () => {
+    const shared = operator("shared");
+    const personal = operator("personal");
+    const gear = equipment("gear");
+    let match = makeMatch({
+        personalPool: makePool([personal], 1),
+        definition: {
+            benchSize: 2,
+            equipmentSlots: 1,
+            operatorPool: makePool([shared], 2),
+            equipmentPool: makePool([gear], 3),
+            battle: { assistStageId: null },
+            rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
+        },
+    });
+    match = acquireChess(match, 0, shared, "NORMAL");
+    match = acquireChess(match, 0, personal, "NORMAL");
+    match = acquireChess(match, 0, shared, "NORMAL");
+    match = equip(acquireEquipment(match, 0, gear, "POOL"), 0, 0, 0, 0);
+    match = acquireEquipment(match, 0, gear, "POOL");
+    match = acquireEquipment(match, 0, gear, "POOL");
+
+    const locked = lock(match);
+    assert.equal(pool.remaining(locked.operatorPool, shared), 1);
+    assert.equal(pool.remaining(locked.equipmentPool, gear), 1);
+
+    const result = victory(locked);
+    leak(result.battles[0], 0, 10);
+    const next = settleBatch(locked, result);
+    assert.equal(pool.remaining(next.operatorPool, shared), 2);
+    assert.equal(pool.remaining(next.players[0].personalPool, personal), 1);
+    assert.equal(pool.remaining(next.equipmentPool, gear), 3);
 });
 
 test("assistance resumes locked membership and grants layers once from the normal survivors", () => {

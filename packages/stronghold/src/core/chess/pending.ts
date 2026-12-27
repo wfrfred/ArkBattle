@@ -1,9 +1,11 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { releaseHoldings } from "../pool/index.js";
-import { setSlot } from "../equipment/inventory.js";
+import type { Equipment } from "../equipment/equipment.js";
+import { setSlot, wornEquipment } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
+import { releaseEquipment, releaseOperators } from "../pool/index.js";
+import type { Chess, ChessId } from "./chess.js";
 import { removeFromInventory } from "./inventory.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
 
@@ -58,16 +60,22 @@ export function discardOverflow(match: MatchState, player: PlayerIndex): MatchSt
         return match;
     }
 
-    const ids = new Set(
-        pending.flatMap((entry) => (entry.type === "OPERATOR" ? [entry.chess] : [])),
-    );
+    const ids = new Set<ChessId>();
+    const operators: Chess[] = [];
+    const equipment: Equipment[] = [];
 
-    match = releaseHoldings(
-        match,
-        player,
-        Array.from(ids, (id) => chess.get(id)!),
-        pending.flatMap((entry) => (entry.type === "EQUIPMENT" ? [entry.item] : [])),
-    );
+    for (const entry of pending) {
+        if (entry.type === "OPERATOR") {
+            ids.add(entry.chess);
+            operators.push(chess.get(entry.chess)!);
+        } else {
+            equipment.push(entry.item);
+        }
+    }
+
+    equipment.push(...wornEquipment(operators));
+    match = releaseOperators(match, player, operators);
+    match = releaseEquipment(match, equipment);
 
     const next = removeFromInventory(match.players[player]!, ids, null);
 

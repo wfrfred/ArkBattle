@@ -53,7 +53,7 @@ export function storeAcquiredEquipment(
     });
 
     return {
-        state: occupyEquipment(acquired, item),
+        state: occupyEquipment(acquired, [item]),
         value: (current) => refill(mergeEquipment(current, player, item.id), player),
     };
 }
@@ -76,7 +76,7 @@ export function upgradeEquipment(
     }
 
     const upgraded = createEquipment(inventory, definition, "GRANT");
-    const released = releaseEquipment(match, source.item);
+    const released = releaseEquipment(match, [source.item]);
     const next = replaceIn(released, ["players", player], {
         ...invalidateReplacements(released.players[player]!, equipment),
         inventory: setSlot(upgraded.inventory, source.chess, source.slot, upgraded.item),

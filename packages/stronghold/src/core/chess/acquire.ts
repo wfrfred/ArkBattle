@@ -4,7 +4,7 @@ import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
 import { dispatch, type Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
-import { occupyOperator } from "../pool/index.js";
+import { occupyOperators } from "../pool/index.js";
 import type { PlayerIndex } from "../player.js";
 import {
     isPendingChess,
@@ -40,7 +40,7 @@ export function storeAcquiredChess(
 
 function storeChess(match: MatchState, player: PlayerIndex, item: Chess): Result<Invocation> {
     const before = match;
-    match = occupyOperator(match, player, item);
+    match = occupyOperators(match, player, [item]);
     const self = match.players[player]!;
     const { roundStats } = self;
     const ordinal = roundStats.acquired + 1;

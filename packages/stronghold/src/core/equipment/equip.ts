@@ -62,10 +62,13 @@ function wear(
     }
 
     const remaining = setSlot(inventory, null, source.slot, null);
-    const replaced = previous ? releaseEquipment(match, previous) : match;
-    const next = usage === "WEAR" ? replaced : releaseEquipment(replaced, item);
+    const removed = previous ? [previous] : [];
+    if (usage !== "WEAR") {
+        removed.push(item);
+    }
+
     const worn = replaceIn(
-        next,
+        releaseEquipment(match, removed),
         ["players", player, "inventory"],
         slot === null ? remaining : setSlot(remaining, chess, slot, usage === "WEAR" ? item : null),
     );
@@ -120,7 +123,7 @@ export function consumeEquipment(match: MatchState, context: EquipmentContext): 
         inventory: setSlot(self.inventory, chess, source.slot, null),
     });
 
-    return refill(releaseEquipment(consumed, source.item), player);
+    return refill(releaseEquipment(consumed, [source.item]), player);
 }
 
 export function destroyEquipment(

@@ -7,9 +7,8 @@ export {
 } from "./state.js";
 
 export {
-    occupyOperator,
-    releaseOperator,
+    occupyOperators,
+    releaseOperators,
     occupyEquipment,
     releaseEquipment,
-    releaseHoldings,
 } from "./holdings.js";

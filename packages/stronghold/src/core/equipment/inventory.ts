@@ -1,6 +1,6 @@
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { isPendingChess, type ChessId, type InventoryState } from "../chess/chess.js";
+import { isPendingChess, type Chess, type ChessId, type InventoryState } from "../chess/chess.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type {
@@ -26,6 +26,31 @@ export interface EquipmentLocation {
     readonly chess: ChessId | null;
     readonly slot: number;
     readonly item: Equipment;
+}
+
+export function* wornEquipment(carriers: Iterable<Chess>): Iterable<Equipment> {
+    for (const carrier of carriers) {
+        for (const item of carrier.equipment) {
+            if (item) {
+                yield item;
+            }
+        }
+    }
+}
+
+export function* allEquipment(inventory: InventoryState): Iterable<Equipment> {
+    yield* wornEquipment(inventory.chess.values());
+
+    for (const item of inventory.equipment) {
+        if (item) {
+            yield item;
+        }
+    }
+    for (const entry of inventory.pending) {
+        if (entry.type === "EQUIPMENT") {
+            yield entry.item;
+        }
+    }
 }
 
 export function accessibleEquipment(inventory: InventoryState): EquipmentLocation[] {
