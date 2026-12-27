@@ -4,7 +4,6 @@ import {
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
-import type { ChessDefinition } from "./chess/chess.js";
 import { initialCommand } from "./command.js";
 import { assertCovenants } from "./covenant/covenant.js";
 import { emptyFormation } from "./formation/formation.js";
@@ -15,7 +14,7 @@ import {
     type PlayerState,
     type SelectedPlayer,
 } from "./player.js";
-import { initialize as initializePool, type Definition as PoolDefinition } from "./pool/pool.js";
+import { initialize as initializePool } from "./pool/pool.js";
 import { enterPreparation, preparationPhase } from "./round.js";
 import { assertCompletable } from "./decision/eligibility.js";
 import { initializeShop, openingShop, registeredProduct } from "./shop/shop.js";
@@ -31,20 +30,23 @@ export interface MatchInput extends Omit<StartInput, "players"> {
     readonly initialPlayers: readonly InitialPlayer[];
 }
 
-function operatorPool(definition: PoolDefinition<ChessDefinition>) {
-    for (const [id, { definition: chess }] of definition.entries) {
-        if (
-            chess.isGolden ||
-            id !== chess.normalId ||
-            (chess.promotion && chess.promotion.target.normalId !== id)
-        ) {
-            throw new RangeError(
-                "an operator pool requires normal forms with a common promotion identity",
-            );
+function validateEquipment({ equipmentPool, recipes }: MatchDefinition): void {
+    const ids = new Set<string>();
+
+    for (const item of equipmentPool.keys()) {
+        if (!item.id || ids.has(item.id)) {
+            throw new RangeError("equipment definitions require unique nonempty ids");
+        }
+
+        ids.add(item.id);
+    }
+    for (const {
+        materials: [a, b],
+    } of recipes) {
+        if (a === b) {
+            throw new RangeError("a recipe requires two distinct equipment types");
         }
     }
-
-    return initializePool(definition);
 }
 
 function createPlayerState(
@@ -56,25 +58,39 @@ function createPlayerState(
     assertNonnegativeSafeInteger(initial.funds, "initial funds");
     const { strategy, personalPool, loadouts } = initial;
 
-    for (const id of personalPool.entries.keys()) {
-        if (definition.operatorPool.entries.has(id)) {
+    for (const chess of personalPool.keys()) {
+        if (definition.operatorPool.has(chess)) {
             throw new RangeError("shared and personal operator pools must be disjoint");
         }
     }
 
+    const formIds = new Set<string>();
+
     for (const pool of [definition.operatorPool, personalPool]) {
-        for (const { definition: chess } of pool.entries.values()) {
+        for (const chess of pool.keys()) {
+            const { normal, golden } = chess;
             if (
-                !loadouts.has(chess.id) ||
-                (chess.promotion && !loadouts.has(chess.promotion.target.id))
+                golden &&
+                (!Number.isSafeInteger(golden.requiredCopies) || golden.requiredCopies < 2)
             ) {
-                throw new RangeError("missing operator configuration for " + chess.id);
+                throw new RangeError("a promotion requires at least two materials");
+            }
+            for (const form of golden ? [normal, golden] : [normal]) {
+                if (!form.id || formIds.has(form.id)) {
+                    throw new RangeError("operator forms require unique nonempty ids");
+                }
+
+                formIds.add(form.id);
+
+                if (!loadouts.has(form)) {
+                    throw new RangeError("missing operator configuration for " + form.id);
+                }
             }
         }
     }
 
     return {
-        personalPool: operatorPool(personalPool),
+        personalPool: initializePool(personalPool),
         loadouts,
         lifePoints: initial.lifePoints,
         eliminatedRound: null,
@@ -144,13 +160,7 @@ function initialize({
     assertPositiveSafeInteger(definition.board.rows, "board rows");
     assertPositiveSafeInteger(definition.board.columns, "board columns");
 
-    for (const {
-        materials: [a, b],
-    } of definition.recipes) {
-        if (a === b) {
-            throw new RangeError("a recipe requires two distinct equipment types");
-        }
-    }
+    validateEquipment(definition);
 
     const { versions } = definition;
     assert(versions, "a match requires version identities", RangeError);
@@ -178,7 +188,7 @@ function initialize({
         matchId,
         definition,
         players: seats,
-        operatorPool: operatorPool(definition.operatorPool),
+        operatorPool: initializePool(definition.operatorPool),
         equipmentPool: initializePool(definition.equipmentPool),
         round: 1,
         phase: preparationPhase(first, seats),
@@ -189,7 +199,7 @@ function initialize({
         const { operators, equipment } = match.players[player]!.shop;
 
         for (const offer of [...operators, ...equipment]) {
-            if (offer && !registeredProduct(match, player, offer.product)) {
+            if (offer && !registeredProduct(match, player, offer.definition)) {
                 throw new RangeError("initial offer has no corresponding pool entry or loadout");
             }
         }

@@ -121,7 +121,7 @@ test("disabled assistance settles capped losses and eliminates the original seat
         shop: { operators: [offer(defender)] },
         definition: {
             operatorPool: pool([defender], 1),
-            shop: { operatorPrices: new Map([[defender.id, 2]]) },
+            shop: { operatorPrices: new Map([[defender, 2]]) },
             battle: { assistStageId: null },
             rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
         },
@@ -136,7 +136,7 @@ test("disabled assistance settles capped losses and eliminates the original seat
     leak(result.battles[0], 0, 15);
     const next = settleBatch(initial, result);
     assert.equal(next.players[0].eliminatedRound, 1);
-    assert.equal(next.players[1].shop.operators[0].product.definition, defender);
+    assert.equal(next.players[1].shop.operators[0].definition, defender);
     assert.deepEqual(
         lock(next).phase.plan.battles.map((b) => b.participants[0].player),
         [1],
@@ -146,8 +146,8 @@ test("disabled assistance settles capped losses and eliminates the original seat
 test("assistance resumes locked membership and grants layers once from the normal survivors", () => {
     const unit = operator("a", { covenants: ["YAN"] });
     const units = [unit, operator("b"), operator("c")];
-    const loadouts = new Map(units.map(({ id }) => [id, configuration()]));
-    loadouts.set(unit.id, configuration({ level: 42, extra: "private" }));
+    const loadouts = new Map(units.map(({ normal }) => [normal, configuration()]));
+    loadouts.set(unit.normal, configuration({ level: 42, extra: "private" }));
     const reward = {
         accepts: (_, { covenant }) => covenant.newMilestones.includes(7),
         invoke: (match, { player, survivingOperators, assist }) => {

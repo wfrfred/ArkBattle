@@ -1,7 +1,7 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
-import type { ChessDefinition, ChessDefinitionId, InventoryState } from "./chess/chess.js";
+import type { ChessDefinition, ChessForm, InventoryState } from "./chess/chess.js";
 import type { PersonalDecision } from "./decision/decision.js";
 import type { Covenant, CovenantState } from "./covenant/index.js";
 import type { PlayerEffect } from "./effects.js";
@@ -53,7 +53,7 @@ export function emptyStatistics(): RoundStatistics {
 
 export interface PlayerState {
     readonly personalPool: PoolState<ChessDefinition>;
-    readonly loadouts: ReadonlyMap<ChessDefinitionId, OperatorConfiguration>;
+    readonly loadouts: ReadonlyMap<ChessForm, OperatorConfiguration>;
     readonly lifePoints: number;
     readonly eliminatedRound: number | null;
     readonly funds: number;
@@ -74,7 +74,7 @@ export interface PlayerState {
 
 export interface SelectedPlayer {
     readonly personalPool: PoolDefinition<ChessDefinition>;
-    readonly loadouts: ReadonlyMap<ChessDefinitionId, OperatorConfiguration>;
+    readonly loadouts: ReadonlyMap<ChessForm, OperatorConfiguration>;
     readonly lifePoints: number;
     readonly strategy: StrategyDefinition;
 }

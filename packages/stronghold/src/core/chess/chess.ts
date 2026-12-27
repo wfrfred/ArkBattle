@@ -7,34 +7,48 @@ import type { PurchaseAdjustment, PurchaseContext } from "../shop/index.js";
 
 export type ChessId = number & { readonly chess: unique symbol };
 
-export type ChessDefinitionId = string;
-
 export type Tier = 1 | 2 | 3 | 4 | 5 | 6;
 
-export interface ChessDefinition {
-    readonly id: ChessDefinitionId;
-    readonly normalId: ChessDefinitionId;
-    readonly tier: Tier;
-    readonly isGolden: boolean;
-    readonly operatorId: string;
+export type ChessFormKind = "NORMAL" | "GOLDEN";
+
+export interface ChessForm {
+    readonly id: string;
     readonly sellPrice: number;
     readonly equipmentSlots: number;
-    readonly covenants: readonly Covenant[];
-    readonly promotion: {
-        readonly count: number;
-        readonly target: ChessDefinition;
-    } | null;
     readonly garrisons: readonly GarrisonDefinition[];
+    readonly placement: PlacementDefinition;
+    readonly summons: readonly SummonDefinition[];
+}
+
+export interface GoldenChessForm extends ChessForm {
+    readonly requiredCopies: number;
+}
+
+export interface ChessDefinition {
+    readonly type: "OPERATOR";
+    readonly operatorId: string;
+    readonly tier: Tier;
+    readonly covenants: readonly Covenant[];
+    readonly normal: ChessForm;
+    readonly golden: GoldenChessForm | null;
     readonly contributions?: {
         readonly purchase?: readonly Contribution<PurchaseContext, PurchaseAdjustment | null>[];
     };
-    readonly placement: PlacementDefinition;
-    readonly summons: readonly SummonDefinition[];
+}
+
+export function resolveForm(definition: ChessDefinition, kind: ChessFormKind): ChessForm {
+    const form = kind === "NORMAL" ? definition.normal : definition.golden;
+    if (!form) {
+        throw new RangeError("operator has no golden form");
+    }
+
+    return form;
 }
 
 export interface Chess {
     readonly id: ChessId;
     readonly definition: ChessDefinition;
+    readonly form: ChessForm;
     readonly equipment: readonly (Equipment | null)[];
     readonly sellPrice: number;
     readonly progress: ReadonlyMap<number, number>;

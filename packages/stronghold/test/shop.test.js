@@ -37,7 +37,7 @@ function stocked(units, shop = {}, strategy) {
             operatorPool: pool(units),
             shop: {
                 levels,
-                operatorPrices: new Map(units.map(({ id, tier }) => [id, operatorPrices[tier]])),
+                operatorPrices: new Map(units.map((unit) => [unit, operatorPrices[unit.tier]])),
                 ...shop,
             },
         },
@@ -48,7 +48,7 @@ function stocked(units, shop = {}, strategy) {
 }
 
 function ids(match) {
-    return match.players[0].shop.operators.map((item) => item?.product.definition.id);
+    return match.players[0].shop.operators.map((item) => item?.definition.normal.id);
 }
 
 function nextRound(match) {
@@ -92,6 +92,7 @@ test("unpriced operators allow targeted replacement and taking without paid refr
     assert.equal(quoteRefresh(match, 0, "MANUAL"), null);
     assert.equal(quoteUpgrade(match, 0), null);
     const quote = quotePurchase(match, 0, match.players[0].shop.operators[0].id);
+    assert.equal(replaceOffer(match, 0, quote.offer, offer({ ...b }, 2)), match);
     const replaced = replaceOffer(match, 0, quote.offer, offer(b, 2));
     assert.equal(replaceOffer(replaced, 0, quote.offer, null), replaced);
     const id = replaced.players[0].shop.operators[0].id;
@@ -103,8 +104,7 @@ test("unpriced operators allow targeted replacement and taking without paid refr
 });
 
 test("each applied discount reserves a use before gain, then purchase observes the delivered version", () => {
-    const elite = operator("elite", { normalId: "basic", isGolden: true });
-    const unit = operator("basic", { promotion: { count: 2, target: elite } });
+    const unit = operator("basic", { golden: { id: "elite", requiredCopies: 2 } });
     const discount = () => ({ type: "DISCOUNT", amount: 1, minimum: 0, benefit: "voucher" });
     const strategy = {
         id: "pricing",
@@ -122,7 +122,8 @@ test("each applied discount reserves a use before gain, then purchase observes t
                 {
                     invoke(match, { player, chess }) {
                         const self = match.players[player];
-                        assert.equal(chess.definition, elite);
+                        assert.equal(chess.definition, unit);
+                        assert.equal(chess.form, unit.golden);
                         assert.equal(self.shop.operators[0], null);
                         assert.equal(self.shop.benefits.size, 0);
                         assert.equal(self.roundStats.purchases, 1);
@@ -133,8 +134,9 @@ test("each applied discount reserves a use before gain, then purchase observes t
             purchased: [
                 {
                     invoke(match, context) {
-                        assert.equal(context.offer.product.definition, unit);
-                        assert.equal(context.delivery.definition, elite);
+                        assert.equal(context.offer.definition, unit);
+                        assert.equal(context.delivery.definition, unit);
+                        assert.equal(context.delivery.form, "GOLDEN");
                         assert.equal(
                             match.players[context.player].shop.benefits.get("received"),
                             1,
@@ -153,7 +155,9 @@ test("each applied discount reserves a use before gain, then purchase observes t
     const ready = grantShopBenefit(two, 0, "quality", 1);
     const quote = quotePurchase(ready, 0, offerId);
     assert.equal(quote.price, 0);
-    assert.equal(quote.deliveryId, elite.id);
+    assert.equal(quotePurchase(two, 0, offerId).deliveryId, unit.normal.id);
+    assert.equal(quote.deliveryId, unit.golden.id);
+    assert.equal(purchase(ready, 0, { ...quote, deliveryId: unit.normal.id }), ready);
     assert.deepEqual(quote.benefits, ["voucher", "voucher", "quality"]);
     assert.equal(purchase(ready, 0, quotePurchase(two, 0, offerId)), ready);
     assert.equal(purchase(ready, 0, { ...quote, benefits: ["voucher", "quality"] }), ready);
@@ -165,7 +169,7 @@ test("each applied discount reserves a use before gain, then purchase observes t
 test("a possible immediate merge cannot bypass the free slot check", () => {
     const item = equipment("item", { upgrade: equipment("advanced") });
     const unit = operator("A", {
-        promotion: { count: 2, target: operator("A+", { normalId: "A", isGolden: true }) },
+        golden: { id: "A+", requiredCopies: 2 },
     });
     const start = makeMatch({
         definition: { benchSize: 1, equipmentSlots: 1 },
@@ -226,14 +230,14 @@ test("overlapping guarantees precede preferences and cannot force extra above-le
         count: 1,
         benefit: null,
         allowNextTier: true,
-        matches: (p) => p.definition === higher,
+        matches: (p) => p === higher,
     };
     const prefer = {
         id: "A",
         type: "PREFER",
         count: 2,
         benefit: null,
-        matches: (p) => p.definition === a,
+        matches: (p) => p === a,
     };
     const overlap = {
         id: "other",
@@ -241,7 +245,7 @@ test("overlapping guarantees precede preferences and cannot force extra above-le
         count: 2,
         benefit: null,
         allowNextTier: false,
-        matches: (p) => p.definition !== a,
+        matches: (p) => p !== a,
     };
     assert.deepEqual(ids(refreshByRule(match, 0, [prefer, high, overlap])).sort(), ["B", "C"]);
     assert.deepEqual(ids(refreshByRule(match, 0, [prefer, high])), ["A", "C"]);
@@ -249,7 +253,7 @@ test("overlapping guarantees precede preferences and cannot force extra above-le
         id: "not-higher",
         type: "FILTER",
         benefit: null,
-        matches: (p) => p.definition !== higher,
+        matches: (p) => p !== higher,
     };
     assert.equal(refreshByRule(match, 0, [high, conflict]), null);
 });
@@ -286,12 +290,13 @@ test("an unavailable rule refresh refuses the command before or after payment", 
             ],
         },
     };
+    const unit = operator("A");
     const match = opening({
         funds: 1,
         strategy,
         definition: {
-            operatorPool: pool([operator("A")]),
-            shop: { levels, operatorPrices: new Map([["A", 2]]), retainFrozenOnRefresh: true },
+            operatorPool: pool([unit]),
+            shop: { levels, operatorPrices: new Map([[unit, 2]]), retainFrozenOnRefresh: true },
         },
     });
     const quote = quoteCommand(match, 0, { type: "NONE" });
@@ -338,6 +343,7 @@ test("failed manual guarantees preserve the random stream and the next targeted 
 });
 
 test("automatic refill can drop an impossible filter without admitting unpriced operators", () => {
+    const unit = operator("A");
     const unpriced = operator("unpriced");
     const strategy = {
         id: "filter",
@@ -349,17 +355,13 @@ test("automatic refill can drop an impossible filter without admitting unpriced 
                         id: "unpriced",
                         type: "FILTER",
                         benefit: "target",
-                        matches: (p) => p.definition === unpriced,
+                        matches: (p) => p === unpriced,
                     },
                 ],
             ],
         },
     };
-    const match = stocked(
-        [operator("A"), unpriced],
-        { operatorPrices: new Map([["A", 2]]) },
-        strategy,
-    );
+    const match = stocked([unit, unpriced], { operatorPrices: new Map([[unit, 2]]) }, strategy);
     const ready = grantShopBenefit(match, 0, "target", 1);
     assert.equal(quoteRefresh(ready, 0, "MANUAL"), null);
     const next = nextRound(ready);
@@ -386,15 +388,17 @@ test("restocking only equipment leaves an operator preference for the next draw"
             ],
         },
     };
+    const unit = operator("a");
+    const item = equipment("item");
     const start = opening({
         strategy,
         definition: {
-            operatorPool: pool([operator("a")]),
-            equipmentPool: pool([equipment("item")]),
+            operatorPool: pool([unit]),
+            equipmentPool: pool([item]),
             shop: {
                 levels: [{ operatorSlots: 1, equipmentSlots: 1, upgradePrice: null }],
-                operatorPrices: new Map([["a", 2]]),
-                equipmentPrices: new Map([["item", 1]]),
+                operatorPrices: new Map([[unit, 2]]),
+                equipmentPrices: new Map([[item, 1]]),
             },
         },
     });
@@ -411,12 +415,12 @@ test("round refill uses a later tier allowance to honor the first guarantee", ()
     const b = operator("B", { tier: 2 });
     function guarantee(unit, benefit, allowNextTier) {
         return {
-            id: unit.id,
+            id: unit.normal.id,
             type: "GUARANTEE",
             count: 1,
             benefit,
             allowNextTier,
-            matches: (p) => p.definition === unit,
+            matches: (p) => p === unit,
         };
     }
     const strategy = {
@@ -473,8 +477,8 @@ test("round retention and discounts end independently at the next upgrade", () =
             shop: {
                 levels: levels.map((level) => ({ ...level, equipmentSlots: 1 })),
                 stockOnUpgrade: true,
-                operatorPrices: new Map([[unit.id, 2]]),
-                equipmentPrices: new Map([[item.id, 1]]),
+                operatorPrices: new Map([[unit, 2]]),
+                equipmentPrices: new Map([[item, 1]]),
                 upgradeDiscount: 2,
             },
         },
@@ -503,14 +507,14 @@ test("round retention and discounts end independently at the next upgrade", () =
 
 test("promotion samples distinct eligible templates one tier higher", () => {
     const base = operator("base", {
-        promotion: { count: 2, target: operator("elite", { normalId: "base", isGolden: true }) },
+        golden: { id: "elite", requiredCopies: 2 },
     });
     const candidates = ["A", "B", "C"].map((id) => operator(id, { tier: 2 }));
     const match = opening({
         definition: {
             operatorPool: pool([base, ...candidates]),
             promotionOptions: 2,
-            shop: { levels, operatorPrices: new Map([[base.id, 2]]) },
+            shop: { levels, operatorPrices: new Map([[base, 2]]) },
         },
     });
     const [first, second] = match.players[0].shop.operators;
@@ -519,7 +523,7 @@ test("promotion samples distinct eligible templates one tier higher", () => {
     const ids = choice.options.map((item) => item.id);
     assert.equal(ids.length, 2);
     assert.equal(new Set(ids).size, 2);
-    assert.ok(ids.every((id) => candidates.some((candidate) => candidate.id === id)));
+    assert.ok(ids.every((id) => candidates.some((candidate) => candidate.normal.id === id)));
     assert.notEqual(promoted.players[0].rngState, match.players[0].rngState);
     assert.equal(promoted.players[1], match.players[1]);
 });

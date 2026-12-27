@@ -6,22 +6,23 @@ import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
-import type { Chess, ChessDefinition, ChessId } from "./chess.js";
+import type { Chess, ChessDefinition, ChessForm, ChessId } from "./chess.js";
 
-export function createChess(state: PlayerState, definition: ChessDefinition): Chess {
-    assertNonnegativeSafeInteger(definition.equipmentSlots, "equipment slots");
-    assertNonnegativeSafeInteger(definition.sellPrice, "sell price");
-    assertPlacementRules(definition.placement, definition.summons);
-    const { promotion } = definition;
-    if (promotion && (!Number.isSafeInteger(promotion.count) || promotion.count < 2)) {
-        throw new RangeError("a promotion requires at least two materials");
-    }
+export function createChess(
+    state: PlayerState,
+    definition: ChessDefinition,
+    form: ChessForm,
+): Chess {
+    assertNonnegativeSafeInteger(form.equipmentSlots, "equipment slots");
+    assertNonnegativeSafeInteger(form.sellPrice, "sell price");
+    assertPlacementRules(form.placement, form.summons);
 
     return {
         id: state.inventory.nextChessId as ChessId,
         definition,
-        equipment: new Array<null>(definition.equipmentSlots).fill(null),
-        sellPrice: definition.sellPrice,
+        form,
+        equipment: new Array<null>(form.equipmentSlots).fill(null),
+        sellPrice: form.sellPrice,
         progress: new Map(),
     };
 }

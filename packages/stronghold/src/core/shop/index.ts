@@ -2,8 +2,6 @@ export {
     grantShopBenefit,
     replaceOffer,
     setShopFrozen,
-    type OperatorProduct,
-    type EquipmentProduct,
     type Product,
     type Offer,
     type OfferId,

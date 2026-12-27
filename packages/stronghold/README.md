@@ -18,7 +18,7 @@
 
 ## 建局与状态
 
-[建局](src/core/initialize.ts)将本局身份 `matchId` 与可复用的 `MatchDefinition` 分开。定义声明模式、规则和战斗版本、轮表、容量、棋盘与启用内容。两种入口都要求连续、完整的座次。普通和精锐形态有各自的 `id`，共享普通形态的 `normalId`。同一棋子模板供全局复用。各席位的 `loadouts` 按形态 `id` 保存技能、模组和练度，建局时覆盖该席公共及自选池中的普通与晋升模板，[锁阵](src/core/battle/plan.ts)时读取所属玩家的配置。车尔尼的两份示例配置见 [czernyLoadouts](src/content/garrison/czerny.ts)。
+[建局](src/core/initialize.ts)将本局身份 `matchId` 与可复用的 `MatchDefinition` 分开。定义声明模式、规则和战斗版本、轮表、容量、棋盘与启用内容。两种入口都要求连续、完整的座次。每种干员共用一份 [ChessDefinition](src/core/chess/chess.ts)，包含普通形态 `normal` 和精锐形态 `golden`。不可晋升时 `golden` 为 `null`。棋子实例引用定义和当前形态，装备槽、售价初值、驻守与布阵规则由形态提供。各席位的 `loadouts` 以形态引用为键保存技能、模组和练度，[锁阵](src/core/battle/plan.ts)时读取所属玩家的配置。车尔尼的两份示例配置见 [czernyLoadouts](src/content/garrison/czerny.ts)。
 
 - 房间用 `startMatch`，传入 `StartInput.players` 的选配。首轮执行收入、补货与休整开始程序。
 - 规则样本可以从 `arkbattle-stronghold/core` 调用 `createMatchState`，以 `MatchInput.initialPlayers` 指定首轮资金、商店等级与商品，跳过首轮发放。两种建局方式都从轮表读取来敌与轮选。
@@ -44,13 +44,13 @@
 
 授予的期限和随战范围分别声明。`battle: null` 不随战，仍可响应对局层业务，`HELD` 随持有入战，`DEPLOYED` 要求目标棋子上场。锁阵用同一组有效授予计算成员、驻守、受益和随战资料，随后只消费计划实际采用的 `NEXT_BATTLE`。这种一次性授予必须有随战范围，不能登记战后监听。未被采用的授予保留到符合条件的下一场。
 
-[投资人](src/content/covenant/investor.ts)在本局启用并登记定义后，按场上与候补的 `normalId` 去重。三名激活，获得次数共两次，总层数达到 100 后共三次。[车尔尼](src/content/garrison/czerny.ts)每次获得发一件[莱塔尼亚小鼓](src/content/equipment/leithanien-drum.ts)，精锐发两件。投资人只贡献总次数，获得时固定次数和绑定，按整组顺序重复执行。
+[投资人](src/content/covenant/investor.ts)在本局启用并登记定义后，按场上与候补的 `ChessDefinition` 引用去重。三名激活，获得次数共两次，总层数达到 100 后共三次。[车尔尼](src/content/garrison/czerny.ts)每次获得发一件[莱塔尼亚小鼓](src/content/equipment/leithanien-drum.ts)，精锐发两件。投资人只贡献总次数，获得时固定次数和绑定，按整组顺序重复执行。
 
 [精巧设计](src/content/strategy/ingenious-design.ts)响应本轮第一次合并进阶。从公共装备池筛出有余量且至多高于中心一阶的装备，按本人随机序列等概率选出最多三种，免费领一件。无候选时跳过。再次合成不会重复发奖。主动换货和正式抽取权重待内容接入。
 
 ## 有限牌库与商店
 
-[牌库](src/core/pool/pool.ts)的每条定义给出模板和该种牌的容量，运行态单独保存实际占用。模式可按等阶生成容量，也可覆盖单品。对局持有公共干员池 `operatorPool` 和公共装备池 `equipmentPool`。每席持有自选干员池 `personalPool`，同席自选与公共干员身份互斥。干员池只登记普通形态，精锐通过 `normalId` 共用份额。禁抽可配置容量为零，未登记的种类不能从该池取得。
+[牌库](src/core/pool/pool.ts)以定义引用为键，分别记录容量和实际占用。建局、定价和发放须复用相同的定义对象。模式可按等阶生成容量，也可覆盖单品。对局持有公共干员池 `operatorPool` 和公共装备池 `equipmentPool`。每席持有自选干员池 `personalPool`，同席自选与公共干员身份互斥。每种干员只登记一次，普通和精锐共用份额。禁抽可配置容量为零，未登记的种类不能从该池取得。
 
 | 操作 | 占用变化 |
 | --- | --- |
@@ -63,9 +63,9 @@
 
 [可抽余量](src/core/pool/holdings.ts)为 `max(0, capacity - occupied)`。多家店成交造成超额占用时，须等归还到容量以下才会重新出现。房间按输入顺序提交各席操作，刷新直接读取当前对局的余量。整批选奖先入库，再执行各自的获得和合成程序。
 
-[商店](src/core/shop/shop.ts)的 `operators` 与 `equipment` 各自维护固定栏位。按等级扩容时旧商品保留原位置。购买、单件冻结、换货、重抽和指令都按本席 `OfferId` 寻址。冻结保留编号，换货分配新编号，成交后对应栏位留空。`InitialShop` 可以预置两类商品，未填满的栏位置空。只需演示整备操作的样本可以使用单级零栏商店。
+[商店](src/core/shop/shop.ts)的 `operators` 与 `equipment` 各自维护固定栏位。`Offer.definition` 直接引用干员或装备定义。干员默认交付普通形态，购买修正可改为精锐。报价中的 `deliveryId` 记录实际交付的形态或装备 ID。按等级扩容时旧商品保留原位置。购买、单件冻结、换货、重抽和指令都按本席 `OfferId` 寻址。冻结保留编号，换货分配新编号，成交后对应栏位留空。`InitialShop` 可以预置两类商品，未填满的栏位置空。只需演示整备操作的样本可以使用单级零栏商店。
 
-`ShopDefinition.operatorPrices` 与 `equipmentPrices` 分别按模板 ID 给出上架基础价，未定价模板仍可用于独立的招募和奖励。商店先抽干员栏，再抽装备栏，各排按栏位顺序抽取。干员候选先遍历公共池，再遍历本席自选池，池内按定义的 Map 顺序遍历。各栏独立按余量加权，允许重复。自动补货时某类无货可留空。主动整店刷新无货可抽或明确保底无解时失败。单格重抽 `rerollOffer` 无候选时原样返回传入的对局，指令已扣除的费用和次数照常消耗。重放须固定模板顺序与规则版本，旧扁平栏位的输入和抽样顺序不兼容。
+`ShopDefinition.operatorPrices` 与 `equipmentPrices` 分别按干员与装备定义给出上架基础价，未定价模板仍可用于独立的招募和奖励。商店先抽干员栏，再抽装备栏，各排按栏位顺序抽取。干员候选先遍历公共池，再遍历本席自选池，池内按定义的 Map 顺序遍历。各栏独立按余量加权，允许重复。自动补货时某类无货可留空。主动整店刷新无货可抽或明确保底无解时失败。单格重抽 `rerollOffer` 无候选时原样返回传入的对局，指令已扣除的费用和次数照常消耗。重放须固定模板顺序与规则版本，旧扁平栏位的输入和抽样顺序不兼容。
 
 ## 整备操作
 

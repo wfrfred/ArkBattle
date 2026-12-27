@@ -1,5 +1,5 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
-import type { ChessId } from "../chess/chess.js";
+import type { ChessDefinition, ChessId } from "../chess/chess.js";
 import { additionalCovenants } from "../effects.js";
 import type { MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
@@ -63,7 +63,7 @@ function naturalMembers(
     roster: readonly CovenantCandidate[],
 ): CovenantMembers {
     const members: ChessId[] = [];
-    const keys = new Set<string | number>();
+    const keys = new Set<ChessDefinition | string | number>();
 
     for (const candidate of roster) {
         if (!candidate.onBoard && definition.area === "BOARD") {
@@ -76,7 +76,7 @@ function naturalMembers(
             : candidate.memberships.includes(definition.id);
         if (counts) {
             members.push(candidate.chess.id);
-            keys.add(definition.countKey?.(match, context) ?? candidate.chess.definition.normalId);
+            keys.add(definition.countKey?.(match, context) ?? candidate.chess.definition);
         }
     }
 

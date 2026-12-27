@@ -6,7 +6,14 @@ import { dispatch, type Invocation } from "../hook.js";
 import { updatePlayer, type MatchState, type Result } from "../match.js";
 import { occupyOperator } from "../pool/index.js";
 import type { PlayerIndex } from "../player.js";
-import { isPendingChess, type Chess, type ChessDefinition, type ChessId } from "./chess.js";
+import {
+    isPendingChess,
+    resolveForm,
+    type Chess,
+    type ChessDefinition,
+    type ChessFormKind,
+    type ChessId,
+} from "./chess.js";
 import { createChess, insert } from "./inventory.js";
 import { refill } from "./pending.js";
 import { promote } from "./promotion.js";
@@ -18,7 +25,7 @@ export interface OperatorGainedContext {
     readonly covenants: readonly Covenant[];
 }
 
-function gainCount(match: MatchState, player: PlayerIndex, chess: ChessId): number {
+function gainCount(match: MatchState, player: PlayerIndex, chess: Chess): number {
     let count = 1;
 
     for (const covenant of activeCovenants(match, player)) {
@@ -36,8 +43,13 @@ export function storeAcquiredChess(
     match: MatchState,
     player: PlayerIndex,
     definition: ChessDefinition,
+    form: ChessFormKind,
 ): Result<Invocation> {
-    return storeChess(match, player, createChess(match.players[player]!, definition));
+    return storeChess(
+        match,
+        player,
+        createChess(match.players[player]!, definition, resolveForm(definition, form)),
+    );
 }
 
 function storeChess(match: MatchState, player: PlayerIndex, item: Chess): Result<Invocation> {
@@ -78,7 +90,7 @@ function finishGain(match: MatchState, context: OperatorGainedContext): MatchSta
         return match;
     }
 
-    match = repeatGain(match, player, item.id, gainCount(match, player, item.id));
+    match = repeatGain(match, player, item.id, gainCount(match, player, item));
     match = updatePlayer(match, player, (self) => {
         const acquiring = new Set(self.inventory.acquiring);
         acquiring.delete(item.id);
@@ -94,13 +106,14 @@ export function acquireChess(
     match: MatchState,
     player: PlayerIndex,
     definition: ChessDefinition,
+    form: ChessFormKind,
 ): MatchState {
     const self = match.players[player];
     if (self?.eliminatedRound !== null) {
         return match;
     }
 
-    const { state, value: finish } = storeAcquiredChess(match, player, definition);
+    const { state, value: finish } = storeAcquiredChess(match, player, definition, form);
 
     return finish(state);
 }
@@ -126,7 +139,7 @@ export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId
     const next = updatePlayer(match, player, (state) => ({ ...state, inventory }));
 
     const { state, value: finish } = storeChess(next, player, {
-        ...createChess(self, original.definition),
+        ...createChess(self, original.definition, original.form),
         equipment,
     });
 

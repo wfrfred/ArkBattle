@@ -28,11 +28,19 @@ function reserve(match: MatchState, budget: Budget, option: ChoiceOption): Budge
 }
 
 function acceptsReward(match: MatchState, player: PlayerIndex, reward: Reward): boolean {
-    return (
-        reward.type === "FUNDS" ||
-        (reward.type === "EQUIPMENT" && reward.source === "GRANT") ||
-        registeredProduct(match, player, reward)
-    );
+    switch (reward.type) {
+        case "FUNDS":
+            return true;
+
+        case "EQUIPMENT":
+            return reward.source === "GRANT" || registeredProduct(match, player, reward.definition);
+
+        case "OPERATOR":
+            return (
+                (reward.form === "NORMAL" || reward.definition.golden !== null) &&
+                registeredProduct(match, player, reward.definition)
+            );
+    }
 }
 
 export function canDeliver(match: MatchState, player: PlayerIndex, result: ChoiceResult): boolean {

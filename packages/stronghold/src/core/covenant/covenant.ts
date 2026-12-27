@@ -101,7 +101,7 @@ export interface CovenantBenefitContext extends CovenantCandidate {
 
 export interface GainCountContext {
     readonly player: PlayerIndex;
-    readonly chess: ChessId;
+    readonly chess: Chess;
     readonly covenant: CovenantStatus;
 }
 

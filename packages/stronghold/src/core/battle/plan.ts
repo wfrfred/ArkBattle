@@ -1,4 +1,4 @@
-import type { ChessDefinitionId } from "../chess/chess.js";
+import type { ChessForm } from "../chess/chess.js";
 import { activeCovenants, memberships } from "../covenant/index.js";
 import { battleGrants } from "../effects.js";
 import { garrisonsOf } from "../garrison.js";
@@ -18,10 +18,10 @@ import type {
 } from "./contract.js";
 import { lockCovenants, resumeCovenants } from "./covenants.js";
 
-function lockConfiguration(self: PlayerState, id: ChessDefinitionId): LockedChess["configuration"] {
-    const input = self.loadouts.get(id);
+function lockConfiguration(self: PlayerState, form: ChessForm): LockedChess["configuration"] {
+    const input = self.loadouts.get(form);
     if (!input) {
-        throw new RangeError("missing operator configuration for " + id);
+        throw new RangeError("missing operator configuration for " + form.id);
     }
 
     const { module } = input;
@@ -40,13 +40,13 @@ function lockConfiguration(self: PlayerState, id: ChessDefinitionId): LockedChes
 function lockPlayer(match: MatchState, player: PlayerIndex, region: number): LockedPlayer {
     const self = match.players[player]!;
     const { bench, placements, deploymentLimit } = self.formation;
-    const chess = [...self.inventory.chess.values()].map(({ id, definition, equipment }) => ({
+    const chess = [...self.inventory.chess.values()].map(({ id, definition, form, equipment }) => ({
         id,
-        definitionId: definition.id,
-        normalId: definition.normalId,
+        definitionId: form.id,
+        normalId: definition.normal.id,
         operatorId: definition.operatorId,
-        configuration: lockConfiguration(self, definition.id),
-        isGolden: definition.isGolden,
+        configuration: lockConfiguration(self, form),
+        isGolden: form === definition.golden,
         tier: definition.tier,
         equipment: equipment.map((item) =>
             item === null

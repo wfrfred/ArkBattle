@@ -1,9 +1,11 @@
 import {
     acquireEquipment,
     type ChessDefinition,
+    type ChessForm,
+    type GoldenChessForm,
+    type SelectedPlayer,
     type GarrisonContext,
     type Hook,
-    type SelectedPlayer,
 } from "../../core/index.js";
 import { leithanienDrum } from "../equipment/leithanien-drum.js";
 
@@ -11,22 +13,26 @@ const grantDrum: Hook<GarrisonContext> = {
     invoke: (match, { player }) => acquireEquipment(match, player, leithanienDrum, "GRANT"),
 };
 
-const shared = {
-    normalId: "chess_char_3_01_a",
-    tier: 3,
-    operatorId: "char_4047_pianst",
+const placement = { position: "MELEE", slot: "OCCUPANT", deploymentCost: 1 } as const;
+
+const normal: ChessForm = {
+    id: "chess_char_3_01_a",
     equipmentSlots: 2,
-    placement: { position: "MELEE", slot: "OCCUPANT", deploymentCost: 1 },
+    placement,
     summons: [],
     sellPrice: 1,
-    covenants: ["LEITHANIEN", "FORTITUDE"],
-} as const;
+    garrisons: [
+        { id: "garrison_210_a", location: "BOARD_AND_BENCH", hooks: { gain: [grantDrum] } },
+    ],
+};
 
-const goldenCzerny: ChessDefinition = {
-    ...shared,
+const golden: GoldenChessForm = {
     id: "chess_char_3_01_b",
-    isGolden: true,
-    promotion: null,
+    requiredCopies: 3,
+    equipmentSlots: 2,
+    placement,
+    summons: [],
+    sellPrice: 1,
     garrisons: [
         {
             id: "garrison_210_b",
@@ -37,18 +43,17 @@ const goldenCzerny: ChessDefinition = {
 };
 
 export const czerny: ChessDefinition = {
-    ...shared,
-    id: shared.normalId,
-    isGolden: false,
-    promotion: { count: 3, target: goldenCzerny },
-    garrisons: [
-        { id: "garrison_210_a", location: "BOARD_AND_BENCH", hooks: { gain: [grantDrum] } },
-    ],
+    type: "OPERATOR",
+    operatorId: "char_4047_pianst",
+    tier: 3,
+    covenants: ["LEITHANIEN", "FORTITUDE"],
+    normal,
+    golden,
 };
 
 export const czernyLoadouts: SelectedPlayer["loadouts"] = new Map([
     [
-        czerny.id,
+        normal,
         {
             elite: 2,
             level: 1,
@@ -60,7 +65,7 @@ export const czernyLoadouts: SelectedPlayer["loadouts"] = new Map([
         },
     ],
     [
-        goldenCzerny.id,
+        golden,
         {
             elite: 2,
             level: 60,

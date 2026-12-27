@@ -13,7 +13,7 @@ export function purchaseAdjustments(
 ): readonly PurchaseAdjustment[] {
     const { player, offer } = context;
     const self = match.players[player]!;
-    const item = offer.product;
+    const item = offer.definition;
     const adjustments = [
         ...(self.strategy.definition.contributions?.purchase ?? []),
         ...activeCovenants(match, player).flatMap(
@@ -21,7 +21,7 @@ export function purchaseAdjustments(
         ),
     ];
     if (item.type === "OPERATOR") {
-        adjustments.push(...(item.definition.contributions?.purchase ?? []));
+        adjustments.push(...(item.contributions?.purchase ?? []));
     }
 
     const values = adjustments.map((resolve) => resolve(match, context));

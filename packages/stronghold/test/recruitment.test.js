@@ -51,23 +51,13 @@ test("a purchase rechecks the quoted offer and only delivers that copy", () => {
     assert.equal(free.players[1], match.players[1]);
 });
 
-function investor(id, normalId = id) {
-    return operator(id, {
-        tier: 3,
-        normalId,
-        operatorId: normalId,
-        isGolden: id !== normalId,
-        covenants: ["INVESTOR"],
-    });
+function investor(id) {
+    return operator(id, { tier: 3, covenants: ["INVESTOR"] });
 }
 
 function beforeCzerny(third, strategy) {
     const first = investor("A");
-    const investors = [
-        third.isGolden ? { ...first, promotion: { count: 3, target: third } } : first,
-        investor("B"),
-        third,
-    ];
+    const investors = [first, investor("B"), third ?? first];
     const items = [leithanienDrum, equipment("sword"), equipment("shield"), badge];
     const shop = {
         levels: [1, 2, 3, 4].map((level) => ({
@@ -75,7 +65,7 @@ function beforeCzerny(third, strategy) {
             equipmentSlots: 1,
             upgradePrice: level === 4 ? null : 5,
         })),
-        equipmentPrices: new Map(items.map(({ id }) => [id, 2])),
+        equipmentPrices: new Map(items.map((item) => [item, 2])),
     };
     let match = makeMatch({
         funds: 10,
@@ -115,7 +105,7 @@ test("Investor counts distinct operators across board and bench before applying 
         return after.players[0].inventory.equipment.filter(Boolean).map((item) => item.definition);
     }
 
-    assert.deepEqual(drums(investor("golden-A", "A"), 1), [leithanienDrum]);
+    assert.deepEqual(drums(null, 1), [leithanienDrum]);
     assert.deepEqual(drums(investor("C"), 0), [leithanienDrum.upgrade]);
     assert.deepEqual(drums(investor("C"), 1), [leithanienDrum.upgrade, leithanienDrum]);
 });

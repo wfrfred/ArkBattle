@@ -46,7 +46,7 @@ function groupsFor(
         if (!chess) {
             continue;
         }
-        for (const definition of chess.definition.summons) {
+        for (const definition of chess.form.summons) {
             groups.push({
                 entry: { type: "SUMMON", owner: entry.chess, summonId: definition.id },
                 owner: { tile, direction },

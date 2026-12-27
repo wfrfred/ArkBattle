@@ -33,18 +33,11 @@ export function configuration(overrides = {}) {
     };
 }
 
-export function operator(id, overrides = {}) {
+function form(id, overrides) {
     return {
         id,
-        normalId: id,
-        tier: 1,
-        isGolden: false,
-        operatorId: id,
-        sellPrice: 1,
-        equipmentSlots: 2,
-        covenants: [],
-        promotion: null,
-        ...overrides,
+        sellPrice: overrides.sellPrice ?? 1,
+        equipmentSlots: overrides.equipmentSlots ?? 2,
         placement: { ...placement, ...overrides.placement },
         garrisons: (overrides.garrisons ?? []).map((item) => garrison(item.id, item)),
         summons: (overrides.summons ?? []).map((item) => ({
@@ -55,30 +48,40 @@ export function operator(id, overrides = {}) {
     };
 }
 
+export function operator(id, overrides = {}) {
+    const { tier = 1, operatorId = id, covenants = [], golden, contributions } = overrides;
+    return {
+        type: "OPERATOR",
+        operatorId,
+        tier,
+        covenants,
+        contributions,
+        normal: form(id, overrides),
+        golden: golden
+            ? { ...form(golden.id, golden), requiredCopies: golden.requiredCopies }
+            : null,
+    };
+}
+
 export function equipment(id, overrides = {}) {
-    return { id, tier: 1, usage: "WEAR", upgrade: null, ...overrides };
+    return { type: "EQUIPMENT", id, tier: 1, usage: "WEAR", upgrade: null, ...overrides };
 }
 
 export function offer(definition, price = 0) {
-    const type = "operatorId" in definition ? "OPERATOR" : "EQUIPMENT";
-    return { product: { type, definition }, price, frozen: false };
+    return { definition, price, frozen: false };
 }
 
 export function pool(definitions, capacity = 10) {
-    return {
-        entries: new Map(
-            definitions.map((definition) => [definition.id, { definition, capacity }]),
-        ),
-    };
+    return new Map(definitions.map((definition) => [definition, capacity]));
 }
 
 function defaultLoadouts(operatorPool, personalPool) {
     const loadouts = new Map();
     for (const source of [operatorPool, personalPool]) {
-        for (const { definition } of source.entries.values()) {
-            loadouts.set(definition.id, configuration());
-            if (definition.promotion) {
-                loadouts.set(definition.promotion.target.id, configuration());
+        for (const { normal, golden } of source.keys()) {
+            loadouts.set(normal, configuration());
+            if (golden) {
+                loadouts.set(golden, configuration());
             }
         }
     }
@@ -172,10 +175,10 @@ function input(
         operatorPool: pool(
             operators
                 .filter(Boolean)
-                .map(({ product }) => product.definition)
-                .filter((unit) => !unit.isGolden && !personalPool.entries.has(unit.id)),
+                .map(({ definition }) => definition)
+                .filter((unit) => !personalPool.has(unit)),
         ),
-        equipmentPool: pool(equipment.filter(Boolean).map(({ product }) => product.definition)),
+        equipmentPool: pool(equipment.filter(Boolean).map(({ definition }) => definition)),
         ...definition,
         shop: {
             levels: [

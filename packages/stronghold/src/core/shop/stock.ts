@@ -28,7 +28,7 @@ export type RefreshTerm = {
 );
 
 export type RefreshRequirement = RefreshTerm & {
-    readonly matches: (product: Product) => boolean;
+    readonly matches: (definition: Product) => boolean;
 };
 
 function term(rule: RefreshRequirement): RefreshTerm {
@@ -47,7 +47,7 @@ function term(rule: RefreshRequirement): RefreshTerm {
 }
 
 interface Listing {
-    readonly product: Product;
+    readonly definition: Product;
     readonly price: number;
     readonly weight: number;
     readonly aboveLevel: boolean;
@@ -76,14 +76,14 @@ function listings(
 
     if (targets.some(({ type }) => type === "OPERATOR")) {
         for (const { definition, remaining } of availableOperators(match, player)) {
-            const price = operatorPrices.get(definition.id);
+            const price = operatorPrices.get(definition);
             if (price === undefined || definition.tier > level + 1) {
                 continue;
             }
 
             assertPositiveSafeInteger(definition.tier, "operator tier");
             items.push({
-                product: { type: "OPERATOR", definition },
+                definition,
                 price,
                 weight: remaining,
                 aboveLevel: definition.tier > level,
@@ -92,14 +92,14 @@ function listings(
     }
     if (targets.some(({ type }) => type === "EQUIPMENT")) {
         for (const { definition, remaining } of availableEquipment(match)) {
-            const price = equipmentPrices.get(definition.id);
+            const price = equipmentPrices.get(definition);
             if (price === undefined || definition.tier > level) {
                 continue;
             }
 
             assertPositiveSafeInteger(definition.tier, "equipment tier");
             items.push({
-                product: { type: "EQUIPMENT", definition },
+                definition,
                 price,
                 weight: remaining,
                 aboveLevel: false,
@@ -145,7 +145,7 @@ function eligibleRules(
                 continue;
             }
         }
-        if (rule.type === "PREFER" && !pool.some(({ product }) => rule.matches(product))) {
+        if (rule.type === "PREFER" && !pool.some(({ definition }) => rule.matches(definition))) {
             continue;
         }
         if (!canUseBenefit(shop, reserved, rule.benefit)) {
@@ -172,12 +172,12 @@ function prepareDraws(
 
     for (const item of pool) {
         if (!item.aboveLevel) {
-            stocked.add(item.product.type);
+            stocked.add(item.definition.type);
         }
 
-        const hits = active.map((rule) => rule.matches(item.product));
+        const hits = active.map((rule) => rule.matches(item.definition));
         if (active.every((rule, i) => rule.type !== "FILTER" || hits[i])) {
-            pools[item.product.type].push({ ...item, hits });
+            pools[item.definition.type].push({ ...item, hits });
         }
     }
 
@@ -332,7 +332,7 @@ function drawStock(
         preferences = remaining(preferences, value);
         items.push({
             index: draw.index,
-            offer: { product: value.product, price: value.price, frozen: false },
+            offer: { definition: value.definition, price: value.price, frozen: false },
         });
     }
 
@@ -407,7 +407,7 @@ export function rerollOffer(
         return match;
     }
 
-    const target = { index: found.index, type: found.offer.product.type };
+    const target = { index: found.index, type: found.offer.definition.type };
     const plan = planStock(match, player, shop, [target], requirements, false);
     if (!plan) {
         return match;

@@ -50,7 +50,7 @@
 | `P` 固定层、`T` 临时层 | 对局保存跨回合数据，战斗内按玩家和盟约分别结算 | 战斗内用 `L = min(999, P + T)` 计算当前强度，转正、清空和发奖时保留两者区别 |
 | 部署次数、复活名额、技能触发次数、敌人身上的持续伤害层 | 对应的战斗 Effect | 只在各自业务内使用，不写回盟约层数 |
 
-1. 读取模式白名单。普通盟约按场上不同干员计数，默认通过 [`chessNormalIdLookupDict`](../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L417182) 归并同名普通和精锐。这个归并键只用于计数，不能作为棋子实例 ID。仅 `BOARD_AND_DECK` 合入整备区。精锐指棋子的 `isGolden`，与干员精英化无关。
+1. 读取模式白名单。普通盟约按场上不同干员计数，默认通过 [`chessNormalIdLookupDict`](../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L417182) 归并同名普通和精锐。整备时按共用的 `ChessDefinition` 引用去重，棋子实例另有编号。仅 `BOARD_AND_DECK` 合入整备区。精锐通过 `chess.form === chess.definition.golden` 判断，与干员精英化无关。
 2. 单独处理调和、独行、绝技的计数规则。保留**计数成员**和**实际受益者**两种查询。调和、精准的远程扩展以及全队增益均可让未贡献人数的单位受益。
 3. 按布阵结果生成本场名单，再依次自动部署。战斗中重部署、击倒或卡西米尔换人不重新计算编队，真实入场时仍须判断新 Unit 能获得哪些效果。玩家整备区顺序由对局传入，不能直接拿 Battle 全部登记的 Card 当替补名单。
 

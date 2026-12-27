@@ -99,10 +99,10 @@ function placementDefinition(
 ): PlacementDefinition | undefined {
     const { chess } = player.inventory;
     if (entry.type === "OPERATOR") {
-        return chess.get(entry.chess)?.definition.placement;
+        return chess.get(entry.chess)?.form.placement;
     }
 
-    return chess.get(entry.owner)?.definition.summons.find((item) => item.id === entry.summonId)
+    return chess.get(entry.owner)?.form.summons.find((item) => item.id === entry.summonId)
         ?.placement;
 }
 

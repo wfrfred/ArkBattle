@@ -1,5 +1,7 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { resolveForm } from "../chess/chess.js";
 import { acquireChess } from "../chess/acquire.js";
+import type { ItemReward } from "../decision/decision.js";
 import { spend } from "../economy.js";
 import { acquireEquipment } from "../equipment/index.js";
 import { dispatch } from "../hook.js";
@@ -30,7 +32,7 @@ export type PurchaseAdjustment = { readonly benefit: string | null } & (
 
 export interface PurchasedContext extends PurchaseContext {
     readonly price: number;
-    readonly delivery: Product;
+    readonly delivery: ItemReward;
     readonly benefits: readonly string[];
 }
 
@@ -38,21 +40,33 @@ export interface PurchaseQuote {
     readonly round: number;
     readonly player: PlayerIndex;
     readonly offer: OfferId;
-    readonly deliveryId: Product["definition"]["id"];
+    readonly deliveryId: string;
     readonly price: number;
     readonly benefits: readonly string[];
 }
 
-function upgraded(product: Product): Product | null {
-    if (product.type === "OPERATOR") {
-        const promotion = product.definition.promotion;
+function standardDelivery(definition: Product): ItemReward {
+    return definition.type === "OPERATOR"
+        ? { type: "OPERATOR", definition, form: "NORMAL" }
+        : { type: "EQUIPMENT", definition, source: "POOL" };
+}
 
-        return promotion && { type: "OPERATOR", definition: promotion.target };
+function upgraded(definition: Product): ItemReward | null {
+    if (definition.type === "OPERATOR") {
+        return definition.golden && { type: "OPERATOR", definition, form: "GOLDEN" };
     }
 
-    const equipment = product.definition.upgrade;
+    return (
+        definition.upgrade && { type: "EQUIPMENT", definition: definition.upgrade, source: "GRANT" }
+    );
+}
 
-    return equipment && { type: "EQUIPMENT", definition: equipment };
+function deliveryId(delivery: ItemReward): string {
+    if (delivery.type === "EQUIPMENT") {
+        return delivery.definition.id;
+    }
+
+    return resolveForm(delivery.definition, delivery.form).id;
 }
 
 function resolvePurchase(
@@ -66,9 +80,9 @@ function resolvePurchase(
         return null;
     }
 
-    const { product } = offer;
+    const { definition } = offer;
     const destination =
-        product.type === "OPERATOR" ? self.formation.bench : self.inventory.equipment;
+        definition.type === "OPERATOR" ? self.formation.bench : self.inventory.equipment;
     if (!destination.includes(null)) {
         return null;
     }
@@ -94,7 +108,7 @@ function resolvePurchase(
     }
 
     let price = fixed ? fixed.price : offer.price;
-    let upgrade: Product | null = null;
+    let upgrade: ItemReward | null = null;
 
     for (const change of adjustments) {
         if (change.type === "PRICE" || !canUseBenefit(self.shop, benefits, change.benefit)) {
@@ -110,7 +124,7 @@ function resolvePurchase(
 
             price = reduced;
         } else {
-            const target: Product | null = upgrade === null ? upgraded(product) : null;
+            const target: ItemReward | null = upgrade === null ? upgraded(definition) : null;
             if (!target) {
                 continue;
             }
@@ -123,7 +137,7 @@ function resolvePurchase(
     }
 
     return price <= self.funds
-        ? { ...context, price, delivery: upgrade ?? product, benefits }
+        ? { ...context, price, delivery: upgrade ?? standardDelivery(definition), benefits }
         : null;
 }
 
@@ -143,25 +157,16 @@ export function quotePurchase(
         player,
         round: match.round,
         offer: offer.id,
-        deliveryId: delivery.definition.id,
+        deliveryId: deliveryId(delivery),
         price,
         benefits,
     };
 }
 
-function deliver(
-    match: MatchState,
-    player: PlayerIndex,
-    offer: Offer,
-    product: Product,
-): MatchState {
-    if (product.type === "OPERATOR") {
-        return acquireChess(match, player, product.definition);
-    }
-
-    const source = product.definition.id === offer.product.definition.id ? "POOL" : "GRANT";
-
-    return acquireEquipment(match, player, product.definition, source);
+function deliver(match: MatchState, player: PlayerIndex, delivery: ItemReward): MatchState {
+    return delivery.type === "OPERATOR"
+        ? acquireChess(match, player, delivery.definition, delivery.form)
+        : acquireEquipment(match, player, delivery.definition, delivery.source);
 }
 
 export function takeOffer(match: MatchState, player: PlayerIndex, offerId: OfferId): MatchState {
@@ -178,7 +183,7 @@ export function takeOffer(match: MatchState, player: PlayerIndex, offerId: Offer
     const shop = removeOffer(self.shop, offer);
     const removed = updatePlayer(match, player, (current) => ({ ...current, shop }));
 
-    return deliver(removed, player, offer, offer.product);
+    return deliver(removed, player, standardDelivery(offer.definition));
 }
 
 export function purchase(match: MatchState, player: PlayerIndex, quote: PurchaseQuote): MatchState {
@@ -189,7 +194,7 @@ export function purchase(match: MatchState, player: PlayerIndex, quote: Purchase
     if (
         match.round !== quote.round ||
         current.player !== quote.player ||
-        current.delivery.definition.id !== quote.deliveryId ||
+        deliveryId(current.delivery) !== quote.deliveryId ||
         current.price !== quote.price ||
         !sameIdentifiers(current.benefits, quote.benefits)
     ) {
@@ -203,5 +208,5 @@ export function purchase(match: MatchState, player: PlayerIndex, quote: Purchase
         roundStats: { ...self.roundStats, purchases: self.roundStats.purchases + 1 },
     }));
 
-    return dispatch(deliver(paid, player, current.offer, current.delivery), hooks, current);
+    return dispatch(deliver(paid, player, current.delivery), hooks, current);
 }

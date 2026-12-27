@@ -19,7 +19,7 @@ import { equipment, makeMatch, operator, pool } from "./helpers.js";
 function withCarrier(definition = {}) {
     const carrier = operator("A");
     const start = makeMatch({ definition: { ...definition, operatorPool: pool([carrier]) } });
-    return acquireChess(start, 0, carrier);
+    return acquireChess(start, 0, carrier, "NORMAL");
 }
 
 function worn(match) {
@@ -171,13 +171,13 @@ test("a merge can consume a later returned item before its turn without restorin
             ],
         },
     };
-    const target = operator("elite", { normalId: "a", isGolden: true });
-    const unit = operator("a", { promotion: { count: 3, target } });
+    const unit = operator("a", { golden: { id: "elite", requiredCopies: 3 } });
     const first = equipment("first", { upgrade: equipment("advanced") });
     let match = acquireChess(
         makeMatch({ strategy, definition: { operatorPool: pool([unit]) } }),
         0,
         unit,
+        "NORMAL",
     );
     match = equip(acquireEquipment(match, 0, first, "GRANT"), 0, 0, 0, 0);
     match = equip(acquireEquipment(match, 0, equipment("second"), "GRANT"), 0, 1, 0, 1);
@@ -199,7 +199,12 @@ test("slot-free consumption only accepts a null slot, even on a carrier with no 
     });
     const carrier = operator("a", { equipmentSlots: 0 });
     const start = acquireEquipment(
-        acquireChess(makeMatch({ definition: { operatorPool: pool([carrier]) } }), 0, carrier),
+        acquireChess(
+            makeMatch({ definition: { operatorPool: pool([carrier]) } }),
+            0,
+            carrier,
+            "NORMAL",
+        ),
         0,
         instant,
         "GRANT",

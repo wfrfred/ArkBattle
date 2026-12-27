@@ -1,7 +1,9 @@
 export type {
     Chess,
     ChessDefinition,
-    ChessDefinitionId,
+    ChessForm,
+    ChessFormKind,
+    GoldenChessForm,
     ChessId,
     InventoryState,
     PendingItem,

@@ -1,6 +1,5 @@
 export {
     remaining,
-    type Entry as PoolEntry,
     type Definition as PoolDefinition,
     type State as PoolState,
     type Candidate as PoolCandidate,

@@ -12,6 +12,7 @@ export type EquipmentSource = "POOL" | "GRANT";
 export type EquipmentId = number & { readonly equipment: unique symbol };
 
 export interface EquipmentDefinition {
+    readonly type: "EQUIPMENT";
     readonly id: EquipmentDefinitionId;
     readonly upgrade: EquipmentDefinition | null;
     readonly tier: number;

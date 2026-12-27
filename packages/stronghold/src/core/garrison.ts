@@ -55,7 +55,7 @@ export function garrisonsOf(
         return [];
     }
 
-    const bindings: GarrisonBinding[] = owner.definition.garrisons.map((definition, slot) => ({
+    const bindings: GarrisonBinding[] = owner.form.garrisons.map((definition, slot) => ({
         source: { type: "INNATE", chess, slot },
         definition,
         progress: owner.progress.get(slot) ?? 0,
@@ -82,7 +82,7 @@ function current(match: MatchState, { player, source }: GarrisonContext) {
     }
     if (source.type === "INNATE") {
         const { slot } = source;
-        const definition = owner.definition.garrisons[slot];
+        const definition = owner.form.garrisons[slot];
         if (!definition) {
             return undefined;
         }

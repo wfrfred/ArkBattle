@@ -30,7 +30,7 @@ function storeReward(
 
     const acquired =
         reward.type === "OPERATOR"
-            ? storeAcquiredChess(match, player, reward.definition)
+            ? storeAcquiredChess(match, player, reward.definition, reward.form)
             : storeAcquiredEquipment(match, player, reward.definition, reward.source);
     pending.push(acquired.value);
 

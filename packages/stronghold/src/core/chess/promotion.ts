@@ -40,9 +40,9 @@ function recruit(match: MatchState, player: PlayerIndex): MatchState {
         recruitment: true,
         deliverTogether: false,
         options: value.map((definition) => ({
-            id: definition.id,
+            id: definition.normal.id,
             price: 0,
-            result: { type: "REWARD", reward: { type: "OPERATOR", definition } },
+            result: { type: "REWARD", reward: { type: "OPERATOR", definition, form: "NORMAL" } },
         })),
     });
 }
@@ -57,7 +57,11 @@ function mergeMaterials(
     let incoming: Chess | undefined;
 
     for (const item of inventory.chess.values()) {
-        if (inventory.acquiring.has(item.id) || item.definition.id !== current.definition.id) {
+        if (
+            inventory.acquiring.has(item.id) ||
+            item.definition !== current.definition ||
+            item.form !== current.form
+        ) {
             continue;
         }
         if (!isPendingChess(inventory, item.id)) {
@@ -86,11 +90,12 @@ export function promote(
 ): MatchState {
     const self = match.players[player];
     const current = self?.inventory.chess.get(chess);
-    const promotion = current?.definition.promotion;
+    const golden = current?.definition.golden;
     if (
         self?.eliminatedRound !== null ||
         !current ||
-        !promotion ||
+        !golden ||
+        current.form === golden ||
         (trigger === "DIRECT" && isPendingChess(self.inventory, chess))
     ) {
         return match;
@@ -99,12 +104,12 @@ export function promote(
     const materials =
         trigger === "DIRECT"
             ? [current]
-            : mergeMaterials(self.inventory, current, promotion.count, trigger);
+            : mergeMaterials(self.inventory, current, golden.requiredCopies, trigger);
     if (!materials) {
         return match;
     }
 
-    const product = createChess(self, promotion.target);
+    const product = createChess(self, current.definition, golden);
     const ordinal = self.roundStats.promotions + 1;
     const context: PromotedContext = {
         player,

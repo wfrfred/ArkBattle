@@ -32,7 +32,7 @@ export interface SoldContext extends SaleContext {
 }
 
 export interface ExchangeContext extends SaleContext {
-    readonly offer: Offer;
+    readonly offer: Offer<ChessDefinition>;
 }
 
 export interface ExchangeTerms {
@@ -90,7 +90,7 @@ function resolveSale(match: MatchState, player: PlayerIndex, id: ChessId): Sale 
         return [
             {
                 option: { offer: offer.id, price, frozen, benefit },
-                definition: offer.product.definition,
+                definition: offer.definition,
             },
         ];
     });
@@ -154,7 +154,7 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
         const draw = sampleForPlayer(match, player, candidates, 1);
         const { definition, option } = draw.value[0]!;
         match = replaceOffer(draw.state, player, option.offer, {
-            product: { type: "OPERATOR", definition: chess.definition },
+            definition: chess.definition,
             price: option.price,
             frozen: option.frozen,
         });
@@ -166,7 +166,7 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
             }));
         }
 
-        const { state, value: finish } = storeAcquiredChess(match, player, definition);
+        const { state, value: finish } = storeAcquiredChess(match, player, definition, "NORMAL");
 
         return finish(mergeReturnedEquipment(state, player, [chess]));
     }

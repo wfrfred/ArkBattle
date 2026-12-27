@@ -1,4 +1,4 @@
-import type { Chess, ChessDefinition, ChessDefinitionId } from "../chess/chess.js";
+import type { Chess, ChessDefinition } from "../chess/chess.js";
 import type { Equipment, EquipmentDefinition } from "../equipment/equipment.js";
 import { requirePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
@@ -20,43 +20,42 @@ export function availableEquipment(match: MatchState): readonly Candidate<Equipm
 function changeOperatorPool(
     match: MatchState,
     player: PlayerIndex,
-    definition: ChessDefinition,
+    { definition, form }: Chess,
     change: (
         pool: State<ChessDefinition>,
-        id: ChessDefinitionId,
+        definition: ChessDefinition,
         count: number,
     ) => State<ChessDefinition>,
 ): MatchState {
-    const { normalId, isGolden } = definition;
-    const count = isGolden ? 3 : 1;
-    if (requirePlayer(match, player).personalPool.definition.entries.has(normalId)) {
+    const count = form === definition.golden ? 3 : 1;
+    if (requirePlayer(match, player).personalPool.definition.has(definition)) {
         return updatePlayer(match, player, (self) => ({
             ...self,
-            personalPool: change(self.personalPool, normalId, count),
+            personalPool: change(self.personalPool, definition, count),
         }));
     }
 
-    return { ...match, operatorPool: change(match.operatorPool, normalId, count) };
+    return { ...match, operatorPool: change(match.operatorPool, definition, count) };
 }
 
 export function occupyOperator(match: MatchState, player: PlayerIndex, chess: Chess): MatchState {
-    return changeOperatorPool(match, player, chess.definition, occupy);
+    return changeOperatorPool(match, player, chess, occupy);
 }
 
 export function releaseOperator(match: MatchState, player: PlayerIndex, chess: Chess): MatchState {
-    return changeOperatorPool(match, player, chess.definition, release);
+    return changeOperatorPool(match, player, chess, release);
 }
 
 export function occupyEquipment(match: MatchState, item: Equipment): MatchState {
     return item.poolExempt
         ? match
-        : { ...match, equipmentPool: occupy(match.equipmentPool, item.definition.id, 1) };
+        : { ...match, equipmentPool: occupy(match.equipmentPool, item.definition, 1) };
 }
 
 export function releaseEquipment(match: MatchState, item: Equipment): MatchState {
     return item.poolExempt
         ? match
-        : { ...match, equipmentPool: release(match.equipmentPool, item.definition.id, 1) };
+        : { ...match, equipmentPool: release(match.equipmentPool, item.definition, 1) };
 }
 
 export function releaseHoldings(

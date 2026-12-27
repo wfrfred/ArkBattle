@@ -1,19 +1,32 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { CommandDefinition } from "../command.js";
-import type { EquipmentReplacement, EquipmentSource } from "../equipment/index.js";
+import type { ChessDefinition, ChessFormKind } from "../chess/chess.js";
+import type {
+    EquipmentDefinition,
+    EquipmentReplacement,
+    EquipmentSource,
+} from "../equipment/index.js";
 import { updatePlayer, type MatchState } from "../match.js";
 import { validateEnemy } from "../encounter.js";
 import type { BountyDefinition, MatchPhase } from "../phase.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import { canCompleteSelections } from "./eligibility.js";
-import type { EquipmentProduct, OperatorProduct } from "../shop/index.js";
 
 export type ChoiceId = number & { readonly choice: unique symbol };
 
-export type Reward =
-    | OperatorProduct
-    | (EquipmentProduct & { readonly source: EquipmentSource })
-    | { readonly type: "FUNDS"; readonly amount: number };
+export type ItemReward =
+    | {
+          readonly type: "OPERATOR";
+          readonly definition: ChessDefinition;
+          readonly form: ChessFormKind;
+      }
+    | {
+          readonly type: "EQUIPMENT";
+          readonly definition: EquipmentDefinition;
+          readonly source: EquipmentSource;
+      };
+
+export type Reward = ItemReward | { readonly type: "FUNDS"; readonly amount: number };
 
 export type ChoiceResult =
     | { readonly type: "REWARD"; readonly reward: Reward }
@@ -67,7 +80,7 @@ function copyReward(reward: Reward): Reward {
             return { type: reward.type, amount: reward.amount };
 
         case "OPERATOR":
-            return { type: reward.type, definition: reward.definition };
+            return { type: reward.type, definition: reward.definition, form: reward.form };
 
         case "EQUIPMENT":
             return { type: reward.type, definition: reward.definition, source: reward.source };

@@ -31,7 +31,7 @@ test("two shops can sell the last copy and new rolls wait until the excess is re
             operatorPool: pool([unit], 1),
             shop: {
                 levels: [{ operatorSlots: 1, equipmentSlots: 0, upgradePrice: null }],
-                operatorPrices: new Map([[unit.id, 2]]),
+                operatorPrices: new Map([[unit, 2]]),
             },
         },
     });
@@ -47,12 +47,13 @@ test("two shops can sell the last copy and new rolls wait until the excess is re
     assert.equal(quoteRefresh(oneReturned, 0, "MANUAL"), null);
     const bothReturned = sellChess(oneReturned, 1, 0);
     const refreshed = refreshShop(bothReturned, 0, quoteRefresh(bothReturned, 0, "MANUAL"));
-    assert.equal(refreshed.players[0].shop.operators[0].product.definition, unit);
+    assert.equal(refreshed.players[0].shop.operators[0].definition, unit);
 });
 
 test("players share a normal operator pool across loadouts and keep personal stock separate", () => {
-    const elite = operator("elite", { normalId: "base", isGolden: true });
-    const unit = operator("base", { promotion: { count: 3, target: elite } });
+    const unit = operator("base", {
+        golden: { id: "elite", requiredCopies: 3, garrisons: [{ id: "elite-trait" }] },
+    });
     const personal = operator("custom");
     const start = startMatch({
         matchId: "loadouts",
@@ -63,15 +64,15 @@ test("players share a normal operator pool across loadouts and keep personal sto
             lifePoints: 10,
             strategy: { id: "standard", initialCommand: null },
             loadouts: new Map([
-                [unit.id, configuration()],
-                [elite.id, configuration({ skillIndex })],
-                [personal.id, configuration()],
+                [unit.normal, configuration()],
+                [unit.golden, configuration({ skillIndex })],
+                [personal.normal, configuration()],
             ]),
         })),
     });
-    let match = acquireChess(acquireChess(start, 0, unit), 1, unit);
+    let match = acquireChess(acquireChess(start, 0, unit, "NORMAL"), 1, unit, "NORMAL");
     match = promoteChess(match, 0, 0);
-    match = acquireChess(match, 0, personal);
+    match = acquireChess(match, 0, personal, "NORMAL");
     assert.deepEqual(availableOperators(match, 0), []);
     assert.deepEqual(
         availableOperators(match, 1).map((entry) => entry.definition),
@@ -80,13 +81,15 @@ test("players share a normal operator pool across loadouts and keep personal sto
 
     const locked = lockFormation(promoteChess(match, 1, 0), 1, "TIMEOUT");
     const plans = locked.phase.plan.battles;
+    const elites = plans.map(({ participants }) =>
+        participants[0].chess.find((item) => item.isGolden),
+    );
     assert.deepEqual(
-        plans.map(
-            ({ participants }) =>
-                participants[0].chess.find((item) => item.isGolden).configuration.skillIndex,
-        ),
+        elites.map((item) => item.configuration.skillIndex),
         [1, 2],
     );
+    assert.equal(elites[0].definitionId, unit.golden.id);
+    assert.equal(elites[0].garrisons[0].definitionId, "elite-trait");
 });
 
 test("merging a gift with a drawn item releases only the drawn copy before the merge hook", () => {
@@ -100,7 +103,7 @@ test("merging a gift with a drawn item releases only the drawn copy before the m
                 equipmentMerged: [
                     {
                         invoke: (match) => {
-                            assert.equal(remaining(match.equipmentPool, drum.id), 1);
+                            assert.equal(remaining(match.equipmentPool, drum), 1);
                             return match;
                         },
                     },
@@ -110,7 +113,35 @@ test("merging a gift with a drawn item releases only the drawn copy before the m
     });
     const held = acquireEquipment(start, 1, drum, "POOL");
     const drawn = acquireEquipment(held, 0, drum, "POOL");
-    assert.equal(remaining(drawn.equipmentPool, drum.id), 0);
+    assert.equal(remaining(drawn.equipmentPool, drum), 0);
     const merged = acquireEquipment(drawn, 0, drum, "GRANT");
     assert.equal(merged.players[0].inventory.equipment[0].definition, drum.upgrade);
+});
+
+test("pool counts use definition identity even when ids match", () => {
+    const unit = operator("base", { golden: { id: "elite", requiredCopies: 2 } });
+    const start = makeMatch({ definition: { operatorPool: pool([unit], 4) } });
+    assert.throws(() => remaining(start.operatorPool, { ...unit }), RangeError);
+    const match = acquireChess(start, 0, unit, "GOLDEN");
+    assert.equal(remaining(match.operatorPool, unit), 1);
+    assert.equal(remaining(sellChess(match, 0, 0).operatorPool, unit), 4);
+});
+
+test("visible operator forms and equipment need unambiguous ids", () => {
+    const unit = operator("base", { golden: { id: "elite", requiredCopies: 3 } });
+    assert.throws(
+        () =>
+            makeMatch({
+                definition: { operatorPool: pool([unit]) },
+                personalPool: pool([operator("elite")]),
+            }),
+        /operator forms require unique/,
+    );
+    assert.throws(
+        () =>
+            makeMatch({
+                definition: { equipmentPool: pool([equipment("drum"), equipment("drum")]) },
+            }),
+        /equipment definitions require unique/,
+    );
 });

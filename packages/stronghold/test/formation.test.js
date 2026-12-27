@@ -20,7 +20,7 @@ import { makeMatch, operator, pool } from "./helpers.js";
 
 function recruit(definitions, definition = {}) {
     return definitions.reduce(
-        (match, chess) => acquireChess(match, 0, chess),
+        (match, chess) => acquireChess(match, 0, chess, "NORMAL"),
         makeMatch({ definition: { ...definition, operatorPool: pool(definitions) } }),
     );
 }
@@ -247,8 +247,7 @@ test("an explicit summon exchange must be legal, and manual returns merge into t
 });
 
 test("preview places the original operator and only committing refills the bench and promotes", () => {
-    const elite = operator("elite", { normalId: "a", isGolden: true });
-    const pair = operator("a", { promotion: { target: elite, count: 2 } });
+    const pair = operator("a", { golden: { id: "elite", requiredCopies: 2 } });
     let match = recruit([operator("one"), pair, pair], { benchSize: 1 });
     match = place(match, hand(match, 0), [0, 0], "RIGHT");
     const request = { from: hand(match, 0), to: { tile: [1, 0], direction: "RIGHT" } };
@@ -263,5 +262,5 @@ test("preview places the original operator and only committing refills the bench
     const result = move(match, 0, request);
     const product = listPlacements(result, 0)[1];
     assert.deepEqual(product.tile, request.to.tile);
-    assert.equal(result.players[0].inventory.chess.get(product.entry.chess).definition, elite);
+    assert.equal(result.players[0].inventory.chess.get(product.entry.chess).form, pair.golden);
 });

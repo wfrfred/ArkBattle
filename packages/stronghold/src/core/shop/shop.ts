@@ -3,53 +3,41 @@ import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
-import type { ChessDefinition, ChessDefinitionId } from "../chess/chess.js";
-import type { EquipmentDefinition, EquipmentDefinitionId } from "../equipment/index.js";
+import type { ChessDefinition } from "../chess/chess.js";
+import type { EquipmentDefinition } from "../equipment/index.js";
 import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 
 export type OfferId = number & { readonly offer: unique symbol };
 
-export interface OperatorProduct {
-    readonly type: "OPERATOR";
-    readonly definition: ChessDefinition;
-}
-
-export interface EquipmentProduct {
-    readonly type: "EQUIPMENT";
-    readonly definition: EquipmentDefinition;
-}
-
-export type Product = OperatorProduct | EquipmentProduct;
+export type Product = ChessDefinition | EquipmentDefinition;
 
 export function registeredProduct(
     match: MatchState,
     player: PlayerIndex,
-    product: Product,
+    definition: Product,
 ): boolean {
-    if (product.type === "EQUIPMENT") {
-        return match.equipmentPool.definition.entries.has(product.definition.id);
+    if (definition.type === "EQUIPMENT") {
+        return match.equipmentPool.definition.has(definition);
     }
 
-    const { normalId, id } = product.definition;
     const { personalPool, loadouts } = match.players[player]!;
 
     return (
-        loadouts.has(id) &&
-        (match.operatorPool.definition.entries.has(normalId) ||
-            personalPool.definition.entries.has(normalId))
+        loadouts.has(definition.normal) &&
+        (match.operatorPool.definition.has(definition) || personalPool.definition.has(definition))
     );
 }
 
 export interface InitialOffer<P extends Product = Product> {
-    readonly product: P;
+    readonly definition: P;
     readonly price: number;
     readonly frozen: boolean;
 }
 
 export interface Offer<P extends Product = Product> {
     readonly id: OfferId;
-    readonly product: P;
+    readonly definition: P;
     readonly price: number;
     readonly frozen: boolean;
 }
@@ -59,8 +47,8 @@ export interface InitialShop {
     readonly upgradePrice: number | null;
     readonly freeRefreshes: number;
     readonly specialRefreshes: number;
-    readonly operators: readonly (InitialOffer<OperatorProduct> | null)[];
-    readonly equipment: readonly (InitialOffer<EquipmentProduct> | null)[];
+    readonly operators: readonly (InitialOffer<ChessDefinition> | null)[];
+    readonly equipment: readonly (InitialOffer<EquipmentDefinition> | null)[];
 }
 
 export interface ShopState {
@@ -69,8 +57,8 @@ export interface ShopState {
     readonly upgradePrice: number | null;
     readonly freeRefreshes: number;
     readonly specialRefreshes: number;
-    readonly operators: readonly (Offer<OperatorProduct> | null)[];
-    readonly equipment: readonly (Offer<EquipmentProduct> | null)[];
+    readonly operators: readonly (Offer<ChessDefinition> | null)[];
+    readonly equipment: readonly (Offer<EquipmentDefinition> | null)[];
     readonly nextOfferId: number;
     readonly benefits: ReadonlyMap<string, number>;
 }
@@ -83,8 +71,8 @@ export interface ShopLevel {
 
 export interface ShopDefinition {
     readonly levels: readonly ShopLevel[];
-    readonly operatorPrices: ReadonlyMap<ChessDefinitionId, number>;
-    readonly equipmentPrices: ReadonlyMap<EquipmentDefinitionId, number>;
+    readonly operatorPrices: ReadonlyMap<ChessDefinition, number>;
+    readonly equipmentPrices: ReadonlyMap<EquipmentDefinition, number>;
     readonly refreshPrice: number;
     readonly upgradeDiscount: number;
     readonly stockOnUpgrade: boolean;
@@ -135,7 +123,7 @@ function validateDefinition(definition: ShopDefinition): void {
 function validateOffer(offer: InitialOffer): void {
     assertNonnegativeSafeInteger(offer.price, "offer price");
     assert(typeof offer.frozen === "boolean", "missing offer retention", RangeError);
-    assertPositiveSafeInteger(offer.product.definition.tier, "product tier");
+    assertPositiveSafeInteger(offer.definition.tier, "product tier");
 }
 
 export function initializeShop(input: InitialShop, definition: ShopDefinition): ShopState {
@@ -170,7 +158,7 @@ export function initializeShop(input: InitialShop, definition: ShopDefinition): 
 
         for (const [index, offer] of offers.entries()) {
             if (offer !== null) {
-                assert(offer.product.type === type, "offer on wrong shelf", RangeError);
+                assert(offer.definition.type === type, "offer on wrong shelf", RangeError);
                 validateOffer(offer);
                 result[index] = { ...offer, id: nextOfferId++ as OfferId };
             }
@@ -342,7 +330,7 @@ export function removeOffer(shop: ShopState, offer: Offer): ShopState {
     const remove = <P extends Product>(item: Offer<P> | null) =>
         item?.id === offer.id ? null : item;
 
-    return offer.product.type === "OPERATOR"
+    return offer.definition.type === "OPERATOR"
         ? { ...shop, operators: shop.operators.map(remove) }
         : { ...shop, equipment: shop.equipment.map(remove) };
 }
@@ -359,14 +347,14 @@ export function stockOffers(shop: ShopState, items: readonly StockItem[]) {
     const offers: Offer[] = [];
 
     for (const { index, offer } of items) {
-        const { product, price, frozen } = offer;
+        const { definition, price, frozen } = offer;
         const id = nextOfferId++ as OfferId;
-        if (product.type === "OPERATOR") {
-            const added = { id, product, price, frozen };
+        if (definition.type === "OPERATOR") {
+            const added = { id, definition, price, frozen };
             operators[index] = added;
             offers.push(added);
         } else {
-            const added = { id, product, price, frozen };
+            const added = { id, definition, price, frozen };
             equipment[index] = added;
             offers.push(added);
         }
@@ -389,11 +377,11 @@ export function replaceOffer(
 
     const { shop } = current;
     const found = locateOffer(shop, offerId);
-    if (!found || (replacement && replacement.product.type !== found.offer.product.type)) {
+    if (!found || (replacement && replacement.definition.type !== found.offer.definition.type)) {
         return match;
     }
     if (replacement) {
-        if (!registeredProduct(match, player, replacement.product)) {
+        if (!registeredProduct(match, player, replacement.definition)) {
             return match;
         }
 
