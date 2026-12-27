@@ -6,7 +6,7 @@ import { isPendingChess, type ChessId } from "./chess/chess.js";
 import type { Covenant } from "./covenant/index.js";
 import type { GarrisonDefinition } from "./garrison.js";
 import type { Contribution, Hook } from "./hook.js";
-import { updatePlayer, type MatchState } from "./match.js";
+import { replacePlayer, requirePlayer, type MatchState } from "./match.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
 import type {
     PurchaseContext,
@@ -188,11 +188,11 @@ export function installPlayerEffect(
                       : { type: "PLAYER" },
           };
 
-    return updatePlayer(match, player, (current) => ({
-        ...current,
-        effects: [...current.effects, effect],
-        nextEffectId: current.nextEffectId + 1,
-    }));
+    return replacePlayer(match, player, {
+        ...self,
+        effects: [...self.effects, effect],
+        nextEffectId: self.nextEffectId + 1,
+    });
 }
 
 function removeEffects(self: PlayerState, remove: (effect: PlayerEffect) => boolean): PlayerState {
@@ -206,7 +206,10 @@ export function removePlayerEffect(
     player: PlayerIndex,
     id: PlayerEffectId,
 ): MatchState {
-    return updatePlayer(match, player, (self) => removeEffects(self, (effect) => effect.id === id));
+    const self = requirePlayer(match, player);
+    const next = removeEffects(self, (effect) => effect.id === id);
+
+    return replacePlayer(match, player, next);
 }
 
 export function expireRoundEffects(self: PlayerState, round: number): PlayerState {

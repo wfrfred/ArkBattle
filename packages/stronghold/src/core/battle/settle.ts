@@ -1,6 +1,6 @@
 import { restoreCovenant } from "../covenant/index.js";
 import { scheduleIncome } from "../economy.js";
-import { activePlayers, updatePlayer, type MatchState } from "../match.js";
+import { activePlayers, replacePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { MatchOutcome } from "../phase.js";
 import { releaseHoldings } from "../pool/index.js";
@@ -110,10 +110,11 @@ function roundResults(
 function settleRound(match: MatchState, contexts: readonly BattleSettledContext[]): MatchState {
     for (const { player, lifeLoss, bounties } of contexts) {
         if (lifeLoss > 0) {
-            match = updatePlayer(match, player, (self) => ({
+            const self = match.players[player]!;
+            match = replacePlayer(match, player, {
                 ...self,
                 lifePoints: Math.max(0, self.lifePoints - lifeLoss),
-            }));
+            });
         }
         for (const bounty of bounties) {
             match = scheduleIncome(match, player, { source: bounty.id, amount: bounty.reward });
@@ -129,11 +130,11 @@ function settleRound(match: MatchState, contexts: readonly BattleSettledContext[
                 ...equipment,
                 ...pending.flatMap((entry) => (entry.type === "EQUIPMENT" ? [entry.item] : [])),
             ]);
-            match = updatePlayer(match, player, (self) => ({
-                ...self,
+            match = replacePlayer(match, player, {
+                ...match.players[player]!,
                 eliminatedRound: match.round,
                 choices: [],
-            }));
+            });
         }
     }
 

@@ -1,3 +1,4 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { BattleRules, BossDefinition, VersionSet } from "./battle/index.js";
 import type { SharedSelectionInput } from "./decision/decision.js";
@@ -86,19 +87,17 @@ export function requirePlayer(match: MatchState, index: PlayerIndex): PlayerStat
     return player;
 }
 
-export function updatePlayer(
+export function replacePlayer(
     match: MatchState,
     index: PlayerIndex,
-    change: (player: PlayerState) => PlayerState,
+    next: PlayerState,
 ): MatchState {
-    const current = requirePlayer(match, index);
-    const next = change(current);
-    if (next === current) {
+    if (requirePlayer(match, index) === next) {
         return match;
     }
 
     const players = match.players.slice();
     players[index] = next;
 
-    return { ...match, players };
+    return replaceIn(match, ["players"], players);
 }

@@ -4,7 +4,7 @@ import { store } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
 import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
-import { updatePlayer, type MatchState } from "../match.js";
+import { replacePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import type { Chess, ChessDefinition, ChessForm, ChessId } from "./chess.js";
 
@@ -158,16 +158,17 @@ export function setSellPrice(
     price: number,
 ): MatchState {
     assertNonnegativeSafeInteger(price, "sell price");
-    const item = match.players[player]?.inventory.chess.get(id);
-    if (!item || item.sellPrice === price) {
+    const self = match.players[player];
+    const item = self?.inventory.chess.get(id);
+    if (!self || !item || item.sellPrice === price) {
         return match;
     }
 
-    return updatePlayer(match, player, (state) => ({
-        ...state,
+    return replacePlayer(match, player, {
+        ...self,
         inventory: {
-            ...state.inventory,
-            chess: new Map(state.inventory.chess).set(id, { ...item, sellPrice: price }),
+            ...self.inventory,
+            chess: new Map(self.inventory.chess).set(id, { ...item, sellPrice: price }),
         },
-    }));
+    });
 }

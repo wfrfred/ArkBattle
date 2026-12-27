@@ -1,14 +1,15 @@
 import { releaseHoldings } from "../pool/index.js";
 import { setSlot } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
-import { updatePlayer, type MatchState } from "../match.js";
+import { replacePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { removeFromInventory } from "./inventory.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
 
 export function refill(match: MatchState, player: PlayerIndex): MatchState {
     while (match.players[player]!.eliminatedRound === null) {
-        const { inventory, formation } = match.players[player]!;
+        const self = match.players[player]!;
+        const { inventory, formation } = self;
         const slot = formation.bench.lastIndexOf(null);
         const hand = inventory.equipment.indexOf(null);
         const item = inventory.pending.find((entry) =>
@@ -25,21 +26,21 @@ export function refill(match: MatchState, player: PlayerIndex): MatchState {
             pending: inventory.pending.filter((entry) => entry !== item),
         };
         if (item.type === "EQUIPMENT") {
-            match = updatePlayer(match, player, (state) => ({
-                ...state,
+            match = replacePlayer(match, player, {
+                ...self,
                 inventory: setSlot(remaining, null, hand, item.item),
-            }));
+            });
             match = mergeEquipment(match, player, item.item.id);
             continue;
         }
 
         const bench = formation.bench.slice();
         bench[slot] = item;
-        match = updatePlayer(match, player, (state) => ({
-            ...state,
+        match = replacePlayer(match, player, {
+            ...self,
             formation: { ...formation, bench },
             inventory: remaining,
-        }));
+        });
         const promotion = preparePromotion(match, player, item.chess, "REFILL");
         if (promotion) {
             match = settlePromotion(promotion);
@@ -66,9 +67,7 @@ export function discardOverflow(match: MatchState, player: PlayerIndex): MatchSt
         pending.flatMap((entry) => (entry.type === "EQUIPMENT" ? [entry.item] : [])),
     );
 
-    return updatePlayer(match, player, (state) => {
-        const next = removeFromInventory(state, ids, null);
+    const next = removeFromInventory(match.players[player]!, ids, null);
 
-        return { ...next, inventory: { ...next.inventory, pending: [] } };
-    });
+    return replacePlayer(match, player, { ...next, inventory: { ...next.inventory, pending: [] } });
 }

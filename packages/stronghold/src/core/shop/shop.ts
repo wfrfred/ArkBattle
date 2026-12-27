@@ -5,7 +5,7 @@ import {
 } from "arkbattle/core/common/assert.js";
 import type { ChessDefinition } from "../chess/chess.js";
 import type { EquipmentDefinition } from "../equipment/index.js";
-import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
+import { editablePlayer, replacePlayer, requirePlayer, type MatchState } from "../match.js";
 import { hasPoolEntry } from "../pool/index.js";
 import type { PlayerIndex } from "../player.js";
 
@@ -226,14 +226,13 @@ export function grantShopBenefit(
         return match;
     }
 
-    return updatePlayer(match, player, (self) => {
-        const benefits = new Map(self.shop.benefits);
-        const total = (benefits.get(benefit) ?? 0) + count;
-        assertNonnegativeSafeInteger(total, "benefit balance");
-        benefits.set(benefit, total);
+    const self = requirePlayer(match, player);
+    const benefits = new Map(self.shop.benefits);
+    const total = (benefits.get(benefit) ?? 0) + count;
+    assertNonnegativeSafeInteger(total, "benefit balance");
+    benefits.set(benefit, total);
 
-        return { ...self, shop: { ...self.shop, benefits } };
-    });
+    return replacePlayer(match, player, { ...self, shop: { ...self.shop, benefits } });
 }
 
 export function canUseBenefit(
@@ -304,10 +303,7 @@ export function setShopFrozen(
         return match;
     }
 
-    return updatePlayer(match, player, (current) => ({
-        ...current,
-        shop: { ...shop, operators, equipment },
-    }));
+    return replacePlayer(match, player, { ...self, shop: { ...shop, operators, equipment } });
 }
 
 export function removeOffer(shop: ShopState, offer: Offer): ShopState {
@@ -376,5 +372,5 @@ export function replaceOffer(
         ? stockOffers(shop, [{ index: found.index, offer: replacement }]).shop
         : removeOffer(shop, found.offer);
 
-    return updatePlayer(match, player, (self) => ({ ...self, shop: updated }));
+    return replacePlayer(match, player, { ...current, shop: updated });
 }

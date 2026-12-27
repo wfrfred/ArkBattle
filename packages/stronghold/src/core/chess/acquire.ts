@@ -2,7 +2,7 @@ import { gainCount, memberships, type Covenant } from "../covenant/index.js";
 import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
 import { dispatch, type Invocation } from "../hook.js";
-import { updatePlayer, type MatchState, type Result } from "../match.js";
+import { replacePlayer, type MatchState, type Result } from "../match.js";
 import { occupyOperator } from "../pool/index.js";
 import type { PlayerIndex } from "../player.js";
 import {
@@ -38,18 +38,19 @@ export function storeAcquiredChess(
 }
 
 function storeChess(match: MatchState, player: PlayerIndex, item: Chess): Result<Invocation> {
-    const { roundStats } = match.players[player]!;
     const before = match;
     match = occupyOperator(match, player, item);
+    const self = match.players[player]!;
+    const { roundStats } = self;
     const ordinal = roundStats.acquired + 1;
-    match = updatePlayer(match, player, (state) => ({
-        ...beginAcquisition(insert(state, item, null), item.id),
+    match = replacePlayer(match, player, {
+        ...beginAcquisition(insert(self, item, null), item.id),
         roundStats: {
             ...roundStats,
             acquired: ordinal,
             chessGained: roundStats.chessGained + 1,
         },
-    }));
+    });
 
     const context: OperatorGainedContext = {
         player,
@@ -92,7 +93,7 @@ function finishGain(
         };
         match = settlePromotion(promotion);
     } else {
-        match = updatePlayer(match, player, (self) => endAcquisition(self, item.id));
+        match = replacePlayer(match, player, endAcquisition(match.players[player]!, item.id));
     }
 
     return dispatch(refill(match, player), strategy.definition.hooks?.operatorGained, context);
@@ -132,7 +133,7 @@ export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId
 
         return copy.item;
     });
-    const next = updatePlayer(match, player, (state) => ({ ...state, inventory }));
+    const next = replacePlayer(match, player, { ...self, inventory });
 
     const { state, value: finish } = storeChess(next, player, {
         ...createChess(self, original.definition, original.form),

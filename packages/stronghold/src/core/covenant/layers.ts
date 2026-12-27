@@ -1,6 +1,6 @@
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { dispatch } from "../hook.js";
-import { updatePlayer, type MatchState } from "../match.js";
+import { replacePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { balanceOf, layerLimit, resolveLayerGrant } from "./balance.js";
 import type {
@@ -105,7 +105,7 @@ export function grantLayers(
         return match;
     }
 
-    match = updatePlayer(match, player, (current) => ({ ...current, covenants }));
+    match = replacePlayer(match, player, { ...self, covenants });
 
     if (budget !== null) {
         match = budget.consume(match, player, budget.charge === "RECEIVED" ? received : granted);
@@ -123,10 +123,10 @@ function writeBalance(
     id: Covenant,
     balance: CovenantState,
 ): MatchState {
-    return updatePlayer(match, player, (current) => ({
-        ...current,
-        covenants: new Map(current.covenants).set(id, balance),
-    }));
+    const self = match.players[player]!;
+    const covenants = new Map(self.covenants).set(id, balance);
+
+    return replacePlayer(match, player, { ...self, covenants });
 }
 
 export function restoreCovenant(
@@ -200,7 +200,8 @@ export function clearTemporaryLayers(match: MatchState, player: PlayerIndex): Ma
         }
     }
 
-    const covenants = new Map(match.players[player]!.covenants);
+    const self = match.players[player]!;
+    const covenants = new Map(self.covenants);
     let changed = false;
 
     for (const [id, state] of covenants) {
@@ -210,5 +211,5 @@ export function clearTemporaryLayers(match: MatchState, player: PlayerIndex): Ma
         }
     }
 
-    return changed ? updatePlayer(match, player, (current) => ({ ...current, covenants })) : match;
+    return changed ? replacePlayer(match, player, { ...self, covenants }) : match;
 }

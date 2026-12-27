@@ -1,3 +1,4 @@
+import { replaceIn } from "arkbattle/core/common/object.js";
 import { planBattles } from "./battle/plan.js";
 import { discardOverflow, refill } from "./chess/pending.js";
 import { resolvePending } from "./decision/operations.js";
@@ -11,7 +12,7 @@ import { reconcileFormation } from "./formation/summons.js";
 import {
     activePlayer,
     activePlayers,
-    updatePlayer,
+    replacePlayer,
     type MatchState,
     type RoundDefinition,
 } from "./match.js";
@@ -44,25 +45,30 @@ function resetRound(self: PlayerState, round: number): PlayerState {
 }
 
 export function enterPreparation(match: MatchState): MatchState {
-    const players = activePlayers(match);
+    const active = activePlayers(match);
     if (match.round > 1) {
-        for (const player of players) {
-            match = updatePlayer(match, player, (self) => resetRound(self, match.round));
+        const players = match.players.slice();
+
+        for (const player of active) {
+            players[player] = resetRound(match.players[player]!, match.round);
         }
-        for (const player of players) {
+
+        match = replaceIn(match, ["players"], players);
+
+        for (const player of active) {
             match = clearTemporaryLayers(match, player);
         }
     }
 
     match = settleIncome(match);
 
-    for (const player of players) {
+    for (const player of active) {
         match = replenish(match, player);
     }
 
     match = notifyPreparation(match, "preparationStarted");
 
-    for (const player of players) {
+    for (const player of active) {
         match = refill(reconcileFormation(match, player), player);
     }
 
@@ -163,7 +169,8 @@ export function lockFormation(
 
     for (const { participants } of plan.battles) {
         for (const { player, grants } of participants) {
-            match = updatePlayer(match, player, (self) => consumeBattleEffects(self, grants));
+            const next = consumeBattleEffects(match.players[player]!, grants);
+            match = replacePlayer(match, player, next);
         }
     }
 

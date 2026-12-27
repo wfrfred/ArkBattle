@@ -1,7 +1,7 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { spend } from "../economy.js";
 import { dispatch } from "../hook.js";
-import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
+import { editablePlayer, replacePlayer, requirePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { sameStock, snapshot, type Offer, type Product, type ShopSnapshot } from "./shop.js";
 import { drawStock, planStock, type StockTarget } from "./stock.js";
@@ -31,16 +31,15 @@ export function discountUpgrade(
         return match;
     }
 
-    return updatePlayer(match, player, (self) => {
-        const { shop } = self;
-        if (shop.upgradePrice === null || shop.upgradePrice === 0) {
-            return self;
-        }
+    const self = requirePlayer(match, player);
+    const { shop } = self;
+    if (shop.upgradePrice === null || shop.upgradePrice === 0) {
+        return match;
+    }
 
-        const upgradePrice = Math.max(0, shop.upgradePrice - amount);
+    const upgradePrice = Math.max(0, shop.upgradePrice - amount);
 
-        return { ...self, shop: { ...shop, upgradePrice } };
-    });
+    return replacePlayer(match, player, { ...self, shop: { ...shop, upgradePrice } });
 }
 
 function prepareUpgrade(match: MatchState, player: PlayerIndex) {
@@ -120,14 +119,11 @@ export function upgradeShop(
     const { quote: current, shop, stock } = plan;
     const self = match.players[player]!;
     const result = stock && drawStock(match, player, stock);
-    const next = updatePlayer(
-        spend(result?.state ?? match, player, current.price),
-        player,
-        (paid) => ({
-            ...paid,
-            shop: result?.value.shop ?? shop,
-        }),
-    );
+    const paid = spend(result?.state ?? match, player, current.price);
+    const next = replacePlayer(paid, player, {
+        ...paid.players[player]!,
+        shop: result?.value.shop ?? shop,
+    });
 
     return dispatch(next, self.strategy.definition.hooks?.shopUpgraded, {
         player,

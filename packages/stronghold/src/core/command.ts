@@ -2,13 +2,14 @@ import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { isPendingChess, type ChessId } from "./chess/chess.js";
 import { currentDecision } from "./decision/decision.js";
 import { spend } from "./economy.js";
 import type { EquipmentId } from "./equipment/index.js";
 import { boardTile } from "./formation/board.js";
-import { preparingPlayer, updatePlayer, type MatchState } from "./match.js";
+import { preparingPlayer, replacePlayer, requirePlayer, type MatchState } from "./match.js";
 import type { PlayerIndex } from "./player.js";
 import { canAffordChoices } from "./decision/eligibility.js";
 import { locateOffer, type OfferId } from "./shop/shop.js";
@@ -85,10 +86,9 @@ export function initialCommand(definition: CommandDefinition, generation: number
 }
 
 function setCommand(match: MatchState, player: PlayerIndex, command: CommandState): MatchState {
-    return updatePlayer(match, player, (self) => ({
-        ...self,
-        strategy: { ...self.strategy, command },
-    }));
+    const self = requirePlayer(match, player);
+
+    return replacePlayer(match, player, replaceIn(self, ["strategy", "command"], command));
 }
 
 export function replaceCommand(

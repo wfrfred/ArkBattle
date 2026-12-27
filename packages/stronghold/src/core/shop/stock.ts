@@ -1,4 +1,4 @@
-import { updatePlayer, type MatchState, type Result } from "../match.js";
+import { replacePlayer, type MatchState, type Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { pool } from "../pool/index.js";
 import {
@@ -160,5 +160,5 @@ export function rerollOffer(
 
     const { state, value } = drawStock(match, player, plan);
 
-    return updatePlayer(state, player, (current) => ({ ...current, shop: value.shop }));
+    return replacePlayer(state, player, { ...state.players[player]!, shop: value.shop });
 }

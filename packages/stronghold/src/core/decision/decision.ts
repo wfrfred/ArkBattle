@@ -6,7 +6,7 @@ import type {
     EquipmentReplacement,
     EquipmentSource,
 } from "../equipment/index.js";
-import { updatePlayer, type MatchState } from "../match.js";
+import { replacePlayer, type MatchState } from "../match.js";
 import { validateEnemy } from "../encounter.js";
 import type { BountyDefinition, MatchPhase } from "../phase.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
@@ -184,7 +184,8 @@ export function offerChoice(
     player: PlayerIndex,
     input: ChoiceInput,
 ): MatchState {
-    if (match.players[player]?.eliminatedRound !== null || !canOffer(match.phase, input)) {
+    const self = match.players[player];
+    if (self?.eliminatedRound !== null || !canOffer(match.phase, input)) {
         return match;
     }
 
@@ -197,7 +198,7 @@ export function offerChoice(
         match = { ...match, phase: { ...phase, ready } };
     }
 
-    const id = match.players[player]!.nextChoiceId as ChoiceId;
+    const id = self.nextChoiceId as ChoiceId;
     if (
         phase.type === "SPECIAL_PREPARATION" &&
         input.phase === phase.type &&
@@ -208,19 +209,21 @@ export function offerChoice(
         match = { ...match, phase: { ...phase, selection } };
     }
 
-    const next = updatePlayer(match, player, (self) => {
-        const choice: PersonalChoice = {
-            type: "CHOICE",
-            source: input.source,
-            phase: input.phase,
-            remaining: input.remaining,
-            recruitment: input.recruitment,
-            options,
-            id,
-            pending: input.deliverTogether ? [] : null,
-        };
+    const choice: PersonalChoice = {
+        type: "CHOICE",
+        source: input.source,
+        phase: input.phase,
+        remaining: input.remaining,
+        recruitment: input.recruitment,
+        options,
+        id,
+        pending: input.deliverTogether ? [] : null,
+    };
 
-        return { ...self, choices: [...self.choices, choice], nextChoiceId: self.nextChoiceId + 1 };
+    const next = replacePlayer(match, player, {
+        ...self,
+        choices: [...self.choices, choice],
+        nextChoiceId: self.nextChoiceId + 1,
     });
 
     return canCompleteSelections(next) ? next : original;
@@ -243,20 +246,19 @@ export function consumeDecision(
         }
     }
 
-    return updatePlayer(match, player, (self) => {
-        const choices = self.choices.slice();
-        const index = choices.findIndex((item) => item.id === decision.id);
-        if (index < 0) {
-            throw new RangeError("decision does not belong to the current player");
-        }
-        if (next === null) {
-            choices.splice(index, 1);
-        } else {
-            choices[index] = next;
-        }
+    const self = match.players[player]!;
+    const choices = self.choices.slice();
+    const index = choices.findIndex((item) => item.id === decision.id);
+    if (index < 0) {
+        throw new RangeError("decision does not belong to the current player");
+    }
+    if (next === null) {
+        choices.splice(index, 1);
+    } else {
+        choices[index] = next;
+    }
 
-        return { ...self, choices };
-    });
+    return replacePlayer(match, player, { ...self, choices });
 }
 
 export function currentDecision(

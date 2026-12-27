@@ -1,10 +1,11 @@
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import type { BattleSettledContext } from "./battle/index.js";
 import { isPendingChess, type ChessId } from "./chess/chess.js";
 import type { SoldContext } from "./chess/sale.js";
 import { targetEffects, type PlayerEffectId } from "./effects.js";
 import { dispatch, invokeAll, type Hook, type Invocation } from "./hook.js";
-import { updatePlayer, type MatchState } from "./match.js";
+import { replacePlayer, type MatchState } from "./match.js";
 import type { PlayerIndex } from "./player.js";
 import type { ShopRefreshedContext } from "./shop/index.js";
 
@@ -124,21 +125,21 @@ export function setGarrisonProgress(
         return match;
     }
 
-    return updatePlayer(match, context.player, (self) => {
-        if (binding.type === "GRANTED") {
-            const effects = self.effects.map((effect) =>
-                effect.id === binding.grant.id ? { ...binding.grant, progress: value } : effect,
-            );
+    const { player } = context;
+    const self = match.players[player]!;
+    if (binding.type === "GRANTED") {
+        const effects = self.effects.map((effect) =>
+            effect.id === binding.grant.id ? { ...binding.grant, progress: value } : effect,
+        );
 
-            return { ...self, effects };
-        }
+        return replacePlayer(match, player, { ...self, effects });
+    }
 
-        const { owner, slot } = binding;
-        const progress = new Map(owner.progress).set(slot, value);
-        const chess = new Map(self.inventory.chess).set(owner.id, { ...owner, progress });
+    const { owner, slot } = binding;
+    const progress = new Map(owner.progress).set(slot, value);
+    const chess = new Map(self.inventory.chess).set(owner.id, { ...owner, progress });
 
-        return { ...self, inventory: { ...self.inventory, chess } };
-    });
+    return replacePlayer(match, player, replaceIn(self, ["inventory", "chess"], chess));
 }
 
 function eligible(match: MatchState, player: PlayerIndex, binding: GarrisonBinding): boolean {

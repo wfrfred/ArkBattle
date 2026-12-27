@@ -1,7 +1,7 @@
 import { isPendingChess, type ChessId } from "../chess/chess.js";
 import { refill } from "../chess/pending.js";
 import { consumeDecision, currentDecision, type ChoiceId } from "../decision/decision.js";
-import { editablePlayer, type MatchState, preparingPlayer, updatePlayer } from "../match.js";
+import { editablePlayer, type MatchState, preparingPlayer, replacePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { releaseEquipment } from "../pool/index.js";
 import type {
@@ -20,7 +20,8 @@ function wear(
     slot: number | null,
     confirmed: EquipmentId | null,
 ): MatchState {
-    const { inventory, nextChoiceId } = match.players[player]!;
+    const self = match.players[player]!;
+    const { inventory, nextChoiceId } = self;
     const source = locateEquipment(match, { player, equipment, chess: null });
     const carrier = inventory.chess.get(chess);
     if (!source || !carrier || isPendingChess(inventory, chess)) {
@@ -52,23 +53,23 @@ function wear(
             previous: previous.id,
         };
 
-        return updatePlayer(match, player, (state) => ({
-            ...state,
+        return replacePlayer(match, player, {
+            ...self,
             nextChoiceId: nextChoiceId + 1,
-            choices: [...state.choices, proposal],
-        }));
+            choices: [...self.choices, proposal],
+        });
     }
 
     const remaining = setSlot(inventory, null, source.slot, null);
     const replaced = previous ? releaseEquipment(match, previous) : match;
     const next = usage === "WEAR" ? replaced : releaseEquipment(replaced, item);
-    const worn = updatePlayer(next, player, (state) => ({
-        ...state,
+    const worn = replacePlayer(next, player, {
+        ...next.players[player]!,
         inventory:
             slot === null
                 ? remaining
                 : setSlot(remaining, chess, slot, usage === "WEAR" ? item : null),
-    }));
+    });
 
     return refill(onEquip ? onEquip(worn, context) : worn, player);
 }
@@ -104,7 +105,8 @@ export function confirmReplacement(
 }
 
 export function consumeEquipment(match: MatchState, context: EquipmentContext): MatchState {
-    if (match.players[context.player]?.eliminatedRound !== null) {
+    const self = match.players[context.player];
+    if (self?.eliminatedRound !== null) {
         return match;
     }
 
@@ -114,10 +116,10 @@ export function consumeEquipment(match: MatchState, context: EquipmentContext): 
     }
 
     const { player, equipment, chess } = context;
-    const consumed = updatePlayer(match, player, (state) => ({
-        ...invalidateReplacements(state, equipment),
-        inventory: setSlot(state.inventory, chess, source.slot, null),
-    }));
+    const consumed = replacePlayer(match, player, {
+        ...invalidateReplacements(self, equipment),
+        inventory: setSlot(self.inventory, chess, source.slot, null),
+    });
 
     return refill(releaseEquipment(consumed, source.item), player);
 }

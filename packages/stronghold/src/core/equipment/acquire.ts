@@ -1,6 +1,6 @@
 import { refill } from "../chess/pending.js";
 import type { Invocation } from "../hook.js";
-import { type MatchState, updatePlayer, type Result } from "../match.js";
+import { type MatchState, replacePlayer, type Result } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { occupyEquipment, releaseEquipment } from "../pool/index.js";
 import type { EquipmentDefinition, EquipmentId, EquipmentSource } from "./equipment.js";
@@ -40,19 +40,16 @@ export function storeAcquiredEquipment(
     definition: EquipmentDefinition,
     source: EquipmentSource,
 ): Result<Invocation> {
-    const { inventory, item } = createEquipment(
-        match.players[player]!.inventory,
-        definition,
-        source,
-    );
-    const acquired = updatePlayer(match, player, (current) => ({
-        ...current,
+    const self = match.players[player]!;
+    const { inventory, item } = createEquipment(self.inventory, definition, source);
+    const acquired = replacePlayer(match, player, {
+        ...self,
         inventory: store(inventory, item),
         roundStats: {
-            ...current.roundStats,
-            chessGained: current.roundStats.chessGained + 1,
+            ...self.roundStats,
+            chessGained: self.roundStats.chessGained + 1,
         },
-    }));
+    });
 
     return {
         state: occupyEquipment(acquired, item),
@@ -78,10 +75,11 @@ export function upgradeEquipment(
     }
 
     const upgraded = createEquipment(inventory, definition, "GRANT");
-    const next = updatePlayer(releaseEquipment(match, source.item), player, (state) => ({
-        ...invalidateReplacements(state, equipment),
+    const released = releaseEquipment(match, source.item);
+    const next = replacePlayer(released, player, {
+        ...invalidateReplacements(released.players[player]!, equipment),
         inventory: setSlot(upgraded.inventory, source.chess, source.slot, upgraded.item),
-    }));
+    });
 
     return refill(mergeEquipment(next, player, upgraded.item.id), player);
 }

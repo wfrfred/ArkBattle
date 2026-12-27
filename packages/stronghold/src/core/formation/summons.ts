@@ -1,6 +1,6 @@
 import { containsTile } from "arkbattle/core/geometry/range.js";
 import type { ChessId } from "../chess/chess.js";
-import { updatePlayer, type MatchState } from "../match.js";
+import { replacePlayer, requirePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import { acceptsPlacement, type SummonDefinition } from "./board.js";
 import {
@@ -150,9 +150,10 @@ export function resolveSummons(
 }
 
 export function reconcileFormation(match: MatchState, player: PlayerIndex): MatchState {
-    return updatePlayer(match, player, (state) => {
-        const { formation } = resolveSummons(match, player, state.formation);
+    const self = requirePlayer(match, player);
+    const { formation } = resolveSummons(match, player, self.formation);
 
-        return formation === state.formation ? state : { ...state, formation };
-    });
+    return formation === self.formation
+        ? match
+        : replacePlayer(match, player, { ...self, formation });
 }

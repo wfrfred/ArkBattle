@@ -3,7 +3,7 @@ import { credit } from "../economy.js";
 import { reconcileFormation } from "../formation/summons.js";
 import { garrisonsOf } from "../garrison.js";
 import { dispatch } from "../hook.js";
-import { editablePlayer, type MatchState, updatePlayer } from "../match.js";
+import { editablePlayer, type MatchState, replacePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { releaseOperator } from "../pool/index.js";
 import { sample } from "../random.js";
@@ -147,7 +147,11 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
     const { id } = chess;
     const sold = candidates.length ? [] : garrisonsOf(match, player, id);
     match = releaseOperator(match, player, chess);
-    match = updatePlayer(match, player, (state) => removeCarriers(state, new Set([id]), null));
+    match = replacePlayer(
+        match,
+        player,
+        removeCarriers(match.players[player]!, new Set([id]), null),
+    );
     match = reconcileFormation(match, player);
 
     if (candidates.length) {
@@ -160,10 +164,11 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
         });
         const { benefit } = option;
         if (benefit !== null) {
-            match = updatePlayer(match, player, (state) => ({
-                ...state,
-                shop: consumeBenefits(state.shop, [benefit]),
-            }));
+            const self = match.players[player]!;
+            match = replacePlayer(match, player, {
+                ...self,
+                shop: consumeBenefits(self.shop, [benefit]),
+            });
         }
 
         const { state, value: finish } = storeAcquiredChess(match, player, definition, "NORMAL");
@@ -171,11 +176,12 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
         return finish(mergeReturnedEquipment(state, player, [chess]));
     }
 
-    const ordinal = match.players[player]!.roundStats.sold + 1;
-    match = updatePlayer(match, player, (state) => ({
-        ...state,
-        roundStats: { ...state.roundStats, sold: ordinal },
-    }));
+    const self = match.players[player]!;
+    const ordinal = self.roundStats.sold + 1;
+    match = replacePlayer(match, player, {
+        ...self,
+        roundStats: { ...self.roundStats, sold: ordinal },
+    });
     match = mergeReturnedEquipment(match, player, [chess]);
     match = credit(match, player, chess.sellPrice);
 

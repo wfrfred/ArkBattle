@@ -1,6 +1,6 @@
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { isPendingChess, type ChessId, type InventoryState } from "../chess/chess.js";
-import { type MatchState, updatePlayer } from "../match.js";
+import { type MatchState, replacePlayer } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type {
     Equipment,
@@ -81,13 +81,15 @@ export function setEquipmentProgress(
         return match;
     }
 
-    return updatePlayer(match, context.player, (state) => ({
-        ...state,
-        inventory: setSlot(state.inventory, source.chess, source.slot, {
+    const self = match.players[context.player]!;
+
+    return replacePlayer(match, context.player, {
+        ...self,
+        inventory: setSlot(self.inventory, source.chess, source.slot, {
             ...source.item,
             progress,
         }),
-    }));
+    });
 }
 
 export function setSlot(

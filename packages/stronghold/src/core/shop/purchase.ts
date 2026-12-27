@@ -5,7 +5,7 @@ import type { ItemReward } from "../decision/decision.js";
 import { spend } from "../economy.js";
 import { acquireEquipment } from "../equipment/index.js";
 import { dispatch } from "../hook.js";
-import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
+import { editablePlayer, replacePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { purchaseAdjustments } from "../rules/shop.js";
 import {
@@ -181,7 +181,7 @@ export function takeOffer(match: MatchState, player: PlayerIndex, offerId: Offer
     }
 
     const shop = removeOffer(self.shop, offer);
-    const removed = updatePlayer(match, player, (current) => ({ ...current, shop }));
+    const removed = replacePlayer(match, player, { ...self, shop });
 
     return deliver(removed, player, standardDelivery(offer.definition));
 }
@@ -202,11 +202,13 @@ export function purchase(match: MatchState, player: PlayerIndex, quote: Purchase
     }
 
     const hooks = match.players[player]!.strategy.definition.hooks?.purchased;
-    const paid = updatePlayer(spend(match, player, current.price), player, (self) => ({
+    const paid = spend(match, player, current.price);
+    const self = paid.players[player]!;
+    const next = replacePlayer(paid, player, {
         ...self,
         shop: consumeBenefits(removeOffer(self.shop, current.offer), current.benefits),
         roundStats: { ...self.roundStats, purchases: self.roundStats.purchases + 1 },
-    }));
+    });
 
-    return dispatch(deliver(paid, player, current.delivery), hooks, current);
+    return dispatch(deliver(next, player, current.delivery), hooks, current);
 }

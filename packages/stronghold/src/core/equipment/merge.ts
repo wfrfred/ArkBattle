@@ -1,6 +1,6 @@
 import type { InventoryState } from "../chess/chess.js";
 import { dispatch } from "../hook.js";
-import { type MatchState, updatePlayer } from "../match.js";
+import { type MatchState, replacePlayer } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { releaseEquipment } from "../pool/index.js";
 import type {
@@ -89,11 +89,11 @@ export function mergeEquipment(
             upgradeOrdinal: upgrade ? equipmentUpgrades : null,
         };
         const released = context.materials.reduce(releaseEquipment, match);
-        const merged = updatePlayer(released, player, (state) => ({
-            ...invalidateReplacements(state, item.id, partner.item.id),
+        const merged = replacePlayer(released, player, {
+            ...invalidateReplacements(released.players[player]!, item.id, partner.item.id),
             inventory: store(next, product),
             roundStats: { ...roundStats, equipmentMerges, equipmentUpgrades },
-        }));
+        });
         match = dispatch(merged, strategy.definition.hooks?.equipmentMerged, context);
         id = product.id;
     }

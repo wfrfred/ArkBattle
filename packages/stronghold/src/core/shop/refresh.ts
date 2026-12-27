@@ -1,6 +1,6 @@
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { spend } from "../economy.js";
-import { editablePlayer, updatePlayer, type MatchState } from "../match.js";
+import { editablePlayer, replacePlayer, requirePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { notifyRefresh, refreshRequirements } from "../rules/shop.js";
 import {
@@ -54,12 +54,11 @@ export function grantRefreshes(
 
     const key = kind === "SPECIAL" ? "specialRefreshes" : "freeRefreshes";
 
-    return updatePlayer(match, player, (self) => {
-        const total = self.shop[key] + count;
-        assertNonnegativeSafeInteger(total, "refresh balance");
+    const self = requirePlayer(match, player);
+    const total = self.shop[key] + count;
+    assertNonnegativeSafeInteger(total, "refresh balance");
 
-        return { ...self, shop: { ...self.shop, [key]: total } };
-    });
+    return replacePlayer(match, player, { ...self, shop: { ...self.shop, [key]: total } });
 }
 
 interface RefreshPlan {
@@ -132,11 +131,13 @@ function commitRefresh(match: MatchState, plan: RefreshPlan): MatchState {
         state,
         value: { shop, offers },
     } = drawStock(match, player, stock);
-    const { roundStats } = state.players[player]!;
+    const paid = spend(state, player, price);
+    const self = paid.players[player]!;
+    const { roundStats } = self;
     const manual = reason === "MANUAL" || reason === "SPECIAL";
     const automatic = reason === "OPENING" || reason === "ROUND";
     const manualRefreshes = roundStats.manualRefreshes + Number(manual);
-    const next = updatePlayer(spend(state, player, price), player, (self) => ({
+    const next = replacePlayer(paid, player, {
         ...self,
         shop: {
             ...shop,
@@ -144,11 +145,11 @@ function commitRefresh(match: MatchState, plan: RefreshPlan): MatchState {
             specialRefreshes: shop.specialRefreshes - Number(reason === "SPECIAL"),
         },
         roundStats: {
-            ...self.roundStats,
+            ...roundStats,
             refreshes: roundStats.refreshes + Number(!automatic),
             manualRefreshes,
         },
-    }));
+    });
 
     return notifyRefresh(next, {
         ...context,

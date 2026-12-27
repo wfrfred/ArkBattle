@@ -1,8 +1,8 @@
 import type { Chess, ChessDefinition } from "../chess/chess.js";
 import type { Equipment, EquipmentDefinition } from "../equipment/equipment.js";
-import { requirePlayer, updatePlayer, type MatchState } from "../match.js";
+import { replacePlayer, requirePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
-import { occupy, release, type State } from "./state.js";
+import { occupy, release } from "./state.js";
 
 export function hasPoolEntry(
     match: MatchState,
@@ -19,33 +19,30 @@ export function hasPoolEntry(
     );
 }
 
-function changeOperatorPool(
-    match: MatchState,
-    player: PlayerIndex,
-    { definition, form }: Chess,
-    change: (
-        pool: State<ChessDefinition>,
-        definition: ChessDefinition,
-        count: number,
-    ) => State<ChessDefinition>,
-): MatchState {
-    const count = form === definition.golden ? 3 : 1;
-    if (requirePlayer(match, player).personalPool.definition.has(definition)) {
-        return updatePlayer(match, player, (self) => ({
-            ...self,
-            personalPool: change(self.personalPool, definition, count),
-        }));
-    }
-
-    return { ...match, operatorPool: change(match.operatorPool, definition, count) };
+function copies({ definition, form }: Chess): number {
+    return form === definition.golden ? 3 : 1;
 }
 
 export function occupyOperator(match: MatchState, player: PlayerIndex, chess: Chess): MatchState {
-    return changeOperatorPool(match, player, chess, occupy);
+    const self = requirePlayer(match, player);
+    if (self.personalPool.definition.has(chess.definition)) {
+        const personalPool = occupy(self.personalPool, chess.definition, copies(chess));
+
+        return replacePlayer(match, player, { ...self, personalPool });
+    }
+
+    return { ...match, operatorPool: occupy(match.operatorPool, chess.definition, copies(chess)) };
 }
 
 export function releaseOperator(match: MatchState, player: PlayerIndex, chess: Chess): MatchState {
-    return changeOperatorPool(match, player, chess, release);
+    const self = requirePlayer(match, player);
+    if (self.personalPool.definition.has(chess.definition)) {
+        const personalPool = release(self.personalPool, chess.definition, copies(chess));
+
+        return replacePlayer(match, player, { ...self, personalPool });
+    }
+
+    return { ...match, operatorPool: release(match.operatorPool, chess.definition, copies(chess)) };
 }
 
 export function occupyEquipment(match: MatchState, item: Equipment): MatchState {

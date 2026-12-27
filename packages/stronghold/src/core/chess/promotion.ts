@@ -4,7 +4,7 @@ import { acceptsFormation } from "../formation/board.js";
 import { reconcileFormation } from "../formation/summons.js";
 import { repeatGain } from "../garrison.js";
 import { dispatch } from "../hook.js";
-import { updatePlayer, type MatchState } from "../match.js";
+import { replacePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import { occupyOperator, pool, releaseOperator } from "../pool/index.js";
 import { sample } from "../random.js";
@@ -141,7 +141,7 @@ export function preparePromotion(
         match = releaseOperator(match, player, item);
     }
 
-    match = updatePlayer(match, player, (state) => removeCarriers(state, ids, product.id));
+    match = replacePlayer(match, player, removeCarriers(match.players[player]!, ids, product.id));
     const repetitions = context.cause === "MERGE" ? gainCount(match, player, product) : 0;
     match = occupyOperator(match, player, product);
     const remaining = match.players[player]!;
@@ -152,14 +152,14 @@ export function preparePromotion(
             continue;
         }
 
-        const candidate = updatePlayer(match, player, () => insert(state, product, placement));
+        const candidate = replacePlayer(match, player, insert(state, product, placement));
         const next = reconcileFormation(candidate, player);
         if (acceptsFormation(next, player, next.players[player]!.formation)) {
             return { state: next, context, repetitions };
         }
     }
 
-    const next = updatePlayer(match, player, () => insert(state, product, null));
+    const next = replacePlayer(match, player, insert(state, product, null));
 
     return { state: reconcileFormation(next, player), context, repetitions };
 }
@@ -169,9 +169,9 @@ export function settlePromotion({ state, context, repetitions }: Promotion): Mat
     const hooks = state.players[player]!.strategy.definition.hooks?.promoted;
     let match = state;
     if (cause === "MERGE") {
-        match = updatePlayer(match, player, (self) => beginAcquisition(self, product.id));
+        match = replacePlayer(match, player, beginAcquisition(match.players[player]!, product.id));
         match = repeatGain(match, player, product.id, repetitions);
-        match = updatePlayer(match, player, (self) => endAcquisition(self, product.id));
+        match = replacePlayer(match, player, endAcquisition(match.players[player]!, product.id));
     }
 
     match = mergeReturnedEquipment(match, player, materials);
