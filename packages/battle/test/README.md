@@ -53,6 +53,12 @@ test/
 
 ## 运行
 
-`npm test` 先编译，再递归执行 test 下的全部 `*.test.js`，包含上述三类套件，不执行 fixtures 和 helpers。`npm run check` 检查 lint、源码格式和类型。
+按变更影响的语义和实际调用链选择测试。批次收官时合并各项改动的影响范围，同一套件只跑一次。
 
-单干员接入或纯局部 Content 重构执行 `npm run check`、受影响的测试文件及 `test/content/operators/roster.test.js`；JS 测试从 dist 导入，定向执行前先 build。改动 Core、`src/content/common/` 或 Web，以及整个子批次收官时，执行全量 `npm test` 与 Web 测试。其他改动不例行执行无关套件。
+- 局部改动运行对应的领域或内容测试。新增干员或修改干员登记、公共装配时，加跑 `test/content/operators/roster.test.js`。
+- 修改 Core 或共享机制时，运行其契约测试，并选取受影响的代表性调用方。影响遍及多个领域且难以可靠圈定时，运行 Battle 全量测试。
+- 只有改动影响 Web 使用的接口、事件、投影或渲染行为时，才运行对应的 Web 测试。Stronghold 和沙盒同样按实际影响选择。仅修改文档时核对内容、链接和命令即可。
+
+在 `packages/battle/` 内，`npm run check` 检查 lint、源码格式和类型。定向测试从 `dist` 导入，先运行 `npm run build`，再用 `node --test` 指定测试文件。`npm test` 会构建并运行 Battle 全量测试，已有最新构建时可用 `npm run test:only`。
+
+在仓库根目录用 `npm test -w <包名>` 运行单个工作区的测试。根目录的 `npm test` 会运行所有工作区，仅在需要全仓回归时使用。
