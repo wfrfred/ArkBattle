@@ -29,6 +29,8 @@
 
 ### 2.1 调度中心
 
+不同牌种的容量、赠送与进阶的占用争议见[牌库与商店](118-stronghold-pool-and-shop.md)。终极模拟的敌人属性另见[回合倍率对照](119-stronghold-enemy-round-scaling.md)。
+
 [商店等级](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L454742)按中心等级查，[默认棋价](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L418706)按棋子等阶查。下表的横轴在最后一行表示等阶。初始与精锐的基础买卖价相同。
 
 | 等级或等阶 | 1 | 2 | 3 | 4 | 5 | 6 |

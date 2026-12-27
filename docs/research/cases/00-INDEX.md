@@ -150,3 +150,5 @@
 
 - [116 · 多人同场的部署资源归属与跨玩家交互](116-player-side-deployment-and-coop-isolation.md)
 - [117 · 卫戍协议的整备、占格与战斗交接](117-stronghold-preparation-and-battle.md)
+- [118 · 卫戍协议的牌库、商店刷新与装备合成](118-stronghold-pool-and-shop.md)
+- [119 · 卫戍协议终极模拟的敌人回合倍率](119-stronghold-enemy-round-scaling.md)
