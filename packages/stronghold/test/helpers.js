@@ -1,4 +1,4 @@
-import { createMatchState, purchase, quotePurchase, startMatch } from "arkbattle-stronghold/core";
+import { createMatchState, shop, startMatch } from "arkbattle-stronghold/core";
 
 const placement = { position: "ALL", slot: "OCCUPANT", deploymentCost: 1 };
 
@@ -64,11 +64,35 @@ export function operator(id, overrides = {}) {
 }
 
 export function equipment(id, overrides = {}) {
-    return { type: "EQUIPMENT", id, tier: 1, usage: "WEAR", upgrade: null, ...overrides };
+    const { tier = 1, golden, ...properties } = overrides;
+    const normal = { id, usage: "WEAR", ...properties };
+    return {
+        type: "EQUIPMENT",
+        tier,
+        normal,
+        golden: golden ? { ...normal, ...golden } : null,
+    };
 }
 
-export function offer(definition, price = 0) {
-    return { definition, price, frozen: false };
+export function normal(definition) {
+    return { definition, form: definition.normal };
+}
+
+export function golden(definition) {
+    return { definition, form: definition.golden };
+}
+
+export function slot(definition, frozen = false) {
+    return { product: normal(definition), frozen };
+}
+
+export function notify(id, invoke, accepts) {
+    return {
+        id,
+        priority: 0,
+        accepts,
+        invoke: (match, context) => ({ state: invoke(match, context), value: undefined }),
+    };
 }
 
 export function pool(definitions, capacity = 10) {
@@ -91,12 +115,9 @@ function defaultLoadouts(operatorPool, personalPool) {
 export function shopDefinition(overrides = {}) {
     return {
         levels: [{ operatorSlots: 0, equipmentSlots: 0, upgradePrice: null }],
-        operatorPrices: new Map(),
-        equipmentPrices: new Map(),
+        prices: new Map(),
         refreshPrice: 1,
         upgradeDiscount: 1,
-        stockOnUpgrade: false,
-        retainFrozenOnRefresh: false,
         ...overrides,
     };
 }
@@ -169,16 +190,16 @@ function input(
     },
     income,
 ) {
-    const { level = 1, operators = [], equipment = [] } = shop;
+    const { level = 1, operators = [], equipment = [], ...initial } = shop;
     const rules = matchDefinition({
         rounds: Array.from({ length: rounds }, () => ({ income })),
         operatorPool: pool(
             operators
                 .filter(Boolean)
-                .map(({ definition }) => definition)
+                .map(({ product }) => product.definition)
                 .filter((unit) => !personalPool.has(unit)),
         ),
-        equipmentPool: pool(equipment.filter(Boolean).map(({ definition }) => definition)),
+        equipmentPool: pool(equipment.filter(Boolean).map(({ product }) => product.definition)),
         ...definition,
         shop: {
             levels: [
@@ -188,6 +209,11 @@ function input(
                     upgradePrice: null,
                 },
             ],
+            prices: new Map(
+                [...operators, ...equipment]
+                    .filter(Boolean)
+                    .map(({ product }) => [product.definition, 0]),
+            ),
             ...definition.shop,
         },
     });
@@ -201,10 +227,8 @@ function input(
             level,
             upgradePrice: rules.shop.levels[level - 1]?.upgradePrice ?? null,
             freeRefreshes: 0,
-            specialRefreshes: 0,
-            operators,
-            equipment,
-            ...shop,
+            page: { operators, equipment },
+            ...initial,
         },
     };
     return {
@@ -232,9 +256,8 @@ export function opening(options = {}) {
     });
 }
 
-export function buy(match, offerId, player = 0) {
-    const quote = quotePurchase(match, match.players[player].ref, offerId);
-    return quote ? purchase(match, match.players[player].ref, quote) : match;
+export function buy(match, index, player = 0) {
+    return shop.purchase(match, match.players[player].ref, { row: "operators", index });
 }
 
 export function victory({ phase: { plan } }) {

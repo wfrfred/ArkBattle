@@ -9,9 +9,24 @@ import {
 } from "../../core/index.js";
 import { leithanienDrum } from "../equipment/leithanien-drum.js";
 
-const grantDrum: Hook<GarrisonContext> = {
-    invoke: (match, { player }) => acquireEquipment(match, player, leithanienDrum, "GRANT"),
-};
+function grantDrums(count: number): Hook<GarrisonContext> {
+    return {
+        id: "czerny/grant-drums",
+        priority: 0,
+        invoke(match, { player }) {
+            for (let i = 0; i < count; i++) {
+                match = acquireEquipment(
+                    match,
+                    player,
+                    { definition: leithanienDrum, form: leithanienDrum.normal },
+                    "GRANT",
+                );
+            }
+
+            return { state: match, value: undefined };
+        },
+    };
+}
 
 const placement = { position: "MELEE", slot: "OCCUPANT", deploymentCost: 1 } as const;
 
@@ -22,7 +37,7 @@ const normal: ChessForm = {
     summons: [],
     sellPrice: 1,
     garrisons: [
-        { id: "garrison_210_a", location: "BOARD_AND_BENCH", hooks: { gain: [grantDrum] } },
+        { id: "garrison_210_a", location: "BOARD_AND_BENCH", hooks: { gain: [grantDrums(1)] } },
     ],
 };
 
@@ -37,7 +52,7 @@ const golden: GoldenChessForm = {
         {
             id: "garrison_210_b",
             location: "BOARD_AND_BENCH",
-            hooks: { gain: [grantDrum, grantDrum] },
+            hooks: { gain: [grantDrums(2)] },
         },
     ],
 };

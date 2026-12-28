@@ -5,12 +5,13 @@ import { dispatch } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { releaseEquipment } from "../pool/operations.js";
-import type {
-    Equipment,
-    EquipmentDefinitionId,
-    EquipmentId,
-    EquipmentMergedContext,
-    Recipe,
+import {
+    upgradeInput,
+    type Equipment,
+    type EquipmentDefinitionId,
+    type EquipmentId,
+    type EquipmentMergedContext,
+    type Recipe,
 } from "./equipment.js";
 import {
     accessibleEquipment,
@@ -26,11 +27,9 @@ function findPair(
     available: readonly EquipmentLocation[],
     recipes: readonly Recipe[],
 ) {
-    const { id, upgrade } = item.definition;
+    const { id } = item.form;
     const find = (material: EquipmentDefinitionId) =>
-        available.find(
-            (entry) => entry.item.id !== item.id && entry.item.definition.id === material,
-        );
+        available.find((entry) => entry.item.id !== item.id && entry.item.form.id === material);
 
     for (const recipe of recipes) {
         const [a, b] = recipe.materials;
@@ -44,6 +43,7 @@ function findPair(
         }
     }
 
+    const upgrade = upgradeInput(item);
     const partner = upgrade && find(id);
 
     return upgrade && partner ? { partner, product: upgrade, upgrade: true, first: false } : null;

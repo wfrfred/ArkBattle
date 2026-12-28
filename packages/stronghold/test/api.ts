@@ -29,15 +29,19 @@ function consumer(
     match: room.MatchState,
     player: room.Ref<room.PlayerState>,
     chess: room.ChessId,
-    offer: room.OfferId,
+    position: room.ShopPosition,
+    item: room.ShopSlot<room.EquipmentInput>,
 ) {
     const quote = room.quoteCommand(match, player, { type: "CHESS", chess });
     if (quote) {
         room.useCommand(match, player, quote);
     }
-    room.quotePurchase(match, player, offer);
+    room.purchase(match, player, position);
+    rules.shop.setEquipmentSlot(match, player, 0, item);
+    // @ts-expect-error 装备不能放进干员栏。
+    rules.shop.setOperatorSlot(match, player, 0, item);
     // @ts-expect-error 席位和棋子编号不能互用。
-    room.quotePurchase(match, chess, offer);
+    room.purchase(match, chess, position);
     // @ts-expect-error 玩家目标没有棋子的晋升和驻守语义。
     rules.installPlayerEffect(match, player, {
         target: { type: "PLAYER" },

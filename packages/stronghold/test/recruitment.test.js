@@ -5,12 +5,20 @@ import {
     currentDecision,
     lockFormation,
     move,
-    purchase,
-    quotePurchase,
     settleBatch,
 } from "arkbattle-stronghold";
-import { acquireChess, acquireEquipment, grantLayers } from "arkbattle-stronghold/core";
-import { buy, makeMatch, equipment, operator, offer, pool, victory } from "./helpers.js";
+import { acquireChess, acquireEquipment, grantLayers, shop } from "arkbattle-stronghold/core";
+import {
+    buy,
+    makeMatch,
+    equipment,
+    operator,
+    slot,
+    pool,
+    victory,
+    normal,
+    notify,
+} from "./helpers.js";
 import {
     investor as investorDefinition,
     czerny,
@@ -18,31 +26,37 @@ import {
     ingeniousDesign,
 } from "arkbattle-stronghold/content";
 
-const normal = operator("normal", { tier: 3 });
-const badge = equipment("badge", { upgrade: equipment("upgraded-badge") });
+const unit = operator("normal", { tier: 3 });
+const badge = equipment("badge", { golden: { id: "upgraded-badge" } });
 
-test("a purchase rechecks the quoted offer and only delivers that copy", () => {
+test("a purchase charges the current price and only delivers the selected copy", () => {
     const match = makeMatch({
         funds: 10,
+        definition: {
+            shop: {
+                prices: new Map([
+                    [unit, 3],
+                    [leithanienDrum, 0],
+                ]),
+            },
+        },
         shop: {
-            operators: [offer(normal, 3), offer(normal, 3)],
-            equipment: [offer(leithanienDrum)],
+            operators: [slot(unit), slot(unit)],
+            equipment: [slot(leithanienDrum)],
         },
     });
-    const { operators, equipment } = match.players[0].shop;
-    const quote = JSON.parse(
-        JSON.stringify(quotePurchase(match, match.players[0].ref, operators[1].id)),
-    );
-    assert.equal(purchase(match, match.players[0].ref, { ...quote, price: 2 }), match);
-    const bought = purchase(match, match.players[0].ref, quote);
+    const position = { row: "operators", index: 1 };
+    const { product } = shop.getSlot(match.players[0].shop.page, position);
+    assert.equal(shop.resolvePurchasePrice(match, match.players[0].ref, product), 3);
+    const bought = shop.purchase(match, match.players[0].ref, position);
     const player = bought.players[0];
     const [chess] = player.inventory.chess.values();
     assert.deepEqual(player.formation.bench.at(-1), { type: "OPERATOR", chess: chess.id });
-    assert.equal(player.shop.operators[0], match.players[0].shop.operators[0]);
-    assert.equal(player.shop.operators[1], null);
-    assert.equal(purchase(bought, bought.players[0].ref, quote), bought);
+    assert.equal(player.shop.page.operators[0], match.players[0].shop.page.operators[0]);
+    assert.equal(player.shop.page.operators[1], null);
+    assert.equal(shop.purchase(bought, bought.players[0].ref, position), bought);
 
-    const free = buy(bought, equipment[0].id);
+    const free = shop.purchase(bought, bought.players[0].ref, { row: "equipment", index: 0 });
     const {
         inventory,
         economy: { funds },
@@ -55,6 +69,21 @@ test("a purchase rechecks the quoted offer and only delivers that copy", () => {
     assert.equal(roundStats.acquired, 1);
     assert.equal(roundStats.chessGained, 2);
     assert.equal(free.players[1], match.players[1]);
+});
+
+test("promotion recruits distinct unpriced operators one tier above the shop", () => {
+    const base = operator("base", { golden: { id: "elite", requiredCopies: 2 } });
+    const candidates = ["A", "B", "C"].map((id) => operator(id, { tier: 2 }));
+    const start = makeMatch({
+        shop: { operators: [slot(base), slot(base)] },
+        definition: { operatorPool: pool([base, ...candidates]), promotionOptions: 2 },
+    });
+    const promoted = buy(buy(start, 0), 1);
+    const choice = currentDecision(promoted, start.players[0].ref);
+    const selected = choice.options.map(({ result }) => result.reward.definition);
+    assert.equal(selected.length, 2);
+    assert.equal(new Set(selected).size, 2);
+    assert.ok(selected.every((definition) => candidates.includes(definition)));
 });
 
 function investor(id) {
@@ -70,24 +99,25 @@ function beforeCzerny(strategy) {
             equipmentSlots: 1,
             upgradePrice: level === 4 ? null : 5,
         })),
-        equipmentPrices: new Map(items.map((item) => [item, 2])),
+        prices: new Map([
+            [czerny, 3],
+            [unit, 3],
+            ...investors.map((item) => [item, 0]),
+            ...items.map((item) => [item, 2]),
+        ]),
     };
     let match = makeMatch({
         funds: 10,
         strategy,
         shop: {
             level: 4,
-            operators: [
-                offer(czerny, 3),
-                ...investors.map((unit) => offer(unit)),
-                offer(normal, 3),
-            ],
-            equipment: [offer(badge, 2)],
+            operators: [slot(czerny), ...investors.map((unit) => slot(unit)), slot(unit)],
+            equipment: [slot(badge)],
         },
         definition: { shop, equipmentPool: pool(items), covenants: [investorDefinition] },
     });
-    for (const item of match.players[0].shop.operators.slice(1, 4)) {
-        match = buy(match, item.id);
+    for (let index = 1; index <= investors.length; index++) {
+        match = buy(match, index);
     }
     const entry = match.players[0].formation.bench[9];
     return move(match, match.players[0].ref, {
@@ -109,12 +139,12 @@ test("temporary Investor layers count toward the third trigger", () => {
             allowInactive: true,
             budget: null,
         });
-        const after = buy(ready, ready.players[0].shop.operators[0].id);
-        return after.players[0].inventory.equipment.filter(Boolean).map((item) => item.definition);
+        const after = buy(ready, 0);
+        return after.players[0].inventory.equipment.filter(Boolean).map((item) => item.form);
     }
 
-    assert.deepEqual(drums(0), [leithanienDrum.upgrade]);
-    assert.deepEqual(drums(1), [leithanienDrum.upgrade, leithanienDrum]);
+    assert.deepEqual(drums(0), [leithanienDrum.golden]);
+    assert.deepEqual(drums(1), [leithanienDrum.golden, leithanienDrum.normal]);
 });
 
 test("Tin Man samples Investor before entry and after removing all promotion materials", () => {
@@ -124,10 +154,9 @@ test("Tin Man samples Investor before entry and after removing all promotion mat
             id: "invest-" + amount,
             hooks: {
                 gain: [
-                    {
-                        invoke: (match, { player }) =>
-                            grantLayers(match, player, ["INVESTOR"], amount, layers),
-                    },
+                    notify("invest", (match, { player }) =>
+                        grantLayers(match, player, ["INVESTOR"], amount, layers),
+                    ),
                 ],
             },
         };
@@ -140,52 +169,47 @@ test("Tin Man samples Investor before entry and after removing all promotion mat
     const allies = [investor("A"), investor("B"), investor("C")];
     const start = makeMatch({
         definition: { operatorPool: pool([...allies, tin]), covenants: [investorDefinition] },
-        shop: { operators: [offer(tin)] },
+        shop: { operators: [slot(tin)] },
     });
     const initial = grantLayers(start, start.players[0].ref, ["INVESTOR"], 100, layers);
     const pair = allies
         .slice(0, 2)
-        .reduce(
-            (state, unit) => acquireChess(state, state.players[0].ref, unit, "NORMAL"),
-            initial,
-        );
-    const first = acquireChess(pair, pair.players[0].ref, tin, "NORMAL");
-    const second = acquireChess(first, first.players[0].ref, tin, "NORMAL");
+        .reduce((state, unit) => acquireChess(state, state.players[0].ref, normal(unit)), initial);
+    const first = acquireChess(pair, pair.players[0].ref, normal(tin));
+    const second = acquireChess(first, first.players[0].ref, normal(tin));
     const total = (state) => state.players[0].covenants.get("INVESTOR").permanent;
     assert.equal(total(first) - total(pair), 4);
     assert.equal(total(second) - total(first), 12);
 
-    const offerId = second.players[0].shop.operators[0].id;
-    const merged = buy(second, offerId);
+    const merged = buy(second, 0);
     assert.equal(total(merged) - total(second), 8);
 
-    const active = acquireChess(second, second.players[0].ref, allies[2], "NORMAL");
-    assert.equal(total(buy(active, offerId)) - total(active), 24);
+    const active = acquireChess(second, second.players[0].ref, normal(allies[2]));
+    assert.equal(total(buy(active, 0)) - total(active), 24);
 });
 
 test("Czerny triggers twice, then the free pick can merge without reopening the reward", () => {
     function prepare() {
         const start = beforeCzerny(ingeniousDesign);
-        return buy(start, start.players[0].shop.equipment[0].id);
+        return shop.purchase(start, start.players[0].ref, { row: "equipment", index: 0 });
     }
 
     const match = prepare();
     const before = match.players[0];
-    const quote = quotePurchase(match, match.players[0].ref, before.shop.operators[0].id);
-    const recruited = purchase(match, match.players[0].ref, quote);
+    const recruited = buy(match, 0);
     const player = recruited.players[0];
     assert.equal(player.economy.funds, before.economy.funds - 3);
     assert.equal(player.roundStats.purchases, before.roundStats.purchases + 1);
     assert.equal(player.roundStats.acquired, before.roundStats.acquired + 1);
-    assert.equal(player.inventory.equipment[1].definition, leithanienDrum.upgrade);
+    assert.equal(player.inventory.equipment[1].form, leithanienDrum.golden);
 
     const [choice] = player.choices;
-    assert.deepEqual(choice.options.find((item) => item.id === badge.id).result, {
+    assert.deepEqual(choice.options.find((item) => item.id === badge.normal.id).result, {
         type: "REWARD",
-        reward: { type: "EQUIPMENT", definition: badge, source: "POOL" },
+        reward: { ...normal(badge), source: "POOL" },
     });
     const repeated = prepare();
-    const replay = purchase(repeated, repeated.players[0].ref, quote);
+    const replay = buy(repeated, 0);
     assert.notEqual(player.rngState, before.rngState);
     assert.equal(recruited.players[1], match.players[1]);
     assert.ok(choice.options.every((option) => option.price === 0));
@@ -194,30 +218,41 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
         choice.options.map((option) => option.id),
     );
     assert.equal(
-        quotePurchase(recruited, recruited.players[0].ref, player.shop.operators.at(-1).id),
-        null,
+        shop.canPurchase(recruited, recruited.players[0].ref, {
+            row: "operators",
+            index: player.shop.page.operators.length - 1,
+        }),
+        false,
     );
     assert.equal(
-        confirmChoice(recruited, recruited.players[0].ref, choice.id + 1, badge.id),
+        confirmChoice(recruited, recruited.players[0].ref, choice.id + 1, badge.normal.id),
         recruited,
     );
 
-    const concurrent = buy(recruited, recruited.players[1].shop.operators[0].id, 1);
+    const concurrent = buy(recruited, 0, 1);
     assert.equal(concurrent.players[1].economy.funds, recruited.players[1].economy.funds - 3);
-    const resolved = confirmChoice(concurrent, concurrent.players[0].ref, choice.id, badge.id);
+    const resolved = confirmChoice(
+        concurrent,
+        concurrent.players[0].ref,
+        choice.id,
+        badge.normal.id,
+    );
     const after = resolved.players[0];
-    assert.equal(after.inventory.equipment[0].definition, badge.upgrade);
+    assert.equal(after.inventory.equipment[0].form, badge.golden);
     assert.equal(after.choices.length, 0);
     assert.equal(after.economy.funds, player.economy.funds);
     assert.equal(after.roundStats.purchases, player.roundStats.purchases);
     assert.equal(after.rngState, player.rngState);
-    assert.equal(confirmChoice(resolved, resolved.players[0].ref, choice.id, badge.id), resolved);
+    assert.equal(
+        confirmChoice(resolved, resolved.players[0].ref, choice.id, badge.normal.id),
+        resolved,
+    );
 });
 
 test("a first equipment upgrade during settlement opens its reward at the next preparation", () => {
-    const grant = {
-        invoke: (state, { player }) => acquireEquipment(state, player, badge, "GRANT"),
-    };
+    const grant = notify("grant", (state, { player }) =>
+        acquireEquipment(state, player, normal(badge), "GRANT"),
+    );
     const start = makeMatch({
         players: 1,
         strategy: ingeniousDesign,
@@ -227,7 +262,7 @@ test("a first equipment upgrade during settlement opens its reward at the next p
         },
     });
     const locked = lockFormation(
-        acquireEquipment(start, start.players[0].ref, badge, "GRANT"),
+        acquireEquipment(start, start.players[0].ref, normal(badge), "GRANT"),
         1,
         "TIMEOUT",
     );
@@ -236,7 +271,7 @@ test("a first equipment upgrade during settlement opens its reward at the next p
     assert.equal(choice.source, ingeniousDesign.id);
     const resolved = confirmChoice(next, next.players[0].ref, choice.id, "shield");
     assert.deepEqual(
-        resolved.players[0].inventory.equipment.filter(Boolean).map((item) => item.definition.id),
+        resolved.players[0].inventory.equipment.filter(Boolean).map((item) => item.form.id),
         ["upgraded-badge", "shield"],
     );
 });

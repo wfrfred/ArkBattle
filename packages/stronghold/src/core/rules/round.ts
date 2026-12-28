@@ -1,10 +1,15 @@
 import type { Ref } from "../common/ref.js";
 import type { BattleSettledContext } from "../battle/index.js";
 import { activeCovenants } from "../covenant/index.js";
-import { activePlayerEffects, type PlayerEffect, type PlayerEffectContext } from "../effects.js";
+import {
+    activePlayerEffects,
+    resolveActiveEffect,
+    type PlayerEffect,
+    type PlayerEffectContext,
+} from "../effects.js";
 import { accessibleEquipment, locateEquipment } from "../equipment/inventory.js";
 import { collectGarrisons, collectPreparationFinished } from "../garrison.js";
-import { dispatch, invokeAll, invokeHook, type Hook, type Invocation } from "../hook.js";
+import { dispatch, invokeAll, invokeHook, ordered, type Hook, type Invocation } from "../hook.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 
@@ -23,7 +28,7 @@ function equipmentCandidates(
     const candidates: Invocation[] = [];
 
     for (const { item, chess } of accessibleEquipment(inventory)) {
-        const hooks = item.definition.hooks?.[timing];
+        const hooks = item.form.hooks?.[timing];
         if (!hooks?.length) {
             continue;
         }
@@ -52,17 +57,14 @@ function effectCandidates<C extends { readonly player: Ref<PlayerState> }>(
     const { player } = context;
     const candidates: Invocation[] = [];
 
-    for (const { id, definition, target } of activePlayerEffects(match, player)) {
-        for (const hook of hooks(definition) ?? []) {
+    for (const source of activePlayerEffects(match, player)) {
+        for (const hook of ordered(hooks(source.definition))) {
             candidates.push((state) => {
-                const effect = activePlayerEffects(state, player).find(
-                    (entry) =>
-                        entry.id === id &&
-                        (target.type !== "CHESS" ||
-                            (entry.target.type === "CHESS" && entry.target.chess === target.chess)),
-                );
+                const effect = resolveActiveEffect(state, player, source);
 
-                return effect ? invokeHook(state, hook, { ...context, effect }) : state;
+                return effect
+                    ? invokeHook(state, hook, { ...context, effect }, undefined).state
+                    : state;
             });
         }
     }

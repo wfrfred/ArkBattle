@@ -5,7 +5,7 @@ import type { Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { occupyEquipment, releaseEquipment } from "../pool/operations.js";
-import type { EquipmentDefinition, EquipmentId, EquipmentSource } from "./equipment.js";
+import { upgradeInput, type Input, type EquipmentId, type EquipmentSource } from "./equipment.js";
 import {
     accessibleEquipment,
     createEquipment,
@@ -18,7 +18,7 @@ import { mergeEquipment } from "./merge.js";
 export function acquireEquipment(
     match: MatchState,
     player: Ref<PlayerState>,
-    definition: EquipmentDefinition,
+    input: Input,
     source: EquipmentSource,
 ): MatchState {
     const state = player.get(match);
@@ -26,12 +26,7 @@ export function acquireEquipment(
         return match;
     }
 
-    const { state: acquired, value: finish } = storeAcquiredEquipment(
-        match,
-        player,
-        definition,
-        source,
-    );
+    const { state: acquired, value: finish } = storeAcquiredEquipment(match, player, input, source);
 
     return finish(acquired);
 }
@@ -39,11 +34,11 @@ export function acquireEquipment(
 export function storeAcquiredEquipment(
     match: MatchState,
     player: Ref<PlayerState>,
-    definition: EquipmentDefinition,
+    input: Input,
     source: EquipmentSource,
 ): Result<Invocation> {
     const self = player.get(match)!;
-    const { inventory, item } = createEquipment(self.inventory, definition, source);
+    const { inventory, item } = createEquipment(self.inventory, input, source);
     const acquired = replaceIn(match, ["players", player.index], {
         ...self,
         inventory: store(inventory, item),
@@ -71,12 +66,12 @@ export function upgradeEquipment(
 
     const { inventory } = self;
     const source = accessibleEquipment(inventory).find((entry) => entry.item.id === equipment);
-    const definition = source?.item.definition.upgrade;
-    if (!source || !definition) {
+    const input = source && upgradeInput(source.item);
+    if (!source || !input) {
         return match;
     }
 
-    const upgraded = createEquipment(inventory, definition, "GRANT");
+    const upgraded = createEquipment(inventory, input, "GRANT");
     const released = releaseEquipment(match, [source.item]);
     const next = replaceIn(released, ["players", player.index], {
         ...invalidateReplacements(player.get(released)!, equipment),

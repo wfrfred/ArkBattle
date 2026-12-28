@@ -7,15 +7,10 @@ import type { BattleSettledContext } from "./battle/index.js";
 import { isPendingChess, type ChessId } from "./chess/chess.js";
 import type { Covenant } from "./covenant/index.js";
 import type { GarrisonDefinition } from "./garrison.js";
-import type { Contribution, Hook } from "./hook.js";
+import type { Hook } from "./hook.js";
 import type { MatchState } from "./match.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
-import type {
-    PurchaseContext,
-    PurchaseAdjustment,
-    RefreshContext,
-    RefreshRequirement,
-} from "./shop/index.js";
+import type * as shop from "./shop/index.js";
 
 export type PlayerEffectId = number & { readonly playerEffect: unique symbol };
 
@@ -41,21 +36,12 @@ export interface PlayerEffectContext {
 
 interface EffectBehavior {
     readonly id: string;
-    readonly hooks?: {
+    readonly hooks?: shop.Hooks<PlayerEffectContext> & {
         readonly preparationStarted?: readonly Hook<PlayerEffectContext>[];
         readonly preparationFinished?: readonly Hook<PlayerEffectContext>[];
         readonly battleSettled?: readonly Hook<BattleSettledContext & PlayerEffectContext>[];
     };
-    readonly contributions?: {
-        readonly purchase?: readonly Contribution<
-            PurchaseContext & PlayerEffectContext,
-            PurchaseAdjustment | null
-        >[];
-        readonly refresh?: readonly Contribution<
-            RefreshContext & PlayerEffectContext,
-            readonly RefreshRequirement[]
-        >[];
-    };
+    readonly contributions?: shop.Contributions<PlayerEffectContext>;
 }
 
 export interface PlayerEffectDefinition extends EffectBehavior {
@@ -237,6 +223,19 @@ export function activePlayerEffects(
         ({ target }) =>
             target.type !== "CHESS" ||
             (inventory.chess.has(target.chess) && !isPendingChess(inventory, target.chess)),
+    );
+}
+
+export function resolveActiveEffect(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    { id, target }: PlayerEffect,
+): PlayerEffect | undefined {
+    return activePlayerEffects(match, player).find(
+        (entry) =>
+            entry.id === id &&
+            (target.type !== "CHESS" ||
+                (entry.target.type === "CHESS" && entry.target.chess === target.chess)),
     );
 }
 

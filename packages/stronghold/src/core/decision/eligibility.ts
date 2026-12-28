@@ -40,7 +40,9 @@ export function canDeliver(match: MatchState, result: ChoiceResult): boolean {
     const { reward } = result;
 
     return (
-        reward.type !== "OPERATOR" || reward.form === "NORMAL" || reward.definition.golden !== null
+        "type" in reward ||
+        reward.form === reward.definition.normal ||
+        (reward.definition.golden !== null && reward.form === reward.definition.golden)
     );
 }
 

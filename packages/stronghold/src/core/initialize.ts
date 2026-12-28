@@ -22,7 +22,7 @@ import {
 import { initialize as initializePool } from "./pool/pool.js";
 import { enterPreparation, preparationPhase } from "./round.js";
 import { assertCompletable } from "./decision/eligibility.js";
-import { initializeShop, openingShop } from "./shop/shop.js";
+import { initialize as initializeShop, opening as openingShop } from "./shop/shop.js";
 
 export interface StartInput {
     readonly matchId: string;
@@ -41,11 +41,16 @@ function validateEquipment({ equipmentPool, recipes }: MatchDefinition): void {
     for (const item of equipmentPool.keys()) {
         assertPositiveSafeInteger(item.tier, "equipment tier");
 
-        if (!item.id || ids.has(item.id)) {
-            throw new RangeError("equipment definitions require unique nonempty ids");
-        }
+        for (const form of [item.normal, item.golden]) {
+            if (form === null) {
+                continue;
+            }
+            if (!form.id || ids.has(form.id)) {
+                throw new RangeError("equipment forms require unique nonempty ids");
+            }
 
-        ids.add(item.id);
+            ids.add(form.id);
+        }
     }
     for (const {
         materials: [a, b],
@@ -105,7 +110,7 @@ function createPlayerState(
         lifePoints: initial.lifePoints,
         eliminatedRound: null,
         economy: economy.initialize(initial.funds),
-        shop: initializeShop(initial.shop, definition.shop),
+        shop: initializeShop(definition.shop, initial.shop),
         inventory: {
             chess: new Map(),
             equipment: new Array<null>(definition.equipmentSlots).fill(null),

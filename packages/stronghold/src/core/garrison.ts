@@ -8,7 +8,7 @@ import { targetEffects, type PlayerEffectId } from "./effects.js";
 import { dispatch, invokeAll, type Hook, type Invocation } from "./hook.js";
 import type { MatchState } from "./match.js";
 import type { PlayerState } from "./player.js";
-import type { ShopRefreshedContext } from "./shop/index.js";
+import type * as shop from "./shop/index.js";
 
 export type GarrisonSource =
     | { readonly type: "INNATE"; readonly chess: ChessId; readonly slot: number }
@@ -31,12 +31,12 @@ export interface GarrisonSoldContext extends SoldContext, GarrisonContext {
 export interface GarrisonDefinition {
     readonly id: string;
     readonly location: "BOARD" | "BOARD_AND_BENCH";
-    readonly hooks?: {
+    readonly contributions?: shop.Contributions<GarrisonContext>;
+    readonly hooks?: shop.Hooks<GarrisonContext> & {
         readonly gain?: readonly Hook<GarrisonTriggerContext>[];
         readonly sold?: readonly Hook<GarrisonSoldContext>[];
         readonly preparationStarted?: readonly Hook<GarrisonContext>[];
         readonly preparationFinished?: readonly Hook<GarrisonTriggerContext>[];
-        readonly shopRefreshed?: readonly Hook<ShopRefreshedContext & GarrisonContext>[];
         readonly battleSettled?: readonly Hook<BattleSettledContext & GarrisonContext>[];
     };
 }
@@ -111,6 +111,10 @@ function current(match: MatchState, { player, source }: GarrisonContext) {
     return undefined;
 }
 
+export function currentGarrison(match: MatchState, context: GarrisonContext) {
+    return current(match, context)?.definition;
+}
+
 export function garrisonProgress(match: MatchState, context: GarrisonContext): number | null {
     return current(match, context)?.progress ?? null;
 }
@@ -143,7 +147,11 @@ export function setGarrisonProgress(
     return replaceIn(match, ["players", player.index, "inventory", "chess"], chess);
 }
 
-function eligible(match: MatchState, player: Ref<PlayerState>, binding: GarrisonBinding): boolean {
+export function eligible(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    binding: GarrisonBinding,
+): boolean {
     const { formation } = player.get(match)!;
     const chess = binding.source.chess;
 

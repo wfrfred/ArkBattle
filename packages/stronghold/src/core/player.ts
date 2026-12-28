@@ -10,7 +10,7 @@ import type { Covenant, CovenantState } from "./covenant/index.js";
 import type { PlayerEffect } from "./effects.js";
 import type { FormationState } from "./formation/index.js";
 import type { Definition as PoolDefinition, State as PoolState } from "./pool/pool.js";
-import type { InitialShop, ShopState } from "./shop/index.js";
+import type * as shop from "./shop/index.js";
 import type { StrategyDefinition, StrategyState } from "./strategy.js";
 
 export type PlayerIndex = number & { readonly player: unique symbol };
@@ -55,7 +55,7 @@ export interface PlayerState extends Identified<{ readonly index: PlayerIndex }>
     readonly lifePoints: number;
     readonly eliminatedRound: number | null;
     readonly economy: EconomyState;
-    readonly shop: ShopState;
+    readonly shop: shop.State;
     readonly inventory: InventoryState;
     readonly formation: FormationState;
     readonly strategy: StrategyState;
@@ -77,7 +77,7 @@ export interface SelectedPlayer {
 
 export interface InitialPlayer extends SelectedPlayer {
     readonly funds: number;
-    readonly shop: InitialShop;
+    readonly shop: shop.Initial;
 }
 
 export function getPlayer(this: object, match: MatchState): PlayerState | undefined {

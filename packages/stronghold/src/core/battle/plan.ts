@@ -54,7 +54,7 @@ function lockPlayer(match: MatchState, player: Ref<PlayerState>, region: number)
                 ? null
                 : {
                       id: item.id,
-                      definitionId: item.definition.id,
+                      definitionId: item.form.id,
                       progress: item.progress,
                   },
         ),

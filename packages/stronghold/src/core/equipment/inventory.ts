@@ -6,18 +6,28 @@ import type { PlayerState } from "../player.js";
 import type {
     Equipment,
     EquipmentContext,
-    EquipmentDefinition,
+    Input,
     EquipmentId,
     EquipmentSource,
 } from "./equipment.js";
 
 export function createEquipment(
     inventory: InventoryState,
-    definition: EquipmentDefinition,
+    { definition, form }: Input,
     source: EquipmentSource,
 ) {
+    if (form !== definition.normal && form !== definition.golden) {
+        throw new RangeError("equipment form does not belong to its definition");
+    }
+
     const id = inventory.nextEquipmentId as EquipmentId;
-    const item: Equipment = { id, definition, poolExempt: source === "GRANT", progress: 0 };
+    const item: Equipment = {
+        id,
+        definition,
+        form,
+        poolExempt: source === "GRANT" || form === definition.golden,
+        progress: 0,
+    };
 
     return { item, inventory: { ...inventory, nextEquipmentId: id + 1 } };
 }

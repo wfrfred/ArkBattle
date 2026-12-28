@@ -54,7 +54,7 @@ function recruit(match: MatchState, player: Ref<PlayerState>): MatchState {
         options: value.map((definition) => ({
             id: definition.normal.id,
             price: 0,
-            result: { type: "REWARD", reward: { type: "OPERATOR", definition, form: "NORMAL" } },
+            result: { type: "REWARD", reward: { definition, form: definition.normal } },
         })),
     });
 }
@@ -128,7 +128,7 @@ export function preparePromotion(
         return null;
     }
 
-    const product = createChess(self, current.definition, golden);
+    const product = createChess(self, { definition: current.definition, form: golden });
     const ordinal = self.roundStats.promotions + 1;
     const context: PromotedContext = {
         player,

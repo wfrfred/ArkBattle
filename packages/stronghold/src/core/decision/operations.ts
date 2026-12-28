@@ -1,4 +1,5 @@
 import type { Ref } from "../common/ref.js";
+import { isOperator } from "../chess/chess.js";
 import { storeAcquiredChess } from "../chess/acquire.js";
 import { replaceCommand } from "../command.js";
 import {
@@ -25,14 +26,13 @@ function storeReward(
     reward: Reward,
     pending: Invocation[],
 ): MatchState {
-    if (reward.type === "FUNDS") {
+    if ("type" in reward) {
         return credit(match, player, reward.amount);
     }
 
-    const acquired =
-        reward.type === "OPERATOR"
-            ? storeAcquiredChess(match, player, reward.definition, reward.form)
-            : storeAcquiredEquipment(match, player, reward.definition, reward.source);
+    const acquired = isOperator(reward)
+        ? storeAcquiredChess(match, player, reward)
+        : storeAcquiredEquipment(match, player, reward, reward.source);
     pending.push(acquired.value);
 
     return acquired.state;

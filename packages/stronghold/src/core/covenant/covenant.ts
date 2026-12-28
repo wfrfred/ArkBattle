@@ -9,13 +9,7 @@ import type { Chess, ChessId } from "../chess/chess.js";
 import type { Contribution, Hook } from "../hook.js";
 import type { PlayerState } from "../player.js";
 import type { PreparationContext } from "../rules/round.js";
-import type {
-    PurchaseAdjustment,
-    PurchaseContext,
-    RefreshContext,
-    RefreshRequirement,
-    ShopRefreshedContext,
-} from "../shop/index.js";
+import type * as shop from "../shop/index.js";
 import { layerLimit } from "./balance.js";
 
 const covenantIds = [
@@ -143,17 +137,14 @@ export interface CovenantDefinition extends LayerRewardRule {
     readonly extendsBenefits?: (
         context: CovenantBenefitContext & { readonly source: CovenantStatus },
     ) => boolean;
-    readonly contributions?: {
+    readonly contributions?: shop.Contributions<shop.Context> & {
         readonly countBonus?: readonly Contribution<CovenantCountContext, number>[];
         readonly conversion?: readonly Contribution<CovenantPreparationContext, number>[];
         readonly gainCount?: readonly Contribution<GainCountContext, number>[];
-        readonly purchase?: readonly Contribution<PurchaseContext, PurchaseAdjustment | null>[];
-        readonly refresh?: readonly Contribution<RefreshContext, readonly RefreshRequirement[]>[];
     };
-    readonly hooks?: {
+    readonly hooks?: shop.Hooks<shop.Context> & {
         readonly preparationStarted?: readonly Hook<CovenantPreparationContext>[];
         readonly preparationFinished?: readonly Hook<CovenantPreparationContext>[];
-        readonly shopRefreshed?: readonly Hook<ShopRefreshedContext>[];
         readonly layersChanged?: readonly Hook<LayersChangedContext>[];
         readonly battleSettled?: readonly Hook<CovenantSettledContext>[];
     };

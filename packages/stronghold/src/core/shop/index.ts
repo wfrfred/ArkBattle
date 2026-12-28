@@ -1,47 +1,47 @@
 export {
-    grantShopBenefit,
-    replaceOffer,
-    setShopFrozen,
+    opening,
+    initialize,
+    isOperator,
     type Product,
-    type Offer,
-    type OfferId,
-    type InitialOffer,
-    type ShopState,
-    type InitialShop,
-    type ShopDefinition,
-    type ShopLevel,
+    type Slot,
+    type Page,
+    type Position,
+    type Level,
+    type Definition,
+    type Initial,
+    type State,
 } from "./shop.js";
 
-export {
-    purchase,
-    quotePurchase,
-    takeOffer,
-    type PurchaseContext,
-    type PurchaseAdjustment,
-    type PurchasedContext,
-    type PurchaseQuote,
-} from "./purchase.js";
-
-export { rerollOffer } from "./stock.js";
-
-export type { RefreshTerm, RefreshRequirement } from "./requirements.js";
+export type {
+    Context,
+    PurchaseContext,
+    PurchasePriceAdjustment,
+    RefreshedContext,
+    ManuallyRefreshedContext,
+    PurchasedContext,
+    UpgradedContext,
+    Hooks,
+    Contributions,
+} from "./rules.js";
 
 export {
-    quoteRefresh,
-    refreshShop,
-    grantRefreshes,
-    canRefreshByRule,
-    refreshByRule,
-    type RefreshQuote,
-    type RefreshReason,
-    type RefreshContext,
-    type ShopRefreshedContext,
-} from "./refresh.js";
+    getSlot,
+    resolvePurchasePrice,
+    resolveManualRefreshPrice,
+    canPurchase,
+    canManualRefresh,
+    canUpgrade,
+} from "./query.js";
 
 export {
-    quoteUpgrade,
-    upgradeShop,
+    setOperatorSlot,
+    setEquipmentSlot,
+    setFrozen,
+    grantFreeRefreshes,
     discountUpgrade,
-    type UpgradeQuote,
-    type ShopUpgradedContext,
-} from "./upgrade.js";
+    upgrade,
+} from "./operations.js";
+
+export { refresh, manualRefresh } from "./refresh.js";
+
+export { purchase, take } from "./purchase.js";

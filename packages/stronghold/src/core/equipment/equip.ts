@@ -31,7 +31,7 @@ function wear(
     }
 
     const { item } = source;
-    const { canEquip, usage, onEquip } = item.definition;
+    const { canEquip, usage, onEquip } = item.form;
     const previous = slot === null ? null : carrier.equipment[slot];
     if (
         (usage === "CONSUME" ? slot !== null : !Number.isSafeInteger(slot)) ||

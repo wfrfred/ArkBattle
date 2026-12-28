@@ -13,13 +13,13 @@ import { boardTile } from "./formation/board.js";
 import { preparingPlayer, type MatchState } from "./match.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
 import { canAffordChoices } from "./decision/eligibility.js";
-import { locateOffer, type OfferId } from "./shop/shop.js";
+import { getSlot, type Position } from "./shop/index.js";
 
 export type CommandTarget =
     | { readonly type: "NONE" }
     | { readonly type: "CHESS"; readonly chess: ChessId }
     | { readonly type: "EQUIPMENT"; readonly equipment: EquipmentId }
-    | { readonly type: "OFFER"; readonly offer: OfferId }
+    | { readonly type: "SLOT"; readonly position: Position }
     | { readonly type: "TILE"; readonly tile: TilePosition };
 
 export type CommandTargetType = CommandTarget["type"];
@@ -99,7 +99,12 @@ export function replaceCommand(
     player: Ref<PlayerState>,
     definition: CommandDefinition,
 ): MatchState {
-    const previous = player.get(match)?.strategy.command;
+    const self = player.get(match);
+    if (!self) {
+        return match;
+    }
+
+    const previous = self.strategy.command;
 
     return setCommand(match, player, initialCommand(definition, (previous?.generation ?? 0) + 1));
 }
@@ -155,8 +160,8 @@ function hasTarget(match: MatchState, player: Ref<PlayerState>, target: CommandT
                 (item) => item !== null && item.id === target.equipment,
             );
 
-        case "OFFER":
-            return locateOffer(shop, target.offer) !== null;
+        case "SLOT":
+            return getSlot(shop.page, target.position) !== null;
 
         case "TILE":
             return boardTile(match, player, target.tile) !== undefined;

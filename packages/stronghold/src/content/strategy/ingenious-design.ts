@@ -25,9 +25,12 @@ function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): 
         remaining: 1,
         recruitment: false,
         options: value.map((definition) => ({
-            id: definition.id,
+            id: definition.normal.id,
             price: 0,
-            result: { type: "REWARD", reward: { type: "EQUIPMENT", definition, source: "POOL" } },
+            result: {
+                type: "REWARD",
+                reward: { definition, form: definition.normal, source: "POOL" },
+            },
         })),
     });
 }
@@ -38,8 +41,13 @@ export const ingeniousDesign: StrategyDefinition = {
     hooks: {
         equipmentMerged: [
             {
+                id: "ingenious-design/offer-equipment",
+                priority: 0,
                 accepts: (_, context) => context.upgradeOrdinal === 1,
-                invoke: offerEquipment,
+                invoke: (match, context) => ({
+                    state: offerEquipment(match, context),
+                    value: undefined,
+                }),
             },
         ],
     },

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { normal as normalSite, tide } from "arkbattle/content/terrain/condition.js";
-import { normal } from "arkbattle/content/terrain/definition.js";
+import { normal as normalTerrain } from "arkbattle/content/terrain/definition.js";
 import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
 import { create as createTile } from "arkbattle/core/battlefield/map/tile.js";
 import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
@@ -16,11 +16,11 @@ import {
     setReady,
 } from "arkbattle-stronghold/core";
 import { boardFromMap } from "arkbattle-stronghold";
-import { makeMatch, operator, pool } from "./helpers.js";
+import { makeMatch, operator, pool, normal } from "./helpers.js";
 
 function recruit(definitions, definition = {}) {
     return definitions.reduce(
-        (match, chess) => acquireChess(match, match.players[0].ref, chess, "NORMAL"),
+        (match, chess) => acquireChess(match, match.players[0].ref, normal(chess)),
         makeMatch({ definition: { ...definition, operatorPool: pool(definitions) } }),
     );
 }
@@ -91,7 +91,7 @@ test("hand order and source identity survive rejected moves, including a full be
 test("static terrain and the player's area constrain both sides of a swap", () => {
     function tile(placement, elevation, siteCondition = normalSite) {
         return createTile({
-            terrain: normal.create({}),
+            terrain: normalTerrain.create({}),
             initial: {
                 placement,
                 elevation,

@@ -7,14 +7,7 @@ import { dispatch, type Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
 import { occupyOperators } from "../pool/operations.js";
 import type { PlayerState } from "../player.js";
-import {
-    isPendingChess,
-    resolveForm,
-    type Chess,
-    type ChessDefinition,
-    type ChessFormKind,
-    type ChessId,
-} from "./chess.js";
+import { isPendingChess, type Chess, type ChessId, type Input } from "./chess.js";
 import { beginAcquisition, createChess, endAcquisition, insert } from "./inventory.js";
 import { refill } from "./pending.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
@@ -29,14 +22,9 @@ export interface OperatorGainedContext {
 export function storeAcquiredChess(
     match: MatchState,
     player: Ref<PlayerState>,
-    definition: ChessDefinition,
-    form: ChessFormKind,
+    input: Input,
 ): Result<Invocation> {
-    return storeChess(
-        match,
-        player,
-        createChess(player.get(match)!, definition, resolveForm(definition, form)),
-    );
+    return storeChess(match, player, createChess(player.get(match)!, input));
 }
 
 function storeChess(match: MatchState, player: Ref<PlayerState>, item: Chess): Result<Invocation> {
@@ -105,15 +93,14 @@ function finishGain(
 export function acquireChess(
     match: MatchState,
     player: Ref<PlayerState>,
-    definition: ChessDefinition,
-    form: ChessFormKind,
+    input: Input,
 ): MatchState {
     const self = player.get(match);
     if (self?.eliminatedRound !== null) {
         return match;
     }
 
-    const { state, value: finish } = storeAcquiredChess(match, player, definition, form);
+    const { state, value: finish } = storeAcquiredChess(match, player, input);
 
     return finish(state);
 }
@@ -131,7 +118,7 @@ export function copyChess(match: MatchState, player: Ref<PlayerState>, chess: Ch
             return null;
         }
 
-        const copy = createEquipment(inventory, item.definition, "GRANT");
+        const copy = createEquipment(inventory, item, "GRANT");
         inventory = copy.inventory;
 
         return copy.item;
@@ -139,7 +126,7 @@ export function copyChess(match: MatchState, player: Ref<PlayerState>, chess: Ch
     const next = replaceIn(match, ["players", player.index, "inventory"], inventory);
 
     const { state, value: finish } = storeChess(next, player, {
-        ...createChess(self, original.definition, original.form),
+        ...createChess(self, original),
         equipment,
     });
 

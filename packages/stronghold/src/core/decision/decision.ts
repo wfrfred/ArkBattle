@@ -2,9 +2,9 @@ import type { Ref } from "../common/ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { CommandDefinition } from "../command.js";
-import type { ChessDefinition, ChessFormKind } from "../chess/chess.js";
+import { isOperator, type Input as ChessInput } from "../chess/chess.js";
 import type {
-    EquipmentDefinition,
+    Input as EquipmentInput,
     EquipmentReplacement,
     EquipmentSource,
 } from "../equipment/index.js";
@@ -16,19 +16,10 @@ import { canCompleteSelections } from "./eligibility.js";
 
 export type ChoiceId = number & { readonly choice: unique symbol };
 
-export type ItemReward =
-    | {
-          readonly type: "OPERATOR";
-          readonly definition: ChessDefinition;
-          readonly form: ChessFormKind;
-      }
-    | {
-          readonly type: "EQUIPMENT";
-          readonly definition: EquipmentDefinition;
-          readonly source: EquipmentSource;
-      };
-
-export type Reward = ItemReward | { readonly type: "FUNDS"; readonly amount: number };
+export type Reward =
+    | ChessInput
+    | (EquipmentInput & { readonly source: EquipmentSource })
+    | { readonly type: "FUNDS"; readonly amount: number };
 
 export type ChoiceResult =
     | { readonly type: "REWARD"; readonly reward: Reward }
@@ -76,18 +67,15 @@ export interface SharedSelection extends Omit<SharedSelectionInput, "queue"> {
 }
 
 function copyReward(reward: Reward): Reward {
-    switch (reward.type) {
-        case "FUNDS":
-            assertNonnegativeSafeInteger(reward.amount, "choice funds");
+    if ("type" in reward) {
+        assertNonnegativeSafeInteger(reward.amount, "choice funds");
 
-            return { type: reward.type, amount: reward.amount };
-
-        case "OPERATOR":
-            return { type: reward.type, definition: reward.definition, form: reward.form };
-
-        case "EQUIPMENT":
-            return { type: reward.type, definition: reward.definition, source: reward.source };
+        return { type: reward.type, amount: reward.amount };
     }
+
+    return isOperator(reward)
+        ? { definition: reward.definition, form: reward.form }
+        : { definition: reward.definition, form: reward.form, source: reward.source };
 }
 
 function copyResult(result: ChoiceResult): ChoiceResult {

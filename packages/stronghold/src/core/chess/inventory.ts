@@ -8,13 +8,13 @@ import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import type { Chess, ChessDefinition, ChessForm, ChessId } from "./chess.js";
+import type { Chess, ChessId, Input } from "./chess.js";
 
-export function createChess(
-    state: PlayerState,
-    definition: ChessDefinition,
-    form: ChessForm,
-): Chess {
+export function createChess(state: PlayerState, { definition, form }: Input): Chess {
+    if (form !== definition.normal && form !== definition.golden) {
+        throw new RangeError("operator form does not belong to its definition");
+    }
+
     assertNonnegativeSafeInteger(form.equipmentSlots, "equipment slots");
     assertNonnegativeSafeInteger(form.sellPrice, "sell price");
     assertPlacementRules(form.placement, form.summons);

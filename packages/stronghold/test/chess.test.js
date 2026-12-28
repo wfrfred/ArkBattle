@@ -12,11 +12,13 @@ import {
     getChessDetails,
     installPlayerEffect,
     move,
+    quoteCommand,
     quoteSale,
+    useCommand,
     sell,
     sellChess,
     setGarrisonProgress,
-    grantShopBenefit,
+    shop,
     promoteChess,
 } from "arkbattle-stronghold/core";
 import {
@@ -25,7 +27,11 @@ import {
     equipment,
     garrison,
     makeMatch,
-    offer,
+    effect,
+    golden,
+    normal,
+    notify,
+    slot,
     operator,
     pool,
 } from "./helpers.js";
@@ -40,7 +46,7 @@ function deploy(match, bench, tile = [1, 2]) {
 
 function gain(id, amount) {
     return garrison(id, {
-        hooks: { gain: [{ invoke: (state, { player }) => credit(state, player, amount) }] },
+        hooks: { gain: [notify(id, (state, { player }) => credit(state, player, amount))] },
     });
 }
 
@@ -50,16 +56,15 @@ test("gain fixes the whole set of bindings before repetitions and a replay can a
         id: "attach",
         hooks: {
             gain: [
-                {
-                    invoke: (match, { player, source }) =>
-                        installPlayerEffect(match, player, {
-                            definition: chessEffect("granted", { garrison: extra }),
-                            source: null,
-                            target: { type: "CHESS", chess: source.chess },
-                            amount: 1,
-                            lifetime: "MATCH",
-                        }),
-                },
+                notify("attach", (match, { player, source }) =>
+                    installPlayerEffect(match, player, {
+                        definition: chessEffect("granted", { garrison: extra }),
+                        source: null,
+                        target: { type: "CHESS", chess: source.chess },
+                        amount: 1,
+                        lifetime: "MATCH",
+                    }),
+                ),
             ],
         },
     };
@@ -79,8 +84,8 @@ test("gain fixes the whole set of bindings before repetitions and a replay can a
             ],
         },
     });
-    const active = acquireChess(start, start.players[0].ref, partner, "NORMAL");
-    const acquired = acquireChess(active, active.players[0].ref, unit, "NORMAL");
+    const active = acquireChess(start, start.players[0].ref, normal(partner));
+    const acquired = acquireChess(active, active.players[0].ref, normal(unit));
     assert.equal(acquired.players[0].economy.funds, 2);
     const binding = getChessDetails(acquired, acquired.players[0].ref, 1).garrisons.at(-1);
     const replay = executeGain(acquired, acquired.players[0].ref, binding.source, null);
@@ -93,12 +98,11 @@ test("promotion replaces the carrier in place and resolves its free recruit sepa
     const candidate = operator("b", { tier: 2 });
     const start = makeMatch({
         definition: { operatorPool: pool([unit, candidate]) },
-        shop: { operators: [offer(unit), offer(unit)] },
+        shop: { operators: [slot(unit), slot(unit)] },
     });
-    const [first, second] = start.players[0].shop.operators;
-    let match = deploy(buy(start, first.id), 9);
+    let match = deploy(buy(start, 0), 9);
     match = equip(
-        acquireEquipment(match, match.players[0].ref, equipment("cap"), "GRANT"),
+        acquireEquipment(match, match.players[0].ref, normal(equipment("cap")), "GRANT"),
         match.players[0].ref,
         0,
         0,
@@ -113,7 +117,7 @@ test("promotion replaces the carrier in place and resolves its free recruit sepa
             amount: 1,
         });
     }
-    const promoted = buy(match, second.id);
+    const promoted = buy(match, 1);
     const { formation, inventory, choices } = promoted.players[0];
     const [placement] = formation.placements;
     const item = getChessDetails(promoted, promoted.players[0].ref, placement.entry.chess);
@@ -143,10 +147,10 @@ test("promotion skips a material tile already occupied in the product's slot", (
     });
     const support = operator("support", { placement: { slot: "SUPPORT" } });
     const start = makeMatch({ definition: { operatorPool: pool([unit, support]) } });
-    let match = deploy(acquireChess(start, start.players[0].ref, unit, "NORMAL"), 9);
-    match = deploy(acquireChess(match, match.players[0].ref, support, "NORMAL"), 9);
-    match = deploy(acquireChess(match, match.players[0].ref, unit, "NORMAL"), 9, [2, 2]);
-    const promoted = acquireChess(match, match.players[0].ref, unit, "NORMAL");
+    let match = deploy(acquireChess(start, start.players[0].ref, normal(unit)), 9);
+    match = deploy(acquireChess(match, match.players[0].ref, normal(support)), 9);
+    match = deploy(acquireChess(match, match.players[0].ref, normal(unit)), 9, [2, 2]);
+    const promoted = acquireChess(match, match.players[0].ref, normal(unit));
     assert.deepEqual(
         getChessDetails(promoted, promoted.players[0].ref, 4).location.placement.tile,
         [2, 2],
@@ -166,10 +170,9 @@ test("a promotion over deployment capacity waits for a bench vacancy", () => {
         definition: { operatorPool: pool([unit, other]), initialDeploymentLimit: 1, benchSize: 1 },
     });
     const full = acquireChess(
-        deploy(acquireChess(start, start.players[0].ref, unit, "NORMAL"), 0),
+        deploy(acquireChess(start, start.players[0].ref, normal(unit)), 0),
         start.players[0].ref,
-        other,
-        "NORMAL",
+        normal(other),
     );
     const promoted = promoteChess(full, full.players[0].ref, 0);
     assert.equal(getChessDetails(promoted, promoted.players[0].ref, 2), null);
@@ -186,12 +189,11 @@ test("an overflow gift executes on receipt, then fills the next vacancy without 
     const sold = {
         id: "sale",
         hooks: {
-            gain: [{ invoke: (state, context) => setGarrisonProgress(state, context, 3) }],
+            gain: [notify("progress", (state, context) => setGarrisonProgress(state, context, 3))],
             sold: [
-                {
-                    invoke: (state, { chess, progress }) =>
-                        credit(state, state.players[1].ref, chess.sellPrice * progress),
-                },
+                notify("sale", (state, { chess, progress }) =>
+                    credit(state, state.players[1].ref, chess.sellPrice * progress),
+                ),
             ],
         },
     };
@@ -200,14 +202,9 @@ test("an overflow gift executes on receipt, then fills the next vacancy without 
     const match = makeMatch({
         funds: 0,
         definition: { benchSize: 1, operatorPool: pool([first, second]) },
-        shop: { operators: [offer(first)] },
+        shop: { operators: [slot(first)] },
     });
-    const full = acquireChess(
-        buy(match, match.players[0].shop.operators[0].id),
-        match.players[0].ref,
-        second,
-        "NORMAL",
-    );
+    const full = acquireChess(buy(match, 0), match.players[0].ref, normal(second));
     assert.equal(full.players[0].economy.funds, 2);
     assert.equal(quoteSale(full, full.players[0].ref, 1), null);
     const next = sell(full, full.players[0].ref, quoteSale(full, full.players[0].ref, 0));
@@ -221,38 +218,93 @@ test("an overflow gift executes on receipt, then fills the next vacancy without 
     );
 });
 
-test("exchange replaces the listing once and skips ordinary sale proceeds", () => {
-    const first = operator("first");
-    const second = operator("second");
+test("a slot command rechecks occupancy when used", () => {
+    const initialCommand = {
+        id: "grant",
+        target: "SLOT",
+        cost: 0,
+        usage: { type: "UNLIMITED" },
+        duringRecruitment: false,
+        execute: (match, { player }) => credit(match, player, 1),
+    };
+    const start = makeMatch({
+        funds: 0,
+        strategy: { id: "command", initialCommand },
+        shop: { operators: [slot(operator("unit"))] },
+    });
+    const player = start.players[0].ref;
+    const target = { type: "SLOT", position: { row: "operators", index: 0 } };
+    const quote = quoteCommand(start, player, target);
+    assert.ok(quote);
+    assert.equal(player.get(useCommand(start, player, quote)).economy.funds, 1);
+    const empty = buy(start, 0);
+    assert.equal(quoteCommand(empty, player, target), null);
+    assert.equal(useCommand(empty, player, quote), empty);
+});
+
+test("exchange delivers the current product and returns the sold form to the selected position", () => {
+    const first = operator("first", { golden: { id: "elite-first", requiredCopies: 3 } });
+    const second = operator("second", { golden: { id: "elite-second", requiredCopies: 3 } });
+    const token = effect("exchange");
     const strategy = {
         id: "exchange",
         initialCommand: null,
-        contributions: { exchange: () => ({ price: 2, frozen: true, benefit: "first" }) },
+        contributions: {
+            exchange: (match, { player }) => {
+                const grant = player.get(match).effects.find((item) => item.definition === token);
+                return grant ? { frozen: true, consume: grant.id } : null;
+            },
+        },
     };
     const start = makeMatch({
         funds: 0,
         strategy,
-        shop: { operators: [offer(first), offer(second), offer(operator("third"))] },
+        definition: {
+            operatorPool: pool([first, second]),
+            shop: {
+                prices: new Map([
+                    [first, 2],
+                    [second, 0],
+                ]),
+            },
+        },
+        shop: { operators: [null, slot(second)] },
     });
-    const [a, b, c] = start.players[0].shop.operators;
-    const ready = grantShopBenefit(buy(start, a.id), start.players[0].ref, "first", 1);
-    const quote = quoteSale(ready, ready.players[0].ref, 0);
-    const empty = buy(buy(ready, b.id), c.id);
-    assert.equal(sell(empty, empty.players[0].ref, quote), empty);
-    const traded = sell(ready, ready.players[0].ref, quote);
-    const index = traded.players[0].shop.operators.findIndex((item) => item?.definition === first);
-    const swapped = traded.players[0].shop.operators[index];
-    assert.deepEqual([swapped.price, swapped.frozen], [2, true]);
+    const player = start.players[0].ref;
+    const ready = installPlayerEffect(acquireChess(start, player, golden(first)), player, {
+        definition: token,
+        source: null,
+        target: { type: "PLAYER" },
+        lifetime: "MATCH",
+        amount: 1,
+    });
+    const quote = quoteSale(ready, player, 0);
+    assert.equal(quote.type, "EXCHANGE");
+    assert.deepEqual(quote.options[0].position, { row: "operators", index: 1 });
+    const empty = buy(ready, 1);
+    assert.equal(sell(empty, player, quote), empty);
+    const changed = shop.setOperatorSlot(ready, player, 1, {
+        product: golden(second),
+        frozen: false,
+    });
+    const traded = sell(changed, player, quote);
+    const self = player.get(traded);
+    assert.equal(self.shop.page.operators[0], null);
+    const swapped = self.shop.page.operators[1];
+    assert.equal(swapped.product.definition, first);
+    assert.equal(swapped.product.form, first.golden);
+    assert.equal(swapped.frozen, true);
+    assert.equal(shop.resolvePurchasePrice(traded, player, swapped.product), 2);
+    assert.equal(getChessDetails(traded, player, 1).chess.form, second.golden);
+    assert.equal(self.economy.funds, 0);
+    assert.equal(self.roundStats.sold, 0);
     assert.equal(
-        getChessDetails(traded, traded.players[0].ref, 1).chess.definition,
-        ready.players[0].shop.operators[index].definition,
+        self.effects.some((item) => item.definition === token),
+        false,
     );
-    assert.equal(traded.players[0].economy.funds, 0);
-    assert.equal(
-        sell(traded, traded.players[0].ref, quoteSale(traded, traded.players[0].ref, 1)).players[0]
-            .economy.funds,
-        1,
-    );
+    const sale = quoteSale(traded, player, 1);
+    assert.equal(sale.type, "SELL");
+    assert.equal(player.get(sell(traded, player, sale)).economy.funds, second.golden.sellPrice);
 });
 
 test("a copied carrier has independent equipment and a direct promotion grants no recruitment", () => {
@@ -262,9 +314,9 @@ test("a copied carrier has independent equipment and a direct promotion grants n
     });
     const equipped = equip(
         acquireEquipment(
-            acquireChess(start, start.players[0].ref, unit, "NORMAL"),
+            acquireChess(start, start.players[0].ref, normal(unit)),
             start.players[0].ref,
-            equipment("cap"),
+            normal(equipment("cap")),
             "GRANT",
         ),
         start.players[0].ref,
@@ -286,11 +338,11 @@ test("an overflowing copy merges once both gain programs finish", () => {
         id: "duplicate",
         hooks: {
             gain: [
-                {
-                    accepts: (state, { player }) =>
-                        state.players[player.index].roundStats.acquired === 1,
-                    invoke: (state, { player, source }) => copyChess(state, player, source.chess),
-                },
+                notify(
+                    "duplicate",
+                    (state, { player, source }) => copyChess(state, player, source.chess),
+                    (state, { player }) => state.players[player.index].roundStats.acquired === 1,
+                ),
             ],
         },
     };
@@ -303,7 +355,7 @@ test("an overflowing copy merges once both gain programs finish", () => {
         inventory,
         formation,
         economy: { funds },
-    } = acquireChess(start, start.players[0].ref, unit, "NORMAL").players[0];
+    } = acquireChess(start, start.players[0].ref, normal(unit)).players[0];
     assert.equal(funds, 2);
     assert.equal(inventory.chess.get(formation.bench[0].chess).form, unit.golden);
 });
@@ -313,11 +365,12 @@ test("a copy released from overflow during gain can complete the promotion", () 
         id: "free-slot",
         hooks: {
             gain: [
-                {
-                    accepts: (state, { source }) =>
+                notify(
+                    "free-slot",
+                    (state) => sellChess(state, state.players[0].ref, 1),
+                    (state, { source }) =>
                         getChessDetails(state, state.players[0].ref, source.chess) !== null,
-                    invoke: (state) => sellChess(state, state.players[0].ref, 1),
-                },
+                ),
             ],
         },
     };
@@ -331,10 +384,9 @@ test("a copy released from overflow during gain can complete the promotion", () 
                 id: "gift",
                 hooks: {
                     sold: [
-                        {
-                            invoke: (state) =>
-                                acquireChess(state, state.players[0].ref, unit, "NORMAL"),
-                        },
+                        notify("gift", (state) =>
+                            acquireChess(state, state.players[0].ref, normal(unit)),
+                        ),
                     ],
                 },
             },
@@ -343,7 +395,7 @@ test("a copy released from overflow during gain can complete the promotion", () 
     const lineup = [seller, operator("other"), unit];
     const start = makeMatch({ definition: { benchSize: 2, operatorPool: pool(lineup) } });
     const full = lineup.reduce(
-        (state, item) => acquireChess(state, state.players[0].ref, item, "NORMAL"),
+        (state, item) => acquireChess(state, state.players[0].ref, normal(item)),
         start,
     );
     const sold = sellChess(full, full.players[0].ref, 0);
@@ -358,21 +410,20 @@ test("a cycle between two copied bindings stops at the recursive edge", () => {
         id: "relay",
         hooks: {
             gain: [
-                {
-                    accepts: (_, ctx) => ctx.retriggered,
-                    invoke: (state, ctx) =>
-                        executeGain(state, ctx.player, 1 - ctx.source.chess, ctx),
-                },
+                notify(
+                    "relay",
+                    (state, ctx) => executeGain(state, ctx.player, 1 - ctx.source.chess, ctx),
+                    (_, ctx) => ctx.retriggered,
+                ),
             ],
         },
     };
     const unit = operator("a", { garrisons: [relay, gain("credit", 1)] });
     const initial = makeMatch({ funds: 0, definition: { operatorPool: pool([unit]) } });
     const start = acquireChess(
-        acquireChess(initial, initial.players[0].ref, unit, "NORMAL"),
+        acquireChess(initial, initial.players[0].ref, normal(unit)),
         initial.players[0].ref,
-        unit,
-        "NORMAL",
+        normal(unit),
     );
     const next = executeGain(
         start,

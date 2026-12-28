@@ -13,9 +13,7 @@ const player = {
         level: 1,
         upgradePrice: null,
         freeRefreshes: 0,
-        specialRefreshes: 0,
-        operators: [],
-        equipment: [],
+        page: { operators: [], equipment: [] },
     },
     strategy: { id: "standard", initialCommand: null },
 };

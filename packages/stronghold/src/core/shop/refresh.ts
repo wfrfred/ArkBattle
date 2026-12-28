@@ -1,282 +1,161 @@
-import type { Ref } from "../common/ref.js";
-import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
+import type { Ref } from "../common/ref.js";
 import { spend } from "../economy.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { notifyRefresh, refreshRequirements } from "../rules/shop.js";
-import {
-    sameIdentifiers,
-    sameStock,
-    snapshot,
-    type Offer,
-    type OfferId,
-    type Product,
-    type ShopSnapshot,
-} from "./shop.js";
-import type { RefreshRequirement, RefreshTerm, StockPlan } from "./requirements.js";
-import { drawStock, planStock, type StockTarget } from "./stock.js";
-import { discountUpgrade } from "./upgrade.js";
+import * as pool from "../pool/index.js";
+import { dispatch, notify, operatorFilters } from "../rules/shop.js";
+import { discountUpgrade } from "./operations.js";
+import { manualRefreshCost } from "./query.js";
+import type { Page, Product, Slot } from "./shop.js";
 
-export type RefreshReason = "OPENING" | "ROUND" | "MANUAL" | "SPECIAL" | "RULE";
-
-export interface RefreshContext {
-    readonly player: Ref<PlayerState>;
-    readonly level: number;
-    readonly reason: RefreshReason;
-    readonly retained: readonly OfferId[];
-    readonly price: number;
-    readonly useFreeRefresh: boolean;
+function vacancies(slots: readonly Slot<Product>[]): number {
+    return slots.filter((slot) => !slot?.frozen).length;
 }
 
-export interface ShopRefreshedContext extends RefreshContext {
-    readonly offers: readonly Offer[];
-    readonly manualNumber: number | null;
+function fill<P extends Product>(
+    slots: readonly Slot<P>[],
+    products: readonly P[],
+): readonly Slot<P>[] {
+    let index = 0;
+
+    return slots.map((slot) => {
+        if (slot?.frozen) {
+            return slot;
+        }
+
+        const product = products[index++];
+
+        return product ? { product, frozen: false } : null;
+    });
 }
 
-export interface RefreshQuote extends RefreshContext, ShopSnapshot {
-    readonly reason: "MANUAL" | "SPECIAL";
-    readonly round: number;
-    readonly manualNumber: number;
-    readonly terms: readonly RefreshTerm[];
+function unlock<P extends Product>(slot: Slot<P>): Slot<P> {
+    return slot?.frozen ? { product: slot.product, frozen: false } : slot;
 }
 
-export function grantRefreshes(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    count: number,
-    kind: "FREE" | "SPECIAL",
-): MatchState {
-    assertNonnegativeSafeInteger(count, "refresh count");
-    assert(["FREE", "SPECIAL"].includes(kind), "invalid refresh grant", RangeError);
+function publishRow<P extends Product>(
+    retained: readonly Slot<P>[],
+    stocked: readonly Slot<P>[],
+    current: readonly Slot<P>[],
+): readonly Slot<P>[] {
+    return current.map((slot, i) => {
+        // 上架前的回调可能已经升本并写入新增栏位。
+        if (i >= retained.length) {
+            return slot;
+        }
 
-    if (count === 0) {
-        return match;
-    }
+        const kept = retained[i];
 
-    const key = kind === "SPECIAL" ? "specialRefreshes" : "freeRefreshes";
-
-    const self = player.get(match)!;
-    const total = self.shop[key] + count;
-    assertNonnegativeSafeInteger(total, "refresh balance");
-
-    return replaceIn(match, ["players", player.index, "shop", key], total);
+        return kept?.frozen ? unlock(kept) : (stocked[i] ?? null);
+    });
 }
 
-interface RefreshPlan {
-    readonly context: RefreshContext;
-    readonly stock: StockPlan;
+function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchState {
+    const {
+        level,
+        definition: { prices },
+    } = player.get(match)!.shop;
+    const filters = operatorFilters(match, player);
+    const operators = pool
+        .operators(match, player)
+        .filter(
+            ({ definition }) =>
+                definition.tier <= level &&
+                prices.has(definition) &&
+                filters.every((accepts) => accepts(definition)),
+        );
+    const equipment = pool
+        .equipment(match)
+        .filter(({ definition }) => definition.tier <= level && prices.has(definition));
+
+    const units = pool.draw(match, player, operators, vacancies(slots.operators));
+    const items = pool.draw(units.state, player, equipment, vacancies(slots.equipment));
+    const pending: Page = {
+        operators: fill(
+            slots.operators,
+            units.value.map((definition) => ({ definition, form: definition.normal })),
+        ),
+        equipment: fill(
+            slots.equipment,
+            items.value.map((definition) => ({ definition, form: definition.normal })),
+        ),
+    };
+    const result = dispatch(items.state, { player }, pending, (hooks) => hooks.beforeStock);
+    const current = player.get(result.state)!.shop.page;
+    const page: Page = {
+        operators: publishRow(slots.operators, result.value.operators, current.operators),
+        equipment: publishRow(slots.equipment, result.value.equipment, current.equipment),
+    };
+    match = replaceIn(result.state, ["players", player.index, "shop", "page"], page);
+
+    return notify(match, { player, page }, (hooks) => hooks.refreshed);
 }
 
-function prepareRefresh(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    reason: RefreshReason,
-    extra: readonly RefreshRequirement[],
-): RefreshPlan | null {
+export function refresh(match: MatchState, player: Ref<PlayerState>): MatchState {
     const self = player.get(match);
     if (self?.eliminatedRound !== null) {
-        return null;
+        return match;
     }
 
-    const { shop } = self;
-    const { definition } = shop;
-    if (reason === "SPECIAL" && shop.specialRefreshes <= 0) {
-        return null;
-    }
-
-    const useFreeRefresh =
-        reason === "MANUAL" && shop.freeRefreshes > 0 && definition.refreshPrice > 0;
-    const price = reason === "MANUAL" && !useFreeRefresh ? definition.refreshPrice : 0;
-    if (price > self.economy.funds) {
-        return null;
-    }
-
-    const automatic = reason === "ROUND" || reason === "OPENING";
-    const retained: OfferId[] = [];
-    const empty: StockTarget[] = [];
-
-    function clearRow<P extends Product>(type: P["type"], row: readonly (Offer<P> | null)[]) {
-        return row.map((offer, index) => {
-            if (offer?.frozen && (automatic || definition.retainFrozenOnRefresh)) {
-                retained.push(offer.id);
-
-                return automatic ? { ...offer, frozen: false } : offer;
-            }
-
-            empty.push({ type, index });
-
-            return null;
-        });
-    }
-
-    const operators = clearRow("OPERATOR", shop.operators);
-    const equipment = clearRow("EQUIPMENT", shop.equipment);
-    const context = { player, reason, level: shop.level, retained, price, useFreeRefresh };
-    const requirements = [...extra, ...refreshRequirements(match, context)];
-    const stock = planStock(
+    const { page } = self.shop;
+    match = replaceIn(
         match,
-        player,
-        { ...shop, operators, equipment },
-        empty,
-        requirements,
-        automatic,
+        ["players", player.index, "roundStats", "refreshes"],
+        self.roundStats.refreshes + 1,
     );
 
-    return stock && { context, stock };
-}
-
-function commitRefresh(match: MatchState, plan: RefreshPlan): MatchState {
-    const { context, stock } = plan;
-    const { player, reason, price, useFreeRefresh } = context;
-    const {
-        state,
-        value: { shop, offers },
-    } = drawStock(match, player, stock);
-    const paid = spend(state, player, price);
-    const self = player.get(paid)!;
-    const { roundStats } = self;
-    const manual = reason === "MANUAL" || reason === "SPECIAL";
-    const automatic = reason === "OPENING" || reason === "ROUND";
-    const manualRefreshes = roundStats.manualRefreshes + Number(manual);
-    const next = replaceIn(paid, ["players", player.index], {
-        ...self,
-        shop: {
-            ...shop,
-            freeRefreshes: shop.freeRefreshes - Number(useFreeRefresh),
-            specialRefreshes: shop.specialRefreshes - Number(reason === "SPECIAL"),
-        },
-        roundStats: {
-            ...roundStats,
-            refreshes: roundStats.refreshes + Number(!automatic),
-            manualRefreshes,
-        },
-    });
-
-    return notifyRefresh(next, {
-        ...context,
-        offers,
-        manualNumber: manual ? manualRefreshes : null,
+    return stock(match, player, {
+        operators: page.operators.map(() => null),
+        equipment: page.equipment.map(() => null),
     });
 }
 
-function manualRefresh(match: MatchState, player: Ref<PlayerState>, reason: string) {
+export function manualRefresh(match: MatchState, player: Ref<PlayerState>): MatchState {
     const self = editablePlayer(match, player);
-    if (!self || (reason !== "MANUAL" && reason !== "SPECIAL")) {
-        return null;
+    if (!self) {
+        return match;
     }
 
-    const plan = prepareRefresh(match, player, reason, []);
-    if (!plan) {
-        return null;
+    const { free, price } = manualRefreshCost(match, player);
+    if (price > self.economy.funds) {
+        return match;
     }
 
-    const quote: RefreshQuote = {
-        ...plan.context,
-        reason,
-        round: match.round,
-        manualNumber: self.roundStats.manualRefreshes + 1,
-        ...snapshot(self.shop),
-        terms: plan.stock.terms,
-    };
+    const manualNumber = self.roundStats.manualRefreshes + 1;
+    if (free) {
+        match = replaceIn(
+            match,
+            ["players", player.index, "shop", "freeRefreshes"],
+            self.shop.freeRefreshes - 1,
+        );
+    } else {
+        match = spend(match, player, price);
+    }
 
-    return { quote, plan };
-}
-
-export function quoteRefresh(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    reason: RefreshQuote["reason"],
-): RefreshQuote | null {
-    return manualRefresh(match, player, reason)?.quote ?? null;
-}
-
-function sameTerms(current: readonly RefreshTerm[], quoted: readonly RefreshTerm[]): boolean {
-    return (
-        Array.isArray(quoted) &&
-        current.length === quoted.length &&
-        quoted.every((expected: RefreshTerm, index) => {
-            const term = current[index];
-            if (term?.id !== expected.id || expected.benefit !== term.benefit) {
-                return false;
-            }
-            switch (term.type) {
-                case "FILTER":
-                    return expected.type === "FILTER";
-
-                case "PREFER":
-                    return expected.type === "PREFER" && term.count === expected.count;
-
-                case "GUARANTEE":
-                    return (
-                        expected.type === "GUARANTEE" &&
-                        term.count === expected.count &&
-                        term.allowNextTier === expected.allowNextTier
-                    );
-            }
-        })
+    match = replaceIn(
+        match,
+        ["players", player.index, "roundStats", "manualRefreshes"],
+        manualNumber,
     );
-}
+    match = refresh(match, player);
 
-export function refreshShop(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    quote: RefreshQuote,
-): MatchState {
-    const resolved = manualRefresh(match, player, quote.reason);
-    if (!resolved) {
-        return match;
-    }
-
-    const { quote: current, plan } = resolved;
-    if (
-        current.round !== quote.round ||
-        current.level !== quote.level ||
-        current.player !== quote.player ||
-        current.manualNumber !== quote.manualNumber ||
-        !sameStock(current, quote) ||
-        current.price !== quote.price ||
-        current.useFreeRefresh !== quote.useFreeRefresh ||
-        !sameTerms(current.terms, quote.terms) ||
-        !sameIdentifiers(current.retained, quote.retained)
-    ) {
-        return match;
-    }
-
-    return commitRefresh(match, plan);
-}
-
-export function canRefreshByRule(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    requirements: readonly RefreshRequirement[],
-): boolean {
-    return prepareRefresh(match, player, "RULE", requirements) !== null;
-}
-
-export function refreshByRule(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    requirements: readonly RefreshRequirement[],
-): MatchState | null {
-    const plan = prepareRefresh(match, player, "RULE", requirements);
-
-    return plan ? commitRefresh(match, plan) : null;
+    return notify(match, { player, manualNumber, price }, (hooks) => hooks.manuallyRefreshed);
 }
 
 export function replenish(match: MatchState, player: Ref<PlayerState>): MatchState {
-    const self = player.get(match);
-    if (self?.eliminatedRound !== null) {
-        return match;
-    }
+    const { shop } = player.get(match)!;
     if (match.round > 1) {
-        match = discountUpgrade(match, player, self.shop.definition.upgradeDiscount);
+        match = discountUpgrade(match, player, shop.definition.upgradeDiscount);
     }
 
-    const plan = prepareRefresh(match, player, match.round === 1 ? "OPENING" : "ROUND", []);
-    if (!plan) {
-        throw new RangeError("shop cannot be replenished with the configured pools");
+    const { page } = shop;
+    if (!vacancies(page.operators) && !vacancies(page.equipment)) {
+        return replaceIn(match, ["players", player.index, "shop", "page"], {
+            operators: page.operators.map(unlock),
+            equipment: page.equipment.map(unlock),
+        });
     }
 
-    return commitRefresh(match, plan);
+    return stock(match, player, page);
 }

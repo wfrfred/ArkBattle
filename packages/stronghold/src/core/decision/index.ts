@@ -2,7 +2,6 @@ export {
     offerChoice,
     currentDecision,
     type ChoiceId,
-    type ItemReward,
     type Reward,
     type ChoiceResult,
     type ChoiceOption,

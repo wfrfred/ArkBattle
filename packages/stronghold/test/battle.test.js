@@ -16,10 +16,12 @@ import {
     configuration,
     equipment,
     makeMatch,
-    offer,
+    slot,
     operator,
     pool as makePool,
     victory,
+    normal,
+    notify,
 } from "./helpers.js";
 
 const permanent = { kind: "permanent", allowInactive: false, budget: null };
@@ -41,12 +43,10 @@ test("only perfect seats defend leaked spawns and every seat sees both outcomes"
         { enemy: "wolf", bounty },
     ];
     const notifications = [];
-    const observe = {
-        invoke: (match, { player, enemies }) => {
-            notifications.push({ player, enemies });
-            return match;
-        },
-    };
+    const observe = notify("observe", (match, { player, enemies }) => {
+        notifications.push({ player, enemies });
+        return match;
+    });
     const initial = lock(
         makeMatch({
             players: 4,
@@ -128,18 +128,16 @@ test("only perfect seats defend leaked spawns and every seat sees both outcomes"
 });
 
 test("disabled assistance settles capped losses and eliminates the original seat", () => {
-    const checkLoss = {
-        invoke: (match, { player, lifeLoss }) => {
-            assert.equal(lifeLoss, player.index === 0 ? 10 : 0);
-            return match;
-        },
-    };
+    const checkLoss = notify("check-loss", (match, { player, lifeLoss }) => {
+        assert.equal(lifeLoss, player.index === 0 ? 10 : 0);
+        return match;
+    });
     const defender = operator("defender");
     const start = makeMatch({
-        shop: { operators: [offer(defender)] },
+        shop: { operators: [slot(defender)] },
         definition: {
             operatorPool: makePool([defender], 1),
-            shop: { operatorPrices: new Map([[defender, 2]]) },
+            shop: { prices: new Map([[defender, 2]]) },
             battle: { assistStageId: null },
             rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
         },
@@ -149,12 +147,12 @@ test("disabled assistance settles capped losses and eliminates the original seat
             hooks: { battleSettled: [checkLoss] },
         },
     });
-    const initial = lock(buy(start, start.players[0].shop.operators[0].id));
+    const initial = lock(buy(start, 0));
     const result = victory(initial);
     leak(result.battles[0], 0, 15);
     const next = settleBatch(initial, result);
     assert.equal(next.players[0].eliminatedRound, 1);
-    assert.equal(next.players[1].shop.operators[0].definition, defender);
+    assert.equal(next.players[1].shop.page.operators[0].product.definition, defender);
     assert.deepEqual(
         lock(next).phase.plan.battles.map((b) => b.participants[0].player),
         [1],
@@ -176,18 +174,18 @@ test("locking returns only overflow and elimination returns both carried and sto
             rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
         },
     });
-    match = acquireChess(match, match.players[0].ref, shared, "NORMAL");
-    match = acquireChess(match, match.players[0].ref, personal, "NORMAL");
-    match = acquireChess(match, match.players[0].ref, shared, "NORMAL");
+    match = acquireChess(match, match.players[0].ref, normal(shared));
+    match = acquireChess(match, match.players[0].ref, normal(personal));
+    match = acquireChess(match, match.players[0].ref, normal(shared));
     match = equip(
-        acquireEquipment(match, match.players[0].ref, gear, "POOL"),
+        acquireEquipment(match, match.players[0].ref, normal(gear), "POOL"),
         match.players[0].ref,
         0,
         0,
         0,
     );
-    match = acquireEquipment(match, match.players[0].ref, gear, "POOL");
-    match = acquireEquipment(match, match.players[0].ref, gear, "POOL");
+    match = acquireEquipment(match, match.players[0].ref, normal(gear), "POOL");
+    match = acquireEquipment(match, match.players[0].ref, normal(gear), "POOL");
 
     const locked = lock(match);
     assert.equal(pool.remaining(locked.operatorPool, shared), 1);
@@ -206,17 +204,18 @@ test("assistance resumes locked membership and grants layers once from the norma
     const units = [unit, operator("b"), operator("c")];
     const loadouts = new Map(units.map(({ normal }) => [normal, configuration()]));
     loadouts.set(unit.normal, configuration({ level: 42, extra: "private" }));
-    const reward = {
-        accepts: (_, { covenant }) => covenant.newMilestones.includes(7),
-        invoke: (match, { player, survivingOperators, assist }) => {
+    const reward = notify(
+        "survivors",
+        (match, { player, survivingOperators, assist }) => {
             assert.equal(assist.survivingOperators, 0);
             assert.equal(settleBatch(match, victory(match)), match);
             return grantLayers(match, player, ["YAN"], survivingOperators, permanent);
         },
-    };
+        (_, { covenant }) => covenant.newMilestones.includes(7),
+    );
     const start = makeMatch({
         loadouts,
-        shop: { operators: units.map((item) => offer(item)) },
+        shop: { operators: units.map((item) => slot(item)) },
         definition: {
             rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
             covenants: [
@@ -232,9 +231,7 @@ test("assistance resumes locked membership and grants layers once from the norma
             ],
         },
     });
-    const initial = lock(
-        start.players[1].shop.operators.reduce((match, item) => buy(match, item.id, 1), start),
-    );
+    const initial = lock(units.reduce((match, _, index) => buy(match, index, 1), start));
     const [chess] = initial.phase.plan.battles[1].participants[0].chess;
     assert.deepEqual(chess.configuration, configuration({ level: 42 }));
     const normal = victory(initial);
@@ -271,10 +268,9 @@ test("assistance resumes locked membership and grants layers once from the norma
 });
 
 test("only permanent intervals crossed after locking earn income", () => {
-    const reward = {
-        invoke: (match, { player, covenant }) =>
-            scheduleIncome(match, player, { source: "interval", amount: covenant.crossings }),
-    };
+    const reward = notify("interval", (match, { player, covenant }) =>
+        scheduleIncome(match, player, { source: "interval", amount: covenant.crossings }),
+    );
     const start = makeMatch({
         players: 1,
         definition: {

@@ -9,7 +9,7 @@ import type { Encounter, MatchPhase } from "./phase.js";
 import type { Ref } from "./common/ref.js";
 import type { PlayerState } from "./player.js";
 import type { Definition as PoolDefinition, State as PoolState } from "./pool/pool.js";
-import type { ShopDefinition } from "./shop/index.js";
+import type * as shop from "./shop/index.js";
 
 export interface RoundDefinition {
     readonly stageId: string;
@@ -27,7 +27,7 @@ export interface MatchDefinition {
     readonly equipmentSlots: number;
     readonly initialDeploymentLimit: number;
     readonly board: BoardDefinition;
-    readonly shop: ShopDefinition;
+    readonly shop: shop.Definition;
     readonly operatorPool: PoolDefinition<ChessDefinition>;
     readonly equipmentPool: PoolDefinition<EquipmentDefinition>;
     readonly promotionOptions: number;

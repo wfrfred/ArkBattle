@@ -25,11 +25,9 @@
 
 `RoundDefinition.specialPreparation` 为 `null` 时直接进入普通休整。特殊整备中 `selection` 可为 `null`，此时仍能处理个人选择。`boss` 为 `null` 表示普通轮，`FINAL` 指定最终首领，`HIDDEN` 另外提供该轮的解锁判定，只能接在最终首领之后。每条来敌记录直接带本次出场的悬赏或 `null`。
 
-[MatchState](src/core/match.ts) 保留固定座次、初始种子、当前轮和[阶段](src/core/phase.ts)。[PlayerState](src/core/player.ts) 持有该玩家的实选资料、资金、持有物、布局、策略、层数、授予、个人待决和随机序列。淘汰时记录 `eliminatedRound`，保留原座次。不同玩家的同号棋子、装备、商品和授予彼此独立。
+[MatchState](src/core/match.ts) 保留固定座次、初始种子、当前轮和[阶段](src/core/phase.ts)。[PlayerState](src/core/player.ts) 持有该玩家的实选资料、资金、持有物、布局、策略、层数、授予、个人待决和随机序列。淘汰时记录 `eliminatedRound`，保留原座次。不同玩家的同号棋子、装备和授予彼此独立。
 
 所有定义和输入按只读值使用。静态程序随版本定义共享。状态保存定义引用和实例数据。玩家操作失败返回原对局，报价和预览不推进随机序列。跨玩家操作从最新整局继续，单方改动沿用其他玩家的状态引用。
-
-用 `playerIndex` 从非负整数得到席位号。房间负责将请求绑定到本局席位。规则内部直接按席位号读取玩家，操作资格仍取决于当前阶段、淘汰和就绪状态。席位、棋子、装备、落点、授予、商品及个人选择各有编号类型。跨席位时同时携带所属玩家。
 
 [本轮统计](src/core/player.ts)按项目约定用 `acquired` 记取得的干员，用 `chessGained` 记干员和装备的发放总数。合成产物、晋升产物、重新入槽与特质重触发均不重复登记取得。原生两种统计的区别见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L85)，具体材料与产物口径待核。
 
@@ -39,11 +37,11 @@
 
 ## 业务时点和贡献
 
-[Hook](src/core/hook.ts) 在定义的 `hooks` 内按业务时点声明。上下文带所属玩家和具体事实，`accepts` 在执行前检查当前资格，`invoke` 返回整局。每个领域确定候选来源和顺序。候选在本次事实成立时固定，逐条重读编号、位置和资格。内层业务先处理完毕，新增来源从下一次事实参与。全局阶段一次收集各座次的候选。
+[Hook](src/core/hook.ts) 在定义的 `hooks` 内按业务时点声明。`Hook<C, T>` 显式声明 `id` 和 `priority`。上下文 `C` 带所属玩家和具体事实，`accepts` 在执行前检查当前资格，`invoke` 返回 `Result<T>`，同时接续对局和工作值。通知使用 `void`。每个领域确定候选来源和顺序。候选在本次事实成立时固定，逐条重读编号、位置和资格。内层业务先处理完毕，新增来源从下一次事实参与。全局阶段一次收集各座次的候选。
 
 | 业务 | 规则位置 | 契约 |
 | --- | --- | --- |
-| 修正查询 | [报价与刷新](src/core/rules/shop.ts)、[盟约](src/core/covenant/index.ts) | `Contribution<C, V>` 只读。价格、保底、人数、受益与获得次数各有合并规则 |
+| 修正查询 | [价格与刷新](src/core/rules/shop.ts)、[盟约](src/core/covenant/index.ts) | `Contribution<C, V>` 只读。价格、保底、人数、受益与获得次数各有合并规则 |
 | 定向执行 | [驻守](src/core/garrison.ts) | 一枚棋子可绑定多条特质。固有特质按棋子和绑定位定位，外授按棋子和授予号定位。晋升继承后，旧宿主不能再读写该进度。重触发只执行选中绑定，复制时传递当前调用路径，遇循环跳过该绑定 |
 | 跨阶段授予 | [玩家效果](src/core/effects.ts) | 玩家与地块使用 `PlayerEffectDefinition`。`ChessEffectDefinition` 另外声明驻守、追加盟约和晋升继承。持有对象移除时解绑，暂存期间不提供持续贡献 |
 | 休整与战后 | [阶段派发](src/core/rules/round.ts) | 进入休整、休整结束和本轮战果归并分别派发。联防期间不重复进入休整或结算普通战 |
@@ -83,19 +81,27 @@
 
 [`pool.draw(match, player, candidates, count)`](src/core/pool/operations.ts) 按余量加权。同批每抽一份只从本批余量中扣除。某定义还剩两份就最多出现两次，候选总份数不足时只返回可抽出的份数。抽取只推进本席随机序列，抽取零份或候选为空时保留原对局。选奖若按不同模板等概率抽取，先将视图投影为定义序列，再交给 [`sample`](src/core/random.ts)。同批不放回是项目采用的抽样规则，证据边界见[案例 118](../../docs/research/cases/118-stronghold-pool-and-shop.md#刷新和占用)。
 
-[商店](src/core/shop/shop.ts)的 `operators` 与 `equipment` 各自维护固定栏位。`Offer.definition` 直接引用干员或装备定义。干员默认交付普通形态，购买修正可改为精锐。报价中的 `deliveryId` 记录实际交付的形态或装备 ID。按等级扩容时旧商品保留原位置。购买、单件冻结、换货、重抽和指令都按本席 `OfferId` 寻址。冻结保留编号，换货分配新编号，成交后对应栏位留空。`InitialShop` 可以预置两类商品，未填满的栏位置空。只需演示整备操作的样本可以使用单级零栏商店。
+[商店](src/core/shop/shop.ts)按 `Position { row, index }` 指向 `page.operators` 或 `page.equipment` 的一格。空格为 `null`，有货时保存 `{ product, frozen }`。`Product` 直接使用棋子或装备的构造输入 `{ definition, form }`，形态引用定义上的 `normal` 或 `golden`。普通抽取上架 `normal`。取得途径在发放装备时指定，延迟选择随奖励保存途径。商店等级决定两排容量，初始页缺位补空。
 
-`ShopDefinition.operatorPrices` 与 `equipmentPrices` 分别按干员与装备定义给出上架基础价，未定价模板仍可用于独立的招募和奖励。商店先抽干员栏，再抽装备栏。每排本次补货的栏位共用一批余量，保底和优先选取也消耗这批余量。保留的冻结商品不参与本次抽取。余量不够时剩余栏位置空。主动整店刷新无货可抽或明确保底无解时失败。单格重抽 `rerollOffer` 无候选时原样返回传入的对局，指令已扣除的费用和次数照常消耗。重放须固定模板顺序与规则版本，旧扁平栏位的输入和抽样顺序不兼容。
+`shop.Definition.prices` 以定义引用为键，未定价模板仍可用于招募和奖励。UI 用 [`resolvePurchasePrice`](src/core/shop/query.ts) 查询当下售价，指定价先于减价，最低为零。冻结只保留货品，优惠变化立即反映在售价中。查询即使在资金或容量不足时也能使用，不消耗权益。
+
+[整页上架](src/core/shop/refresh.ts)先按等级、定价和可抽余量筛选，`operatorEligible` 进一步限定干员范围。两排依次批抽，抽不到的格子留空。`beforeStock` 逐项修改待发页，可以从新对局继续补抽。商店按策略、已激活盟约、驻守、装备、玩家效果收集候选，按优先级降序执行，同级保持收集顺序。发布后 `refreshed` 保存该次上架的页引用，后续监听者可区分上架时的页面与当前货架。
+
+同一保底分多次兑现时，内容用一份玩家效果记录剩余次数。每次上架前只兑现一次，移除旧效果后将余次登记为新效果。新登记不参与当前派发。两次各保一名和一次保两名由内容分别决定。
+
+只有换轮补货保留冻结商品。原格不占本批抽取份数，上架前可见冻结标记，发布时原位解冻。全冻且无空格时只解冻。主动刷新和规则刷新均重抽整页。
 
 ## 整备操作
 
-购买、出售、手动刷新、升级与指令都先询价，再传报价提交。报价是可传输的数据，绑定席位和轮次。提交按当前状态重算交易条件，失效请求返回原对局。房间仍负责按对局和输入序号去重。
+购买按位置提交，刷新和升级按当前玩家提交，商店在执行时读取现货、价格和资格。出售与指令仍使用绑定席位和轮次的报价。房间负责按对局和输入序号去重。
 
 | 入口 | 稳定语义 |
 | --- | --- |
-| [购买](src/core/shop/purchase.ts) | `quotePurchase` 与 `purchase` 检查商品实例、价格、交付版本、权益和容量。先扣费、消耗权益并撤下商品，再交付。零价也算成交。赠送和指令取货不算购买 |
-| [出售](src/core/chess/sale.ts) | `quoteSale` 与 `sell` 区分售价和交换提议。交换锁定候选商品与各自条款，提交时才随机抽取，失效时不会转成出售。实际售出先解绑，再按售价与旧身份执行售出特质 |
-| [刷新](src/core/shop/refresh.ts)与[升级](src/core/shop/upgrade.ts) | `quoteRefresh` 明确选择 `MANUAL` 或 `SPECIAL`。冻结保留商品号，`setShopFrozen` 的商品号传 `null` 表示全店。手动保留冻结与升级是否补货由模式声明。规则可用 `canRefreshByRule` 检查可行性，`refreshByRule` 无解时返回 `null` |
+| [购买](src/core/shop/purchase.ts) | `purchase` 扣费、撤架、核销实际采用的优惠并记购买，再交付。零价也算成交。`purchased` 分别记录架上的 `product` 和取得前的 `delivery`，可区分直接交付精锐和入库后晋升 |
+| [取货和换货](src/core/shop/operations.ts) | `shop.take` 先整批撤架再依次取得，跳过购买优惠和购买通知。`setOperatorSlot` 和 `setEquipmentSlot` 只写对应排，传 `null` 直接撤架 |
+| [出售](src/core/chess/sale.ts) | `quoteSale` 与 `sell` 区分售价和交换提议。交换按位置和条款复核，提交时随机抽取并交换现货。实际售出先解绑，再按售价与旧身份执行售出特质 |
+| [刷新](src/core/shop/refresh.ts) | `manualRefresh` 优先使用普通免费次数，`specialRefresh` 生效时保留次数并付刷新费。指令与装备自行结算消耗，然后调用 `shop.refresh`。仅主动入口累计主动序号，在上架通知后派发 `manuallyRefreshed` |
+| [升级和冻结](src/core/shop/operations.ts) | `upgrade` 付款后升一级，新增栏位留空，容量不变也通知。`upgradePrice` 为零时免费，为 `null` 时满级。`setFrozen` 按位置批量设置冻结，跳过空格 |
 | [棋子](src/core/chess/index.ts) | 手牌从右向左补空。按模板所需份数自动晋升，优先保留合法场格与朝向，产物用新编号，归还穿戴物。普通晋升的免费招募从有余量的干员里选取高于中心一级、最高六阶的不同模板，数量上限由 `MatchDefinition.promotionOptions` 指定。直接晋升不发该招募 |
 | [装备](src/core/equipment/index.ts) | `WEAR` 穿戴，`CONSUME` 无槽使用，`CONSUME_SLOT` 指定槽位使用。替换需确认原物品。配方可取装备区和已穿的材料，先写成品、合成与进阶序号，再响应合成。直接升级不虚构合成 |
 | [溢出](src/core/chess/pending.ts) | 主动购买要求有空位。被动发放可暂存。新物品可以与可用材料合成，取得程序尚未结束的棋子暂缓成为晋升材料。补空不重复获得，锁阵清理剩余溢出 |
@@ -103,7 +109,7 @@
 | [盟约](src/core/covenant/index.ts) | `listCovenants` 先算自然人数，再处理人数修正、档位和受益资格。`grantLayers` 显式指定层别、未激活资格与额度。固定层和临时层分别记账，转正与余额还原不重复发奖 |
 | [指令](src/core/command.ts) | `quoteCommand` 与 `useCommand` 检查指令实例、等级、目标、冷却、额度和费用。目标类别决定执行程序能读到的参数。先结算费用和额度，再执行。程序返回 `null` 时放弃整个候选版本。换指令保留策略，旧报价失效 |
 
-本季[中心等级和干员等阶参考价](src/content/shop.ts)在 Content 提供。装配时按棋子身份填写价格表。刷新条件的 `id` 标识该筛选或目标，适用集合改变时内容应给出对应身份。`RefreshTerm` 保留身份、规则种类、次数、越级条件和消耗权益，匹配程序只在规则侧执行。自动补货按声明顺序保留可行保底，筛选导致无解时回到普通可用池。优先权益只在抽到符合条件的商品时扣除。
+本季[中心等级和干员等阶参考价](src/content/shop.ts)在 Content 提供。装配时按定义填写价格表。单格重抽由规则从牌库视图抽取，抽到后再写回对应排。无候选时保留原格，指令已扣的费用和次数照常消耗。
 
 ## 个人选择和共享轮选
 

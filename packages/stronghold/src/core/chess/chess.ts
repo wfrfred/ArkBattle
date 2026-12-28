@@ -1,15 +1,12 @@
 import type { Covenant } from "../covenant/index.js";
-import type { Equipment } from "../equipment/index.js";
+import type { Equipment, Input as EquipmentInput } from "../equipment/index.js";
 import type { PlacementDefinition, SummonDefinition } from "../formation/index.js";
 import type { GarrisonDefinition } from "../garrison.js";
-import type { Contribution } from "../hook.js";
-import type { PurchaseAdjustment, PurchaseContext } from "../shop/index.js";
+import type * as shop from "../shop/index.js";
 
 export type ChessId = number & { readonly chess: unique symbol };
 
 export type Tier = 1 | 2 | 3 | 4 | 5 | 6;
-
-export type ChessFormKind = "NORMAL" | "GOLDEN";
 
 export interface ChessForm {
     readonly id: string;
@@ -31,24 +28,20 @@ export interface ChessDefinition {
     readonly covenants: readonly Covenant[];
     readonly normal: ChessForm;
     readonly golden: GoldenChessForm | null;
-    readonly contributions?: {
-        readonly purchase?: readonly Contribution<PurchaseContext, PurchaseAdjustment | null>[];
-    };
+    readonly contributions?: Pick<shop.Contributions<shop.Context>, "purchasePrice">;
 }
 
-export function resolveForm(definition: ChessDefinition, kind: ChessFormKind): ChessForm {
-    const form = kind === "NORMAL" ? definition.normal : definition.golden;
-    if (!form) {
-        throw new RangeError("operator has no golden form");
-    }
-
-    return form;
-}
-
-export interface Chess {
-    readonly id: ChessId;
+export interface Input {
     readonly definition: ChessDefinition;
     readonly form: ChessForm;
+}
+
+export function isOperator(input: Input | EquipmentInput): input is Input {
+    return input.definition.type === "OPERATOR";
+}
+
+export interface Chess extends Input {
+    readonly id: ChessId;
     readonly equipment: readonly (Equipment | null)[];
     readonly sellPrice: number;
     readonly progress: ReadonlyMap<number, number>;

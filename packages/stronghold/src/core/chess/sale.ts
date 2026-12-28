@@ -2,6 +2,7 @@ import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { credit } from "../economy.js";
+import { removePlayerEffect, type PlayerEffectId } from "../effects.js";
 import { reconcileFormation } from "../formation/summons.js";
 import { garrisonsOf } from "../garrison.js";
 import { dispatch } from "../hook.js";
@@ -9,15 +10,9 @@ import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import { releaseOperators } from "../pool/operations.js";
 import { sample } from "../random.js";
-import {
-    canUseBenefit,
-    consumeBenefits,
-    replaceOffer,
-    type Offer,
-    type OfferId,
-} from "../shop/shop.js";
+import { setOperatorSlot, type Position, type Slot } from "../shop/index.js";
 import { storeAcquiredChess } from "./acquire.js";
-import type { Chess, ChessDefinition, ChessId } from "./chess.js";
+import type { Chess, ChessId, Input } from "./chess.js";
 import { mergeReturnedEquipment, removeCarriers } from "./inventory.js";
 import { refill } from "./pending.js";
 import { locateChess, type ChessLocation } from "./query.js";
@@ -34,17 +29,17 @@ export interface SoldContext extends SaleContext {
 }
 
 export interface ExchangeContext extends SaleContext {
-    readonly offer: Offer<ChessDefinition>;
+    readonly position: Position;
+    readonly slot: NonNullable<Slot<Input>>;
 }
 
 export interface ExchangeTerms {
-    readonly price: number;
     readonly frozen: boolean;
-    readonly benefit: string | null;
+    readonly consume: PlayerEffectId | null;
 }
 
 export interface ExchangeOption extends ExchangeTerms {
-    readonly offer: OfferId;
+    readonly position: Position;
 }
 
 export type SaleQuote = {
@@ -60,7 +55,7 @@ interface Sale {
     readonly context: SaleContext;
     readonly candidates: readonly {
         readonly option: ExchangeOption;
-        readonly definition: ChessDefinition;
+        readonly product: Input;
     }[];
 }
 
@@ -73,26 +68,28 @@ function resolveSale(match: MatchState, player: Ref<PlayerState>, id: ChessId): 
 
     const context = { player, ...located, covenants: memberships(match, player, id) };
     const exchange = self.strategy.definition.contributions?.exchange;
-    if (!exchange) {
+    if (!exchange || !self.shop.definition.prices.has(located.chess.definition)) {
         return { context, candidates: [] };
     }
 
-    const candidates = self.shop.operators.flatMap((offer) => {
-        if (!offer) {
+    const candidates = self.shop.page.operators.flatMap((slot, index) => {
+        if (!slot) {
             return [];
         }
 
-        const terms = exchange(match, { ...context, offer });
-        if (!terms || !canUseBenefit(self.shop, [], terms.benefit)) {
+        const position: Position = { row: "operators", index };
+        const terms = exchange(match, { ...context, position, slot });
+        if (
+            !terms ||
+            (terms.consume !== null && !self.effects.some((effect) => effect.id === terms.consume))
+        ) {
             return [];
         }
-
-        const { price, frozen, benefit } = terms;
 
         return [
             {
-                option: { offer: offer.id, price, frozen, benefit },
-                definition: offer.definition,
+                option: { position, frozen: terms.frozen, consume: terms.consume },
+                product: slot.product,
             },
         ];
     });
@@ -135,10 +132,10 @@ function matchesQuote({ context, candidates }: Sale, quote: SaleQuote): boolean 
                     const expected = quote.options[index];
 
                     return (
-                        expected?.offer === option.offer &&
-                        expected.price === option.price &&
+                        expected?.position.row === option.position.row &&
+                        expected.position.index === option.position.index &&
                         expected.frozen === option.frozen &&
-                        expected.benefit === option.benefit
+                        expected.consume === option.consume
                     );
                 })
             );
@@ -162,22 +159,17 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
 
     if (candidates.length) {
         const draw = sample(match, player, candidates, 1);
-        const { definition, option } = draw.value[0]!;
-        match = replaceOffer(draw.state, player, option.offer, {
-            definition: chess.definition,
-            price: option.price,
+        const { product, option } = draw.value[0]!;
+        match = setOperatorSlot(draw.state, player, option.position.index, {
+            product: { definition: chess.definition, form: chess.form },
             frozen: option.frozen,
         });
-        const { benefit } = option;
-        if (benefit !== null) {
-            match = replaceIn(
-                match,
-                ["players", player.index, "shop"],
-                consumeBenefits(player.get(match)!.shop, [benefit]),
-            );
+
+        if (option.consume !== null) {
+            match = removePlayerEffect(match, player, option.consume);
         }
 
-        const { state, value: finish } = storeAcquiredChess(match, player, definition, "NORMAL");
+        const { state, value: finish } = storeAcquiredChess(match, player, product);
 
         return finish(mergeReturnedEquipment(state, player, [chess]));
     }

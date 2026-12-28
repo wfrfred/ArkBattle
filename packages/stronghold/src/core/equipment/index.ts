@@ -3,6 +3,8 @@ export type {
     EquipmentSource,
     EquipmentId,
     EquipmentDefinition,
+    EquipmentForm,
+    Input,
     Equipment,
     EquipmentContext,
     EquipContext,

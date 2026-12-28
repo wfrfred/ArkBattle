@@ -26,8 +26,8 @@ export function memberships(
     const result = new Set(chess.definition.covenants);
 
     for (const item of chess.equipment) {
-        if (item?.definition.memberships) {
-            for (const covenant of item.definition.memberships(item, chess)) {
+        if (item?.form.memberships) {
+            for (const covenant of item.form.memberships(item, chess)) {
                 result.add(covenant);
             }
         }
