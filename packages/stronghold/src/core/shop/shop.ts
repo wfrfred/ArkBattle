@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import {
     assert,
     assertNonnegativeSafeInteger,
@@ -7,7 +8,7 @@ import { replaceIn } from "arkbattle/core/common/object.js";
 import type { ChessDefinition } from "../chess/chess.js";
 import type { EquipmentDefinition } from "../equipment/index.js";
 import { editablePlayer, type MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 
 export type OfferId = number & { readonly offer: unique symbol };
 
@@ -216,7 +217,7 @@ export function sameStock(current: ShopSnapshot, quoted: ShopSnapshot): boolean 
 
 export function grantShopBenefit(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     benefit: string,
     count: number,
 ): MatchState {
@@ -226,13 +227,13 @@ export function grantShopBenefit(
         return match;
     }
 
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const benefits = new Map(self.shop.benefits);
     const total = (benefits.get(benefit) ?? 0) + count;
     assertNonnegativeSafeInteger(total, "benefit balance");
     benefits.set(benefit, total);
 
-    return replaceIn(match, ["players", player, "shop", "benefits"], benefits);
+    return replaceIn(match, ["players", player.index, "shop", "benefits"], benefits);
 }
 
 export function canUseBenefit(
@@ -277,7 +278,7 @@ export function sameIdentifiers<T extends string | number | null>(
 
 export function setShopFrozen(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     frozen: boolean,
     offerId: OfferId | null,
 ): MatchState {
@@ -303,7 +304,7 @@ export function setShopFrozen(
         return match;
     }
 
-    return replaceIn(match, ["players", player, "shop"], { ...shop, operators, equipment });
+    return replaceIn(match, ["players", player.index, "shop"], { ...shop, operators, equipment });
 }
 
 export function removeOffer(shop: ShopState, offer: Offer): ShopState {
@@ -346,11 +347,11 @@ export function stockOffers(shop: ShopState, items: readonly StockItem[]) {
 // 规则直接取走、销毁或换入商品，均不登记成交或整店刷新。
 export function replaceOffer(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     offerId: OfferId,
     replacement: InitialOffer | null,
 ): MatchState {
-    const current = match.players[player];
+    const current = player.get(match);
     if (current?.eliminatedRound !== null) {
         return match;
     }
@@ -368,5 +369,5 @@ export function replaceOffer(
         ? stockOffers(shop, [{ index: found.index, offer: replacement }]).shop
         : removeOffer(shop, found.offer);
 
-    return replaceIn(match, ["players", player, "shop"], updated);
+    return replaceIn(match, ["players", player.index, "shop"], updated);
 }

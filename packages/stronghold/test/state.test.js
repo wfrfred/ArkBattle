@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { finishSpecialPreparation, selectShared } from "arkbattle-stronghold";
-import { createMatchState } from "arkbattle-stronghold/core";
+import { createMatchState, credit, ref } from "arkbattle-stronghold/core";
 import { matchDefinition, pool } from "./helpers.js";
 
 const player = {
@@ -60,10 +60,20 @@ test("a shared turn leaves an affordable answer for every remaining seat", () =>
     ];
     const definition = matchDefinition({ rounds: [{ specialPreparation: { selection } }] });
     const match = createMatchState({ ...input, definition, initialPlayers });
-    assert.equal(selectShared(match, 1, 1, "free"), match);
+    assert.equal(selectShared(match, match.players[1].ref, 1, "free"), match);
     const next = finishSpecialPreparation(match, 1, "TIMEOUT");
     assert.deepEqual(
         next.phase.encounter.selections.map((s) => s.option),
         ["paid", "free"],
     );
+});
+
+test("a player reference follows a seat across versions of its own match only", () => {
+    const match = createMatchState(input);
+    const player = ref(match.players[0]);
+    const next = credit(match, player, 2);
+
+    assert.equal(player.get(match).economy.funds, 4);
+    assert.equal(player.get(next).economy.funds, 6);
+    assert.equal(player.get(createMatchState(input)), undefined);
 });

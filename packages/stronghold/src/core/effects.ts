@@ -1,3 +1,4 @@
+import type { Ref } from "./common/ref.js";
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { create, type Query } from "arkbattle/core/common/query.js";
@@ -19,7 +20,7 @@ import type {
 export type PlayerEffectId = number & { readonly playerEffect: unique symbol };
 
 export interface EffectSource {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly chess: ChessId | null;
 }
 
@@ -34,7 +35,7 @@ interface ChessTarget {
 export type EffectTarget = PlayerTarget | ChessTarget;
 
 export interface PlayerEffectContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly effect: PlayerEffect;
 }
 
@@ -106,7 +107,7 @@ export interface BattleGrant {
     readonly target: EffectTarget;
     readonly amount: number;
     readonly round: number;
-    readonly source: EffectSource | null;
+    readonly source: { readonly player: PlayerIndex; readonly chess: ChessId | null } | null;
 }
 
 function targetsChess(input: EffectInput): input is ChessInput {
@@ -117,10 +118,7 @@ function validateEffect(match: MatchState, input: EffectInput): void {
     const { definition, source, target } = input;
     assertFiniteNumber(input.amount, "effect amount");
 
-    if (
-        source !== null &&
-        (!Number.isSafeInteger(source.player) || !match.players[source.player])
-    ) {
+    if (source !== null && !source.player.get(match)) {
         throw new RangeError("unknown effect source player");
     }
     if (target.type === "TILE") {
@@ -151,11 +149,11 @@ function validateEffect(match: MatchState, input: EffectInput): void {
 
 export function installPlayerEffect(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     input: EffectInput,
 ): MatchState {
     validateEffect(match, input);
-    const self = match.players[player];
+    const self = player.get(match);
     if (
         self?.eliminatedRound !== null ||
         (input.target.type === "CHESS" && !self.inventory.chess.has(input.target.chess))
@@ -189,7 +187,7 @@ export function installPlayerEffect(
                       : { type: "PLAYER" },
           };
 
-    return replaceIn(match, ["players", player], {
+    return replaceIn(match, ["players", player.index], {
         ...self,
         effects: [...self.effects, effect],
         nextEffectId: self.nextEffectId + 1,
@@ -204,13 +202,13 @@ function removeEffects(self: PlayerState, remove: (effect: PlayerEffect) => bool
 
 export function removePlayerEffect(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     id: PlayerEffectId,
 ): MatchState {
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const next = removeEffects(self, (effect) => effect.id === id);
 
-    return replaceIn(match, ["players", player], next);
+    return replaceIn(match, ["players", player.index], next);
 }
 
 export function expireRoundEffects(self: PlayerState, round: number): PlayerState {
@@ -229,8 +227,11 @@ export function consumeBattleEffects(
     );
 }
 
-export function activePlayerEffects(match: MatchState, player: PlayerIndex): Query<PlayerEffect> {
-    const { effects, inventory } = match.players[player]!;
+export function activePlayerEffects(
+    match: MatchState,
+    player: Ref<PlayerState>,
+): Query<PlayerEffect> {
+    const { effects, inventory } = player.get(match)!;
 
     return create(() => effects.values()).filter(
         ({ target }) =>
@@ -241,17 +242,20 @@ export function activePlayerEffects(match: MatchState, player: PlayerIndex): Que
 
 export function targetEffects(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     chess: ChessId,
 ): readonly ChessEffect[] {
-    return match.players[player]!.effects.filter(
-        (effect): effect is ChessEffect => targetsChess(effect) && effect.target.chess === chess,
-    );
+    return player
+        .get(match)!
+        .effects.filter(
+            (effect): effect is ChessEffect =>
+                targetsChess(effect) && effect.target.chess === chess,
+        );
 }
 
 export function additionalCovenants(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     chess: ChessId,
 ): readonly Covenant[] {
     return targetEffects(match, player, chess).flatMap(
@@ -292,13 +296,13 @@ export function withBattleEffects(self: PlayerState): PlayerState {
     });
 }
 
-export function battleGrants(match: MatchState, player: PlayerIndex): readonly BattleGrant[] {
-    return match.players[player]!.effects.map((effect) => ({
+export function battleGrants(match: MatchState, player: Ref<PlayerState>): readonly BattleGrant[] {
+    return player.get(match)!.effects.map((effect) => ({
         id: effect.id,
         definitionId: effect.definition.id,
         target: effect.target,
         amount: effect.amount,
         round: effect.round,
-        source: effect.source,
+        source: effect.source && { player: effect.source.player.index, chess: effect.source.chess },
     }));
 }

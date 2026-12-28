@@ -7,6 +7,8 @@ export type {
     MatchState,
     PlayerState,
     PlayerIndex,
+    Ref,
+    EconomyState,
     RoundStatistics,
     Income,
     MatchPhase,
@@ -97,6 +99,7 @@ export { boardFromMap } from "./board.js";
 export {
     startMatch,
     playerIndex,
+    ref,
     activePlayers,
     finishSpecialPreparation,
     lockFormation,

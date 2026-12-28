@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { CommandDefinition } from "../command.js";
@@ -69,8 +70,9 @@ export interface SharedSelectionInput {
     readonly waitForPersonalChoice: boolean;
 }
 
-export interface SharedSelection extends SharedSelectionInput {
-    readonly waiting: { readonly player: PlayerIndex; readonly choice: ChoiceId } | null;
+export interface SharedSelection extends Omit<SharedSelectionInput, "queue"> {
+    readonly queue: readonly Ref<PlayerState>[];
+    readonly waiting: { readonly player: Ref<PlayerState>; readonly choice: ChoiceId } | null;
 }
 
 function copyReward(reward: Reward): Reward {
@@ -143,7 +145,9 @@ export function startSelection(
         throw new RangeError("invalid shared selection queue");
     }
 
-    const queue = input.queue.filter((index) => players[index]!.eliminatedRound === null);
+    const queue = input.queue
+        .filter((index) => players[index]!.eliminatedRound === null)
+        .map((index) => players[index]!.ref);
 
     return queue.length
         ? {
@@ -182,10 +186,10 @@ function canOffer(phase: MatchPhase, input: ChoiceInput): boolean {
 
 export function offerChoice(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     input: ChoiceInput,
 ): MatchState {
-    const self = match.players[player];
+    const self = player.get(match);
     if (self?.eliminatedRound !== null || !canOffer(match.phase, input)) {
         return match;
     }
@@ -204,7 +208,7 @@ export function offerChoice(
         phase.type === "SPECIAL_PREPARATION" &&
         input.phase === phase.type &&
         phase.selection?.waitForPersonalChoice &&
-        phase.encounter.selections.at(-1)?.player === player
+        phase.encounter.selections.at(-1)?.player === player.index
     ) {
         const selection = { ...phase.selection, waiting: { player, choice: id } };
         match = { ...match, phase: { ...phase, selection } };
@@ -221,7 +225,7 @@ export function offerChoice(
         pending: input.deliverTogether ? [] : null,
     };
 
-    const next = replaceIn(match, ["players", player], {
+    const next = replaceIn(match, ["players", player.index], {
         ...self,
         choices: [...self.choices, choice],
         nextChoiceId: self.nextChoiceId + 1,
@@ -232,7 +236,7 @@ export function offerChoice(
 
 export function consumeDecision(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     decision: PersonalDecision,
     next: PersonalChoice | null,
 ): MatchState {
@@ -247,7 +251,7 @@ export function consumeDecision(
         }
     }
 
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const choices = self.choices.slice();
     const index = choices.findIndex((item) => item.id === decision.id);
     if (index < 0) {
@@ -259,12 +263,12 @@ export function consumeDecision(
         choices[index] = next;
     }
 
-    return replaceIn(match, ["players", player, "choices"], choices);
+    return replaceIn(match, ["players", player.index, "choices"], choices);
 }
 
 export function currentDecision(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
 ): PersonalDecision | undefined {
     const self = activePlayer(match, player);
     if (!self) {

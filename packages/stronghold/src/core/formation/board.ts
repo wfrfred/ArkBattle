@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import type { SiteCondition, State as TileState } from "arkbattle/core/battlefield/map/tile.js";
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { Vec2 } from "arkbattle/core/common/vector.js";
@@ -5,7 +6,7 @@ import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Direction } from "arkbattle/core/geometry/direction.js";
 import type { Slot } from "arkbattle/core/unit/capability/occupancy/capability.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex, PlayerState } from "../player.js";
+import type { PlayerState } from "../player.js";
 import type { FormationEntry, FormationState, Placement } from "./formation.js";
 
 export type BoardTile = Pick<
@@ -17,7 +18,7 @@ export interface BoardDefinition {
     readonly rows: number;
     readonly columns: number;
     readonly tile: (position: TilePosition) => BoardTile | undefined;
-    readonly inArea?: (player: PlayerIndex, position: TilePosition) => boolean;
+    readonly inArea?: (player: Ref<PlayerState>, position: TilePosition) => boolean;
 }
 
 export interface PlacementContext {
@@ -74,12 +75,12 @@ export function assertPlacementRules(
 
 export function boardTile(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     tile: TilePosition,
 ): BoardTile | undefined {
     const { board } = match.definition;
     if (
-        !match.players[player] ||
+        !player.get(match) ||
         !Tile.is(tile) ||
         tile[0] < 0 ||
         tile[1] < 0 ||
@@ -110,8 +111,8 @@ export function slotOf(player: PlayerState, entry: FormationEntry): Slot {
     return placementDefinition(player, entry)!.slot;
 }
 
-export function remainingDeployments(match: MatchState, player: PlayerIndex): number {
-    const state = match.players[player];
+export function remainingDeployments(match: MatchState, player: Ref<PlayerState>): number {
+    const state = player.get(match);
     if (!state) {
         return 0;
     }
@@ -126,7 +127,7 @@ export function remainingDeployments(match: MatchState, player: PlayerIndex): nu
 
 export function acceptsPlacement(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     { tile, direction }: Placement,
     definition: PlacementDefinition,
     owner: PlacementContext["owner"],
@@ -156,10 +157,10 @@ export function acceptsPlacement(
 // resolveSummons 已按最终主人复核召唤物，只有保留的落点参与占格和部署位结算。
 export function acceptsFormation(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     formation: FormationState,
 ): boolean {
-    const state = match.players[player];
+    const state = player.get(match);
     if (!state) {
         return false;
     }

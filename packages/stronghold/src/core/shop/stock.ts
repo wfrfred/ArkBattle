@@ -1,6 +1,7 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { MatchState, Result } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import * as pool from "../pool/index.js";
 import {
     consumeBenefits,
@@ -29,7 +30,7 @@ export interface StockTarget {
 
 export function planStock(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     shop: ShopState,
     targets: readonly StockTarget[],
     requirements: readonly RefreshRequirement[],
@@ -73,7 +74,7 @@ export function planStock(
 
 export function drawStock(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     plan: StockPlan,
 ): Result<{ readonly shop: ShopState; readonly offers: readonly Offer[] }> {
     const { shop, rows, rules, required } = plan;
@@ -138,11 +139,11 @@ export function drawStock(
 
 export function rerollOffer(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     offerId: OfferId,
     requirements: readonly RefreshRequirement[],
 ): MatchState {
-    const self = match.players[player];
+    const self = player.get(match);
     if (self?.eliminatedRound !== null) {
         return match;
     }
@@ -161,5 +162,5 @@ export function rerollOffer(
 
     const { state, value } = drawStock(match, player, plan);
 
-    return replaceIn(state, ["players", player, "shop"], value.shop);
+    return replaceIn(state, ["players", player.index, "shop"], value.shop);
 }

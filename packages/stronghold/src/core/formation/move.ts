@@ -1,10 +1,11 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { Vec2 } from "arkbattle/core/common/vector.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Direction } from "arkbattle/core/geometry/direction.js";
 import { refill } from "../chess/pending.js";
 import { editablePlayer, type MatchState } from "../match.js";
-import type { PlayerIndex, PlayerState } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { acceptsFormation, slotOf } from "./board.js";
 import {
     sameEntry,
@@ -181,7 +182,7 @@ function candidate(state: PlayerState, { from, to }: FormationMove): Candidate |
     };
 }
 
-function planMove(match: MatchState, player: PlayerIndex, request: FormationMove) {
+function planMove(match: MatchState, player: Ref<PlayerState>, request: FormationMove) {
     const state = editablePlayer(match, player);
     if (!state) {
         return null;
@@ -205,7 +206,7 @@ function planMove(match: MatchState, player: PlayerIndex, request: FormationMove
 
 export function previewMove(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     request: FormationMove,
 ): MovePreview | null {
     const plan = planMove(match, player, request);
@@ -214,7 +215,7 @@ export function previewMove(
     }
 
     const { bench, placements, deploymentLimit } = plan.formation;
-    const { nextPlacementId } = match.players[player]!.formation;
+    const { nextPlacementId } = player.get(match)!.formation;
 
     return {
         formation: {
@@ -228,13 +229,17 @@ export function previewMove(
     };
 }
 
-export function move(match: MatchState, player: PlayerIndex, request: FormationMove): MatchState {
+export function move(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    request: FormationMove,
+): MatchState {
     const plan = planMove(match, player, request);
     if (!plan) {
         return match;
     }
 
-    const next = replaceIn(match, ["players", player, "formation"], plan.formation);
+    const next = replaceIn(match, ["players", player.index, "formation"], plan.formation);
 
     return refill(next, player);
 }

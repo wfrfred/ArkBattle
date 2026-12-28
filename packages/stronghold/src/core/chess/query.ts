@@ -1,9 +1,10 @@
+import type { Ref } from "../common/ref.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { targetEffects, type ChessEffect } from "../effects.js";
 import type { Placement } from "../formation/formation.js";
 import { garrisonsOf, type GarrisonBinding } from "../garrison.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex, PlayerState } from "../player.js";
+import type { PlayerState } from "../player.js";
 import type { Chess, ChessId } from "./chess.js";
 
 export type ChessLocation =
@@ -42,10 +43,10 @@ export function locateChess(
 
 export function getChessDetails(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     id: ChessId,
 ): ChessDetails | null {
-    const self = match.players[player];
+    const self = player.get(match);
     const located = self && locateChess(self, id);
     if (!located) {
         return null;

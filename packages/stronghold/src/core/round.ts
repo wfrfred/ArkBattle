@@ -1,3 +1,4 @@
+import type { Ref } from "./common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { planBattles } from "./battle/plan.js";
 import { discardOverflow, refill } from "./chess/pending.js";
@@ -11,7 +12,7 @@ import { createEncounter } from "./encounter.js";
 import { reconcileFormation } from "./formation/summons.js";
 import { activePlayer, activePlayers, type MatchState, type RoundDefinition } from "./match.js";
 import type { MatchPhase } from "./phase.js";
-import { emptyStatistics, type PlayerIndex, type PlayerState } from "./player.js";
+import { emptyStatistics, type PlayerState } from "./player.js";
 import { notifyPreparation } from "./rules/round.js";
 import { assertCompletable } from "./decision/eligibility.js";
 import { replenish } from "./shop/refresh.js";
@@ -44,7 +45,7 @@ export function enterPreparation(match: MatchState): MatchState {
         const players = match.players.slice();
 
         for (const player of active) {
-            players[player] = resetRound(match.players[player]!, match.round);
+            players[player.index] = resetRound(player.get(match)!, match.round);
         }
 
         match = replaceIn(match, ["players"], players);
@@ -96,7 +97,7 @@ export function finishSpecialPreparation(
     if (
         match.phase.type !== "SPECIAL_PREPARATION" ||
         match.phase.selection ||
-        activePlayers(match).some((index) => currentDecision(match, index))
+        activePlayers(match).some((player) => currentDecision(match, player))
     ) {
         return match;
     }
@@ -112,7 +113,7 @@ export function finishSpecialPreparation(
     };
 }
 
-export function setReady(match: MatchState, player: PlayerIndex, ready: boolean): MatchState {
+export function setReady(match: MatchState, player: Ref<PlayerState>, ready: boolean): MatchState {
     const { phase } = match;
     const self = activePlayer(match, player);
     if (
@@ -147,7 +148,7 @@ export function lockFormation(
     }
     if (
         !["TIMEOUT", "READY"].includes(reason) ||
-        (reason === "READY" && !activePlayers(match).every((index) => phase.ready.has(index)))
+        (reason === "READY" && !activePlayers(match).every((player) => phase.ready.has(player)))
     ) {
         return match;
     }
@@ -155,8 +156,8 @@ export function lockFormation(
     match = resolvePending({ ...match, phase: { ...phase, closing: true } });
     match = resolvePending(notifyPreparation(match, "preparationFinished"));
 
-    for (const index of activePlayers(match)) {
-        match = discardOverflow(match, index);
+    for (const player of activePlayers(match)) {
+        match = discardOverflow(match, player);
     }
 
     const plan = planBattles({ ...match, players: match.players.map(withBattleEffects) });

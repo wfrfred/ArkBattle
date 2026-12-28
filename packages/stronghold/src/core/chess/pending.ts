@@ -1,17 +1,18 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Equipment } from "../equipment/equipment.js";
 import { setSlot, wornEquipment } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { releaseEquipment, releaseOperators } from "../pool/operations.js";
 import type { Chess, ChessId } from "./chess.js";
 import { removeFromInventory } from "./inventory.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
 
-export function refill(match: MatchState, player: PlayerIndex): MatchState {
-    while (match.players[player]!.eliminatedRound === null) {
-        const self = match.players[player]!;
+export function refill(match: MatchState, player: Ref<PlayerState>): MatchState {
+    while (player.get(match)!.eliminatedRound === null) {
+        const self = player.get(match)!;
         const { inventory, formation } = self;
         const slot = formation.bench.lastIndexOf(null);
         const hand = inventory.equipment.indexOf(null);
@@ -31,7 +32,7 @@ export function refill(match: MatchState, player: PlayerIndex): MatchState {
         if (item.type === "EQUIPMENT") {
             match = replaceIn(
                 match,
-                ["players", player, "inventory"],
+                ["players", player.index, "inventory"],
                 setSlot(remaining, null, hand, item.item),
             );
             match = mergeEquipment(match, player, item.item.id);
@@ -40,7 +41,7 @@ export function refill(match: MatchState, player: PlayerIndex): MatchState {
 
         const bench = formation.bench.slice();
         bench[slot] = item;
-        match = replaceIn(match, ["players", player], {
+        match = replaceIn(match, ["players", player.index], {
             ...self,
             formation: { ...formation, bench },
             inventory: remaining,
@@ -54,8 +55,8 @@ export function refill(match: MatchState, player: PlayerIndex): MatchState {
     return match;
 }
 
-export function discardOverflow(match: MatchState, player: PlayerIndex): MatchState {
-    const { pending, chess } = match.players[player]!.inventory;
+export function discardOverflow(match: MatchState, player: Ref<PlayerState>): MatchState {
+    const { pending, chess } = player.get(match)!.inventory;
     if (!pending.length) {
         return match;
     }
@@ -77,9 +78,9 @@ export function discardOverflow(match: MatchState, player: PlayerIndex): MatchSt
     match = releaseOperators(match, player, operators);
     match = releaseEquipment(match, equipment);
 
-    const next = removeFromInventory(match.players[player]!, ids, null);
+    const next = removeFromInventory(player.get(match)!, ids, null);
 
-    return replaceIn(match, ["players", player], {
+    return replaceIn(match, ["players", player.index], {
         ...next,
         inventory: { ...next.inventory, pending: [] },
     });

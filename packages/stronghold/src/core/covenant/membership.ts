@@ -1,8 +1,9 @@
+import type { Ref } from "../common/ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { Chess, ChessDefinition, ChessId } from "../chess/chess.js";
 import { additionalCovenants } from "../effects.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { balanceOf, resolveLayers } from "./balance.js";
 import type {
     Covenant,
@@ -14,10 +15,10 @@ import type {
 
 export function memberships(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     id: ChessId,
 ): readonly Covenant[] {
-    const chess = match.players[player]?.inventory.chess.get(id);
+    const chess = player.get(match)?.inventory.chess.get(id);
     if (!chess) {
         return [];
     }
@@ -38,8 +39,8 @@ export function memberships(
     return [...result];
 }
 
-function candidates(match: MatchState, player: PlayerIndex): CovenantCandidate[] {
-    const { formation, inventory } = match.players[player]!;
+function candidates(match: MatchState, player: Ref<PlayerState>): CovenantCandidate[] {
+    const { formation, inventory } = player.get(match)!;
     const result: CovenantCandidate[] = [];
     const board = formation.placements.map(({ entry }) => entry);
 
@@ -58,7 +59,7 @@ function candidates(match: MatchState, player: PlayerIndex): CovenantCandidate[]
 
 function naturalMembers(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     definition: CovenantDefinition,
     roster: readonly CovenantCandidate[],
 ): CovenantMembers {
@@ -101,11 +102,11 @@ function resolveTier(definition: CovenantDefinition, count: number, layers: numb
 
 export function resolveStatus(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     definition: CovenantDefinition,
     { members, naturalCount, count }: Pick<CovenantStatus, "members" | "naturalCount" | "count">,
 ): CovenantStatus {
-    const state = balanceOf(match.players[player]!.covenants, definition.id);
+    const state = balanceOf(player.get(match)!.covenants, definition.id);
     const layers = resolveLayers(state);
 
     return {
@@ -121,7 +122,7 @@ export function resolveStatus(
 
 function evaluate(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     roster: readonly CovenantCandidate[],
 ): readonly CovenantStatus[] {
     const natural = match.definition.covenants.map((definition) =>
@@ -135,7 +136,7 @@ function evaluate(
             return [];
         }
 
-        const balance = balanceOf(match.players[player]!.covenants, definition.id);
+        const balance = balanceOf(player.get(match)!.covenants, definition.id);
         const tier = resolveTier(definition, naturalCount, resolveLayers(balance));
 
         return tier > 0 ? [{ source, bonuses }] : [];
@@ -157,25 +158,31 @@ function evaluate(
     });
 }
 
-export function listCovenants(match: MatchState, player: PlayerIndex): readonly CovenantStatus[] {
-    if (!match.players[player] || !match.definition.covenants.length) {
+export function listCovenants(
+    match: MatchState,
+    player: Ref<PlayerState>,
+): readonly CovenantStatus[] {
+    if (!player.get(match) || !match.definition.covenants.length) {
         return [];
     }
 
     return evaluate(match, player, candidates(match, player));
 }
 
-export function activeCovenants(match: MatchState, player: PlayerIndex): readonly CovenantStatus[] {
+export function activeCovenants(
+    match: MatchState,
+    player: Ref<PlayerState>,
+): readonly CovenantStatus[] {
     return listCovenants(match, player).filter((item) => item.tier > 0);
 }
 
 export function benefitsFrom(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     id: ChessId,
     covenant: Covenant,
 ): boolean {
-    if (!match.players[player]) {
+    if (!player.get(match)) {
         return false;
     }
 
@@ -193,7 +200,7 @@ export function benefitsFrom(
 
 // 联防仍按锁阵时的棋子身份求受益者，不能再查已消费的整备授予。
 export function receivesBenefit(
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     candidate: CovenantCandidate,
     target: CovenantStatus,
     active: readonly CovenantStatus[],
@@ -211,7 +218,7 @@ export function receivesBenefit(
     return active.some((source) => source.definition.extendsBenefits?.({ ...context, source }));
 }
 
-export function gainCount(match: MatchState, player: PlayerIndex, chess: Chess): number {
+export function gainCount(match: MatchState, player: Ref<PlayerState>, chess: Chess): number {
     let count = 1;
 
     for (const covenant of activeCovenants(match, player)) {

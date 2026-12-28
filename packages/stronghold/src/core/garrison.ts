@@ -1,3 +1,4 @@
+import type { Ref } from "./common/ref.js";
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { BattleSettledContext } from "./battle/index.js";
@@ -6,7 +7,7 @@ import type { SoldContext } from "./chess/sale.js";
 import { targetEffects, type PlayerEffectId } from "./effects.js";
 import { dispatch, invokeAll, type Hook, type Invocation } from "./hook.js";
 import type { MatchState } from "./match.js";
-import type { PlayerIndex } from "./player.js";
+import type { PlayerState } from "./player.js";
 import type { ShopRefreshedContext } from "./shop/index.js";
 
 export type GarrisonSource =
@@ -14,7 +15,7 @@ export type GarrisonSource =
     | { readonly type: "GRANTED"; readonly chess: ChessId; readonly effect: PlayerEffectId };
 
 export interface GarrisonContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly source: GarrisonSource;
 }
 
@@ -48,10 +49,10 @@ export interface GarrisonBinding {
 
 export function garrisonsOf(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     chess: ChessId,
 ): readonly GarrisonBinding[] {
-    const owner = match.players[player]?.inventory.chess.get(chess);
+    const owner = player.get(match)?.inventory.chess.get(chess);
     if (!owner) {
         return [];
     }
@@ -77,7 +78,7 @@ export function garrisonsOf(
 }
 
 function current(match: MatchState, { player, source }: GarrisonContext) {
-    const owner = match.players[player]?.inventory.chess.get(source.chess);
+    const owner = player.get(match)?.inventory.chess.get(source.chess);
     if (!owner) {
         return undefined;
     }
@@ -126,24 +127,24 @@ export function setGarrisonProgress(
     }
 
     const { player } = context;
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     if (binding.type === "GRANTED") {
         const effects = self.effects.map((effect) =>
             effect.id === binding.grant.id ? { ...binding.grant, progress: value } : effect,
         );
 
-        return replaceIn(match, ["players", player, "effects"], effects);
+        return replaceIn(match, ["players", player.index, "effects"], effects);
     }
 
     const { owner, slot } = binding;
     const progress = new Map(owner.progress).set(slot, value);
     const chess = new Map(self.inventory.chess).set(owner.id, { ...owner, progress });
 
-    return replaceIn(match, ["players", player, "inventory", "chess"], chess);
+    return replaceIn(match, ["players", player.index, "inventory", "chess"], chess);
 }
 
-function eligible(match: MatchState, player: PlayerIndex, binding: GarrisonBinding): boolean {
-    const { formation } = match.players[player]!;
+function eligible(match: MatchState, player: Ref<PlayerState>, binding: GarrisonBinding): boolean {
+    const { formation } = player.get(match)!;
     const chess = binding.source.chess;
 
     return (
@@ -164,7 +165,7 @@ function sameSource(a: GarrisonSource, b: GarrisonSource): boolean {
     );
 }
 
-export function collectGarrisons<C extends { readonly player: PlayerIndex }>(
+export function collectGarrisons<C extends { readonly player: Ref<PlayerState> }>(
     match: MatchState,
     context: C,
     hooks: (definition: GarrisonDefinition) => readonly Hook<C & GarrisonContext>[] | undefined,
@@ -172,7 +173,7 @@ export function collectGarrisons<C extends { readonly player: PlayerIndex }>(
     const { player } = context;
     const candidates: Invocation[] = [];
 
-    for (const chess of match.players[player]!.inventory.chess.keys()) {
+    for (const chess of player.get(match)!.inventory.chess.keys()) {
         for (const binding of garrisonsOf(match, player, chess)) {
             const entries = hooks(binding.definition);
             if (!entries?.length || !eligible(match, player, binding)) {
@@ -198,7 +199,7 @@ export function collectGarrisons<C extends { readonly player: PlayerIndex }>(
 
 function collectTarget(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     target: ChessId | GarrisonSource,
     timing: "gain" | "preparationFinished",
     path: readonly GarrisonContext[],
@@ -221,7 +222,7 @@ function collectTarget(
         const qualifies = (state: MatchState) =>
             timing === "preparationFinished"
                 ? eligible(state, player, binding)
-                : !retriggered || !isPendingChess(state.players[player]!.inventory, chess);
+                : !retriggered || !isPendingChess(player.get(state)!.inventory, chess);
         if (!qualifies(match)) {
             continue;
         }
@@ -243,11 +244,11 @@ function collectTarget(
 
 export function collectPreparationFinished(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
 ): readonly Invocation[] {
     const candidates: Invocation[] = [];
 
-    for (const chess of match.players[player]!.inventory.chess.keys()) {
+    for (const chess of player.get(match)!.inventory.chess.keys()) {
         candidates.push(...collectTarget(match, player, chess, "preparationFinished", [], false));
     }
 
@@ -256,7 +257,7 @@ export function collectPreparationFinished(
 
 export function repeatGain(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     chess: ChessId,
     count: number,
 ): MatchState {
@@ -271,7 +272,7 @@ export function repeatGain(
 
 export function executeGain(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     target: ChessId | GarrisonSource,
     parent: GarrisonTriggerContext | null,
 ): MatchState {
@@ -280,7 +281,7 @@ export function executeGain(
 
 export function executePreparationFinished(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     target: ChessId | GarrisonSource,
     parent: GarrisonTriggerContext | null,
 ): MatchState {

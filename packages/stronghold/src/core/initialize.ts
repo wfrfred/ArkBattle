@@ -4,12 +4,17 @@ import {
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
+import { createRef } from "./common/ref.js";
+import * as economy from "./economy.js";
 import { initialCommand } from "./command.js";
 import { assertCovenants } from "./covenant/covenant.js";
 import { emptyFormation } from "./formation/formation.js";
 import type { MatchDefinition, MatchState } from "./match.js";
 import {
     emptyStatistics,
+    getPlayer,
+    playerIndex,
+    type PlayerIndex,
     type InitialPlayer,
     type PlayerState,
     type SelectedPlayer,
@@ -54,10 +59,10 @@ function validateEquipment({ equipmentPool, recipes }: MatchDefinition): void {
 function createPlayerState(
     definition: MatchDefinition,
     initial: InitialPlayer,
+    index: PlayerIndex,
     rngState: Seed,
 ): PlayerState {
     assertPositiveSafeInteger(initial.lifePoints, "initial life points");
-    assertNonnegativeSafeInteger(initial.funds, "initial funds");
     const { strategy, personalPool, loadouts } = initial;
 
     for (const chess of personalPool.keys()) {
@@ -94,13 +99,12 @@ function createPlayerState(
     }
 
     return {
+        ref: createRef<PlayerState>({ index }, getPlayer),
         personalPool: initializePool(personalPool),
         loadouts,
         lifePoints: initial.lifePoints,
         eliminatedRound: null,
-        funds: initial.funds,
-        totalSpent: 0,
-        nextRoundIncome: [],
+        economy: economy.initialize(initial.funds),
         shop: initializeShop(initial.shop, definition.shop),
         inventory: {
             chess: new Map(),
@@ -185,7 +189,12 @@ function initialize({
     const seats = Array.from(initialPlayers, (player, index) => {
         assert(player, "a match requires every seat to be filled", RangeError);
 
-        return createPlayerState(definition, player, (firstPlayerSeed + index) >>> 0);
+        return createPlayerState(
+            definition,
+            player,
+            playerIndex(index),
+            (firstPlayerSeed + index) >>> 0,
+        );
     });
 
     return {

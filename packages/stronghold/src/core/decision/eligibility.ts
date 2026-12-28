@@ -1,7 +1,8 @@
+import type { Ref } from "../common/ref.js";
 import type { ChoiceOption, ChoiceResult, PersonalChoice } from "./decision.js";
 import { bountyIds } from "../encounter.js";
 import { activePlayers, type MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 
 interface Budget {
     readonly funds: number;
@@ -86,15 +87,19 @@ function canCompletePersonal(
     return select(0, budget, 0, 0);
 }
 
-function remainingBudget(match: MatchState, player: PlayerIndex, funds: number): Budget | null {
+function remainingBudget(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    funds: number,
+): Budget | null {
     const { phase } = match;
     if (phase.type !== "SPECIAL_PREPARATION" && phase.type !== "PREPARATION") {
         return null;
     }
 
-    const bounties = new Set(bountyIds(phase.encounter, player));
+    const bounties = new Set(bountyIds(phase.encounter, player.index));
 
-    for (const choice of match.players[player]!.choices) {
+    for (const choice of player.get(match)!.choices) {
         if (choice.type !== "CHOICE") {
             continue;
         }
@@ -112,14 +117,18 @@ function remainingBudget(match: MatchState, player: PlayerIndex, funds: number):
     return { funds, bounties };
 }
 
-export function canAffordChoices(match: MatchState, player: PlayerIndex, funds: number): boolean {
+export function canAffordChoices(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    funds: number,
+): boolean {
     const budget = remainingBudget(match, player, funds);
 
     return (
         !!budget &&
         canCompletePersonal(
             match,
-            match.players[player]!.choices.filter((c) => c.type === "CHOICE"),
+            player.get(match)!.choices.filter((c) => c.type === "CHOICE"),
             budget,
         )
     );
@@ -132,11 +141,11 @@ export function canCompleteSelections(match: MatchState): boolean {
     }
 
     const selection = phase.type === "SPECIAL_PREPARATION" ? phase.selection : null;
-    const budgets = new Map<PlayerIndex, Budget>();
+    const budgets = new Map<Ref<PlayerState>, Budget>();
 
     for (const player of activePlayers(match)) {
-        const self = match.players[player]!;
-        const budget = remainingBudget(match, player, self.funds);
+        const self = player.get(match)!;
+        const budget = remainingBudget(match, player, self.economy.funds);
         if (
             !budget ||
             !canCompletePersonal(
@@ -153,14 +162,17 @@ export function canCompleteSelections(match: MatchState): boolean {
     if (!selection) {
         return true;
     }
-    function allocate(queue: readonly PlayerIndex[], options: readonly ChoiceOption[]): boolean {
+    function allocate(
+        queue: readonly Ref<PlayerState>[],
+        options: readonly ChoiceOption[],
+    ): boolean {
         const [player, ...others] = queue;
         if (player === undefined) {
             return true;
         }
 
         const budget = budgets.get(player)!;
-        const choices = match.players[player]!.choices.filter((c) => c.type === "CHOICE");
+        const choices = player.get(match)!.choices.filter((c) => c.type === "CHOICE");
 
         for (const option of options) {
             const next = reserve(match, budget, option);

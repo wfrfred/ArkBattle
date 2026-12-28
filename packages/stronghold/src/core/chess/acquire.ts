@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { gainCount, memberships, type Covenant } from "../covenant/index.js";
 import { createEquipment } from "../equipment/inventory.js";
@@ -5,7 +6,7 @@ import { repeatGain } from "../garrison.js";
 import { dispatch, type Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
 import { occupyOperators } from "../pool/operations.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import {
     isPendingChess,
     resolveForm,
@@ -19,7 +20,7 @@ import { refill } from "./pending.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
 
 export interface OperatorGainedContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly chess: Chess;
     readonly ordinal: number;
     readonly covenants: readonly Covenant[];
@@ -27,24 +28,24 @@ export interface OperatorGainedContext {
 
 export function storeAcquiredChess(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     definition: ChessDefinition,
     form: ChessFormKind,
 ): Result<Invocation> {
     return storeChess(
         match,
         player,
-        createChess(match.players[player]!, definition, resolveForm(definition, form)),
+        createChess(player.get(match)!, definition, resolveForm(definition, form)),
     );
 }
 
-function storeChess(match: MatchState, player: PlayerIndex, item: Chess): Result<Invocation> {
+function storeChess(match: MatchState, player: Ref<PlayerState>, item: Chess): Result<Invocation> {
     const before = match;
     match = occupyOperators(match, player, [item]);
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const { roundStats } = self;
     const ordinal = roundStats.acquired + 1;
-    match = replaceIn(match, ["players", player], {
+    match = replaceIn(match, ["players", player.index], {
         ...beginAcquisition(insert(self, item, null), item.id),
         roundStats: {
             ...roundStats,
@@ -69,7 +70,7 @@ function finishGain(
     context: OperatorGainedContext,
 ): MatchState {
     const { player, chess: item } = context;
-    const { strategy, eliminatedRound } = match.players[player]!;
+    const { strategy, eliminatedRound } = player.get(match)!;
     if (eliminatedRound !== null) {
         return match;
     }
@@ -94,8 +95,8 @@ function finishGain(
         };
         match = settlePromotion(promotion);
     } else {
-        const next = endAcquisition(match.players[player]!, item.id);
-        match = replaceIn(match, ["players", player], next);
+        const next = endAcquisition(player.get(match)!, item.id);
+        match = replaceIn(match, ["players", player.index], next);
     }
 
     return dispatch(refill(match, player), strategy.definition.hooks?.operatorGained, context);
@@ -103,11 +104,11 @@ function finishGain(
 
 export function acquireChess(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     definition: ChessDefinition,
     form: ChessFormKind,
 ): MatchState {
-    const self = match.players[player];
+    const self = player.get(match);
     if (self?.eliminatedRound !== null) {
         return match;
     }
@@ -117,8 +118,8 @@ export function acquireChess(
     return finish(state);
 }
 
-export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId): MatchState {
-    const self = match.players[player];
+export function copyChess(match: MatchState, player: Ref<PlayerState>, chess: ChessId): MatchState {
+    const self = player.get(match);
     const original = self?.inventory.chess.get(chess);
     if (self?.eliminatedRound !== null || !original || isPendingChess(self.inventory, chess)) {
         return match;
@@ -135,7 +136,7 @@ export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId
 
         return copy.item;
     });
-    const next = replaceIn(match, ["players", player, "inventory"], inventory);
+    const next = replaceIn(match, ["players", player.index, "inventory"], inventory);
 
     const { state, value: finish } = storeChess(next, player, {
         ...createChess(self, original.definition, original.form),
@@ -145,7 +146,11 @@ export function copyChess(match: MatchState, player: PlayerIndex, chess: ChessId
     return finish(state);
 }
 
-export function promoteChess(match: MatchState, player: PlayerIndex, chess: ChessId): MatchState {
+export function promoteChess(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    chess: ChessId,
+): MatchState {
     const promotion = preparePromotion(match, player, chess, "DIRECT");
 
     return promotion ? refill(settlePromotion(promotion), player) : match;

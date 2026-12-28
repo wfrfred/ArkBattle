@@ -12,7 +12,7 @@ export function purchaseAdjustments(
     context: PurchaseContext,
 ): readonly PurchaseAdjustment[] {
     const { player, offer } = context;
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const item = offer.definition;
     const adjustments = [
         ...(self.strategy.definition.contributions?.purchase ?? []),
@@ -39,7 +39,7 @@ export function refreshRequirements(
     match: MatchState,
     context: RefreshContext,
 ): readonly RefreshRequirement[] {
-    const self = match.players[context.player]!;
+    const self = context.player.get(match)!;
     const contributions = [
         ...(self.strategy.definition.contributions?.refresh ?? []),
         ...activeCovenants(match, context.player).flatMap(
@@ -59,7 +59,7 @@ export function refreshRequirements(
 
 export function notifyRefresh(match: MatchState, context: ShopRefreshedContext): MatchState {
     const { player } = context;
-    const strategy = match.players[player]!.strategy.definition;
+    const strategy = player.get(match)!.strategy.definition;
     const covenants = activeCovenants(match, player).filter(
         (c) => c.definition.hooks?.shopRefreshed?.length,
     );

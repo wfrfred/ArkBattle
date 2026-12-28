@@ -1,8 +1,9 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { containsTile } from "arkbattle/core/geometry/range.js";
 import type { ChessId } from "../chess/chess.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex, PlayerState } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { acceptsPlacement, type SummonDefinition } from "./board.js";
 import {
     sameEntry,
@@ -86,8 +87,8 @@ function groupsFor(
     return { groups, recalled };
 }
 
-export function listSummons(match: MatchState, player: PlayerIndex): readonly SummonGroup[] {
-    const state = match.players[player];
+export function listSummons(match: MatchState, player: Ref<PlayerState>): readonly SummonGroup[] {
+    const state = player.get(match);
     if (!state) {
         return [];
     }
@@ -104,11 +105,11 @@ export function listSummons(match: MatchState, player: PlayerIndex): readonly Su
 
 export function resolveSummons(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     formation: FormationState,
 ): SummonResolution {
     const { groups, recalled } = groupsFor(
-        match.players[player]!,
+        player.get(match)!,
         formation,
         ({ owner, definition }, placement) => {
             const { range } = definition;
@@ -150,9 +151,9 @@ export function resolveSummons(
     };
 }
 
-export function reconcileFormation(match: MatchState, player: PlayerIndex): MatchState {
-    const self = match.players[player]!;
+export function reconcileFormation(match: MatchState, player: Ref<PlayerState>): MatchState {
+    const self = player.get(match)!;
     const { formation } = resolveSummons(match, player, self.formation);
 
-    return replaceIn(match, ["players", player, "formation"], formation);
+    return replaceIn(match, ["players", player.index, "formation"], formation);
 }

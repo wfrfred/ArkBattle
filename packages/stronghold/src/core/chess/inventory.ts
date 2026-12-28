@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { releaseTargets } from "../effects.js";
@@ -6,7 +7,7 @@ import { mergeEquipment } from "../equipment/merge.js";
 import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex, PlayerState } from "../player.js";
+import type { PlayerState } from "../player.js";
 import type { Chess, ChessDefinition, ChessForm, ChessId } from "./chess.js";
 
 export function createChess(
@@ -133,7 +134,7 @@ export function removeCarriers(
 
 export function mergeReturnedEquipment(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     materials: readonly Chess[],
 ): MatchState {
     for (const item of wornEquipment(materials)) {
@@ -145,12 +146,12 @@ export function mergeReturnedEquipment(
 
 export function setSellPrice(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     id: ChessId,
     price: number,
 ): MatchState {
     assertNonnegativeSafeInteger(price, "sell price");
-    const self = match.players[player];
+    const self = player.get(match);
     const item = self?.inventory.chess.get(id);
     if (!self || !item || item.sellPrice === price) {
         return match;
@@ -158,7 +159,7 @@ export function setSellPrice(
 
     return replaceIn(
         match,
-        ["players", player, "inventory", "chess"],
+        ["players", player.index, "inventory", "chess"],
         new Map(self.inventory.chess).set(id, { ...item, sellPrice: price }),
     );
 }

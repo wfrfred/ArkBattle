@@ -1,6 +1,7 @@
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
 import type { ChessDefinition, ChessId } from "../chess/chess.js";
+import type { Ref } from "../common/ref.js";
 import type { Covenant, LayerBalance, LayerRewards } from "../covenant/index.js";
 import type { BattleGrant } from "../effects.js";
 import type { EquipmentId } from "../equipment/index.js";
@@ -8,7 +9,7 @@ import type { FormationState, Placement } from "../formation/index.js";
 import type { GarrisonSource } from "../garrison.js";
 import type { MatchState } from "../match.js";
 import type { Bounty, EncounterEnemy } from "../phase.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerIndex, PlayerState } from "../player.js";
 
 export interface VersionSet {
     readonly rules: string;
@@ -17,7 +18,7 @@ export interface VersionSet {
 
 export interface BattleRules {
     readonly assistStageId: string | null;
-    readonly localObjectives?: (match: MatchState, player: PlayerIndex) => readonly string[];
+    readonly localObjectives?: (match: MatchState, player: Ref<PlayerState>) => readonly string[];
 }
 
 export type BossDefinition =
@@ -217,7 +218,8 @@ export interface SettledEnemy extends PlannedEnemy {
     readonly assist: Omit<DefeatedEnemy, "id"> | { readonly type: "LEAKED" } | null;
 }
 
-export interface BattleSettledContext extends SettledPlayer {
+export interface BattleSettledContext extends Omit<SettledPlayer, "player"> {
+    readonly player: Ref<PlayerState>;
     readonly assist: PlayerPerformance | null;
     readonly lifeLoss: number;
     readonly enemies: readonly SettledEnemy[];

@@ -1,9 +1,10 @@
+import type { Ref } from "../common/ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { Direction } from "arkbattle/core/geometry/direction.js";
 import type { ChessId } from "../chess/chess.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 
 export type FormationEntry =
     | { readonly type: "OPERATOR"; readonly chess: ChessId }
@@ -43,6 +44,6 @@ export function sameEntry(a: FormationEntry, b: FormationEntry): boolean {
         : b.type === "SUMMON" && a.owner === b.owner && a.summonId === b.summonId;
 }
 
-export function listPlacements(match: MatchState, player: PlayerIndex): readonly Placement[] {
-    return match.players[player]?.formation.placements ?? [];
+export function listPlacements(match: MatchState, player: Ref<PlayerState>): readonly Placement[] {
+    return player.get(match)?.formation.placements ?? [];
 }

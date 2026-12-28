@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import {
     assert,
     assertNonnegativeSafeInteger,
@@ -6,7 +7,7 @@ import {
 import type { BattleSettledContext, CovenantResult } from "../battle/index.js";
 import type { Chess, ChessId } from "../chess/chess.js";
 import type { Contribution, Hook } from "../hook.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import type { PreparationContext } from "../rules/round.js";
 import type {
     PurchaseAdjustment,
@@ -84,23 +85,23 @@ export interface CovenantCandidate {
 }
 
 export interface CovenantMemberContext extends CovenantCandidate {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly covenant: Covenant;
 }
 
 export interface CovenantCountContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly source: CovenantMembers;
     readonly target: CovenantMembers;
 }
 
 export interface CovenantBenefitContext extends CovenantCandidate {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly target: CovenantStatus;
 }
 
 export interface GainCountContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly chess: Chess;
     readonly covenant: CovenantStatus;
 }
@@ -119,7 +120,7 @@ export interface LayerRewards {
 }
 
 export interface LayersChangedContext extends LayerRewards {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly covenant: Covenant;
     readonly reason: LayerKind;
     readonly before: CovenantState;

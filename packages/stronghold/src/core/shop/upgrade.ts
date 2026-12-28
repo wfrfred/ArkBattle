@@ -1,21 +1,22 @@
+import type { Ref } from "../common/ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { spend } from "../economy.js";
 import { dispatch } from "../hook.js";
 import { editablePlayer, type MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { sameStock, snapshot, type Offer, type Product, type ShopSnapshot } from "./shop.js";
 import { drawStock, planStock, type StockTarget } from "./stock.js";
 
 export interface UpgradeQuote extends ShopSnapshot {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly level: number;
     readonly price: number;
     readonly round: number;
 }
 
 export interface ShopUpgradedContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly previousLevel: number;
     readonly level: number;
     readonly price: number;
@@ -23,7 +24,7 @@ export interface ShopUpgradedContext {
 
 export function discountUpgrade(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     amount: number,
 ): MatchState {
     assertNonnegativeSafeInteger(amount, "upgrade discount");
@@ -32,17 +33,17 @@ export function discountUpgrade(
         return match;
     }
 
-    const { shop } = match.players[player]!;
+    const { shop } = player.get(match)!;
     if (shop.upgradePrice === null || shop.upgradePrice === 0) {
         return match;
     }
 
     const upgradePrice = Math.max(0, shop.upgradePrice - amount);
 
-    return replaceIn(match, ["players", player, "shop", "upgradePrice"], upgradePrice);
+    return replaceIn(match, ["players", player.index, "shop", "upgradePrice"], upgradePrice);
 }
 
-function prepareUpgrade(match: MatchState, player: PlayerIndex) {
+function prepareUpgrade(match: MatchState, player: Ref<PlayerState>) {
     const self = editablePlayer(match, player);
     if (!self) {
         return null;
@@ -50,7 +51,7 @@ function prepareUpgrade(match: MatchState, player: PlayerIndex) {
 
     const { definition, level, upgradePrice: price } = self.shop;
     const row = definition.levels[level];
-    if (!row || price === null || price > self.funds) {
+    if (!row || price === null || price > self.economy.funds) {
         return null;
     }
 
@@ -93,13 +94,13 @@ function prepareUpgrade(match: MatchState, player: PlayerIndex) {
     return { quote, shop, stock };
 }
 
-export function quoteUpgrade(match: MatchState, player: PlayerIndex): UpgradeQuote | null {
+export function quoteUpgrade(match: MatchState, player: Ref<PlayerState>): UpgradeQuote | null {
     return prepareUpgrade(match, player)?.quote ?? null;
 }
 
 export function upgradeShop(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     quote: UpgradeQuote,
 ): MatchState {
     const plan = prepareUpgrade(match, player);
@@ -117,10 +118,10 @@ export function upgradeShop(
     }
 
     const { quote: current, shop, stock } = plan;
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const result = stock && drawStock(match, player, stock);
     const paid = spend(result?.state ?? match, player, current.price);
-    const next = replaceIn(paid, ["players", player, "shop"], result?.value.shop ?? shop);
+    const next = replaceIn(paid, ["players", player.index, "shop"], result?.value.shop ?? shop);
 
     return dispatch(next, self.strategy.definition.hooks?.shopUpgraded, {
         player,

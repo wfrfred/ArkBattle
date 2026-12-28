@@ -15,7 +15,6 @@ export { startMatch, createMatchState, type StartInput, type MatchInput } from "
 export {
     playerIndex,
     type PlayerIndex,
-    type Income,
     type RoundStatistics,
     type PlayerState,
     type SelectedPlayer,
@@ -39,7 +38,22 @@ export type { StrategyHooks, StrategyDefinition, StrategyState } from "./strateg
 
 export type { PreparationContext } from "./rules/round.js";
 
-export { credit, scheduleIncome, type IncomeContext } from "./economy.js";
+export {
+    ref,
+    createRef,
+    type Ref,
+    type Identified,
+    type Identity,
+    type Phantom,
+} from "./common/ref.js";
+
+export {
+    credit,
+    scheduleIncome,
+    type Income,
+    type State as EconomyState,
+    type IncomeContext,
+} from "./economy.js";
 
 export { sample } from "./random.js";
 

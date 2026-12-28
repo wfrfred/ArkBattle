@@ -80,7 +80,7 @@ export function locateEquipment(
     match: MatchState,
     { player, chess, equipment }: EquipmentContext,
 ): EquipmentLocation | undefined {
-    const inventory = match.players[player]?.inventory;
+    const inventory = player.get(match)?.inventory;
     if (!inventory || (chess !== null && isPendingChess(inventory, chess))) {
         return undefined;
     }
@@ -107,11 +107,11 @@ export function setEquipmentProgress(
         return match;
     }
 
-    const self = match.players[context.player]!;
+    const self = context.player.get(match)!;
 
     return replaceIn(
         match,
-        ["players", context.player, "inventory"],
+        ["players", context.player.index, "inventory"],
         setSlot(self.inventory, source.chess, source.slot, {
             ...source.item,
             progress,

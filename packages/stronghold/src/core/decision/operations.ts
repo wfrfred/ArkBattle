@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import { storeAcquiredChess } from "../chess/acquire.js";
 import { replaceCommand } from "../command.js";
 import {
@@ -15,12 +16,12 @@ import { storeAcquiredEquipment } from "../equipment/acquire.js";
 import { invokeAll, type Invocation } from "../hook.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { EncounterEnemy } from "../phase.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { canCompleteSelections, canDeliver } from "./eligibility.js";
 
 function storeReward(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     reward: Reward,
     pending: Invocation[],
 ): MatchState {
@@ -39,21 +40,21 @@ function storeReward(
 
 function settleChoice(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     price: number,
     results: readonly ChoiceResult[],
 ): MatchState | null {
     const { phase } = match;
     if (
         (phase.type !== "PREPARATION" && phase.type !== "SPECIAL_PREPARATION") ||
-        match.players[player]!.funds < price
+        player.get(match)!.economy.funds < price
     ) {
         return null;
     }
 
     // 所有已选悬赏先占用资格，首件奖励重入时才能看见同批后续悬赏。
     const additions: EncounterEnemy[] = [];
-    const claimed = bountyIds(phase.encounter, player);
+    const claimed = bountyIds(phase.encounter, player.index);
 
     for (const result of results) {
         if (!canDeliver(match, result)) {
@@ -65,11 +66,14 @@ function settleChoice(
             }
 
             claimed.add(result.bounty.id);
-            additions.push({ enemy: result.enemy, bounty: { ...result.bounty, player } });
+            additions.push({
+                enemy: result.enemy,
+                bounty: { ...result.bounty, player: player.index },
+            });
         }
     }
 
-    match = addEnemies(spend(match, player, price), player, additions);
+    match = addEnemies(spend(match, player, price), player.index, additions);
 
     if (!canCompleteSelections(match)) {
         return null;
@@ -92,9 +96,10 @@ function settleChoice(
                 break;
 
             case "COOPERATION":
-                for (const recipient of result.players) {
-                    if (match.players[recipient]?.eliminatedRound === null) {
-                        match = storeReward(match, recipient, result.reward, pending);
+                for (const index of result.players) {
+                    const recipient = match.players[index];
+                    if (recipient?.eliminatedRound === null) {
+                        match = storeReward(match, recipient.ref, result.reward, pending);
                     }
                 }
 
@@ -109,7 +114,7 @@ function settleChoice(
 
 export function confirmChoice(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     id: ChoiceId,
     optionId: string,
 ): MatchState {
@@ -130,7 +135,7 @@ export function confirmChoice(
 
 function choose(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     choice: PersonalChoice,
     option: ChoiceOption,
 ): MatchState {
@@ -157,7 +162,7 @@ function choose(
 
 export function selectShared(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     round: number,
     optionId: string,
 ): MatchState {
@@ -178,7 +183,7 @@ export function selectShared(
 
     const selections = [
         ...encounter.selections,
-        { player, selection: selection.id, option: option.id },
+        { player: player.index, selection: selection.id, option: option.id },
     ];
     const next =
         selection.queue.length === 1
@@ -216,7 +221,7 @@ export function resolvePending(match: MatchState): MatchState {
     const players = activePlayers(match);
 
     for (;;) {
-        const player = players.find((index) => currentDecision(match, index) !== undefined);
+        const player = players.find((candidate) => currentDecision(match, candidate) !== undefined);
         if (player !== undefined) {
             const choice = currentDecision(match, player)!;
             match =

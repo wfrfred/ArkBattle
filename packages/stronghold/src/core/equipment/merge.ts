@@ -1,8 +1,9 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { InventoryState } from "../chess/chess.js";
 import { dispatch } from "../hook.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { releaseEquipment } from "../pool/operations.js";
 import type {
     Equipment,
@@ -60,11 +61,11 @@ function pendingEquipment(inventory: InventoryState, id: EquipmentId) {
 
 export function mergeEquipment(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     id: EquipmentId,
 ): MatchState {
-    while (match.players[player]!.eliminatedRound === null) {
-        const { inventory, roundStats, strategy } = match.players[player]!;
+    while (player.get(match)!.eliminatedRound === null) {
+        const { inventory, roundStats, strategy } = player.get(match)!;
         const available = accessibleEquipment(inventory);
         const source = available.find((entry) => entry.item.id === id);
         const pending = source ? undefined : pendingEquipment(inventory, id);
@@ -90,8 +91,8 @@ export function mergeEquipment(
             upgradeOrdinal: upgrade ? equipmentUpgrades : null,
         };
         const released = releaseEquipment(match, context.materials);
-        const merged = replaceIn(released, ["players", player], {
-            ...invalidateReplacements(released.players[player]!, item.id, partner.item.id),
+        const merged = replaceIn(released, ["players", player.index], {
+            ...invalidateReplacements(player.get(released)!, item.id, partner.item.id),
             inventory: store(next, product),
             roundStats: { ...roundStats, equipmentMerges, equipmentUpgrades },
         });

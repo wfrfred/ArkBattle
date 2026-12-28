@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { credit } from "../economy.js";
@@ -5,7 +6,7 @@ import { reconcileFormation } from "../formation/summons.js";
 import { garrisonsOf } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import { editablePlayer, type MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerIndex, PlayerState } from "../player.js";
 import { releaseOperators } from "../pool/operations.js";
 import { sample } from "../random.js";
 import {
@@ -22,7 +23,7 @@ import { refill } from "./pending.js";
 import { locateChess, type ChessLocation } from "./query.js";
 
 export interface SaleContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly chess: Chess;
     readonly location: ChessLocation;
     readonly covenants: readonly Covenant[];
@@ -63,8 +64,8 @@ interface Sale {
     }[];
 }
 
-function resolveSale(match: MatchState, player: PlayerIndex, id: ChessId): Sale | null {
-    const self = match.players[player];
+function resolveSale(match: MatchState, player: Ref<PlayerState>, id: ChessId): Sale | null {
+    const self = player.get(match);
     const located = self && locateChess(self, id);
     if (!located || self.eliminatedRound !== null) {
         return null;
@@ -99,7 +100,11 @@ function resolveSale(match: MatchState, player: PlayerIndex, id: ChessId): Sale 
     return { context, candidates };
 }
 
-export function quoteSale(match: MatchState, player: PlayerIndex, id: ChessId): SaleQuote | null {
+export function quoteSale(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    id: ChessId,
+): SaleQuote | null {
     if (!editablePlayer(match, player)) {
         return null;
     }
@@ -109,7 +114,7 @@ export function quoteSale(match: MatchState, player: PlayerIndex, id: ChessId): 
         return null;
     }
 
-    const identity = { round: match.round, player, chess: id };
+    const identity = { round: match.round, player: player.index, chess: id };
 
     return sale.candidates.length
         ? { ...identity, type: "EXCHANGE", options: sale.candidates.map(({ option }) => option) }
@@ -150,8 +155,8 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
     match = releaseOperators(match, player, [chess]);
     match = replaceIn(
         match,
-        ["players", player],
-        removeCarriers(match.players[player]!, new Set([id]), null),
+        ["players", player.index],
+        removeCarriers(player.get(match)!, new Set([id]), null),
     );
     match = reconcileFormation(match, player);
 
@@ -167,8 +172,8 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
         if (benefit !== null) {
             match = replaceIn(
                 match,
-                ["players", player, "shop"],
-                consumeBenefits(match.players[player]!.shop, [benefit]),
+                ["players", player.index, "shop"],
+                consumeBenefits(player.get(match)!.shop, [benefit]),
             );
         }
 
@@ -177,8 +182,8 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
         return finish(mergeReturnedEquipment(state, player, [chess]));
     }
 
-    const ordinal = match.players[player]!.roundStats.sold + 1;
-    match = replaceIn(match, ["players", player, "roundStats", "sold"], ordinal);
+    const ordinal = player.get(match)!.roundStats.sold + 1;
+    match = replaceIn(match, ["players", player.index, "roundStats", "sold"], ordinal);
     match = mergeReturnedEquipment(match, player, [chess]);
     match = credit(match, player, chess.sellPrice);
 
@@ -194,14 +199,18 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
     return refill(match, player);
 }
 
-export function sellChess(match: MatchState, player: PlayerIndex, id: ChessId): MatchState {
+export function sellChess(match: MatchState, player: Ref<PlayerState>, id: ChessId): MatchState {
     const sale = resolveSale(match, player, id);
 
     return sale ? commitSale(match, sale) : match;
 }
 
-export function sell(match: MatchState, player: PlayerIndex, quote: SaleQuote): MatchState {
-    if (quote.round !== match.round || quote.player !== player || !editablePlayer(match, player)) {
+export function sell(match: MatchState, player: Ref<PlayerState>, quote: SaleQuote): MatchState {
+    if (
+        quote.round !== match.round ||
+        quote.player !== player.index ||
+        !editablePlayer(match, player)
+    ) {
         return match;
     }
 

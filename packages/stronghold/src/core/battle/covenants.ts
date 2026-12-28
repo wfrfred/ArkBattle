@@ -1,8 +1,9 @@
+import type { Ref } from "../common/ref.js";
 import { resolveLayerRewards } from "../covenant/balance.js";
 import type { CovenantStatus } from "../covenant/index.js";
 import { receivesBenefit, resolveStatus } from "../covenant/membership.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import type {
     CovenantBalance,
     CovenantResult,
@@ -13,11 +14,11 @@ import type {
 
 export function lockCovenants(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     chess: readonly LockedChess[],
     active: readonly CovenantStatus[],
 ): readonly LockedCovenant[] {
-    const { inventory, formation } = match.players[player]!;
+    const { inventory, formation } = player.get(match)!;
     const deployed = new Set(
         formation.placements.flatMap(({ entry }) =>
             entry.type === "OPERATOR" ? [entry.chess] : [],
@@ -48,14 +49,15 @@ export function resumeCovenants(
     match: MatchState,
     locked: LockedPlayer,
 ): readonly LockedCovenant[] {
+    const player = match.players[locked.player]!.ref;
     // 联防沿用锁阵时的人数和成员，重新读取普通战结算后的层数。
     const active = locked.covenants.map((item) => {
         const definition = match.definition.covenants.find((d) => d.id === item.id)!;
 
-        return resolveStatus(match, locked.player, definition, item);
+        return resolveStatus(match, player, definition, item);
     });
 
-    return lockCovenants(match, locked.player, locked.chess, active);
+    return lockCovenants(match, player, locked.chess, active);
 }
 
 export function resolveCovenantResults(

@@ -1,9 +1,10 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { isPendingChess, type ChessId } from "../chess/chess.js";
 import { refill } from "../chess/pending.js";
 import { consumeDecision, currentDecision, type ChoiceId } from "../decision/decision.js";
 import { editablePlayer, type MatchState, preparingPlayer } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { releaseEquipment } from "../pool/operations.js";
 import type {
     EquipContext,
@@ -15,13 +16,13 @@ import { invalidateReplacements, locateEquipment, setSlot } from "./inventory.js
 
 function wear(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     equipment: EquipmentId,
     chess: ChessId,
     slot: number | null,
     confirmed: EquipmentId | null,
 ): MatchState {
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const { inventory, nextChoiceId } = self;
     const source = locateEquipment(match, { player, equipment, chess: null });
     const carrier = inventory.chess.get(chess);
@@ -54,7 +55,7 @@ function wear(
             previous: previous.id,
         };
 
-        return replaceIn(match, ["players", player], {
+        return replaceIn(match, ["players", player.index], {
             ...self,
             nextChoiceId: nextChoiceId + 1,
             choices: [...self.choices, proposal],
@@ -69,7 +70,7 @@ function wear(
 
     const worn = replaceIn(
         releaseEquipment(match, removed),
-        ["players", player, "inventory"],
+        ["players", player.index, "inventory"],
         slot === null ? remaining : setSlot(remaining, chess, slot, usage === "WEAR" ? item : null),
     );
 
@@ -78,7 +79,7 @@ function wear(
 
 export function equip(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     equipment: EquipmentId,
     chess: ChessId,
     slot: number | null,
@@ -90,7 +91,7 @@ export function equip(
 
 export function confirmReplacement(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     id: ChoiceId,
     accept: boolean,
 ): MatchState {
@@ -107,7 +108,7 @@ export function confirmReplacement(
 }
 
 export function consumeEquipment(match: MatchState, context: EquipmentContext): MatchState {
-    const self = match.players[context.player];
+    const self = context.player.get(match);
     if (self?.eliminatedRound !== null) {
         return match;
     }
@@ -118,7 +119,7 @@ export function consumeEquipment(match: MatchState, context: EquipmentContext): 
     }
 
     const { player, equipment, chess } = context;
-    const consumed = replaceIn(match, ["players", player], {
+    const consumed = replaceIn(match, ["players", player.index], {
         ...invalidateReplacements(self, equipment),
         inventory: setSlot(self.inventory, chess, source.slot, null),
     });
@@ -128,7 +129,7 @@ export function consumeEquipment(match: MatchState, context: EquipmentContext): 
 
 export function destroyEquipment(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     equipment: EquipmentId,
 ): MatchState {
     return editablePlayer(match, player)

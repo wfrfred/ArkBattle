@@ -6,7 +6,8 @@ import type { ChessDefinition } from "./chess/chess.js";
 import type { EquipmentDefinition, Recipe } from "./equipment/index.js";
 import type { BoardDefinition } from "./formation/index.js";
 import type { Encounter, MatchPhase } from "./phase.js";
-import type { PlayerIndex, PlayerState } from "./player.js";
+import type { Ref } from "./common/ref.js";
+import type { PlayerState } from "./player.js";
 import type { Definition as PoolDefinition, State as PoolState } from "./pool/pool.js";
 import type { ShopDefinition } from "./shop/index.js";
 
@@ -51,28 +52,39 @@ export interface Result<T> {
     readonly value: T;
 }
 
-export function activePlayers(match: MatchState): readonly PlayerIndex[] {
-    return match.players.flatMap((player, index) =>
-        player.eliminatedRound === null ? [index as PlayerIndex] : [],
-    );
+export function activePlayers(match: MatchState): readonly Ref<PlayerState>[] {
+    return match.players.flatMap((player) => (player.eliminatedRound === null ? [player.ref] : []));
 }
 
-export function activePlayer(match: MatchState, index: PlayerIndex): PlayerState | undefined {
-    const player = Number.isSafeInteger(index) && index >= 0 ? match.players[index] : undefined;
+export function activePlayer(
+    match: MatchState,
+    reference: Ref<PlayerState>,
+): PlayerState | undefined {
+    const player = reference.get(match);
 
     return player?.eliminatedRound === null ? player : undefined;
 }
 
-export function preparingPlayer(match: MatchState, index: PlayerIndex): PlayerState | undefined {
-    if (match.phase.type !== "PREPARATION" || match.phase.closing || match.phase.ready.has(index)) {
+export function preparingPlayer(
+    match: MatchState,
+    player: Ref<PlayerState>,
+): PlayerState | undefined {
+    if (
+        match.phase.type !== "PREPARATION" ||
+        match.phase.closing ||
+        match.phase.ready.has(player)
+    ) {
         return undefined;
     }
 
-    return activePlayer(match, index);
+    return activePlayer(match, player);
 }
 
-export function editablePlayer(match: MatchState, index: PlayerIndex): PlayerState | undefined {
-    const player = preparingPlayer(match, index);
+export function editablePlayer(
+    match: MatchState,
+    player: Ref<PlayerState>,
+): PlayerState | undefined {
+    const self = preparingPlayer(match, player);
 
-    return player?.choices.length === 0 ? player : undefined;
+    return self?.choices.length === 0 ? self : undefined;
 }

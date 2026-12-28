@@ -40,7 +40,9 @@ function settlePlayers(
 }
 
 function writeBalances(match: MatchState, settlement: NormalSettlement): MatchState {
-    for (const { player, covenants } of settlement.players) {
+    for (const { player: index, covenants } of settlement.players) {
+        const player = match.players[index]!.ref;
+
         for (const { id, permanent, temporary, newMilestones } of covenants) {
             match = restoreCovenant(match, player, id, {
                 permanent,
@@ -62,6 +64,7 @@ function performance({
 }
 
 function roundResults(
+    match: MatchState,
     settlement: NormalSettlement,
     type: BattlePlan["type"],
     batch: BatchResult,
@@ -100,6 +103,7 @@ function roundResults(
 
         return {
             ...facts,
+            player: match.players[player]!.ref,
             assist: helper ? performance(helper) : null,
             lifeLoss: type === "BOSS" ? 0 : Math.min(10, loss),
             enemies,
@@ -112,8 +116,8 @@ function roundResults(
 function settleRound(match: MatchState, contexts: readonly BattleSettledContext[]): MatchState {
     for (const { player, lifeLoss, bounties } of contexts) {
         if (lifeLoss > 0) {
-            const lifePoints = Math.max(0, match.players[player]!.lifePoints - lifeLoss);
-            match = replaceIn(match, ["players", player, "lifePoints"], lifePoints);
+            const lifePoints = Math.max(0, player.get(match)!.lifePoints - lifeLoss);
+            match = replaceIn(match, ["players", player.index, "lifePoints"], lifePoints);
         }
         for (const bounty of bounties) {
             match = scheduleIncome(match, player, { source: bounty.id, amount: bounty.reward });
@@ -123,12 +127,12 @@ function settleRound(match: MatchState, contexts: readonly BattleSettledContext[
     match = notifyBattleSettled(match, contexts);
 
     for (const player of activePlayers(match)) {
-        if (match.players[player]!.lifePoints === 0) {
-            const { inventory } = match.players[player]!;
+        const { lifePoints, inventory } = player.get(match)!;
+        if (lifePoints === 0) {
             match = releaseOperators(match, player, inventory.chess.values());
             match = releaseEquipment(match, allEquipment(inventory));
-            match = replaceIn(match, ["players", player], {
-                ...match.players[player]!,
+            match = replaceIn(match, ["players", player.index], {
+                ...player.get(match)!,
                 eliminatedRound: match.round,
                 choices: [],
             });
@@ -190,7 +194,7 @@ export function settleBatch(match: MatchState, input: BatchResult): MatchState {
         }
     }
 
-    const contexts = roundResults(settlement, plan.type, result);
+    const contexts = roundResults(match, settlement, plan.type, result);
     match = settleRound({ ...match, phase: { ...phase, normal: null, settling: true } }, contexts);
     const next = match.definition.rounds[match.round];
     const alive = activePlayers(match).length > 0;

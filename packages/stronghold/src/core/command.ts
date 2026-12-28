@@ -1,3 +1,4 @@
+import type { Ref } from "./common/ref.js";
 import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
@@ -10,7 +11,7 @@ import { spend } from "./economy.js";
 import type { EquipmentId } from "./equipment/index.js";
 import { boardTile } from "./formation/board.js";
 import { preparingPlayer, type MatchState } from "./match.js";
-import type { PlayerIndex } from "./player.js";
+import type { PlayerIndex, PlayerState } from "./player.js";
 import { canAffordChoices } from "./decision/eligibility.js";
 import { locateOffer, type OfferId } from "./shop/shop.js";
 
@@ -24,7 +25,7 @@ export type CommandTarget =
 export type CommandTargetType = CommandTarget["type"];
 
 export interface CommandContext<K extends CommandTargetType = CommandTargetType> {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly target: Extract<CommandTarget, { type: K }>;
     readonly command: CommandState;
 }
@@ -85,28 +86,32 @@ export function initialCommand(definition: CommandDefinition, generation: number
     };
 }
 
-function setCommand(match: MatchState, player: PlayerIndex, command: CommandState): MatchState {
-    return replaceIn(match, ["players", player, "strategy", "command"], command);
+function setCommand(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    command: CommandState,
+): MatchState {
+    return replaceIn(match, ["players", player.index, "strategy", "command"], command);
 }
 
 export function replaceCommand(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     definition: CommandDefinition,
 ): MatchState {
-    const previous = match.players[player]?.strategy.command;
+    const previous = player.get(match)?.strategy.command;
 
     return setCommand(match, player, initialCommand(definition, (previous?.generation ?? 0) + 1));
 }
 
 export function setCommandCost(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     generation: number,
     cost: number,
 ): MatchState {
     assertNonnegativeSafeInteger(cost, "command cost");
-    const command = match.players[player]?.strategy.command;
+    const command = player.get(match)?.strategy.command;
 
     return command?.generation === generation && command.cost !== cost
         ? setCommand(match, player, { ...command, cost })
@@ -115,12 +120,12 @@ export function setCommandCost(
 
 export function setCommandLevel(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     generation: number,
     level: number,
 ): MatchState {
     assertPositiveSafeInteger(level, "command level");
-    const command = match.players[player]?.strategy.command;
+    const command = player.get(match)?.strategy.command;
 
     return command?.generation === generation && command.level !== level
         ? setCommand(match, player, { ...command, level })
@@ -135,8 +140,8 @@ export function resetRoundUses(command: CommandState | null): CommandState | nul
         : command;
 }
 
-function hasTarget(match: MatchState, player: PlayerIndex, target: CommandTarget): boolean {
-    const { inventory, shop } = match.players[player]!;
+function hasTarget(match: MatchState, player: Ref<PlayerState>, target: CommandTarget): boolean {
+    const { inventory, shop } = player.get(match)!;
 
     switch (target.type) {
         case "NONE":
@@ -170,7 +175,7 @@ function accepts<K extends CommandTargetType>(
 
 export function quoteCommand(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     target: CommandTarget,
 ): CommandQuote | null {
     const self = preparingPlayer(match, player);
@@ -180,7 +185,7 @@ export function quoteCommand(
         !command ||
         command.remainingUses === 0 ||
         command.availableRound > match.round ||
-        command.cost > self.funds ||
+        command.cost > self.economy.funds ||
         !hasTarget(match, player, target)
     ) {
         return null;
@@ -192,7 +197,7 @@ export function quoteCommand(
         (pending.type !== "CHOICE" ||
             !pending.recruitment ||
             !command.definition.duringRecruitment ||
-            !canAffordChoices(match, player, self.funds - command.cost))
+            !canAffordChoices(match, player, self.economy.funds - command.cost))
     ) {
         return null;
     }
@@ -201,7 +206,7 @@ export function quoteCommand(
     }
 
     return {
-        player,
+        player: player.index,
         generation: command.generation,
         level: command.level,
         round: match.round,
@@ -220,7 +225,7 @@ function execute<K extends CommandTargetType>(
 
 export function useCommand(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     quote: CommandQuote,
 ): MatchState {
     const current = quoteCommand(match, player, quote.target);
@@ -237,7 +242,7 @@ export function useCommand(
         return match;
     }
 
-    const previous = match.players[player]!.strategy.command!;
+    const previous = player.get(match)!.strategy.command!;
     const { usage } = previous.definition;
     const command = {
         ...previous,

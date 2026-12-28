@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { gainCount } from "../covenant/index.js";
 import { offerChoice } from "../decision/decision.js";
@@ -6,7 +7,7 @@ import { reconcileFormation } from "../formation/summons.js";
 import { repeatGain } from "../garrison.js";
 import { dispatch } from "../hook.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import { occupyOperators, releaseOperators } from "../pool/operations.js";
 import { operators } from "../pool/query.js";
 import { sample } from "../random.js";
@@ -21,20 +22,20 @@ import {
 } from "./inventory.js";
 
 export interface PromotedContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly materials: readonly Chess[];
     readonly product: Chess;
     readonly ordinal: number;
     readonly cause: "MERGE" | "DIRECT";
 }
 
-function recruit(match: MatchState, player: PlayerIndex): MatchState {
+function recruit(match: MatchState, player: Ref<PlayerState>): MatchState {
     const { promotionOptions } = match.definition;
     if (!promotionOptions) {
         return match;
     }
 
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const tier = Math.min(6, self.shop.level + 1);
     const candidates = operators(match, player)
         .filter(({ definition }) => definition.tier === tier)
@@ -101,11 +102,11 @@ interface Promotion {
 
 export function preparePromotion(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     chess: ChessId,
     trigger: "GAIN" | "REFILL" | "DIRECT",
 ): Promotion | null {
-    const self = match.players[player];
+    const self = player.get(match);
     const current = self?.inventory.chess.get(chess);
     const golden = current?.definition.golden;
     if (
@@ -141,12 +142,12 @@ export function preparePromotion(
     match = releaseOperators(match, player, materials);
     match = replaceIn(
         match,
-        ["players", player],
-        removeCarriers(match.players[player]!, ids, product.id),
+        ["players", player.index],
+        removeCarriers(player.get(match)!, ids, product.id),
     );
     const repetitions = context.cause === "MERGE" ? gainCount(match, player, product) : 0;
     match = occupyOperators(match, player, [product]);
-    const remaining = match.players[player]!;
+    const remaining = player.get(match)!;
     const state = { ...remaining, roundStats: { ...remaining.roundStats, promotions: ordinal } };
 
     for (const placement of self.formation.placements) {
@@ -154,28 +155,32 @@ export function preparePromotion(
             continue;
         }
 
-        const candidate = replaceIn(match, ["players", player], insert(state, product, placement));
+        const candidate = replaceIn(
+            match,
+            ["players", player.index],
+            insert(state, product, placement),
+        );
         const next = reconcileFormation(candidate, player);
-        if (acceptsFormation(next, player, next.players[player]!.formation)) {
+        if (acceptsFormation(next, player, player.get(next)!.formation)) {
             return { state: next, context, repetitions };
         }
     }
 
-    const next = replaceIn(match, ["players", player], insert(state, product, null));
+    const next = replaceIn(match, ["players", player.index], insert(state, product, null));
 
     return { state: reconcileFormation(next, player), context, repetitions };
 }
 
 export function settlePromotion({ state, context, repetitions }: Promotion): MatchState {
     const { player, materials, product, cause } = context;
-    const hooks = state.players[player]!.strategy.definition.hooks?.promoted;
+    const hooks = player.get(state)!.strategy.definition.hooks?.promoted;
     let match = state;
     if (cause === "MERGE") {
-        const acquiring = beginAcquisition(match.players[player]!, product.id);
-        match = replaceIn(match, ["players", player], acquiring);
+        const acquiring = beginAcquisition(player.get(match)!, product.id);
+        match = replaceIn(match, ["players", player.index], acquiring);
         match = repeatGain(match, player, product.id, repetitions);
-        const acquired = endAcquisition(match.players[player]!, product.id);
-        match = replaceIn(match, ["players", player], acquired);
+        const acquired = endAcquisition(player.get(match)!, product.id);
+        match = replaceIn(match, ["players", player.index], acquired);
     }
 
     match = mergeReturnedEquipment(match, player, materials);

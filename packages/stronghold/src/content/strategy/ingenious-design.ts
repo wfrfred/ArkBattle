@@ -8,7 +8,7 @@ import {
 } from "../../core/index.js";
 
 function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): MatchState {
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const candidates = pool
         .equipment(match)
         .filter(({ definition }) => definition.tier <= self.shop.level + 1)

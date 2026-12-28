@@ -90,11 +90,11 @@ test("only perfect seats defend leaked spawns and every seat sees both outcomes"
     const uncredited = settleBatch(assist, rescue);
     assert.equal(uncredited.players[0].lifePoints, 10);
     assert.deepEqual(
-        uncredited.players.map((p) => p.funds),
+        uncredited.players.map((p) => p.economy.funds),
         [0, 0, 3, 0],
     );
     assert.deepEqual(
-        notifications.map(({ player }) => player),
+        notifications.map(({ player }) => player.index),
         [0, 1, 2, 3],
     );
     const enemies = notifications[0].enemies;
@@ -112,7 +112,7 @@ test("only perfect seats defend leaked spawns and every seat sees both outcomes"
     const next = settleBatch(assist, rescue);
     assert.equal(next.players[0].lifePoints, 10);
     assert.deepEqual(
-        next.players.map((p) => p.funds),
+        next.players.map((p) => p.economy.funds),
         [0, 0, 3, 5],
     );
 
@@ -122,7 +122,7 @@ test("only perfect seats defend leaked spawns and every seat sees both outcomes"
     const missed = settleBatch(assist, rescue);
     assert.equal(missed.players[0].lifePoints, 6);
     assert.deepEqual(
-        missed.players.map((p) => p.funds),
+        missed.players.map((p) => p.economy.funds),
         [0, 0, 3, 0],
     );
 });
@@ -130,7 +130,7 @@ test("only perfect seats defend leaked spawns and every seat sees both outcomes"
 test("disabled assistance settles capped losses and eliminates the original seat", () => {
     const checkLoss = {
         invoke: (match, { player, lifeLoss }) => {
-            assert.equal(lifeLoss, player === 0 ? 10 : 0);
+            assert.equal(lifeLoss, player.index === 0 ? 10 : 0);
             return match;
         },
     };
@@ -176,12 +176,18 @@ test("locking returns only overflow and elimination returns both carried and sto
             rounds: [{ enemies: new Map([[0, [{ enemy: "wolf", bounty: null }]]]) }, {}],
         },
     });
-    match = acquireChess(match, 0, shared, "NORMAL");
-    match = acquireChess(match, 0, personal, "NORMAL");
-    match = acquireChess(match, 0, shared, "NORMAL");
-    match = equip(acquireEquipment(match, 0, gear, "POOL"), 0, 0, 0, 0);
-    match = acquireEquipment(match, 0, gear, "POOL");
-    match = acquireEquipment(match, 0, gear, "POOL");
+    match = acquireChess(match, match.players[0].ref, shared, "NORMAL");
+    match = acquireChess(match, match.players[0].ref, personal, "NORMAL");
+    match = acquireChess(match, match.players[0].ref, shared, "NORMAL");
+    match = equip(
+        acquireEquipment(match, match.players[0].ref, gear, "POOL"),
+        match.players[0].ref,
+        0,
+        0,
+        0,
+    );
+    match = acquireEquipment(match, match.players[0].ref, gear, "POOL");
+    match = acquireEquipment(match, match.players[0].ref, gear, "POOL");
 
     const locked = lock(match);
     assert.equal(pool.remaining(locked.operatorPool, shared), 1);
@@ -244,7 +250,7 @@ test("assistance resumes locked membership and grants layers once from the norma
         summons: [],
     };
     const assist = settleBatch(initial, normal);
-    assert.equal(grantLayers(assist, 1, ["YAN"], 1, permanent), assist);
+    assert.equal(grantLayers(assist, assist.players[1].ref, ["YAN"], 1, permanent), assist);
     const [battle] = assist.phase.plan.battles;
     const [resumed] = battle.participants[0].covenants;
     assert.equal(resumed.tier, 2);
@@ -284,7 +290,7 @@ test("only permanent intervals crossed after locking earn income", () => {
             ],
         },
     });
-    const initial = lock(grantLayers(start, 0, ["YAN"], 5, permanent));
+    const initial = lock(grantLayers(start, start.players[0].ref, ["YAN"], 5, permanent));
     const result = victory(initial);
     const [balance] = result.battles[0].players[0].covenants;
     balance.permanent = 4;
@@ -293,10 +299,10 @@ test("only permanent intervals crossed after locking earn income", () => {
     assert.equal(settleBatch(initial, result), initial);
     balance.permanent = 6;
     balance.temporary = 6;
-    assert.equal(settleBatch(initial, result).players[0].funds, 1);
+    assert.equal(settleBatch(initial, result).players[0].economy.funds, 1);
     balance.permanent = 10;
     const next = settleBatch(initial, result);
-    assert.equal(next.players[0].funds, 2);
+    assert.equal(next.players[0].economy.funds, 2);
     assert.deepEqual(next.players[0].covenants.get("YAN").claimedMilestones, new Set([7]));
 });
 
@@ -334,7 +340,7 @@ test("paired fronts need a defeated shared boss and a surviving defense to unloc
     assert.equal(settleBatch(final, result).phase.outcome.cleared, false);
     right.defenseLife = 1;
     const next = settleBatch(final, { ...result, battles: [right, left] });
-    assert.equal(next.players[0].funds, 4);
+    assert.equal(next.players[0].economy.funds, 4);
     assert.equal(next.players[0].covenants.get("YAN").permanent, 8);
     assert.equal(next.players[0].covenants.get("YAN").temporary, 0);
     const hidden = lock(next);

@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import type { BattleSettledContext } from "../battle/index.js";
 import { activeCovenants } from "../covenant/index.js";
 import { activePlayerEffects, type PlayerEffect, type PlayerEffectContext } from "../effects.js";
@@ -5,20 +6,20 @@ import { accessibleEquipment, locateEquipment } from "../equipment/inventory.js"
 import { collectGarrisons, collectPreparationFinished } from "../garrison.js";
 import { dispatch, invokeAll, invokeHook, type Hook, type Invocation } from "../hook.js";
 import { activePlayers, type MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 
 export interface PreparationContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
 }
 
 type Timing = "preparationStarted" | "preparationFinished";
 
 function equipmentCandidates(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     timing: Timing,
 ): readonly Invocation[] {
-    const { inventory } = match.players[player]!;
+    const { inventory } = player.get(match)!;
     const candidates: Invocation[] = [];
 
     for (const { item, chess } of accessibleEquipment(inventory)) {
@@ -41,7 +42,7 @@ function equipmentCandidates(
     return candidates;
 }
 
-function effectCandidates<C extends { readonly player: PlayerIndex }>(
+function effectCandidates<C extends { readonly player: Ref<PlayerState> }>(
     match: MatchState,
     context: C,
     hooks: (
@@ -71,10 +72,10 @@ function effectCandidates<C extends { readonly player: PlayerIndex }>(
 
 function preparationCandidates(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     timing: Timing,
 ): readonly Invocation[] {
-    const self = match.players[player]!;
+    const self = player.get(match)!;
     const context = { player };
     const candidates: Invocation[] = [];
     const strategy = self.strategy.definition.hooks?.[timing];
@@ -124,7 +125,7 @@ export function notifyBattleSettled(
 
     for (const context of contexts) {
         const { player } = context;
-        const self = match.players[player]!;
+        const self = player.get(match)!;
         const strategy = self.strategy.definition.hooks?.battleSettled;
         if (strategy?.length) {
             candidates.push((state) => dispatch(state, strategy, context));

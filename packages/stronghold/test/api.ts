@@ -27,7 +27,7 @@ export const targetCommand = {
 
 function consumer(
     match: room.MatchState,
-    player: room.PlayerIndex,
+    player: room.Ref<room.PlayerState>,
     chess: room.ChessId,
     offer: room.OfferId,
 ) {

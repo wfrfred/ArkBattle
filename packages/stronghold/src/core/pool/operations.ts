@@ -1,3 +1,4 @@
+import type { Ref } from "../common/ref.js";
 import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
@@ -7,13 +8,13 @@ import * as rng from "arkbattle/core/common/rng.js";
 import type { Chess, ChessDefinition } from "../chess/chess.js";
 import type { Equipment, EquipmentDefinition } from "../equipment/equipment.js";
 import type { MatchState, Result } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import type { Definition, State } from "./pool.js";
 import type { Entry, View } from "./query.js";
 
 export function draw<D>(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     candidates: View<D>,
     count: number,
 ): Result<readonly D[]> {
@@ -34,7 +35,7 @@ export function draw<D>(
     assertNonnegativeSafeInteger(total, "total remaining copies");
 
     const selected: D[] = [];
-    let seed = match.players[player]!.rngState;
+    let seed = player.get(match)!.rngState;
 
     while (selected.length < count && total > 0) {
         const roll = rng.int(seed, total);
@@ -54,7 +55,10 @@ export function draw<D>(
         }
     }
 
-    return { state: replaceIn(match, ["players", player, "rngState"], seed), value: selected };
+    return {
+        state: replaceIn(match, ["players", player.index, "rngState"], seed),
+        value: selected,
+    };
 }
 
 interface Change<D> {
@@ -131,26 +135,34 @@ function* equipmentChanges(items: Iterable<Equipment>): Iterable<Change<Equipmen
 
 export function occupyOperators(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     chess: Iterable<Chess>,
 ): MatchState {
-    const { personalPool } = match.players[player]!;
+    const { personalPool } = player.get(match)!;
     const { shared, personal } = partitionOperators(chess, personalPool.definition);
     match = replaceIn(match, ["operatorPool"], occupy(match.operatorPool, shared));
 
-    return replaceIn(match, ["players", player, "personalPool"], occupy(personalPool, personal));
+    return replaceIn(
+        match,
+        ["players", player.index, "personalPool"],
+        occupy(personalPool, personal),
+    );
 }
 
 export function releaseOperators(
     match: MatchState,
-    player: PlayerIndex,
+    player: Ref<PlayerState>,
     chess: Iterable<Chess>,
 ): MatchState {
-    const { personalPool } = match.players[player]!;
+    const { personalPool } = player.get(match)!;
     const { shared, personal } = partitionOperators(chess, personalPool.definition);
     match = replaceIn(match, ["operatorPool"], release(match.operatorPool, shared));
 
-    return replaceIn(match, ["players", player, "personalPool"], release(personalPool, personal));
+    return replaceIn(
+        match,
+        ["players", player.index, "personalPool"],
+        release(personalPool, personal),
+    );
 }
 
 export function occupyEquipment(match: MatchState, items: Iterable<Equipment>): MatchState {

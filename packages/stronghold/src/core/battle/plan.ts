@@ -1,4 +1,5 @@
 import type { ChessForm } from "../chess/chess.js";
+import type { Ref } from "../common/ref.js";
 import { activeCovenants, memberships } from "../covenant/index.js";
 import { battleGrants } from "../effects.js";
 import { garrisonsOf } from "../garrison.js";
@@ -37,8 +38,8 @@ function lockConfiguration(self: PlayerState, form: ChessForm): LockedChess["con
     };
 }
 
-function lockPlayer(match: MatchState, player: PlayerIndex, region: number): LockedPlayer {
-    const self = match.players[player]!;
+function lockPlayer(match: MatchState, player: Ref<PlayerState>, region: number): LockedPlayer {
+    const self = player.get(match)!;
     const { bench, placements, deploymentLimit } = self.formation;
     const chess = [...self.inventory.chess.values()].map(({ id, definition, form, equipment }) => ({
         id,
@@ -66,7 +67,7 @@ function lockPlayer(match: MatchState, player: PlayerIndex, region: number): Loc
     }));
 
     return {
-        player,
+        player: player.index,
         region,
         lifePoints: self.lifePoints,
         strategyId: self.strategy.definition.id,
@@ -114,18 +115,23 @@ export function planBattles(match: MatchState): BattlePlan {
         const group = seats.slice(i, i + size);
         const participants = group.map((player, region) => lockPlayer(match, player, region));
         battles.push({
-            id: `${id}:${group[0]!}`,
+            id: `${id}:${group[0]!.index}`,
             stageId,
-            seed: deriveSeed(match.seed, round, battleSeed[type], ...group),
+            seed: deriveSeed(
+                match.seed,
+                round,
+                battleSeed[type],
+                ...group.map((player) => player.index),
+            ),
             participants,
-            enemies: group.flatMap((player) => lockEnemies(phase.encounter, player)),
+            enemies: group.flatMap((player) => lockEnemies(phase.encounter, player.index)),
             localObjectives: group.flatMap((player) => {
                 const ids = definition.battle.localObjectives?.(match, player) ?? [];
                 if (new Set(ids).size !== ids.length) {
                     throw new RangeError("duplicate objective for player");
                 }
 
-                return ids.map((id) => ({ player, id }));
+                return ids.map((id) => ({ player: player.index, id }));
             }),
             defenseLife:
                 type === "BOSS" ? participants.reduce((sum, p) => sum + p.lifePoints, 0) : null,

@@ -1,6 +1,7 @@
 import type { BattlePlan, NormalSettlement } from "./battle/contract.js";
 import type { SharedSelection } from "./decision/decision.js";
-import type { PlayerIndex } from "./player.js";
+import type { Ref } from "./common/ref.js";
+import type { PlayerIndex, PlayerState } from "./player.js";
 
 export interface BountyDefinition {
     readonly id: string;
@@ -42,7 +43,7 @@ export type MatchPhase =
           readonly type: "PREPARATION";
           readonly encounter: Encounter;
           readonly closing: boolean;
-          readonly ready: ReadonlySet<PlayerIndex>;
+          readonly ready: ReadonlySet<Ref<PlayerState>>;
       }
     | {
           readonly type: "BATTLE";

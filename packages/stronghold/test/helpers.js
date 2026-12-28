@@ -233,8 +233,8 @@ export function opening(options = {}) {
 }
 
 export function buy(match, offerId, player = 0) {
-    const quote = quotePurchase(match, player, offerId);
-    return quote ? purchase(match, player, quote) : match;
+    const quote = quotePurchase(match, match.players[player].ref, offerId);
+    return quote ? purchase(match, match.players[player].ref, quote) : match;
 }
 
 export function victory({ phase: { plan } }) {

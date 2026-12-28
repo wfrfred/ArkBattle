@@ -1,9 +1,10 @@
+import type { Ref } from "../common/ref.js";
 import type { Chess, ChessId } from "../chess/chess.js";
 import type { ChoiceId } from "../decision/decision.js";
 import type { Covenant } from "../covenant/index.js";
 import type { Hook } from "../hook.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 
 export type EquipmentDefinitionId = string;
 
@@ -34,13 +35,13 @@ export interface Equipment {
 }
 
 export interface EquipmentContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly equipment: EquipmentId;
     readonly chess: ChessId | null;
 }
 
 export interface EquipContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly chess: ChessId;
     readonly slot: number | null;
     readonly item: Equipment;
@@ -62,7 +63,7 @@ export interface Recipe {
 }
 
 export interface EquipmentMergedContext {
-    readonly player: PlayerIndex;
+    readonly player: Ref<PlayerState>;
     readonly materials: readonly [Equipment, Equipment];
     readonly product: Equipment;
     readonly ordinal: number;

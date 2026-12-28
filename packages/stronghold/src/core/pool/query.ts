@@ -1,8 +1,9 @@
+import type { Ref } from "../common/ref.js";
 import { create, type Query } from "arkbattle/core/common/query.js";
 import type { ChessDefinition } from "../chess/chess.js";
 import type { EquipmentDefinition } from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
-import type { PlayerIndex } from "../player.js";
+import type { PlayerState } from "../player.js";
 import type { State } from "./pool.js";
 
 export interface Entry<D> {
@@ -32,8 +33,8 @@ export function view<D>(pool: State<D>): View<D> {
     });
 }
 
-export function operators(match: MatchState, player: PlayerIndex): View<ChessDefinition> {
-    const { personalPool } = match.players[player]!;
+export function operators(match: MatchState, player: Ref<PlayerState>): View<ChessDefinition> {
+    const { personalPool } = player.get(match)!;
 
     return view(match.operatorPool).concat(() => view(personalPool));
 }

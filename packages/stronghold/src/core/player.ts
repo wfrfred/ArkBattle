@@ -1,4 +1,7 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import type { Identified, Ref } from "./common/ref.js";
+import type { State as EconomyState } from "./economy.js";
+import type { MatchState } from "./match.js";
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
 import type { ChessDefinition, ChessForm, InventoryState } from "./chess/chess.js";
@@ -16,11 +19,6 @@ export function playerIndex(index: number): PlayerIndex {
     assertNonnegativeSafeInteger(index, "player index");
 
     return index as PlayerIndex;
-}
-
-export interface Income {
-    readonly source: string;
-    readonly amount: number;
 }
 
 export interface RoundStatistics {
@@ -51,14 +49,12 @@ export function emptyStatistics(): RoundStatistics {
     };
 }
 
-export interface PlayerState {
+export interface PlayerState extends Identified<{ readonly index: PlayerIndex }> {
     readonly personalPool: PoolState<ChessDefinition>;
     readonly loadouts: ReadonlyMap<ChessForm, OperatorConfiguration>;
     readonly lifePoints: number;
     readonly eliminatedRound: number | null;
-    readonly funds: number;
-    readonly totalSpent: number;
-    readonly nextRoundIncome: readonly Income[];
+    readonly economy: EconomyState;
     readonly shop: ShopState;
     readonly inventory: InventoryState;
     readonly formation: FormationState;
@@ -82,4 +78,11 @@ export interface SelectedPlayer {
 export interface InitialPlayer extends SelectedPlayer {
     readonly funds: number;
     readonly shop: InitialShop;
+}
+
+export function getPlayer(this: object, match: MatchState): PlayerState | undefined {
+    const reference = this as Ref<PlayerState>;
+    const player = match.players[reference.index];
+
+    return player?.ref === reference ? player : undefined;
 }
