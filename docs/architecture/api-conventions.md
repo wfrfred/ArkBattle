@@ -73,6 +73,8 @@ Unit 能力的单节点使用 `setRestriction`／`removeRestriction`，多节点
 
 明确属于某领域的内容可由其他领域直接依赖；脱离具体领域仍成立的基础机制集中在 common，避免为共享而拆散完整概念。多个实现文件组成公共领域时，由 index 显式导出；不使用无选择的 `export * from` 展平实现文件。独立子领域可以按具名命名空间导出其已明确的公共入口，不为单一清晰入口强加 barrel。
 
+[Battle 的 core/common](../../packages/battle/src/core/common) 只通过相对路径引用本目录树内的模块。类型导入、再导出和动态导入同样受 [ESLint](../../packages/battle/eslint.config.mjs) 约束。需要读取或更新状态的 [Ref](../../packages/battle/src/core/common/ref.ts)、[Restriction](../../packages/battle/src/core/common/restriction.ts) 和 [Hook](../../packages/battle/src/core/common/hook.ts) 用泛型 `S` 表达状态。Battle 和 Stronghold 的同名 Core 模块分别绑定 `BattleState` 和 `MatchState`。不依赖状态的 `Contribution<V>` 由两包直接复用。
+
 Content／Data 默认从领域入口消费；Core 内部按实际依赖精确导入。实现文件的 export 不自动代表公共契约，公共导出也不改变调用权限：调度入口仍不能被 Content 任意推进。避免只缩短路径的转发层、重复模型和万能入口。
 
 ### Core 领域入口与职责边界
