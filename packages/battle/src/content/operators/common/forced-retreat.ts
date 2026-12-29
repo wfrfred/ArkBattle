@@ -1,6 +1,6 @@
 import { dp } from "../../../core/battle/deployment/index.js";
 import type { State as BattleState } from "../../../core/battle/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { deploymentOf } from "../../../core/unit/capability/classification/index.js";
 import { resolveRefund, type Deployable } from "../../../core/unit/capability/deployable/index.js";
 import { remove, type Unit } from "../../../core/unit/index.js";

@@ -12,7 +12,7 @@ import {
 } from "../../../../../core/unit/capability/vitality/index.js";
 import * as unitHooks from "../../../../../core/unit/hook.js";
 import { ref, type Unit } from "../../../../../core/unit/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import type { Parameters } from "./parameters.js";
 import { physicalResistance } from "../module.js";
 

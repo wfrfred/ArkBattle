@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";

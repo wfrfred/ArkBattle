@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import { secondsToTicks, perSecondToPerTick } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";

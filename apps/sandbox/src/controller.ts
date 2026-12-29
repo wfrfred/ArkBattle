@@ -3,7 +3,7 @@ import { playerDeployment } from "./data.js";
 import type { Command, State as BattleState } from "arkbattle/core/battle/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import { all as allUnits, ref as unitRef } from "arkbattle/core/unit/index.js";
 import { canRetreat, hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import { hasDirection } from "arkbattle/core/unit/capability/occupancy/index.js";

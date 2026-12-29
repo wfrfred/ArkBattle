@@ -2,7 +2,7 @@ import type { State as BattleState } from "../battle/state.js";
 import { assertNonnegativeNumber } from "../common/assert.js";
 import * as entries from "../common/collection/entries.js";
 import * as contribution from "../common/contribution.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { replace } from "./operations.js";
 import type { Projectile } from "./projectile.js";
 

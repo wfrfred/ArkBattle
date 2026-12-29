@@ -1,6 +1,6 @@
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import { resolveRange, type Range } from "../../../../../../core/unit/capability/range/index.js";
 import { all } from "../../../../../../core/unit/index.js";
 import { create, faceTarget, roundHit } from "../../../../../common/actions/attack.js";

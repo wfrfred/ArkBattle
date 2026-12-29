@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import { ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/ref.js";
 import { all, type Unit } from "../../../../core/unit/index.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";

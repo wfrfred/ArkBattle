@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
 import { roundToEven } from "../../../core/common/math.js";
-import { ref, type Ref } from "../../../core/common/ref.js";
+import { ref, type Ref } from "../../../core/ref.js";
 import type { Execution } from "../../../core/unit/capability/action/index.js";
 import type { Blocker } from "../../../core/unit/capability/blocking/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";

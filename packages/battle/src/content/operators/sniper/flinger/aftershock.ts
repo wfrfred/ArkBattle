@@ -1,7 +1,7 @@
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import type * as projectile from "../../../../core/projectile/index.js";
 import { assertPositiveSafeInteger } from "../../../../core/common/assert.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";

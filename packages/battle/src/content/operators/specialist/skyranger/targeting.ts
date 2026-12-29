@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import { blockedUnits } from "../../../../core/battle/blocking/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import { ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/ref.js";
 import type { Blocker } from "../../../../core/unit/capability/blocking/index.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import { hasLayer } from "../../../../core/unit/capability/layer/index.js";

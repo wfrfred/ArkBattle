@@ -1,7 +1,7 @@
 import { receiving } from "../../../../core/battle/resource/hp/decrease.js";
 import { assertNonnegativeNumber } from "../../../../core/common/assert.js";
 import * as modifier from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { install, type Definition } from "../../../../core/effect/index.js";
 import { Hooks, key } from "../../../../core/hook.js";
 import {

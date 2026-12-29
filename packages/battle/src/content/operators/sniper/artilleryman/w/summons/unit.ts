@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../../core/battle/index.j
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import { targetKilled } from "../../../../../../core/battle/resource/hp/decrease.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import {
     Tile,
     type TilePosition,

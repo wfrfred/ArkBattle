@@ -1,7 +1,7 @@
 import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
 import * as rng from "../../../../../../core/battle/rng.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import {
     blockFree,

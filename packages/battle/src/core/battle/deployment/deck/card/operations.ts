@@ -1,6 +1,6 @@
 import { replace as replaceDeployment } from "../../deployment.js";
 import { setOwnership } from "../../../../unit/capability/classification/ownership.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import { replaceIn } from "../../../../common/object.js";
 import type { State as BattleState, Result } from "../../../state.js";
 import type { Unit } from "../../../../unit/unit.js";

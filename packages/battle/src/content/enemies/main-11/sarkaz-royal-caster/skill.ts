@@ -1,6 +1,6 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import { install } from "../../../../core/effect/index.js";
 import { silenceableAction, silenceAnti } from "../../../../core/effects/abnormal/index.js";
 import * as projectiles from "../../../../core/projectile/index.js";

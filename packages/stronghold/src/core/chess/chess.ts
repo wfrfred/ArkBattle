@@ -1,6 +1,6 @@
 import * as entries from "arkbattle/core/common/collection/entries.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type { Contribution } from "arkbattle/core/common/contribution.js";

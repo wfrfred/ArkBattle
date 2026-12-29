@@ -2,7 +2,7 @@ import { secondsToTicks } from "../../../../../core/tick.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { create } from "../../../../../core/common/query.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { sluggish } from "../../../../../core/effects/abnormal/index.js";
 import { hasLayer, resolveType } from "../../../../../core/unit/capability/layer/index.js";

@@ -1,6 +1,6 @@
 import { sourceFormula } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../core/hook.js";

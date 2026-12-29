@@ -1,7 +1,7 @@
 import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { applyColdForEnemy } from "../../../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as projectiles from "../../../../../core/projectile/index.js";

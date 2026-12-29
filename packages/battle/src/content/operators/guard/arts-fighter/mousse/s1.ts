@@ -1,6 +1,6 @@
 import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { allows } from "../../../../../core/restriction.js";
 import { setExecutionState } from "../../../../../core/unit/capability/action/index.js";

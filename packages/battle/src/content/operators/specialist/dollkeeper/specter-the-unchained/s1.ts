@@ -6,7 +6,7 @@ import {
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

@@ -1,4 +1,4 @@
-import type { Ref } from "../../core/common/ref.js";
+import type { Ref } from "../../core/ref.js";
 import type { State as BattleState, Result } from "../../core/battle/index.js";
 import type { Terrain } from "../../core/battlefield/map/terrain.js";
 import { contains } from "../../core/battlefield/map/map.js";

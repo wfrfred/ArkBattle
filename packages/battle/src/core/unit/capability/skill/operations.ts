@@ -1,6 +1,6 @@
 import { assertNonnegativeSafeInteger, assertSafeInteger } from "../../../common/assert.js";
 import { replace as replaceUnits, update } from "../../operations.js";
-import { ref, type Ref } from "../../../common/ref.js";
+import { ref, type Ref } from "../../../ref.js";
 import { emitCoreEvent } from "../../../battle/event.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import { end } from "../../../lifetime/index.js";

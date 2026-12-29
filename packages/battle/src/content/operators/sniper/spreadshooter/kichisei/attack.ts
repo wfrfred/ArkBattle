@@ -1,4 +1,4 @@
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import type { ExecutionCallback } from "../../../../../core/unit/capability/action/index.js";
 import type { Activation } from "../../../../../core/unit/capability/skill/index.js";
 import type { State, SingleScaledAttackTiming } from "../../../../common/actions/attack.js";

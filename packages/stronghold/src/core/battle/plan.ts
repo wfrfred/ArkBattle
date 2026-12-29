@@ -1,5 +1,5 @@
 import type { ChessForm } from "../chess/chess.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { activeCovenants, memberships } from "../covenant/index.js";
 import { battleGrants } from "../effects.js";
 import { garrisonsOf } from "../garrison.js";

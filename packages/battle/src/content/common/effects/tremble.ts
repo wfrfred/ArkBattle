@@ -1,5 +1,5 @@
 import { type State as BattleState } from "../../../core/battle/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { allowsEnable, install } from "../../../core/effect/index.js";
 import { available } from "../../../core/lifetime/index.js";
 import { tremble } from "../../../core/effects/abnormal/index.js";

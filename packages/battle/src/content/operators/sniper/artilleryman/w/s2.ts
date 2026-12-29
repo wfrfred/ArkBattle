@@ -3,7 +3,7 @@ import * as rng from "../../../../../core/battle/rng.js";
 import { get as getTile } from "../../../../../core/battlefield/map/map.js";
 import { at } from "../../../../../core/battlefield/occupancy.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { Tile, World } from "../../../../../core/geometry/coordinate.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

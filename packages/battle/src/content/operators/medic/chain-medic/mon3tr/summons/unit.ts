@@ -3,7 +3,7 @@ import { supply } from "../../../../../../core/battle/deployment/deck/card/index
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
 import type { State } from "../../../../../../core/battle/index.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { blockFree } from "../../../../../../core/effects/abnormal/index.js";
 import { allyBursts } from "../../../../../../core/effects/elemental/index.js";

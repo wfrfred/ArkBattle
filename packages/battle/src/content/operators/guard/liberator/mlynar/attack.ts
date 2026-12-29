@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { targetKilled } from "../../../../../core/battle/resource/hp/decrease.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasRank, side } from "../../../../../core/unit/capability/classification/index.js";
 import { removeHook, setHook, update } from "../../../../../core/unit/index.js";

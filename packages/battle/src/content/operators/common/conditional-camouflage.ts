@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import * as timer from "../../../core/common/timer.js";
 import * as effects from "../../../core/effect/index.js";
 import { camouflage } from "../../../core/effects/visibility.js";

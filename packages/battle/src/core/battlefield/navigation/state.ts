@@ -1,4 +1,4 @@
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import { assertPositiveSafeInteger } from "../../common/assert.js";
 import type { Map } from "./map.js";
 import type { Overlay } from "./overlay.js";

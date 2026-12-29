@@ -1,6 +1,6 @@
 import type { Result, State as BattleState } from "../../../battle/state.js";
 import { assert, assertSafeInteger } from "../../../common/assert.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { Vec2 } from "../../../common/vector.js";
 import type { Unit } from "../../unit.js";
 import { resolveMassLevel, type Shiftable } from "./shiftable.js";

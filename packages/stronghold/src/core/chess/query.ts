@@ -1,6 +1,6 @@
 import { resolve } from "arkbattle/core/common/contribution.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { targetEffects, type ChessEffect } from "../effects.js";
 import type { Placement } from "../formation/formation.js";

@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { finish } from "../../../../../core/unit/capability/skill/index.js";
 import { sustained } from "./mode.js";
 import type { Parameters, S2 } from "./parameters.js";

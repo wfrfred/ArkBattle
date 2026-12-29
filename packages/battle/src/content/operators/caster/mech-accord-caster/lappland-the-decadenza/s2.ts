@@ -1,7 +1,7 @@
 import type { State } from "../../../../../core/battle/index.js";
 import { inRange } from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { resolveRange, setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Activation, Definition } from "../../../../../core/unit/capability/skill/index.js";

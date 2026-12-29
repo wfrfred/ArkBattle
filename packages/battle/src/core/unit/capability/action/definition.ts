@@ -1,4 +1,4 @@
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import type { ApplyWay } from "../../../battle/resource/damage.js";
 import type { Unit } from "../../unit.js";

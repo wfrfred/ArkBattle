@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { WorldPosition } from "../geometry/coordinate.js";
 import type { EndReason, Unit } from "./unit.js";
 

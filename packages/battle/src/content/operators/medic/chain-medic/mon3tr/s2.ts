@@ -1,6 +1,6 @@
 import type { State } from "../../../../../core/battle/index.js";
 import { inLayers, inRange } from "../../../../../core/battle/targeting/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";

@@ -1,7 +1,7 @@
 import type { State } from "../../../../core/battle/index.js";
 import * as hp from "../../../../core/battle/resource/hp/healing/index.js";
 import * as ep from "../../../../core/battle/resource/ep/healing/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import type { ExecutionRef } from "../../../../core/unit/capability/action/index.js";
 import { hasElemental } from "../../../../core/unit/capability/elemental/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";

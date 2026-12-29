@@ -4,7 +4,7 @@ import * as rng from "../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { HIGH_COST_THRESHOLD } from "../../../../../core/battlefield/navigation/map.js";
 import * as navigation from "../../../../../core/battlefield/navigation/query.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import * as abnormal from "../../../../../core/effects/abnormal/index.js";
 import { World, type TilePosition } from "../../../../../core/geometry/coordinate.js";

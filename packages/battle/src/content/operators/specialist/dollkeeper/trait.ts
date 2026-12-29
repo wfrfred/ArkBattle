@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import type { TilePosition } from "../../../../core/geometry/coordinate.js";
 import * as effects from "../../../../core/effect/index.js";

@@ -1,7 +1,7 @@
 import { supply, type Card } from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../core/battle/deployment/deck/index.js";
 import * as decrease from "../../../../../core/battle/resource/hp/decrease.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as effects from "../../../../../core/effect/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";

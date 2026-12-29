@@ -1,5 +1,5 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import { Vec2 } from "arkbattle/core/common/vector.js";
 import { hasDeployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import { hasSkill } from "arkbattle/core/unit/capability/skill/index.js";

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { silenceableAction } from "../../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as projectiles from "../../../../core/projectile/index.js";

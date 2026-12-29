@@ -3,7 +3,7 @@ import * as targeting from "../../core/battle/targeting/index.js";
 import { get } from "../../core/battlefield/map/map.js";
 import { at } from "../../core/battlefield/occupancy.js";
 import { create as modifier } from "../../core/common/modifier.js";
-import type { Ref } from "../../core/common/ref.js";
+import type { Ref } from "../../core/ref.js";
 import * as effects from "../../core/effect/index.js";
 import { Tile } from "../../core/geometry/coordinate.js";
 import { Hooks } from "../../core/hook.js";

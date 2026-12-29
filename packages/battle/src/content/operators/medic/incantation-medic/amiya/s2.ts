@@ -1,7 +1,7 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { sort } from "../../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as locomotion from "../../../../../core/unit/capability/locomotion/index.js";

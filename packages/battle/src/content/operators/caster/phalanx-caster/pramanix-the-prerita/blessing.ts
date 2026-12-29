@@ -1,6 +1,6 @@
 import { receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import {
     applyColdForEnemy,

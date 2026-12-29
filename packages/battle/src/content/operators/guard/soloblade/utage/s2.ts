@@ -1,6 +1,6 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { update } from "../../../../../core/unit/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";

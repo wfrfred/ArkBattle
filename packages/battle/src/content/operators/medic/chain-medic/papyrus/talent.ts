@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import {
     composeEffect,
     componentsOf,

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { side, hasSide } from "../../../../core/unit/capability/classification/index.js";

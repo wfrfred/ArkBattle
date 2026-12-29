@@ -1,6 +1,6 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { create as attack, faceTarget, roundHit } from "../../../../common/actions/attack.js";

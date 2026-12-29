@@ -2,7 +2,7 @@ import { advanceForcedMotion } from "../../../battlefield/collision.js";
 import type { Result, State as BattleState } from "../../../battle/state.js";
 import { assert } from "../../../common/assert.js";
 import { replaceIn } from "../../../common/object.js";
-import { createRef, ref, type Ref } from "../../../common/ref.js";
+import { createRef, ref, type Ref } from "../../../ref.js";
 import { Vec2 } from "../../../common/vector.js";
 import * as lifetimes from "../../../lifetime/index.js";
 import { register } from "../../../lifetime/operations.js";
@@ -40,7 +40,7 @@ export interface Unbalance extends lifetimes.Lifetime<{ readonly host: Ref<Host>
 
 export type UnbalanceEndReason = "SETTLED" | "RESTRICTED" | "HOST_UNAVAILABLE";
 
-export { ref } from "../../../common/ref.js";
+export { ref } from "../../../ref.js";
 
 function getUnbalance(this: object, battle: BattleState): Unbalance | undefined {
     const reference = this as Ref<Unbalance>;

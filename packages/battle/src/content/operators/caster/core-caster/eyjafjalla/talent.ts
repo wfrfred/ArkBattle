@@ -11,7 +11,7 @@ import type { Card } from "../../../../../core/battle/deployment/deck/card/index
 import * as battleUnits from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as rng from "../../../../../core/battle/rng.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { inCategories } from "../../../../../core/battle/targeting/index.js";
 import { install, type Definition as EffectDefinition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";

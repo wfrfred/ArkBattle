@@ -6,7 +6,7 @@ import {
 import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import * as deck from "../../../../../core/battle/deployment/deck/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { setState, type Definition } from "../../../../../core/effect/index.js";
 import { alliedGroup } from "../../../common/roster.js";
 import type { Parameters } from "./parameters.js";

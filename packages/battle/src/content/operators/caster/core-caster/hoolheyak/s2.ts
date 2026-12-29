@@ -1,5 +1,5 @@
 import { chance } from "../../../../../core/battle/rng.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { perSecondToPerTick, TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";

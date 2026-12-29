@@ -1,5 +1,5 @@
 import * as healing from "../../../../../../core/battle/resource/hp/healing/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import { install, get, setState, type Definition } from "../../../../../../core/effect/index.js";
 import {
     barrier,

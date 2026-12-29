@@ -1,5 +1,5 @@
 import type { State } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { resistablePurification } from "../../../../../core/effects/abnormal/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";

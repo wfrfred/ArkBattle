@@ -1,7 +1,7 @@
 import { resolveRange, setTiles } from "../../../../../core/unit/capability/range/index.js";
 import { turn } from "../../../../../core/unit/capability/facing/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";

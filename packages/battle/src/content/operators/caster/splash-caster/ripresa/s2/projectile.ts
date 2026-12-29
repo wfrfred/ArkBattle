@@ -1,6 +1,6 @@
 import type { AttackHit } from "../../../../../../core/battle/resource/damage.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import * as projectiles from "../../../../../../core/projectile/index.js";
 import { isAlive, type Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import { ref, type Unit } from "../../../../../../core/unit/index.js";

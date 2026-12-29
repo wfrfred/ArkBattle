@@ -4,7 +4,7 @@ import { all } from "../../../../../../core/unit/index.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import type { WorldPosition } from "../../../../../../core/geometry/coordinate.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import {

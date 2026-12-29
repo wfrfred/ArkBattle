@@ -3,7 +3,7 @@ import * as deck from "./deck/deck.js";
 import * as dp from "./dp/dp.js";
 import * as slot from "./slot/slot.js";
 import { replaceIn } from "../../common/object.js";
-import { createRef, ref, type Ref } from "../../common/ref.js";
+import { createRef, ref, type Ref } from "../../ref.js";
 import type { Config, Lifetime } from "../../lifetime/index.js";
 import { register } from "../../lifetime/operations.js";
 import type { Unit } from "../../unit/unit.js";

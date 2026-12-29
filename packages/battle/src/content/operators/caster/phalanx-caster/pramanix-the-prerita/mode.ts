@@ -2,7 +2,7 @@ import type * as skills from "../../../../../core/unit/capability/skill/index.js
 import { update } from "../../../../../core/unit/index.js";
 import { create, resetAttack } from "../../../../common/actions/attack.js";
 import { create as startup } from "../../../../common/actions/startup.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import { enemies, hit, selectPrimary, type Target } from "../attack.js";
 import { defenses } from "../trait.js";

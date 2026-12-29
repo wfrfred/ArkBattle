@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { releaseFromWave } from "../../../../core/battle/schedule/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { hasEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";
 import { shelter } from "../../../../core/effects/protection/index.js";

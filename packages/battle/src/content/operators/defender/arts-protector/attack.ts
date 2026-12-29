@@ -8,7 +8,7 @@ import {
     type Request,
 } from "../../../../core/battle/resource/hp/damage/index.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import type { ExecutionRef } from "../../../../core/unit/capability/action/index.js";
 import { hasSkill } from "../../../../core/unit/capability/skill/index.js";
 import type { Unit } from "../../../../core/unit/index.js";

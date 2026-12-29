@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { roundToEven } from "../../../../../core/common/math.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { forceDisarm } from "../../../../../core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../core/hook.js";

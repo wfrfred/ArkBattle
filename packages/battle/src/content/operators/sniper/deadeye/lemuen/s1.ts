@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

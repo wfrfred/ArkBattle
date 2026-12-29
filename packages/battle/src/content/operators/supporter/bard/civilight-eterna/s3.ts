@@ -1,6 +1,6 @@
 import type { State } from "../../../../../core/battle/index.js";
 import { applyAdjustment } from "../../../../../core/battle/resource/hp/adjustment/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";

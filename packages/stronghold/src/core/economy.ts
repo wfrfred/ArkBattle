@@ -3,7 +3,7 @@ import { resolve, type Contribution } from "arkbattle/core/common/contribution.j
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { activePlayers, type MatchState } from "./match.js";
-import type { Ref } from "./common/ref.js";
+import type { Ref } from "./ref.js";
 import type { PlayerState } from "./player.js";
 
 export interface Income {

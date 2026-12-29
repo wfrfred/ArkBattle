@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { silenceableAction } from "../../../../core/effects/abnormal/index.js";
 import { resetCooldown } from "../../../../core/unit/capability/action/index.js";
 import { ref, type Unit } from "../../../../core/unit/index.js";

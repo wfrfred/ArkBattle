@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { createPrepared, faceTarget, roundHit } from "../../../../common/actions/attack.js";
 import { endActivation } from "../../../../common/actions/paid-cast.js";

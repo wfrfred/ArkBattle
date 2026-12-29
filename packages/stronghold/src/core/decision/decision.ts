@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { CommandDefinition } from "../command.js";

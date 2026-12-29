@@ -1,7 +1,7 @@
 import type { State } from "../../../../core/battle/index.js";
 import { search } from "../../../../core/battle/blocking/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../core/tick.js";
 import type { Unit } from "../../../../core/unit/index.js";

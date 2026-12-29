@@ -1,6 +1,6 @@
 import { set } from "arkbattle/core/common/collection/entries.js";
 import * as common from "arkbattle/core/common/hook.js";
-import type { Ref } from "./common/ref.js";
+import type { Ref } from "./ref.js";
 import type { MatchState, Result } from "./match.js";
 import type { PlayerState } from "./player.js";
 

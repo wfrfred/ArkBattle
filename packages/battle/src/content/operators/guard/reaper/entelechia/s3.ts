@@ -3,7 +3,7 @@ import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { contains } from "../../../../../core/battlefield/map/map.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { Tile, World, type TilePosition } from "../../../../../core/geometry/coordinate.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

@@ -4,7 +4,7 @@ import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { get as getTile } from "../../../../../core/battlefield/map/map.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { forceDisarm } from "../../../../../core/effects/abnormal/index.js";
 import { World } from "../../../../../core/geometry/coordinate.js";

@@ -1,4 +1,4 @@
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { remove, type Projectile } from "../../../../../core/projectile/index.js";
 import { setExecutionState } from "../../../../../core/unit/capability/action/index.js";
 import type { ActivationRef } from "../../../../../core/unit/capability/skill/index.js";

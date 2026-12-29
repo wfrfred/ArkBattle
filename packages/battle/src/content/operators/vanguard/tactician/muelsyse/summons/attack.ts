@@ -3,7 +3,7 @@ import { int } from "../../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { damage, decrease } from "../../../../../../core/battle/resource/hp/index.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";
 import {
     canReceiveHp,

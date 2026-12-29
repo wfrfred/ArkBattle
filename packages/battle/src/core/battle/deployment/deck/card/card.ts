@@ -12,7 +12,7 @@ import type {
 } from "../../../../unit/capability/deployable/capability.js";
 import type { Definition as OccupancyDefinition } from "../../../../unit/capability/occupancy/capability.js";
 import type { Contribution } from "../../../../common/contribution.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { Hooks } from "../../../../hook.js";
 import type { EraseCallbacks } from "../../../../common/callback.js";
 import { assertFiniteNumber } from "../../../../common/assert.js";
@@ -60,7 +60,7 @@ export type Card<S extends object = object, P extends Policy = Policy> = {
 }[P] &
     Restrictions;
 
-export { ref } from "../../../../common/ref.js";
+export { ref } from "../../../../ref.js";
 
 export function setDeploymentRestriction(
     battle: BattleState,

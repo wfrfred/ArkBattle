@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as decrease from "../../../../../../core/battle/resource/hp/decrease.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { dodge } from "../../../../../../core/effects/protection/index.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";

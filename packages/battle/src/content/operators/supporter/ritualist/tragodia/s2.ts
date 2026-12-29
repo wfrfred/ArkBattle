@@ -1,6 +1,6 @@
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { ref, update } from "../../../../../core/unit/index.js";

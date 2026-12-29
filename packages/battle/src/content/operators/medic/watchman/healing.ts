@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";

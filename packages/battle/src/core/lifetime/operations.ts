@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { replaceIn } from "../common/object.js";
 import type { State as BattleState, Result } from "../battle/state.js";
 import { isAvailable, type Config, type Lifetime, type Node, type Settlement } from "./lifetime.js";

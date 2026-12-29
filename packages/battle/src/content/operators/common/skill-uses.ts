@@ -1,7 +1,7 @@
 import { cardForUnit } from "../../../core/battle/deployment/index.js";
 import * as cards from "../../../core/battle/deployment/deck/card/index.js";
 import type { State as BattleState } from "../../../core/battle/index.js";
-import { ref, type Ref } from "../../../core/common/ref.js";
+import { ref, type Ref } from "../../../core/ref.js";
 import * as skills from "../../../core/unit/capability/skill/index.js";
 import { compose, setHook, type Unit } from "../../../core/unit/index.js";
 

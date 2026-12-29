@@ -1,5 +1,5 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import { ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../core/common/timer.js";
 import { setState, type Definition, type Effect } from "../../../../core/effect/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";

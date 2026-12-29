@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { weaken } from "../../../../../core/effects/attribute.js";
 import { camouflageRestriction } from "../../../../../core/effects/visibility.js";

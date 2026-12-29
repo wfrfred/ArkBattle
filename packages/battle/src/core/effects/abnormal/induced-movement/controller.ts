@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../battle/state.js";
 import * as navigation from "../../../battlefield/navigation/query.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { forHost, ref as effectRef, setState, type Effect } from "../../../effect/index.js";
 import { expired } from "../../../effect/expiration.js";
 import { World, type TilePosition, type WorldPosition } from "../../../geometry/coordinate.js";

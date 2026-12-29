@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import { install } from "../../../../../core/effect/index.js";
 import { bind } from "../../../../../core/effects/abnormal/index.js";

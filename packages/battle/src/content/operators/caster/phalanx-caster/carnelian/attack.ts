@@ -1,5 +1,5 @@
 import type { State } from "../../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import type { Activation } from "../../../../../core/unit/capability/skill/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";

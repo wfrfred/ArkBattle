@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { weaken } from "../../../../../core/effects/attribute.js";

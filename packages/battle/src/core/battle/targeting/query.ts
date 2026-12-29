@@ -29,7 +29,7 @@ import { overlaps } from "../../geometry/intersection.js";
 import type { WorldPosition } from "../../geometry/coordinate.js";
 import type { Range } from "../../geometry/range.js";
 import type { State as BattleState } from "../state.js";
-import { ref } from "../../common/ref.js";
+import { ref } from "../../ref.js";
 import { forHost } from "../../effect/index.js";
 
 export function inCategories(

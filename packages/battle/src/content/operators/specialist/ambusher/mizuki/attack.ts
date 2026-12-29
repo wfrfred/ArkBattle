@@ -1,6 +1,6 @@
 import { createRequest, deal } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { setExecutionState } from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";

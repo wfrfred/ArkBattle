@@ -2,7 +2,7 @@ import type { State } from "../../../../../core/battle/index.js";
 import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { isParalysisExemptAction } from "../../../../../core/effects/abnormal/index.js";

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { dispatch } from "../../../../core/battle/unit-hook.js";
 import { applyAdjustment } from "../../../../core/battle/resource/hp/adjustment/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { frozenAnti, silenceAnti, stunAnti } from "../../../../core/effects/abnormal/index.js";
 import { invincible, healFree } from "../../../../core/effects/protection/index.js";

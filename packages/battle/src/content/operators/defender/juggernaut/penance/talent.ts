@@ -5,7 +5,7 @@ import {
     targetKilled,
     type ReceivingHook,
 } from "../../../../../core/battle/resource/hp/decrease.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import {
     barrier,

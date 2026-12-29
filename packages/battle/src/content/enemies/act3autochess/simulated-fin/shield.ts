@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { receivingEffect } from "../../../../core/effects/damage-receiving.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";

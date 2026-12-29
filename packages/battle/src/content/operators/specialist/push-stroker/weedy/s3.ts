@@ -1,6 +1,6 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { Projectile } from "../../../../../core/projectile/index.js";

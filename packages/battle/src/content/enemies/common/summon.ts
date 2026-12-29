@@ -9,7 +9,7 @@ import {
 } from "../../../core/battle/schedule/index.js";
 import { effectiveMap } from "../../../core/battlefield/navigation/query.js";
 import { assert } from "../../../core/common/assert.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import { install, type Definition } from "../../../core/effect/index.js";
 import { World, type WorldPosition } from "../../../core/geometry/coordinate.js";

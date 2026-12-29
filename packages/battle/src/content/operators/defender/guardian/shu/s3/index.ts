@@ -1,5 +1,5 @@
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
 import * as offense from "../../../../../../core/unit/capability/offense/index.js";
 import { setTiles } from "../../../../../../core/unit/capability/range/index.js";

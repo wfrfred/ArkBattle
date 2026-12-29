@@ -5,7 +5,7 @@ import { cancel, receiving } from "../../../../../../../core/battle/resource/hp/
 import { get as getTile } from "../../../../../../../core/battlefield/map/map.js";
 import { at as occupancyAt } from "../../../../../../../core/battlefield/occupancy.js";
 import { create as modifier } from "../../../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../../core/ref.js";
 import * as effects from "../../../../../../../core/effect/index.js";
 import { invincible, healFree } from "../../../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../../../core/hook.js";

@@ -2,7 +2,7 @@ import type { State } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { get } from "../../../../../core/battlefield/map/map.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { createFear } from "../../../../../core/effects/abnormal/index.js";
 import type { WorldPosition } from "../../../../../core/geometry/coordinate.js";

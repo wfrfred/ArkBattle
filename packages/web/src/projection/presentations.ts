@@ -4,7 +4,7 @@ import {
     type ContentEvent,
     type ContentEventKey,
 } from "arkbattle/core/battle/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import type { Unit } from "arkbattle/core/unit/index.js";
 import type { ActionStart } from "arkbattle/content/common/actions/event.js";
 import type { GiantBossHud, UnitVisualKind, WorldCoord } from "../scene/index.js";

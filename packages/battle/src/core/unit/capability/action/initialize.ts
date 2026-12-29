@@ -1,5 +1,5 @@
 import { assertNonnegativeNumber } from "../../../common/assert.js";
-import { ref } from "../../../common/ref.js";
+import { ref } from "../../../ref.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import { resolveDeltaRate, resolvePeriod } from "./timing.js";
 import type { Unit } from "../../unit.js";

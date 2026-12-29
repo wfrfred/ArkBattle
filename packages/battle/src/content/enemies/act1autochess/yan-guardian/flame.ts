@@ -1,7 +1,7 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../core/common/timer.js";
 import { Vec2 } from "../../../../core/common/vector.js";
 import * as effects from "../../../../core/effect/index.js";

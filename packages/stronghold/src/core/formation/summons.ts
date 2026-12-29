@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { containsTile } from "arkbattle/core/geometry/range.js";
 import type { ChessId } from "../chess/chess.js";

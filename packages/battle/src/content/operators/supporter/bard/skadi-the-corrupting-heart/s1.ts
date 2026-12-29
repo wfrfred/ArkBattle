@@ -1,7 +1,7 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { heal } from "../../../../../core/battle/resource/hp/healing/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { receivingEffect } from "../../../../../core/effects/damage-receiving.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";

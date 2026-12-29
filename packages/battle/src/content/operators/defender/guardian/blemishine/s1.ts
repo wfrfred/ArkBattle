@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { faceTarget } from "../../../../common/actions/attack.js";

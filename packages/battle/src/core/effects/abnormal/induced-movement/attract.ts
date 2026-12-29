@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../battle/state.js";
 import { HIGH_COST_THRESHOLD } from "../../../battlefield/navigation/map.js";
 import * as navigation from "../../../battlefield/navigation/query.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { Definition, Effect } from "../../../effect/index.js";
 import { Tile, World, type TilePosition } from "../../../geometry/coordinate.js";
 import { update, type Unit } from "../../../unit/index.js";

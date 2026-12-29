@@ -1,6 +1,6 @@
 import type { Deployment } from "../../../battle/deployment/deployment.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { Definition as UnitDefinition, Unit } from "../../unit.js";
 
 export interface Definition {}

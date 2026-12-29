@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { contains } from "../../../../../core/geometry/intersection.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

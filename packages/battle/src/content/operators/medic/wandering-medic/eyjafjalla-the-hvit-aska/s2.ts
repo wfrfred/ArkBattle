@@ -1,6 +1,6 @@
 import type { State } from "../../../../../core/battle/index.js";
 import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import {

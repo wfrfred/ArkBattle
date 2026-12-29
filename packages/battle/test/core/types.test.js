@@ -12,7 +12,7 @@ test("typed construction and identities retain private state and capability proo
         JSON.stringify(fileURLToPath(new URL(`../../src/core/${name}.js`, import.meta.url)));
     const file = fileURLToPath(new URL("../../../../.cache/semantic-contract.mts", import.meta.url));
     const source = `
-import type { Ref } from ${module("common/ref")};
+import type { Ref } from ${module("ref")};
 import { replaceIn } from ${module("common/object")};
 import { create as query } from ${module("common/query")};
 import { chain } from ${module("common/collection/order")};

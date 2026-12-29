@@ -4,7 +4,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { sourceFormula } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import {
     sleep,

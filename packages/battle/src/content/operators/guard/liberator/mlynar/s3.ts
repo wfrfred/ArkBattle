@@ -1,5 +1,5 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import { camouflageRestriction } from "../../../../../core/effects/visibility.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

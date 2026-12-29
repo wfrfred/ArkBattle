@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
-import { ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/ref.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { resolveType, type Layer } from "../../../../core/unit/capability/layer/index.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";

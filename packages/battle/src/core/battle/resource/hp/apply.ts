@@ -1,6 +1,6 @@
 import * as hooks from "../../../hook.js";
 import type { Unit } from "../../../unit/unit.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { Result, State as BattleState } from "../../state.js";
 import { removing, setHook } from "../../../unit/hook.js";
 import { remove, update } from "../../../unit/operations.js";

@@ -2,7 +2,7 @@ import * as card from "../../../../../../core/battle/deployment/deck/card/index.
 import { initialCard, type State as BattleState } from "../../../../../../core/battle/index.js";
 import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { Tile, type TilePosition } from "../../../../../../core/geometry/coordinate.js";

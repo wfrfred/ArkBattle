@@ -2,7 +2,7 @@ import type { Deployment } from "../deployment.js";
 import { assertNonnegativeNumber } from "../../../common/assert.js";
 import { Store } from "../../../common/collection/store.js";
 import type { Query } from "../../../common/query.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { Hooks } from "../../../hook.js";
 import type { State as BattleState } from "../../state.js";
 import type { Card } from "./card/card.js";

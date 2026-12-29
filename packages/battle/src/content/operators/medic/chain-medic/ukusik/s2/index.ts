@@ -1,7 +1,7 @@
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import { chain, topK } from "../../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import { resolveRange } from "../../../../../../core/unit/capability/range/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";

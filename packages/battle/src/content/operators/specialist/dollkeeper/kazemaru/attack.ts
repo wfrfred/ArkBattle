@@ -1,6 +1,6 @@
 import { topK } from "../../../../../core/common/collection/order.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";

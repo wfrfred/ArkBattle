@@ -1,5 +1,5 @@
 import { defineContentEvent } from "../../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import type { Bellone } from "../unit.js";
 
 interface Movement {

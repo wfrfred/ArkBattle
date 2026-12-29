@@ -1,4 +1,4 @@
-import { createRef, type Ref } from "../common/ref.js";
+import { createRef, type Ref } from "../ref.js";
 import { replaceIn } from "../common/object.js";
 import type { TilePosition } from "../geometry/coordinate.js";
 import type { State as TileState } from "../battlefield/map/tile.js";

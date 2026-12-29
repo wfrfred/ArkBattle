@@ -1,6 +1,6 @@
 import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {

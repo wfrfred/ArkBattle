@@ -1,5 +1,5 @@
 import { type State as BattleState, type Result } from "../battle/state.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { replaceIn } from "../common/object.js";
 import { assertFiniteNumber, assertNonnegativeSafeInteger } from "../common/assert.js";
 import { available, end, type Lifetime } from "../lifetime/index.js";

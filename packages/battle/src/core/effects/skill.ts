@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../battle/state.js";
 import { assert } from "../common/assert.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { forHost, type Definition } from "../effect/index.js";
 import { wins } from "../effect/query.js";
 import type { Unit } from "../unit/index.js";

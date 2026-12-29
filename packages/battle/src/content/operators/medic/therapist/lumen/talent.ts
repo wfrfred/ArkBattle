@@ -1,7 +1,7 @@
 import type { State } from "../../../../../core/battle/index.js";
 import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { resistance } from "../../../../../core/effects/abnormal/index.js";
 import { healFree } from "../../../../../core/effects/protection/index.js";

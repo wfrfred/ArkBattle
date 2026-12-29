@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import * as damage from "../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../core/common/ref.js";
+import { ref, type Ref } from "../../../core/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import { setState, type Effect } from "../../../core/effect/index.js";
 import type { WorldPosition } from "../../../core/geometry/coordinate.js";

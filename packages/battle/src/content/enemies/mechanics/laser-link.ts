@@ -1,6 +1,6 @@
 import type { Result, State as BattleState } from "../../../core/battle/index.js";
 import { inConvexRegion } from "../../../core/battle/targeting/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import * as effects from "../../../core/effect/index.js";
 import * as projectiles from "../../../core/projectile/index.js";

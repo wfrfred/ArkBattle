@@ -3,7 +3,7 @@ import type { DamageType } from "../../battle/resource/hp/damage/contract.js";
 import type { State as BattleState } from "../../battle/state.js";
 import * as decrease from "../../battle/resource/hp/decrease.js";
 import { assertNonnegativeNumber } from "../../common/assert.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import { ref, type Effect } from "../../effect/effect.js";
 import type { Definition } from "../../effect/definition.js";
 import { remove, setState } from "../../effect/operations.js";

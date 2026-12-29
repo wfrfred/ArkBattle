@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { ChoiceOption, ChoiceResult, PersonalChoice } from "./decision.js";
 import { bountyIds } from "../encounter.js";
 import { activePlayers, type MatchState } from "../match.js";

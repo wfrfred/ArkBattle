@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { resolveLayerRewards } from "../covenant/balance.js";
 import type { CovenantStatus } from "../covenant/index.js";
 import { receivesBenefit, resolveStatus } from "../covenant/membership.js";

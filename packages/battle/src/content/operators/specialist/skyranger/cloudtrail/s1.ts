@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import { dodge } from "../../../../../core/effects/protection/index.js";
 import { createNormal } from "./attack.js";

@@ -6,7 +6,7 @@ import type { ChessDefinition } from "./chess/chess.js";
 import type { EquipmentDefinition, Recipe } from "./equipment/index.js";
 import type { BoardDefinition } from "./formation/index.js";
 import type { Encounter, MatchPhase } from "./phase.js";
-import type { Ref } from "./common/ref.js";
+import type { Ref } from "./ref.js";
 import type { PlayerState } from "./player.js";
 import type { Definition as PoolDefinition, State as PoolState } from "./pool/pool.js";
 import type * as shop from "./shop/index.js";

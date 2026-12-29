@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as ep from "../../../../../core/battle/resource/ep/damage/index.js";
 import * as hp from "../../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection/index.js";

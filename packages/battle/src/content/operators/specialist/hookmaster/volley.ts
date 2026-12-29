@@ -1,6 +1,6 @@
 import type { State } from "../../../../core/battle/index.js";
 import type { Unit } from "../../../../core/unit/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import type { ReleaseState } from "../../../common/actions/attack.js";

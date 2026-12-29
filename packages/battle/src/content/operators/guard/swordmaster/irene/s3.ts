@@ -2,7 +2,7 @@ import { emitContentEvent, type State } from "../../../../../core/battle/index.j
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { sample } from "../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { camouflageRestriction } from "../../../../../core/effects/visibility.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import * as projectiles from "../../../../../core/projectile/index.js";

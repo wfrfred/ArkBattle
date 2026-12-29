@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { frozenHolder, isCold, isFrozen } from "../../../../../core/effects/abnormal/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";

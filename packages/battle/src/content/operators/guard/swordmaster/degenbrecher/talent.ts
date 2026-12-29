@@ -3,7 +3,7 @@ import { sourceFormula } from "../../../../../core/battle/resource/hp/damage/ind
 import { chance } from "../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import {
     hasImmunity,

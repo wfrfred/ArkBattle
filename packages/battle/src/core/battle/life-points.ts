@@ -2,7 +2,7 @@ import { assertNonnegativeSafeInteger, assertSafeInteger } from "../common/asser
 import type { Entry } from "../common/collection/entries.js";
 import { roundToEven } from "../common/math.js";
 import { replaceIn } from "../common/object.js";
-import { ref, type Ref } from "../common/ref.js";
+import { ref, type Ref } from "../ref.js";
 import * as hooks from "../hook.js";
 import type { RemovedHook } from "../unit/hook.js";
 import type { Unit } from "../unit/unit.js";

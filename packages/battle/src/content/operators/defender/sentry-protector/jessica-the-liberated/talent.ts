@@ -5,7 +5,7 @@ import { receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import { chance } from "../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { hasSide, type Sided } from "../../../../../core/unit/capability/classification/index.js";

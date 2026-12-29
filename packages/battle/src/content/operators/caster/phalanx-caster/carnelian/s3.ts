@@ -1,7 +1,7 @@
 import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import { sourceOutput } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";

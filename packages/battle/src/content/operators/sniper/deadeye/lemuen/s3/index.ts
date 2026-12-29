@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { removing, setHook, update } from "../../../../../../core/unit/index.js";

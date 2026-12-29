@@ -2,7 +2,7 @@ import { dp } from "../../../../../core/battle/deployment/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { frozenDefinitions, stun } from "../../../../../core/effects/abnormal/index.js";
 import { World } from "../../../../../core/geometry/coordinate.js";

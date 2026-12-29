@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { canReceiveHp } from "../../../../../core/unit/capability/vitality/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import {
     createPrepared,
     faceTarget,

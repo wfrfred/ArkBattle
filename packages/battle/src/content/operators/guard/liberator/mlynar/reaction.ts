@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import { receiving, targetKilled } from "../../../../../core/battle/resource/hp/decrease.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import type { Definition } from "../../../../../core/effect/index.js";
 import { groupTag } from "../../../../../core/unit/capability/classification/index.js";
 import { hasOffense, resolveAttack } from "../../../../../core/unit/capability/offense/index.js";

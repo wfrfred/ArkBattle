@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { resolveDefense } from "../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../core/unit/index.js";
 import { create, faceTarget, type AttackTiming } from "../../../common/actions/attack.js";

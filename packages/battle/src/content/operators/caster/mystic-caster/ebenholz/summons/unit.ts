@@ -7,7 +7,7 @@ import {
     type Shifter,
 } from "../../../../../../core/unit/capability/shifting/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import {
     Tile,
     type TilePosition,

@@ -1,7 +1,7 @@
 import type { Result, State as BattleState } from "../../../battle/state.js";
 import type { Definition as ActivationDefinition } from "./activation.js";
 import type { Skill } from "./skill.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { Unit } from "../../unit.js";
 import type { Skill as SkillCapability } from "./capability.js";
 import type * as sp from "./sp.js";

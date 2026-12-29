@@ -9,7 +9,7 @@ import {
 import type { Unit, Definition } from "./unit.js";
 import type { Hooks } from "../hook.js";
 import { replaceIn } from "../common/object.js";
-import { createRef, type Ref } from "../common/ref.js";
+import { createRef, type Ref } from "../ref.js";
 import { config } from "./operations.js";
 
 export interface Input<D extends Definition & Partial<Definitions> = Definition> {

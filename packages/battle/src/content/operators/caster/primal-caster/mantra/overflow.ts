@@ -1,5 +1,5 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { paralysisLimit, paralysisOverflow } from "../../../../../core/effects/abnormal/index.js";
 import { invisibleImmunity, invisibleRestriction } from "../../../../../core/effects/visibility.js";

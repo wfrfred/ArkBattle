@@ -1,7 +1,7 @@
 import { assertNonnegativeNumber, assertNonnegativeSafeInteger } from "../../core/common/assert.js";
 import { chain, topK } from "../../core/common/collection/order.js";
 import type { Query } from "../../core/common/query.js";
-import type { Ref } from "../../core/common/ref.js";
+import type { Ref } from "../../core/ref.js";
 import { ref, type Unit } from "../../core/unit/index.js";
 
 export function selectUnvisited<T extends Unit>(

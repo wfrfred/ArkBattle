@@ -1,4 +1,4 @@
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import { sort } from "../../common/collection/order.js";
 import { create } from "../../common/query.js";
 import type { State as BattlefieldState } from "../state.js";

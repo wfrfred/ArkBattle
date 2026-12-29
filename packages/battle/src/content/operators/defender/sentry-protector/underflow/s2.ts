@@ -10,7 +10,7 @@ import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { setTiles } from "../../../../../core/unit/capability/range/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { compose, ref, update, type Unit } from "../../../../../core/unit/index.js";
 import { create, resetAttack, roundHit } from "../../../../common/actions/attack.js";

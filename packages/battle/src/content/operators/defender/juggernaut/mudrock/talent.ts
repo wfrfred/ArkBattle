@@ -3,7 +3,7 @@ import {
     type ContentEventKey,
     type State as BattleState,
 } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as timer from "../../../../../core/common/timer.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as unitHooks from "../../../../../core/unit/hook.js";

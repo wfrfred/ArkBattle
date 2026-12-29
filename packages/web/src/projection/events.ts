@@ -1,6 +1,6 @@
 import { isContentEvent, type State as BattleState } from "arkbattle/core/battle/index.js";
 import { cardForUnit } from "arkbattle/core/battle/deployment/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import { ref as projectileRef, type Projectile } from "arkbattle/core/projectile/index.js";
 import { ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
 import { hasAction } from "arkbattle/core/unit/capability/action/index.js";

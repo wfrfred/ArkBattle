@@ -3,7 +3,7 @@ import * as ep from "../../../../core/battle/resource/ep/index.js";
 import * as hp from "../../../../core/battle/resource/hp/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { Hooks } from "../../../../core/hook.js";
 import { hasSide, side } from "../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../core/unit/capability/presence/index.js";

@@ -1,6 +1,6 @@
 import { replace } from "../../operations.js";
 import type { State as BattleState } from "../../../battle/state.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { Unit } from "../../unit.js";
 import type { Direction, Facing } from "./capability.js";
 import { allows } from "../../../restriction.js";

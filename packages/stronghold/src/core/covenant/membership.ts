@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { resolve } from "arkbattle/core/common/contribution.js";
 import type { ChessDefinition, ChessId } from "../chess/chess.js";

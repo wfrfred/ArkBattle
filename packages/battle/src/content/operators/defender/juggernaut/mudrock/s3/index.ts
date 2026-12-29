@@ -21,7 +21,7 @@ import { stun } from "../../../../../../core/effects/abnormal/index.js";
 import { duration, install, remove, type Effect } from "../../../../../../core/effect/index.js";
 import type { Parameters } from "../parameters.js";
 
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
 import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import * as offense from "../../../../../../core/unit/capability/offense/index.js";

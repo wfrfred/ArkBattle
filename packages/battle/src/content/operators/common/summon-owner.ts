@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import type { Contribution } from "../../../core/common/contribution.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { cardForUnit } from "../../../core/battle/deployment/index.js";
 import {
     all,

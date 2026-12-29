@@ -6,7 +6,7 @@ import { getRecovery, hasElemental } from "../../../../../core/unit/capability/e
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as singleTarget from "../../../../common/projectiles/single-target.js";
 import type { Parameters } from "./parameters.js";
 import type { Ebenholz } from "./unit.js";

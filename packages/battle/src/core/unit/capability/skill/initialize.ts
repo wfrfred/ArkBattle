@@ -1,5 +1,5 @@
 import type { State as BattleState, Result } from "../../../battle/state.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { Unit } from "../../unit.js";
 import type { Skill as SkillCapability } from "./capability.js";
 import type { Definition } from "./definition.js";

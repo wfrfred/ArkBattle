@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasRank, profession } from "../../../../../core/unit/capability/classification/index.js";
 import { hasLocomotion, isMoving } from "../../../../../core/unit/capability/locomotion/index.js";

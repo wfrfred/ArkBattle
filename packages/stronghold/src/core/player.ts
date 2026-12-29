@@ -1,6 +1,6 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { Hooks } from "arkbattle/core/common/hook.js";
-import type { Identified, Ref } from "./common/ref.js";
+import type { Identified, Ref } from "./ref.js";
 import type { State as EconomyState } from "./economy.js";
 import type { MatchState } from "./match.js";
 import type { Seed } from "arkbattle/core/common/rng.js";

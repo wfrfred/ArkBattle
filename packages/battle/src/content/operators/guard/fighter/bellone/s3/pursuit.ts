@@ -1,5 +1,5 @@
 import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import {
     removing,

@@ -1,7 +1,7 @@
 import * as rng from "../rng.js";
 import { replaceIn } from "../../common/object.js";
 import { Vec2 } from "../../common/vector.js";
-import { ref, type Ref } from "../../common/ref.js";
+import { ref, type Ref } from "../../ref.js";
 import { Tile, type WorldPosition } from "../../geometry/coordinate.js";
 import { Hooks } from "../../hook.js";
 import type { RemovedHook } from "../../unit/hook.js";

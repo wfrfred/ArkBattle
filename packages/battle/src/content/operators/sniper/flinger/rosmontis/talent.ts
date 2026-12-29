@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { untargetableRestriction } from "../../../../../core/effects/visibility.js";
 import { Hooks } from "../../../../../core/hook.js";

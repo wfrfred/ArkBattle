@@ -5,7 +5,7 @@ import type {
     DeployRequest,
 } from "../../../../../core/battle/deployment/deck/card/index.js";
 import { get } from "../../../../../core/battlefield/map/map.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import * as effects from "../../../../../core/effect/index.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";

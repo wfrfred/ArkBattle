@@ -6,7 +6,7 @@ import {
     type ReceivingHook,
 } from "../../../../../core/battle/resource/hp/decrease.js";
 import { chance } from "../../../../../core/battle/rng.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { side } from "../../../../../core/unit/capability/classification/index.js";

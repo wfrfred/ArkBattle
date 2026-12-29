@@ -3,7 +3,7 @@ import type * as resource from "../../stage.js";
 import type { Pending, Reason } from "../decrease.js";
 import type { AttackType, AttackHit, ApplyWay } from "../../damage.js";
 import type { DecreaseApplication } from "../../../../unit/capability/vitality/operations.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { WorldPosition } from "../../../../geometry/coordinate.js";
 import type { Unit } from "../../../../unit/unit.js";
 import type { Vitality } from "../../../../unit/capability/vitality/capability.js";

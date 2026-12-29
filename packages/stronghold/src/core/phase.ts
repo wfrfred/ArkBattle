@@ -1,6 +1,6 @@
 import type { BattlePlan, NormalSettlement } from "./battle/contract.js";
 import type { SharedSelection } from "./decision/decision.js";
-import type { Ref } from "./common/ref.js";
+import type { Ref } from "./ref.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
 
 export interface BountyDefinition {

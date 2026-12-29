@@ -6,7 +6,7 @@ import {
 import { cardForUnit, type Deployment } from "../../../../../core/battle/deployment/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { spRecover, type SpRecoverDefinition } from "../../../../../core/effects/attribute.js";
 import { belongsTo } from "../../../../../core/unit/capability/classification/index.js";

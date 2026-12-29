@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import type { Deployment } from "../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../core/battle/deployment/deck/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { Hooks } from "../../../../../core/hook.js";
 import {
     deploymentOf,

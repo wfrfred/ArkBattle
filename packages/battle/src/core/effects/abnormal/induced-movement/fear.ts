@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../battle/state.js";
 import * as navigation from "../../../battlefield/navigation/query.js";
 import * as rng from "../../../battle/rng.js";
 import { Vec2 } from "../../../common/vector.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { ref as effectRef, setState, type Definition, type Effect } from "../../../effect/index.js";
 import {
     Tile,

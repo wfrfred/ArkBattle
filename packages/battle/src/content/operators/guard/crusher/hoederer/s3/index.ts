@@ -1,5 +1,5 @@
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import { install } from "../../../../../../core/effect/index.js";
 import type { CapabilityDefinition } from "../../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../../core/unit/capability/offense/index.js";

@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { sourceApplied } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { inCategories, inLayers } from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { side } from "../../../../../core/unit/capability/classification/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";

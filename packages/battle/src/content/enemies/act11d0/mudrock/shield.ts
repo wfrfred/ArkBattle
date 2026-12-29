@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { stunImmunity } from "../../../../core/effects/abnormal/index.js";
 import { barrier, unbalanceImmunity } from "../../../../core/effects/protection/index.js";

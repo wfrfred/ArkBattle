@@ -1,5 +1,5 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { sluggish } from "../../../../../core/effects/abnormal/index.js";

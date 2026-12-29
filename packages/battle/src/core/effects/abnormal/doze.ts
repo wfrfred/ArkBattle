@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../battle/state.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import type { Definition } from "../../effect/definition.js";
 import * as action from "../../unit/capability/action/capability.js";
 import { optional } from "../../unit/change.js";

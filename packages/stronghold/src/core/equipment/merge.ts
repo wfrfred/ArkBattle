@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { InventoryState } from "../chess/chess.js";
 import { notify } from "../hook.js";

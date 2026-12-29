@@ -2,7 +2,7 @@ import type { State as BattleState, Result } from "../../../battle/state.js";
 import { assertNonnegativeNumber, assertPositiveNumber } from "../../../common/assert.js";
 import type * as contribution from "../../../common/contribution.js";
 import { roundToEven } from "../../../common/math.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { validateShape, type Shape } from "../../../geometry/shape.js";
 import { validateRestrictions, type Restriction as BaseRestriction } from "../../../restriction.js";
 import * as attribute from "../../attribute.js";

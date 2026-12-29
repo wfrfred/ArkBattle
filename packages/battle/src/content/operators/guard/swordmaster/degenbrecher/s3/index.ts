@@ -2,7 +2,7 @@ import { emitContentEvent } from "../../../../../../core/battle/index.js";
 import type { AttackHit } from "../../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { frozenImmunity, stunImmunity } from "../../../../../../core/effects/abnormal/index.js";
 import { invincible } from "../../../../../../core/effects/protection/index.js";

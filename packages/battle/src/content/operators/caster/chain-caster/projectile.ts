@@ -3,7 +3,7 @@ import type { Result, State as BattleState } from "../../../../core/battle/index
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { chain as compare, topK } from "../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { duration, install } from "../../../../core/effect/index.js";
 import { sluggish } from "../../../../core/effects/abnormal/index.js";
 import type { WorldPosition } from "../../../../core/geometry/coordinate.js";

@@ -1,7 +1,7 @@
 import type { State } from "../../../../../../../core/battle/index.js";
 import type { Card } from "../../../../../../../core/battle/deployment/deck/card/index.js";
 import { at } from "../../../../../../../core/battlefield/occupancy.js";
-import { ref, type Ref } from "../../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../../core/ref.js";
 import { install } from "../../../../../../../core/effect/index.js";
 import {
     isolate,

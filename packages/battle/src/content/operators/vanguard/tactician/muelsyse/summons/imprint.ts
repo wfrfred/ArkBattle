@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import type { Direction } from "../../../../../../core/geometry/direction.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";

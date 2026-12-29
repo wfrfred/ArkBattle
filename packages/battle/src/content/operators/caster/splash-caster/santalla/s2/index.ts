@@ -1,7 +1,7 @@
 import * as rng from "../../../../../../core/battle/rng.js";
 import { contains } from "../../../../../../core/battlefield/map/map.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import { Tile, type TilePosition } from "../../../../../../core/geometry/coordinate.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";

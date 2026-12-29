@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { pick } from "../../../../core/battle/rng.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { Vec2 } from "../../../../core/common/vector.js";
 import { resetCooldown } from "../../../../core/unit/capability/action/index.js";
 import { fromVector, turn, type Facing } from "../../../../core/unit/capability/facing/index.js";

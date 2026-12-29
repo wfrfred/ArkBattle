@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { applyColdForEnemy } from "../../../../../core/effects/abnormal/index.js";
 import { Direction } from "../../../../../core/geometry/direction.js";
 import { hasLocomotion } from "../../../../../core/unit/capability/locomotion/index.js";

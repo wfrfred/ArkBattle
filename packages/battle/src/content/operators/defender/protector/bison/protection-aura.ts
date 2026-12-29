@@ -2,7 +2,7 @@ import { inCategories } from "../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { diff } from "../../../../../core/common/collection/diff.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import {
     install,
     ref as effectRef,

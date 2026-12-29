@@ -1,5 +1,5 @@
 import type { Options } from "../../../../hook.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { Result, State as BattleState } from "../../../state.js";
 import { hasOffense } from "../../../../unit/capability/offense/capability.js";
 import { resolvePenetration } from "../../../../unit/capability/offense/query.js";

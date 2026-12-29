@@ -1,7 +1,7 @@
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
 import type { ChessDefinition, ChessId } from "../chess/chess.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { Covenant, LayerBalance, LayerRewards } from "../covenant/index.js";
 import type { BattleGrant } from "../effects.js";
 import type { EquipmentId } from "../equipment/index.js";

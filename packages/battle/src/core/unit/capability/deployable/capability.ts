@@ -2,7 +2,7 @@ import { deploymentOf } from "../classification/ownership.js";
 import type * as contribution from "../../../common/contribution.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import type { Unit } from "../../unit.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { assertNonnegativeNumber } from "../../../common/assert.js";
 import type { Card } from "../../../battle/deployment/deck/card/card.js";
 import { validateRestrictions, type Restriction as BaseRestriction } from "../../../restriction.js";

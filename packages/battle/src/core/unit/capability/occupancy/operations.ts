@@ -1,5 +1,5 @@
 import { at } from "../../../battlefield/occupancy.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import * as units from "../../query.js";
 import { replace } from "../../operations.js";
 import type { State } from "../../../battle/state.js";

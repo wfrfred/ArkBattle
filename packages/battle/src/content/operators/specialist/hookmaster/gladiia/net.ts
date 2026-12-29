@@ -2,7 +2,7 @@ import type { State } from "../../../../../core/battle/index.js";
 import { search } from "../../../../../core/battle/blocking/index.js";
 import { inLayers } from "../../../../../core/battle/targeting/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { impact } from "../../../../common/projectiles/event.js";
 import * as projectiles from "../../../../../core/projectile/index.js";

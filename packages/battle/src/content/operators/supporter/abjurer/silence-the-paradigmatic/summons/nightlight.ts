@@ -2,7 +2,7 @@ import { initialCard, type State } from "../../../../../../core/battle/index.js"
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
 import { get } from "../../../../../../core/battlefield/map/map.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
 import type { Definition } from "../../../../../../core/unit/capability/skill/index.js";

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { blockerOf } from "../../../../../core/battle/blocking/index.js";
 import { damage, decrease } from "../../../../../core/battle/resource/hp/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { blockable } from "../../../../../core/unit/capability/blocking/index.js";
 import { ref, type Unit } from "../../../../../core/unit/index.js";

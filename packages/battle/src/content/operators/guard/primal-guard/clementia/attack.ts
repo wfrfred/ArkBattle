@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import type { Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import type { Sided } from "../../../../../core/unit/capability/classification/index.js";
 import { turn, type Facing } from "../../../../../core/unit/capability/facing/index.js";

@@ -1,6 +1,6 @@
 import { update } from "../../unit/operations.js";
 import type { State as BattleState } from "../../battle/state.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import { TICKS_PER_SECOND } from "../../tick.js";
 import * as timer from "../../common/timer.js";
 import * as units from "../../unit/query.js";

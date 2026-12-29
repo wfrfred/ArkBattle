@@ -1,6 +1,6 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";

@@ -28,7 +28,7 @@ import {
 import { allowsRestrictions } from "../../../../../core/unit/capability/targetable/capability.js";
 import { living, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import { all, entered, ref, update, type Unit } from "../../../../../core/unit/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { contactAura } from "../../../../common/aura.js";
 import type { Parameters } from "./parameters.js";
 

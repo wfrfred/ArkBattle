@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../../core/battle/index.j
 import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { forceDisarm } from "../../../../../../core/effects/abnormal/index.js";
 import { blocker } from "../../../../../../core/unit/capability/blocking/index.js";

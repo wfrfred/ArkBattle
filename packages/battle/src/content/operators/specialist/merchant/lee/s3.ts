@@ -4,7 +4,7 @@ import * as decrease from "../../../../../core/battle/resource/hp/decrease.js";
 import { chance } from "../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";

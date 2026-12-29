@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";

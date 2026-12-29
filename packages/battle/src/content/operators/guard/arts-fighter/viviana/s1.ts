@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { compose, setHook, update } from "../../../../../core/unit/index.js";
 import { faceTarget } from "../../../../common/actions/attack.js";

@@ -7,7 +7,7 @@ import {
 import { heal } from "../../../../../core/battle/resource/hp/healing/index.js";
 import { inCategories, inLayers } from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../core/tick.js";

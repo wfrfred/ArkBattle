@@ -1,5 +1,5 @@
 import { sort } from "../../../../../core/common/collection/order.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import {
     applyColdForEnemy,

@@ -3,7 +3,7 @@ import {
     assertNonnegativeNumber,
     assertPositiveNumber,
 } from "../../../core/common/assert.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import {
     emitContentEvent,

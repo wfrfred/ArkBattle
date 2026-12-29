@@ -1,5 +1,5 @@
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
-import { ref } from "../../../core/common/ref.js";
+import { ref } from "../../../core/ref.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";
 import { canReceiveHp } from "../../../core/unit/capability/vitality/index.js";
 import { roundHit, type AttackDefinition } from "./attack.js";

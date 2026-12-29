@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../core/unit/capability/blocking/index.js";

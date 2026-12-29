@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../../../core/battle/index.js";
 import { next } from "../../../../../../../core/battle/rng.js";
-import { ref, type Ref } from "../../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../../core/ref.js";
 import * as effects from "../../../../../../../core/effect/index.js";
 import * as abnormal from "../../../../../../../core/effects/abnormal/index.js";
 import { enemyBursts } from "../../../../../../../core/effects/elemental/index.js";

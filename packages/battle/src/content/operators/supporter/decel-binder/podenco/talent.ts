@@ -1,7 +1,7 @@
 import { inCategories } from "../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

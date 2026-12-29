@@ -6,7 +6,7 @@ import {
     type UnitDefinition,
 } from "arkbattle/core/battle/schedule/index.js";
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import * as effects from "arkbattle/core/effect/index.js";
 import { entered, ref, type Unit } from "arkbattle/core/unit/index.js";
 import {

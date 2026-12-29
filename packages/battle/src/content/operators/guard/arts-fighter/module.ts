@@ -1,6 +1,6 @@
 import type { State } from "../../../../core/battle/index.js";
 import * as modifier from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import {
     install,
     remove,

@@ -1,6 +1,6 @@
 import { targetApplied } from "../../../../core/battle/resource/hp/damage/index.js";
 import type { Spawn } from "../../../../core/battle/schedule/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { Vec2 } from "../../../../core/common/vector.js";
 import * as effects from "../../../../core/effect/index.js";
 import { Tile, World } from "../../../../core/geometry/coordinate.js";

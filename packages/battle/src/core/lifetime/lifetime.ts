@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../battle/state.js";
-import type { Identified, Ref } from "../common/ref.js";
+import type { Identified, Ref } from "../ref.js";
 import type { PersistentMap } from "../common/collection/persistent-map.js";
 import { radixMap } from "../common/collection/radix.js";
 

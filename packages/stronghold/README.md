@@ -30,7 +30,7 @@
 
 [本轮统计](src/core/player.ts)按项目约定用 `acquired` 记取得的干员，用 `chessGained` 记干员和装备的发放总数。合成产物、晋升产物、重新入槽与特质重触发均不重复登记取得。原生两种统计的区别见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L85)，具体材料与产物口径待核。
 
-整备操作、查询和回调使用本局的 `Ref<PlayerState>`。房间在输入边界用 `match.players[index].ref` 取得引用，后续用 `player.get(match)` 从指定版本读取。不同对局的相同席位不共享引用。静态轮表、战斗计划和战果仍用数字 `PlayerIndex`。玩家淘汰只改变资格，原席位和引用保持有效。
+整备操作、查询和回调使用本局的 `Ref<PlayerState>`。[Ref](src/core/ref.ts) 将共享引用的状态类型绑定为 `MatchState`。房间在输入边界用 `match.players[index].ref` 取得引用，后续用 `player.get(match)` 从指定版本读取。不同对局的相同席位不共享引用。静态轮表、战斗计划和战果仍用数字 `PlayerIndex`。玩家淘汰只改变资格，原席位和引用保持有效。
 
 每席的 `economy` 保存余额、累计消费与下轮收入。商店、指令和选择分别确定费用，统一由 [economy](src/core/economy.ts) 扣款并更新累计消费和本轮支出。换轮结算以同一份对局读取各席收入，再一次性更新余额。
 

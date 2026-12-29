@@ -24,7 +24,7 @@ import {
     type State as LifePointsState,
 } from "./life-points.js";
 import { Store } from "../common/collection/store.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { Deployment } from "./deployment/deployment.js";
 import type { Event as UnitEvent } from "../unit/event.js";
 import type { Event as PresenceEvent } from "../unit/capability/presence/event.js";

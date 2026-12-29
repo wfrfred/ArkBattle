@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { sourceOutput } from "../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { duration, install, type Definition } from "../../../../core/effect/index.js";
 import { weaken } from "../../../../core/effects/attribute.js";
 import { Hooks } from "../../../../core/hook.js";

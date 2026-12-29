@@ -1,5 +1,5 @@
 import { resolve } from "arkbattle/core/common/contribution.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { isOperator, type Page, type Position, type Product, type Slot } from "./shop.js";

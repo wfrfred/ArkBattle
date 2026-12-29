@@ -15,7 +15,7 @@ import {
 } from "../../effect/index.js";
 import type { Unit } from "../../unit/unit.js";
 import { dispatch, key, type Hook } from "../../hook.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 
 import { purify, isEffectiveEffect } from "./rules.js";
 

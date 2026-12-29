@@ -1,4 +1,4 @@
-import type { Ref } from "./common/ref.js";
+import type { Ref } from "./ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import * as rng from "arkbattle/core/common/rng.js";
 import type { MatchState, Result } from "./match.js";

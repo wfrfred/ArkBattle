@@ -1,7 +1,7 @@
 import { Store } from "../common/collection/store.js";
 import { radixMap } from "../common/collection/radix.js";
 import { create, type Query } from "../common/query.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { Hooks } from "../hook.js";
 import { ref, type Effect, type HostRef } from "./effect.js";
 import { started } from "./hook.js";

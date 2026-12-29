@@ -4,7 +4,7 @@ import { increase } from "../../../../../../core/battle/resource/hp/index.js";
 import * as rng from "../../../../../../core/battle/rng.js";
 import { get } from "../../../../../../core/battlefield/map/map.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { encourageImmunity } from "../../../../../../core/effects/attribute.js";

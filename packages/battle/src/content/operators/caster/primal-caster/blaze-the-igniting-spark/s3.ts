@@ -1,7 +1,7 @@
 import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { camouflageRestriction } from "../../../../../core/effects/visibility.js";
 import * as projectile from "../../../../../core/projectile/index.js";

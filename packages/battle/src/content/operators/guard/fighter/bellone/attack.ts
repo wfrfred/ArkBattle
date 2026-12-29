@@ -1,6 +1,6 @@
 import type { Result, State } from "../../../../../core/battle/index.js";
 import { deal, createRequest } from "../../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../../core/unit/capability/vitality/index.js";

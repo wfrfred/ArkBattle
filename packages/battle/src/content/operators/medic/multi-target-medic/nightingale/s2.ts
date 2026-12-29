@@ -1,6 +1,6 @@
 import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { composeEffect, duration, install } from "../../../../../core/effect/index.js";
 import { barrier } from "../../../../../core/effects/protection/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";

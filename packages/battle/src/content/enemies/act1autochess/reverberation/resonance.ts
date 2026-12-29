@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { receiving } from "../../../../core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { install } from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import * as action from "../../../../core/unit/capability/action/index.js";

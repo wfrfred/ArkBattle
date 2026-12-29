@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import { silenceableAction } from "../../../../core/effects/abnormal/index.js";
 import { camouflageRestriction } from "../../../../core/effects/visibility.js";
 import * as projectiles from "../../../../core/projectile/index.js";

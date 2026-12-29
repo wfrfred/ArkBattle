@@ -2,7 +2,7 @@ import * as targeting from "../../../../../core/battle/targeting/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import * as modifier from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

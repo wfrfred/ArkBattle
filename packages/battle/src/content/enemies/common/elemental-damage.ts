@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import * as ep from "../../../core/battle/resource/ep/damage/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { hasElemental, type Type } from "../../../core/unit/capability/elemental/index.js";
 import { resolveAttack } from "../../../core/unit/capability/offense/index.js";
 import type { Vitality } from "../../../core/unit/capability/vitality/index.js";

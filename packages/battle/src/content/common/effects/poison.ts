@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { createRequest, deal } from "../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../core/common/timer.js";
 import { install, ref, setState, type Definition } from "../../../core/effect/index.js";
 import { TICKS_PER_SECOND } from "../../../core/tick.js";

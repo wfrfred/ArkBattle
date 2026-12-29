@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as lifePoints from "../../../../core/battle/life-points.js";
 import { registerWait } from "../../../../core/battle/schedule/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { Vec2 } from "../../../../core/common/vector.js";
 import * as effects from "../../../../core/effect/index.js";
 import { Tile, World } from "../../../../core/geometry/coordinate.js";

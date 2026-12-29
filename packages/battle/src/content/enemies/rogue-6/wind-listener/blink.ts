@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { beforeReceive } from "../../../../core/battle/resource/hp/damage/index.js";
 import { distance, effectiveMap } from "../../../../core/battlefield/navigation/query.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { Vec2 } from "../../../../core/common/vector.js";
 import * as effects from "../../../../core/effect/index.js";
 import { Tile, World, type TilePosition } from "../../../../core/geometry/coordinate.js";

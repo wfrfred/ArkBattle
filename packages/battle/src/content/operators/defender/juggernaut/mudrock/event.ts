@@ -1,5 +1,5 @@
 import { defineContentEvent } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import type { WorldPosition } from "../../../../../core/geometry/coordinate.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 

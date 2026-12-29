@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { type Unit, ref as unitRef } from "../../../../../core/unit/index.js";
 
 import { hasVitality, resolveMaxHp } from "../../../../../core/unit/capability/vitality/index.js";

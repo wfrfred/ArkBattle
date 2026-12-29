@@ -1,4 +1,4 @@
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import type { Unit } from "../../unit/unit.js";
 import type { BranchPhase, Definition, Entry } from "./definition.js";
 

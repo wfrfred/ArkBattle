@@ -5,7 +5,7 @@ import { cardForUnit, dp } from "../../../../../../core/battle/deployment/index.
 import * as observers from "../../../../../../core/battle/unit-hook.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
 import { resolve } from "../../../../../../core/common/contribution.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import {
     hasProfession,

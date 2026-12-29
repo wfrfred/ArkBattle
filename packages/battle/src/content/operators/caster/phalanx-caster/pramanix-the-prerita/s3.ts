@@ -5,7 +5,7 @@ import { includesMode } from "../../../../../core/battlefield/map/navigation.js"
 import { HIGH_COST_THRESHOLD } from "../../../../../core/battlefield/navigation/map.js";
 import { distance, effectiveMap } from "../../../../../core/battlefield/navigation/query.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import {
     createAttract,

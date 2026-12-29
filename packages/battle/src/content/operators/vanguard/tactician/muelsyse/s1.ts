@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { recoverDp } from "../../dp.js";
 import { createRangedAttack } from "./attack.js";

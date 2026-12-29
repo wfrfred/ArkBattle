@@ -1,6 +1,6 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { chain } from "../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as projectileEvent from "../../../../common/projectiles/event.js";

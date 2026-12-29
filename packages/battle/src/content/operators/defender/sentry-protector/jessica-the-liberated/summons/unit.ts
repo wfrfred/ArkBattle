@@ -1,6 +1,6 @@
 import { calculateOffset } from "../../../../../../core/battle/blocking/index.js";
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { allyBursts } from "../../../../../../core/effects/elemental/index.js";

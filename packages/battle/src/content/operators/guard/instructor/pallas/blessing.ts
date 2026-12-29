@@ -2,7 +2,7 @@ import { cardForUnit } from "../../../../../core/battle/deployment/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { get as getTile } from "../../../../../core/battlefield/map/map.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import {
     composeEffect,
     install,

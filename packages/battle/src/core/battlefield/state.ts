@@ -1,6 +1,6 @@
 import type { Unit } from "../unit/unit.js";
 import type { Projectile } from "../projectile/projectile.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { PersistentMap } from "../common/collection/persistent-map.js";
 import { smallArrayMap } from "../common/collection/small-array.js";
 import { Store } from "../common/collection/store.js";

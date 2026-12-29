@@ -1,6 +1,6 @@
 import type { Result, State as BattleState } from "../../../battle/state.js";
 import { assert, assertNonnegativeNumber, assertSafeInteger } from "../../../common/assert.js";
-import { createRef, ref, type Ref } from "../../../common/ref.js";
+import { createRef, ref, type Ref } from "../../../ref.js";
 import { Vec2 } from "../../../common/vector.js";
 import type { WorldPosition } from "../../../geometry/coordinate.js";
 import * as lifetimes from "../../../lifetime/index.js";
@@ -46,7 +46,7 @@ export interface Pull extends lifetimes.Lifetime<{
     readonly braked: boolean;
 }
 
-export { ref } from "../../../common/ref.js";
+export { ref } from "../../../ref.js";
 
 function getPull(this: object, battle: BattleState): Pull | undefined {
     const reference = this as Ref<Pull>;

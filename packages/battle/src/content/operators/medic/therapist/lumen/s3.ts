@@ -2,7 +2,7 @@ import * as healing from "../../../../../core/battle/resource/hp/healing/index.j
 import { hpRatio } from "../../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { forHost } from "../../../../../core/effect/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";

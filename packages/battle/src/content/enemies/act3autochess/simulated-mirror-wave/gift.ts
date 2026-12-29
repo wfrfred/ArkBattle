@@ -1,7 +1,7 @@
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { forHost, install, type Definition } from "../../../../core/effect/index.js";
 import * as projectile from "../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../core/tick.js";

@@ -1,6 +1,6 @@
 export type { Definition, SkillCallback } from "./definition.js";
 
-export { ref } from "../../../common/ref.js";
+export { ref } from "../../../ref.js";
 
 export type { Skill } from "./skill.js";
 

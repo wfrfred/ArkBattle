@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Equipment } from "../equipment/equipment.js";
 import { setSlot, wornEquipment } from "../equipment/inventory.js";

@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { hpRatio } from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import type { Definition } from "../../../../../core/effect/index.js";
 import { World } from "../../../../../core/geometry/coordinate.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";

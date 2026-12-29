@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import { inCategories, inLayers, inRange } from "../../../../../../core/battle/targeting/index.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
 import {

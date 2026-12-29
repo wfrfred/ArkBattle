@@ -1,6 +1,6 @@
 import { assertNonnegativeSafeInteger } from "../common/assert.js";
 import { replaceIn } from "../common/object.js";
-import { ref, type Ref } from "../common/ref.js";
+import { ref, type Ref } from "../ref.js";
 import type { RemovedHook } from "../unit/hook.js";
 import type { Unit } from "../unit/unit.js";
 import type { State as BattleState } from "./state.js";

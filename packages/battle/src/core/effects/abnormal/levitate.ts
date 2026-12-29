@@ -1,6 +1,6 @@
 import type { Result, State as BattleState } from "../../battle/state.js";
 import { assertNonnegativeSafeInteger } from "../../common/assert.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import {
     composeEffect,
     duration,

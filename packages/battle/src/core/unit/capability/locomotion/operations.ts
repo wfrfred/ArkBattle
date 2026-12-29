@@ -1,6 +1,6 @@
 import { Vec2 } from "../../../common/vector.js";
 import { replace } from "../../operations.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { type State as BattleState } from "../../../battle/state.js";
 
 import * as units from "../../query.js";

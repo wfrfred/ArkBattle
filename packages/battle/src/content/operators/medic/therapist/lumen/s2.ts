@@ -1,5 +1,5 @@
 import * as healing from "../../../../../core/battle/resource/hp/healing/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { fromVector, turn } from "../../../../../core/unit/capability/facing/index.js";

@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { ActivationRef, Definition } from "../../../../../core/unit/capability/skill/index.js";
 import type { Attack } from "../../../../common/actions/attack.js";

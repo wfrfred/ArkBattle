@@ -1,7 +1,7 @@
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { initialCard, type State as BattleState } from "../../../../../../core/battle/index.js";
 import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";

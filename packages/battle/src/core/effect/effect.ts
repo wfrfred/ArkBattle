@@ -2,7 +2,7 @@ import type { Unit } from "../unit/unit.js";
 import type { State as BattleState } from "../battle/state.js";
 import type { BaseDefinition, StackDefinition } from "./definition.js";
 import type { EraseCallbacks } from "../common/callback.js";
-import { createRef, type Ref } from "../common/ref.js";
+import { createRef, type Ref } from "../ref.js";
 import type { Config, Lifetime } from "../lifetime/index.js";
 import type { Expiration } from "./expiration.js";
 
@@ -57,7 +57,7 @@ export interface StackInitial extends BaseInitial {
     readonly stackCount: number;
 }
 
-export { ref } from "../common/ref.js";
+export { ref } from "../ref.js";
 
 export function createEffectRef(host: HostRef): Ref<Effect> {
     return createRef<Effect>({ host }, getEffect);

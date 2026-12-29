@@ -1,5 +1,5 @@
 import type { Entry } from "../../../../common/collection/entries.js";
-import { ref, type Ref } from "../../../../common/ref.js";
+import { ref, type Ref } from "../../../../ref.js";
 import { replaceIn } from "../../../../common/object.js";
 import * as hooks from "../../../../hook.js";
 import type { Input as UnitInput } from "../../../../unit/initialize.js";

@@ -3,7 +3,7 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import { receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { camouflageRestriction } from "../../../../../core/effects/visibility.js";
 import { secondsToTicks } from "../../../../../core/tick.js";

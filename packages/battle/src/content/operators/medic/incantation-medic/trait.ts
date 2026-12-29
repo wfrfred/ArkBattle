@@ -1,6 +1,6 @@
 import type { AppliedHook } from "../../../../core/battle/resource/hp/damage/index.js";
 import { heal } from "../../../../core/battle/resource/hp/healing/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import type { Operator } from "../../common/unit.js";
 import { targets } from "../direct-healing.js";
 

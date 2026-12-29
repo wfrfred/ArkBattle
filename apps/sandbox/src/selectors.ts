@@ -5,7 +5,7 @@ import * as deployment from "arkbattle/core/battle/deployment/index.js";
 import * as deck from "arkbattle/core/battle/deployment/deck/index.js";
 import * as cards from "arkbattle/core/battle/deployment/deck/card/index.js";
 import type { Card } from "arkbattle/core/battle/deployment/deck/card/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all as allUnits, ref as unitRef, type Unit } from "arkbattle/core/unit/index.js";
 import { belongsTo, side } from "arkbattle/core/unit/capability/classification/index.js";

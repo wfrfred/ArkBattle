@@ -1,5 +1,5 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { get as getTile, type Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
 import { includesMode } from "arkbattle/core/battlefield/map/navigation.js";

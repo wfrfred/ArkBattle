@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../../core/battle/index.j
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { sort } from "../../../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { fragile } from "../../../../../../core/effects/damage.js";

@@ -4,7 +4,7 @@ import * as effects from "../../effect/index.js";
 import { ref } from "../../effect/effect.js";
 import { wins } from "../../effect/query.js";
 import type { Unit } from "../../unit/unit.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import type { Definition as EffectDefinition } from "../../effect/definition.js";
 import { controlRestrictions, interruptForEffect } from "./restrictions.js";
 import type { Restriction } from "../../restriction.js";

@@ -1,6 +1,6 @@
 import type { State as BattleState, Result } from "../battle/state.js";
 import { replaceIn } from "../common/object.js";
-import { createRef, type Ref } from "../common/ref.js";
+import { createRef, type Ref } from "../ref.js";
 import type { WorldPosition } from "../geometry/coordinate.js";
 import type { Side } from "../side.js";
 import type { Definition } from "./definition.js";

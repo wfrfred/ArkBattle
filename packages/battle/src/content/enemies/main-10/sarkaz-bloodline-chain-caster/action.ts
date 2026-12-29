@@ -1,4 +1,4 @@
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import { setExecutionState } from "../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../core/unit/capability/offense/index.js";

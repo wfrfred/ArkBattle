@@ -1,4 +1,4 @@
-import { ref, type Ref } from "../../../common/ref.js";
+import { ref, type Ref } from "../../../ref.js";
 import { assert, assertNonnegativeNumber } from "../../../common/assert.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
 import { emitCoreEvent } from "../../../battle/event.js";

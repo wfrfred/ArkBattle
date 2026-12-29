@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { bind } from "../../../../../core/lifetime/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";

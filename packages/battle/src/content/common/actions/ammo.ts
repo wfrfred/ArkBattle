@@ -9,7 +9,7 @@ import {
     type Execution,
 } from "../../../core/unit/capability/action/index.js";
 import type { Result, State as BattleState } from "../../../core/battle/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import type { Unit } from "../../../core/unit/index.js";
 import type { Vitality } from "../../../core/unit/capability/vitality/index.js";
 import {

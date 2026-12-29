@@ -6,7 +6,7 @@ import {
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, update, setHook, removeHook } from "../../../../../core/unit/index.js";

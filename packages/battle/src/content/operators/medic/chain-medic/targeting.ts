@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { forHost } from "../../../../core/effect/index.js";
 import { healFree } from "../../../../core/effects/protection/index.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";

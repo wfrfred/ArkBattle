@@ -1,5 +1,5 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { Unit } from "../../../../../core/unit/index.js";

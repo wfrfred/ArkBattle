@@ -5,7 +5,7 @@ import {
 } from "arkbattle/core/common/assert.js";
 import { Hooks } from "arkbattle/core/common/hook.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
-import { createRef } from "./common/ref.js";
+import { createRef } from "./ref.js";
 import * as economy from "./economy.js";
 import { initialCommand } from "./command.js";
 import { assertCovenants } from "./covenant/covenant.js";

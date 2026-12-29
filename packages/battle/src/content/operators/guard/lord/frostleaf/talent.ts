@@ -1,6 +1,6 @@
 import type { Result, State as BattleState } from "../../../../../core/battle/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { applyColdForEnemy } from "../../../../../core/effects/abnormal/index.js";
 import type { Vitality } from "../../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../../core/unit/index.js";

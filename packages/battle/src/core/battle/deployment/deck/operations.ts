@@ -1,5 +1,5 @@
 import { replaceIn } from "../../../common/object.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { State as BattleState } from "../../state.js";
 import { replace as replaceDeployment, type Deployment } from "../deployment.js";
 import { ref, type Card } from "./card/card.js";

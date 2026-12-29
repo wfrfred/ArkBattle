@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { silenceableAction, suppressWhile } from "../../../../core/effects/abnormal/index.js";
 import * as projectile from "../../../../core/projectile/index.js";

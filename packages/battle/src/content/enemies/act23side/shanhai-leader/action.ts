@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { hasImmunity, isSilenced } from "../../../../core/effects/abnormal/index.js";
 import { hasEffectiveEffect } from "../../../../core/effects/abnormal/rules.js";

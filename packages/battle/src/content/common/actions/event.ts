@@ -4,7 +4,7 @@ import {
     type ContentEventKey,
     type State as BattleState,
 } from "../../../core/battle/index.js";
-import { ref, type Ref } from "../../../core/common/ref.js";
+import { ref, type Ref } from "../../../core/ref.js";
 import type { WorldPosition } from "../../../core/geometry/coordinate.js";
 import type { Execution, ExecutionRef } from "../../../core/unit/capability/action/index.js";
 import type { Activation, ActivationRef } from "../../../core/unit/capability/skill/index.js";

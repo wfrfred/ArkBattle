@@ -2,7 +2,7 @@ import { blockedUnits } from "../../../../../core/battle/blocking/index.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { setState, type Definition, type Effect } from "../../../../../core/effect/index.js";
 import { World } from "../../../../../core/geometry/coordinate.js";
 import { containsTile, fromTiles } from "../../../../../core/geometry/range.js";

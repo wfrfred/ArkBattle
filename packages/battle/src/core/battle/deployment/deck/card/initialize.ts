@@ -3,7 +3,7 @@ import {
     assertNonnegativeNumber,
     assertNonnegativeSafeInteger,
 } from "../../../../common/assert.js";
-import { createRef, type Ref } from "../../../../common/ref.js";
+import { createRef, type Ref } from "../../../../ref.js";
 import { validateRestrictions } from "../../../../restriction.js";
 import type { State as BattleState, Result } from "../../../state.js";
 import type { Card, Owner, Policy, UnitDefinition } from "./card.js";

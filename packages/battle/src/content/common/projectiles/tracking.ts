@@ -4,7 +4,7 @@ import {
     assertNonnegativeSafeInteger,
     assertPositiveNumber,
 } from "../../../core/common/assert.js";
-import { ref, type Ref } from "../../../core/common/ref.js";
+import { ref, type Ref } from "../../../core/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import type { WorldPosition } from "../../../core/geometry/coordinate.js";
 import * as projectiles from "../../../core/projectile/index.js";

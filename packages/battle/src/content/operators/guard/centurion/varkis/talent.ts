@@ -1,5 +1,5 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/capability.js";

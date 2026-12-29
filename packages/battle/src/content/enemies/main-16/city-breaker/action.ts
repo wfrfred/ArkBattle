@@ -1,4 +1,4 @@
-import { ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/ref.js";
 import { setExecutionState } from "../../../../core/unit/capability/action/index.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import { create as createAttack, faceTarget } from "../../../common/actions/attack.js";

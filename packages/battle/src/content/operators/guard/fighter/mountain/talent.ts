@@ -2,7 +2,7 @@ import type { Result, State } from "../../../../../core/battle/index.js";
 import { completed } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { hasImmunity, trembleImmunity } from "../../../../../core/effects/abnormal/index.js";
 import { dodge } from "../../../../../core/effects/protection/index.js";

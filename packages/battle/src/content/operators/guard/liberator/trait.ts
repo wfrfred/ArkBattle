@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import { search } from "../../../../core/battle/blocking/index.js";
 import type { UnitInitHook } from "../../../../core/battle/deployment/deck/card/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import * as timer from "../../../../core/common/timer.js";
 import { TICKS_PER_SECOND } from "../../../../core/tick.js";
 import { blocker } from "../../../../core/unit/capability/blocking/index.js";

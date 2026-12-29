@@ -2,7 +2,7 @@ import type { State } from "../../../../../../core/battle/index.js";
 import { inCategories, inRange } from "../../../../../../core/battle/targeting/index.js";
 import { chance } from "../../../../../../core/battle/rng.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../../core/hook.js";

@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import * as action from "../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../core/unit/capability/blocking/index.js";

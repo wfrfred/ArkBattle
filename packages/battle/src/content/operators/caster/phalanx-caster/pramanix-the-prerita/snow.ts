@@ -1,6 +1,6 @@
 import type { State } from "../../../../../core/battle/index.js";
 import { at } from "../../../../../core/battlefield/occupancy.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import type { Operator } from "../../../common/unit.js";

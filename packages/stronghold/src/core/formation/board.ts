@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { SiteCondition, State as TileState } from "arkbattle/core/battlefield/map/tile.js";
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { Vec2 } from "arkbattle/core/common/vector.js";

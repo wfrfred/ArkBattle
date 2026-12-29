@@ -1,5 +1,5 @@
 import type { Options } from "../../../../hook.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { Unit } from "../../../../unit/unit.js";
 import { available } from "../../../../unit/capability/elemental/query.js";
 import type { Result, State as BattleState } from "../../../state.js";

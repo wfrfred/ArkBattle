@@ -1,5 +1,5 @@
 import { create as poison } from "../../../../common/effects/poison.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 
 import { createNormal, type Attachment } from "./attack.js";

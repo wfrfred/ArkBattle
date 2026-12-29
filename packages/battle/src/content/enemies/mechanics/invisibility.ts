@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { forHost, install, removeMatching, type Definition } from "../../../core/effect/index.js";
 import { invisible, type InvisibleDefinition } from "../../../core/effects/visibility.js";
 import { Hooks } from "../../../core/hook.js";

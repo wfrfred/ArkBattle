@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import type { Execution } from "../../../../../core/unit/capability/action/index.js";
 import { rank } from "../../../../../core/unit/capability/classification/index.js";

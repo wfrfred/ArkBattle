@@ -1,6 +1,6 @@
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../core/common/timer.js";
-import { ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { World } from "../../../../core/geometry/coordinate.js";
 import { containsTile } from "../../../../core/geometry/range.js";

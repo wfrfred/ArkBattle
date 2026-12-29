@@ -1,5 +1,5 @@
 import { sourceOutput } from "../../../../../core/battle/resource/hp/damage/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { bind } from "../../../../../core/effects/abnormal/index.js";
 import { update, setHook, removeHook } from "../../../../../core/unit/index.js";

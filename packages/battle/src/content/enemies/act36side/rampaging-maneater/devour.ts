@@ -1,7 +1,7 @@
 import * as cards from "../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/index.js";
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import type { ExecutionRef } from "../../../../core/unit/capability/action/index.js";
 import { filterTag, hasProfession } from "../../../../core/unit/capability/classification/index.js";

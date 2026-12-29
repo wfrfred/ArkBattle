@@ -1,7 +1,7 @@
 import * as blocking from "../../../../battle/blocking/operations.js";
 import { usedCapacity } from "../../../../battle/blocking/query.js";
 import type { State as BattleState } from "../../../../battle/state.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { Unit } from "../../../unit.js";
 import type { RemovingHook } from "../../../hook.js";
 import * as units from "../../../query.js";

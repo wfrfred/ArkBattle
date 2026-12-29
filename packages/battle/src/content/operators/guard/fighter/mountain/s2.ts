@@ -1,6 +1,6 @@
 import type { State } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { compose, update, type Unit } from "../../../../../core/unit/index.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

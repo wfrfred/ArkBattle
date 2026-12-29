@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../battle/state.js";
 import { replaceIn } from "../common/object.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { dispatch, key, type Hook } from "../hook.js";
 import { available } from "../lifetime/index.js";
 import type { Effect } from "./effect.js";

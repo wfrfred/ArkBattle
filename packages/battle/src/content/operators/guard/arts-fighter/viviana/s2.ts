@@ -1,7 +1,7 @@
 import { settling, type ReceivingHook } from "../../../../../core/battle/resource/hp/decrease.js";
 import { weighted } from "../../../../../core/battle/rng.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";

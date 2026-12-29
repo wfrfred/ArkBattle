@@ -1,7 +1,7 @@
 import * as ep from "../../../../../core/battle/resource/ep/healing/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";

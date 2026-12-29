@@ -4,7 +4,7 @@ import { heal } from "../../../../../core/battle/resource/hp/healing/index.js";
 import { chance } from "../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection/index.js";
 import { fromTiles, type Range } from "../../../../../core/geometry/range.js";

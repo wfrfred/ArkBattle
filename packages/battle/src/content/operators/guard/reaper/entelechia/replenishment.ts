@@ -1,6 +1,6 @@
 import { receiving } from "../../../../../core/battle/resource/hp/decrease.js";
 import { heal } from "../../../../../core/battle/resource/hp/healing/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { undead } from "../../../../../core/effects/protection/index.js";
 import { Hooks } from "../../../../../core/hook.js";

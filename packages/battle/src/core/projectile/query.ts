@@ -1,11 +1,11 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { Unit } from "../unit/unit.js";
 import type { Definition } from "./definition.js";
 import type { Query } from "../common/query.js";
 import type { State as BattleState } from "../battle/state.js";
 import type { Eliminatable, Projectile } from "./projectile.js";
 
-export { ref } from "../common/ref.js";
+export { ref } from "../ref.js";
 
 export function all(battle: BattleState): Query<Projectile> {
     return battle.battlefield.projectiles.values();

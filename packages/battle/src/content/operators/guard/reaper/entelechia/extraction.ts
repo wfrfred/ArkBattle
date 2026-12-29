@@ -3,7 +3,7 @@ import * as damage from "../../../../../core/battle/resource/hp/damage/index.js"
 import { settling } from "../../../../../core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { profession } from "../../../../../core/unit/capability/classification/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { targetApplied } from "../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { blockSpRecovery, forceDisarm } from "../../../../core/effects/abnormal/index.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";

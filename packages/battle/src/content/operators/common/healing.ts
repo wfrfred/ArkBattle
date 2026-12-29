@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import * as healing from "../../../core/battle/resource/hp/healing/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import type { ActionCapability } from "../../../core/unit/capability/action/index.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import { resolveAttack, type Offense } from "../../../core/unit/capability/offense/index.js";

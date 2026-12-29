@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as observers from "../../../../../../core/battle/unit-hook.js";
 import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
 import { setTiles } from "../../../../../../core/unit/capability/range/index.js";

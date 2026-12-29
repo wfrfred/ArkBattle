@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import type { Ownership } from "../../../../core/unit/capability/classification/index.js";
 import { add, all, type Unit } from "../../../../core/unit/index.js";
 import { inheritOwnership, ownerOf, summonOwner, type Owner } from "../../common/summon-owner.js";

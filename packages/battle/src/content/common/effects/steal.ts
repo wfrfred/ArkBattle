@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import type { Contribution } from "../../../core/common/contribution.js";
 import { create as modifier, type Modifier } from "../../../core/common/modifier.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import * as effects from "../../../core/effect/index.js";
 import * as attribute from "../../../core/effects/attribute.js";
 import type { Lifetime } from "../../../core/lifetime/index.js";

@@ -1,4 +1,4 @@
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { duration, install, type Definition } from "../../../../../core/effect/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";

@@ -1,6 +1,6 @@
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { isBound, isStunned } from "../../../../../core/effects/abnormal/index.js";
 import { shelter } from "../../../../../core/effects/protection/index.js";

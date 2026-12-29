@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { melee } from "../../../../common/targeting.js";
 import { createMeleeAttack } from "../../../common/attack.js";

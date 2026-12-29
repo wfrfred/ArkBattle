@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { chain, topK } from "../../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import * as projectiles from "../../../../../core/projectile/index.js";

@@ -2,7 +2,7 @@ import type { State } from "./state.js";
 import type { Unit } from "../unit/unit.js";
 import type { Operation } from "../unit/capability/skill/activation.js";
 import { replaceIn } from "../common/object.js";
-import { ref, type Ref } from "../common/ref.js";
+import { ref, type Ref } from "../ref.js";
 import {
     advance as advanceDeployment,
     resolveDeploymentCommands,

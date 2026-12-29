@@ -3,7 +3,7 @@ import type { State as BattleState } from "../../../../../../../core/battle/inde
 import * as damage from "../../../../../../../core/battle/resource/hp/damage/index.js";
 import { inCategories } from "../../../../../../../core/battle/targeting/index.js";
 import { at as occupancyAt } from "../../../../../../../core/battlefield/occupancy.js";
-import type { Ref } from "../../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../../core/ref.js";
 import * as effects from "../../../../../../../core/effect/index.js";
 import { isEffectiveEffect } from "../../../../../../../core/effects/abnormal/rules.js";
 import {

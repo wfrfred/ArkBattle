@@ -1,4 +1,4 @@
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { allows } from "../../../../../../core/restriction.js";
 import { setTiles } from "../../../../../../core/unit/capability/range/index.js";

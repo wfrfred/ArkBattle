@@ -2,7 +2,7 @@ import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import type { State as BattleState, Result } from "../../../../core/battle/index.js";
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import { resolveRange } from "../../../../core/unit/capability/range/index.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";

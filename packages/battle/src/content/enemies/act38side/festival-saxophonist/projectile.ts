@@ -1,5 +1,5 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { duration, install, type Definition } from "../../../../core/effect/index.js";
 import * as projectile from "../../../../core/projectile/index.js";
 import { perSecondToPerTick } from "../../../../core/tick.js";

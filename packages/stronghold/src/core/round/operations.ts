@@ -2,7 +2,7 @@ import { replaceIn } from "arkbattle/core/common/object.js";
 import { planBattles } from "../battle/plan.js";
 import { discardOverflow, refill } from "../chess/pending.js";
 import { resetRoundUses } from "../command.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { clearTemporaryLayers } from "../covenant/index.js";
 import { currentDecision, startSelection } from "../decision/decision.js";
 import { assertCompletable } from "../decision/eligibility.js";

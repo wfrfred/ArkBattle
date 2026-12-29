@@ -1,7 +1,7 @@
 import type { Pending, Reason } from "../increase.js";
 import type * as resource from "../../stage.js";
 import type { IncreaseApplication } from "../../../../unit/capability/vitality/operations.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { WorldPosition } from "../../../../geometry/coordinate.js";
 import type { Unit } from "../../../../unit/unit.js";
 import type { Vitality } from "../../../../unit/capability/vitality/capability.js";

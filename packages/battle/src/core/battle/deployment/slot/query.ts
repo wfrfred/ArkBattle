@@ -1,4 +1,4 @@
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { Deployment } from "../deployment.js";
 import { resolve } from "../../../common/contribution.js";
 import { apply } from "../../../common/modifier.js";

@@ -1,7 +1,7 @@
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
 import { by } from "../../../../core/common/predicate.js";
-import { ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/ref.js";
 import { install, setState, type Definition } from "../../../../core/effect/index.js";
 import { World, type TilePosition } from "../../../../core/geometry/coordinate.js";
 import { containsTile } from "../../../../core/geometry/range.js";

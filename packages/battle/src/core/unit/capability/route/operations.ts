@@ -11,7 +11,7 @@ import {
     replace as replaceUnit,
     update,
 } from "../../operations.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
 import * as navigation from "../../../battlefield/navigation/query.js";
 import {

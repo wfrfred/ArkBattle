@@ -1,6 +1,6 @@
 import * as entries from "arkbattle/core/common/collection/entries.js";
 import { resolve, type Contribution } from "arkbattle/core/common/contribution.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { credit } from "../economy.js";

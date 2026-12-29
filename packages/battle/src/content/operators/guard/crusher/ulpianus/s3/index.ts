@@ -3,7 +3,7 @@ import {
     receiving,
     type ReceivingHook,
 } from "../../../../../../core/battle/resource/hp/decrease.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import {
     blockFree,

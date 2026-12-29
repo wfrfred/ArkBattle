@@ -3,7 +3,7 @@ import {
     assertPositiveSafeInteger,
     assertSafeInteger,
 } from "../../../common/assert.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { Result, State as BattleState } from "../../../battle/state.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
 import type { Unit } from "../../unit.js";

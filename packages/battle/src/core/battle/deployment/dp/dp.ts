@@ -1,4 +1,4 @@
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { replace, type Deployment } from "../deployment.js";
 import {
     assertFiniteNumber,

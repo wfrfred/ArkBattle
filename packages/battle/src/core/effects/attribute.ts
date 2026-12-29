@@ -2,7 +2,7 @@ import type { State as BattleState } from "../battle/state.js";
 import { assert, assertNonnegativeNumber } from "../common/assert.js";
 import type { Contribution } from "../common/contribution.js";
 import { create as modifier, type Modifier } from "../common/modifier.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { Definition } from "../effect/index.js";
 import * as action from "../unit/capability/action/index.js";
 import * as offense from "../unit/capability/offense/index.js";

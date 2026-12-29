@@ -1,6 +1,6 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import type { Deployment } from "arkbattle/core/battle/deployment/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import type { JsonObject } from "arkbattle/data/json.js";
 import type { PreparationArea } from "./board/area.js";
 

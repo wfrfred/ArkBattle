@@ -1,5 +1,5 @@
 import type { Deployment } from "arkbattle/core/battle/deployment/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import { Vec2 } from "arkbattle/core/common/vector.js";
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
 import { replace } from "arkbattle/core/battle/deployment/deck/index.js";

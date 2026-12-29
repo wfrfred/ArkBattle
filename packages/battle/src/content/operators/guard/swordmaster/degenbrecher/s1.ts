@@ -1,5 +1,5 @@
 import type { State } from "../../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { update, type Unit } from "../../../../../core/unit/index.js";

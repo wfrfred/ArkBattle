@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";
 import { allows } from "../../../../core/restriction.js";
 import { reportAction } from "../../../common/actions/event.js";

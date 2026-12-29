@@ -1,7 +1,7 @@
 import { heal } from "../../../../../core/battle/resource/hp/healing/index.js";
 import { healing } from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import * as targetable from "../../../../../core/unit/capability/targetable/capability.js";

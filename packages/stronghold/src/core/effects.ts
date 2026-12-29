@@ -1,4 +1,4 @@
-import type { Ref } from "./common/ref.js";
+import type { Ref } from "./ref.js";
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { create, type Query } from "arkbattle/core/common/query.js";

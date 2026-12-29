@@ -2,7 +2,7 @@ import { cardForUnit } from "../../battle/deployment/query.js";
 import type { State as BattleState } from "../../battle/state.js";
 import { assertNonnegativeNumber, assertPositiveSafeInteger } from "../../common/assert.js";
 import { create as modifier } from "../../common/modifier.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import type { StackDefinition } from "../../effect/definition.js";
 import type { StackEffect } from "../../effect/effect.js";
 import { removeRateContribution, setRateContribution } from "../../effect/operations.js";

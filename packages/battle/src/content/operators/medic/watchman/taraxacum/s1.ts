@@ -1,6 +1,6 @@
 import * as rng from "../../../../../core/battle/rng.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../core/unit/capability/offense/index.js";
 import { create, type Attack } from "../../../../common/actions/attack.js";

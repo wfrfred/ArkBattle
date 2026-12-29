@@ -1,4 +1,4 @@
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import * as effects from "../../../core/effect/index.js";
 import { disarm } from "../../../core/effects/abnormal/index.js";
 import { invisible } from "../../../core/effects/visibility.js";

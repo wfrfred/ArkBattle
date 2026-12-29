@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { Direction } from "arkbattle/core/geometry/direction.js";

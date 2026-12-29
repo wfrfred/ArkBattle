@@ -1,6 +1,6 @@
 import { sourceOutput } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import * as units from "../../../../../core/unit/index.js";

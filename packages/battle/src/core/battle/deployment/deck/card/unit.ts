@@ -3,7 +3,7 @@ import type { Definition as TerrainDefinition } from "../../../../battlefield/ma
 import { create as createTile } from "../../../../battlefield/map/tile.js";
 import { Tiles } from "../../../../battlefield/map/tiles.js";
 import { create as createBattlefield } from "../../../../battlefield/state.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import { Tile, type TilePosition } from "../../../../geometry/coordinate.js";
 import { dispatch, Hooks } from "../../../../hook.js";
 import { initialize } from "../../../../unit/initialize.js";

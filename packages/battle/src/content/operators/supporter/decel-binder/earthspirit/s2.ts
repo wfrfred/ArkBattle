@@ -1,7 +1,7 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import type { State } from "../../../../../core/battle/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { all, ref, type Unit } from "../../../../../core/unit/index.js";

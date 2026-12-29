@@ -44,14 +44,7 @@ export { key, type Hook } from "./hook.js";
 
 export type { StrategyDefinition, StrategyState } from "./strategy.js";
 
-export {
-    ref,
-    createRef,
-    type Ref,
-    type Identified,
-    type Identity,
-    type Phantom,
-} from "./common/ref.js";
+export { ref, createRef, type Ref, type Identified, type Identity, type Phantom } from "./ref.js";
 
 export {
     credit,

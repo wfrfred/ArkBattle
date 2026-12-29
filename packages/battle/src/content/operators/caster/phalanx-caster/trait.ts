@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import { sourceOutput } from "../../../../core/battle/resource/hp/damage/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import * as vitality from "../../../../core/unit/capability/vitality/index.js";
 import { compose, optional, setHook, removeHook, update } from "../../../../core/unit/index.js";

@@ -1,7 +1,7 @@
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import { inRange } from "../../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import type { Range } from "../../../../../../core/geometry/range.js";
 import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";

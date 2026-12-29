@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import type { Sided } from "../../../core/unit/capability/classification/index.js";
 import {
     canReceiveHp,

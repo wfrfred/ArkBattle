@@ -1,6 +1,6 @@
 import { calculateOffset } from "../../../../../../core/battle/blocking/index.js";
 import type { State } from "../../../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import { install } from "../../../../../../core/effect/index.js";
 import { allyBursts } from "../../../../../../core/effects/elemental/index.js";
 import { healFree } from "../../../../../../core/effects/protection/index.js";

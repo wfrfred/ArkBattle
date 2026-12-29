@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import { ref, type Ref } from "../../../core/common/ref.js";
+import { ref, type Ref } from "../../../core/ref.js";
 import { Vec2 } from "../../../core/common/vector.js";
 import { Direction } from "../../../core/geometry/direction.js";
 import type { Occupancy } from "../../../core/unit/capability/occupancy/index.js";

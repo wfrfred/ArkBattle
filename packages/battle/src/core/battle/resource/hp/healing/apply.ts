@@ -1,6 +1,6 @@
 import { assertNonnegativeNumber } from "../../../../common/assert.js";
 import type { Options } from "../../../../hook.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { Unit } from "../../../../unit/unit.js";
 import { canReceiveHp } from "../../../../unit/capability/vitality/query.js";
 import { emitCoreEvent } from "../../../event.js";

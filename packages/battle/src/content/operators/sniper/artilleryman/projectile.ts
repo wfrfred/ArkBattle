@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../core/battle/index.js";
 import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import type { Sided } from "../../../../core/unit/capability/classification/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type { Unit } from "../../../../core/unit/index.js";

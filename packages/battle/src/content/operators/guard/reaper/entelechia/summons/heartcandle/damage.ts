@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../../../core/battle/index.js";
 import * as damage from "../../../../../../../core/battle/resource/hp/damage/index.js";
 import * as decrease from "../../../../../../../core/battle/resource/hp/decrease.js";
-import type { Ref } from "../../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../../core/ref.js";
 import type { Definition } from "../../../../../../../core/effect/index.js";
 import * as elemental from "../../../../../../../core/unit/capability/elemental/index.js";
 import {

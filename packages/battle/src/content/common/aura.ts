@@ -5,7 +5,7 @@ import {
     assertPositiveSafeInteger,
 } from "../../core/common/assert.js";
 import { diff } from "../../core/common/collection/diff.js";
-import { ref, type Ref } from "../../core/common/ref.js";
+import { ref, type Ref } from "../../core/ref.js";
 import {
     install,
     remove,

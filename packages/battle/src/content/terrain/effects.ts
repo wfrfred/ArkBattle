@@ -1,4 +1,4 @@
-import type { Ref } from "../../core/common/ref.js";
+import type { Ref } from "../../core/ref.js";
 import type { State as BattleState } from "../../core/battle/index.js";
 import * as timer from "../../core/common/timer.js";
 import { roundToEven } from "../../core/common/math.js";

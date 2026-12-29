@@ -3,7 +3,7 @@ import { isDue } from "../../../core/common/timer.js";
 import { duration, install } from "../../../core/effect/index.js";
 import { stun } from "../../../core/effects/abnormal/index.js";
 import { secondsToTicks } from "../../../core/tick.js";
-import { ref } from "../../../core/common/ref.js";
+import { ref } from "../../../core/ref.js";
 import {
     resolveTimeRate,
     type ActionCapability,

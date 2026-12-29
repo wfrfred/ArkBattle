@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { create as modifier } from "../../../core/common/modifier.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { composeEffect, type Definition } from "../../../core/effect/index.js";
 import { hasEffectiveEffect } from "../../../core/effects/abnormal/rules.js";
 import * as vitality from "../../../core/unit/capability/vitality/index.js";

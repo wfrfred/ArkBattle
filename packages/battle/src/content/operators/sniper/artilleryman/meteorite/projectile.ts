@@ -1,7 +1,7 @@
 import type { AttackHit } from "../../../../../core/battle/resource/damage.js";
 import type { State as BattleState, Result } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { secondsToTicks } from "../../../../../core/tick.js";
 import * as attribute from "../../../../../core/unit/attribute.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";

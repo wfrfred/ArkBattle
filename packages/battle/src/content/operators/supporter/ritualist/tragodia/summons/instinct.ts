@@ -6,7 +6,7 @@ import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { get } from "../../../../../../core/battlefield/map/map.js";
 import { HIGH_COST_THRESHOLD } from "../../../../../../core/battlefield/navigation/map.js";
 import * as navigation from "../../../../../../core/battlefield/navigation/query.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import {

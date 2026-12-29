@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { update, type Change } from "../../../../../core/unit/index.js";
 import { resetAttack, type Attack } from "../../../../common/actions/attack.js";

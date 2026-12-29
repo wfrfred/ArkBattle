@@ -1,6 +1,6 @@
 import { Store } from "../../../common/collection/store.js";
 import type { Query } from "../../../common/query.js";
-import { ref, type Ref } from "../../../common/ref.js";
+import { ref, type Ref } from "../../../ref.js";
 import type { Action } from "./action.js";
 import type { Execution, ExecutionRef } from "./execution.js";
 import type { Definition, Id } from "./definition.js";

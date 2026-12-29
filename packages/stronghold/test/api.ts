@@ -1,3 +1,4 @@
+import type { State as BattleState } from "arkbattle/core/battle/state.js";
 import * as room from "arkbattle-stronghold";
 import * as rules from "arkbattle-stronghold/core";
 
@@ -27,12 +28,15 @@ export const targetCommand = {
 
 function consumer(
     match: room.MatchState,
+    battle: BattleState,
     player: room.Ref<room.PlayerState>,
     chess: room.ChessId,
     position: room.ShopPosition,
     item: room.ShopSlot<room.EquipmentInput>,
 ) {
     const self = player.get(match)!;
+    // @ts-expect-error 玩家引用只能从对局状态读取。
+    player.get(battle);
     const keepPage: rules.Hook<rules.shop.RefreshContext, rules.shop.Page> = {
         id: "keep-page",
         priority: 0,

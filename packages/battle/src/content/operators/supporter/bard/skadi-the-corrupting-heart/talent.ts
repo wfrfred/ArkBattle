@@ -1,6 +1,6 @@
 import type { State } from "../../../../../core/battle/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { damageReduction } from "../../../../../core/effects/protection/index.js";
 import { groupTag } from "../../../../../core/unit/capability/classification/index.js";

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { assertNonnegativeNumber } from "../../../core/common/assert.js";
 import { create as modifier } from "../../../core/common/modifier.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { install, type Definition, type Effect } from "../../../core/effect/index.js";
 import { silenceable } from "../../../core/effects/abnormal/index.js";
 import { hasEffectiveEffect } from "../../../core/effects/abnormal/rules.js";

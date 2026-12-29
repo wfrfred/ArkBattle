@@ -1,5 +1,5 @@
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { shelter } from "../../../../../core/effects/protection/index.js";
 import * as vitality from "../../../../../core/unit/capability/vitality/index.js";

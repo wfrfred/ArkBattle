@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { Chess, ChessId } from "../chess/chess.js";
 import type { ChoiceId } from "../decision/decision.js";
 import type { Covenant } from "../covenant/index.js";

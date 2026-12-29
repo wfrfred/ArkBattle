@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { roundHit, createPrepared, faceTarget } from "../../../../common/actions/attack.js";

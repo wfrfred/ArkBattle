@@ -1,6 +1,6 @@
 import type { State } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import type { Unit } from "../../../../../core/unit/index.js";
 import type { ExecutionRef } from "../../../../../core/unit/capability/action/index.js";
 import { resolveAttack, type Offense } from "../../../../../core/unit/capability/offense/index.js";

@@ -4,7 +4,7 @@ import { cardForUnit } from "../../../../../../core/battle/deployment/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import * as modifier from "../../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import {
     install,
     type Definition as EffectDefinition,

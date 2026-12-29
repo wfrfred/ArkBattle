@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { resolveRange } from "../../../../../core/unit/capability/range/index.js";
 import { faceTarget, roundHit } from "../../../../common/actions/attack.js";
 import * as replacement from "../../../../common/actions/replacement.js";

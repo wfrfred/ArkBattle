@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as timer from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { damageBlockOnce } from "../../../../../core/effects/protection/index.js";

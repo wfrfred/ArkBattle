@@ -2,7 +2,7 @@ import type { State } from "../../../../../core/battle/index.js";
 import { get } from "../../../../../core/battlefield/map/map.js";
 import { includesMode } from "../../../../../core/battlefield/map/navigation.js";
 import { at } from "../../../../../core/battlefield/occupancy.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { Tile, type TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { DIRECTIONS, Direction } from "../../../../../core/geometry/direction.js";

@@ -1,5 +1,5 @@
 import { Vec2 } from "../../common/vector.js";
-import { ref, type Ref } from "../../common/ref.js";
+import { ref, type Ref } from "../../ref.js";
 
 import type { WorldPosition } from "../../geometry/coordinate.js";
 import type { Unit } from "../../unit/unit.js";

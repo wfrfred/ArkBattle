@@ -1,5 +1,5 @@
 import { topK } from "../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import { silenceableAction } from "../../../../core/effects/abnormal/index.js";
 import * as projectiles from "../../../../core/projectile/index.js";
 import { resetCooldown, setExecutionState } from "../../../../core/unit/capability/action/index.js";

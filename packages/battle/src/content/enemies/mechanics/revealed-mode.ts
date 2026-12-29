@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { install, removeMatching, type Definition } from "../../../core/effect/index.js";
 import { hasEffectiveEffect } from "../../../core/effects/abnormal/rules.js";
 import { invisible } from "../../../core/effects/visibility.js";

@@ -1,6 +1,6 @@
 import type { State as BattleState, Result } from "../../../../../core/battle/index.js";
 import type { Outcome } from "../../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import { duration, install } from "../../../../../core/effect/index.js";
 import { stun } from "../../../../../core/effects/abnormal/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";

@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import {
     hasOccupancy,
     type Occupancy,

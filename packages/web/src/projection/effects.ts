@@ -1,4 +1,4 @@
-import { ref } from "arkbattle/core/common/ref.js";
+import { ref } from "arkbattle/core/ref.js";
 import { TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { hasAction, type ExecutionRef } from "arkbattle/core/unit/capability/action/index.js";
 import { hasFacing } from "arkbattle/core/unit/capability/facing/index.js";

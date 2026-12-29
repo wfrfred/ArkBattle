@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { resetAttack } from "../../../../common/actions/attack.js";
 import { charging, disengage, engage, type Charge } from "../trait.js";

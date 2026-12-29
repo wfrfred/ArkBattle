@@ -1,7 +1,7 @@
 import { initialCard, type State as BattleState } from "../../../../core/battle/index.js";
 import * as card from "../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../core/battle/deployment/deck/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { Hooks } from "../../../../core/hook.js";
 import { entered, ref, type Unit } from "../../../../core/unit/index.js";
 import { get as getTile } from "../../../../core/battlefield/map/map.js";

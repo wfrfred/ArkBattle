@@ -1,6 +1,6 @@
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as projectiles from "../../../../../core/projectile/index.js";
 import { perSecondToPerTick } from "../../../../../core/tick.js";
 import type { Action } from "../../../../../core/unit/capability/action/index.js";

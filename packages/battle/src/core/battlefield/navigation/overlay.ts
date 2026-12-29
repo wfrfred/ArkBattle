@@ -1,4 +1,4 @@
-import type { Identified } from "../../common/ref.js";
+import type { Identified } from "../../ref.js";
 import type { TilePosition } from "../../geometry/coordinate.js";
 import type { Direction } from "../../geometry/direction.js";
 import { Map } from "./map.js";

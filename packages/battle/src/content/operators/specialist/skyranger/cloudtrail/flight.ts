@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { forHost, install, remove, type Effect } from "../../../../../core/effect/index.js";
 import { liftoff } from "../../../../../core/effects/liftoff.js";
 import { secondsToTicks } from "../../../../../core/tick.js";

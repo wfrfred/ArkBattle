@@ -1,7 +1,7 @@
 import { assert } from "arkbattle/core/common/assert.js";
 import { resolve } from "arkbattle/core/common/contribution.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { spend } from "../economy.js";
 import { dispatch, notify } from "../hook.js";
 import { activePlayer, type MatchState, type Result } from "../match.js";

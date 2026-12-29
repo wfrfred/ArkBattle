@@ -3,7 +3,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import { topK } from "../../../../../core/common/collection/order.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { roundToEven } from "../../../../../core/common/math.js";
 import { install } from "../../../../../core/effect/index.js";
 import { bind, isBound } from "../../../../../core/effects/abnormal/index.js";

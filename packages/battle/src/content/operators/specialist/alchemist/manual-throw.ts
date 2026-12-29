@@ -1,6 +1,6 @@
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import { contains } from "../../../../core/battlefield/map/map.js";
-import { ref, type Ref } from "../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../core/ref.js";
 import { Vec2 } from "../../../../core/common/vector.js";
 import { Tile, type WorldPosition } from "../../../../core/geometry/coordinate.js";
 import * as actions from "../../../../core/unit/capability/action/index.js";

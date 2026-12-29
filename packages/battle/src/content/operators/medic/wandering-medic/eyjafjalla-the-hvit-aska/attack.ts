@@ -1,6 +1,6 @@
 import * as ep from "../../../../../core/battle/resource/ep/healing/index.js";
 import * as hp from "../../../../../core/battle/resource/hp/healing/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";

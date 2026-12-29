@@ -9,7 +9,7 @@ import * as deck from "../../../../../core/battle/deployment/deck/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { advance, periodic, type PeriodicTimer } from "../../../../../core/common/timer.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";

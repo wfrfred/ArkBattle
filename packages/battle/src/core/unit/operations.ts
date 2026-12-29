@@ -8,7 +8,7 @@ import * as units from "./query.js";
 import { emitCoreEvent } from "../battle/event.js";
 import type { State as BattleState } from "../battle/state.js";
 import { end as endLifetime, register as registerLifetime } from "../lifetime/operations.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import * as observers from "../battle/unit-hook.js";
 import { asRelocation, createChange, type Change } from "./change.js";
 import { hasPresence, isPresent } from "./capability/presence/capability.js";

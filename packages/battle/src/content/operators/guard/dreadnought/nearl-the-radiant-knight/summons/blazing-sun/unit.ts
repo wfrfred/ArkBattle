@@ -4,7 +4,7 @@ import { topK } from "../../../../../../../core/common/collection/order.js";
 import { get as getTile } from "../../../../../../../core/battlefield/map/map.js";
 import { at } from "../../../../../../../core/battlefield/occupancy.js";
 import { create as modifier } from "../../../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../../core/common/vector.js";
 import { install } from "../../../../../../../core/effect/index.js";
 import { allyBursts } from "../../../../../../../core/effects/elemental/index.js";

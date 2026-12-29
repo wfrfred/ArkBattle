@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { hasOccupancy } from "../unit/capability/occupancy/capability.js";
 import { ref } from "../unit/query.js";
 import type { Unit } from "../unit/unit.js";

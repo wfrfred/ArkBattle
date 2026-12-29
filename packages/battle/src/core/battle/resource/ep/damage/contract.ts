@@ -1,7 +1,7 @@
 import * as receiving from "../../receiving.js";
 import type * as resource from "../../stage.js";
 import type { AttackType, ApplyWay } from "../../damage.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { WorldPosition } from "../../../../geometry/coordinate.js";
 import type { Unit } from "../../../../unit/unit.js";
 import type { Elemental, Type } from "../../../../unit/capability/elemental/capability.js";

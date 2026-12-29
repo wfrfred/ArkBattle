@@ -2,7 +2,7 @@ import { blockerOf, calculateOffset } from "../../../../../../core/battle/blocki
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { stun } from "../../../../../../core/effects/abnormal/index.js";
 import { healFree } from "../../../../../../core/effects/protection/index.js";

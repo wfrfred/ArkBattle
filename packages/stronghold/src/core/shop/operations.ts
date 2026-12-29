@@ -1,7 +1,7 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type * as chess from "../chess/chess.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { spend } from "../economy.js";
 import type * as equipment from "../equipment/equipment.js";
 import { notify } from "../hook.js";

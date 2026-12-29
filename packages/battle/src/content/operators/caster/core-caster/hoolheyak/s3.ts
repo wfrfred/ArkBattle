@@ -2,7 +2,7 @@ import { next } from "../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../core/common/collection/order.js";
 import { roundToEven } from "../../../../../core/common/math.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { Vec2 } from "../../../../../core/common/vector.js";
 import { Tile } from "../../../../../core/geometry/coordinate.js";
 import { Direction } from "../../../../../core/geometry/direction.js";

@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../battle/state.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { Unit } from "../unit/unit.js";
 import { assertNonnegativeNumber } from "../common/assert.js";
 import { resolve, type Contribution } from "../common/contribution.js";

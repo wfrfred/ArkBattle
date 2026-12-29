@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import type { Definition } from "../../../../../core/unit/capability/skill/index.js";
 import * as startup from "../../../../common/actions/startup.js";
 import { recoverDp } from "../../dp.js";

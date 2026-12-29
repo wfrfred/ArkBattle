@@ -1,4 +1,4 @@
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type * as hooks from "../../../hook.js";
 import type { Unit } from "../../unit.js";
 import type { Blocker } from "./blocker/blocker.js";

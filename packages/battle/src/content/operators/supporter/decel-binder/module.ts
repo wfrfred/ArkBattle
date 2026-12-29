@@ -3,7 +3,7 @@ import { contactAura } from "../../../common/aura.js";
 import { hasSide, type Sided } from "../../../../core/unit/capability/classification/index.js";
 import { hasRange, type Range } from "../../../../core/unit/capability/range/index.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import { ref } from "../../../../core/common/ref.js";
+import { ref } from "../../../../core/ref.js";
 import { install, setState, type Definition } from "../../../../core/effect/index.js";
 import { World, type TilePosition } from "../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../core/hook.js";

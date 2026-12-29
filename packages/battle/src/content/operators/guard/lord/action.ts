@@ -2,7 +2,7 @@ import type { AttackHit } from "../../../../core/battle/resource/damage.js";
 import { secondsToTicks } from "../../../../core/tick.js";
 import type { Result, State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { resolveAttack, type Offense } from "../../../../core/unit/capability/offense/index.js";
 import { canReceiveHp, type Vitality } from "../../../../core/unit/capability/vitality/index.js";
 import type {

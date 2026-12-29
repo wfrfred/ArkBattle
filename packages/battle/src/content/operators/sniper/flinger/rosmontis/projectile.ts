@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import type { WorldPosition } from "../../../../../core/geometry/coordinate.js";
 import * as projectile from "../../../../../core/projectile/index.js";
 import { secondsToTicks } from "../../../../../core/tick.js";

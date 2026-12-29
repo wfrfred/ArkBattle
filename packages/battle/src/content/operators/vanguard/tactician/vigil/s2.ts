@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import { decrease, healing } from "../../../../../core/battle/resource/hp/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import type { ExecutionRef } from "../../../../../core/unit/capability/action/index.js";
 import { resolveMaxHp } from "../../../../../core/unit/capability/vitality/index.js";

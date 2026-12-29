@@ -1,4 +1,4 @@
-import { createRef, type Identified, type Identity, type Ref } from "../../../common/ref.js";
+import { createRef, type Identified, type Identity, type Ref } from "../../../ref.js";
 import { assert, assertNonnegativeSafeInteger } from "../../../common/assert.js";
 import type { State as BattleState } from "../../../battle/state.js";
 import type { Unit } from "../../unit.js";

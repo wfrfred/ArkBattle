@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import { receiving } from "../../../../../../core/battle/resource/hp/decrease.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { isInvincible } from "../../../../../../core/effects/protection/index.js";
 import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";

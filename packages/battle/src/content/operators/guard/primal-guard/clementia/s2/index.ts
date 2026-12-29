@@ -2,7 +2,7 @@ import * as damage from "../../../../../../core/battle/resource/hp/damage/index.
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
-import { ref } from "../../../../../../core/common/ref.js";
+import { ref } from "../../../../../../core/ref.js";
 import * as projectiles from "../../../../../../core/projectile/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import { resolveAttack } from "../../../../../../core/unit/capability/offense/index.js";

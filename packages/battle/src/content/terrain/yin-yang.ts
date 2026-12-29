@@ -4,7 +4,7 @@ import {
     type SourceFormulaHook,
 } from "../../core/battle/resource/hp/damage/index.js";
 import { get } from "../../core/battlefield/map/map.js";
-import type { Ref } from "../../core/common/ref.js";
+import type { Ref } from "../../core/ref.js";
 import * as effects from "../../core/effect/index.js";
 import { hasEffectiveEffect } from "../../core/effects/abnormal/rules.js";
 import { World, type TilePosition } from "../../core/geometry/coordinate.js";

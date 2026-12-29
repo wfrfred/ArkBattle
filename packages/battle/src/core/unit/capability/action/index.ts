@@ -1,4 +1,4 @@
-export { ref } from "../../../common/ref.js";
+export { ref } from "../../../ref.js";
 
 export type { Action } from "./action.js";
 

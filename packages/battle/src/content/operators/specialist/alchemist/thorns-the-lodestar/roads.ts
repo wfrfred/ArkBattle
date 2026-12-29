@@ -3,7 +3,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as targeting from "../../../../../core/battle/targeting/index.js";
 import type { Map as BattleMap } from "../../../../../core/battlefield/map/map.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { World } from "../../../../../core/geometry/coordinate.js";
 import type { Hooks } from "../../../../../core/hook.js";

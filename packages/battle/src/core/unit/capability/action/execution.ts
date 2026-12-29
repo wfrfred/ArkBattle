@@ -1,5 +1,5 @@
 import type { State as BattleState } from "../../../battle/state.js";
-import { createRef, type Ref } from "../../../common/ref.js";
+import { createRef, type Ref } from "../../../ref.js";
 import type { Config, Lifetime } from "../../../lifetime/index.js";
 import type { Unit } from "../../unit.js";
 import type { Action as ActionCapability } from "./capability.js";

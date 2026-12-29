@@ -1,6 +1,6 @@
 import * as targeting from "../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import type { Projectile } from "../../../../core/projectile/index.js";
 import { setExecutionState } from "../../../../core/unit/capability/action/index.js";
 import { all, ref } from "../../../../core/unit/index.js";

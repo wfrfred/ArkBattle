@@ -1,5 +1,5 @@
 import { deploymentOf } from "../../unit/capability/classification/ownership.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import type { Unit } from "../../unit/unit.js";
 import type { Deployable } from "../../unit/capability/deployable/capability.js";
 import { canRetreat, resolveRefund } from "../../unit/capability/deployable/query.js";

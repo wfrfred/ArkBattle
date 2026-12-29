@@ -1,6 +1,6 @@
 import type { Health } from "../../../../unit/capability/vitality/health.js";
 import type { Vitality } from "../../../../unit/capability/vitality/capability.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { Unit } from "../../../../unit/unit.js";
 import type * as decrease from "../decrease.js";
 import type * as increase from "../increase.js";

@@ -1,6 +1,6 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { acquireChess } from "../chess/acquire.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { spend } from "../economy.js";
 import { acquireEquipment } from "../equipment/acquire.js";
 import { dispatch, notify } from "../hook.js";

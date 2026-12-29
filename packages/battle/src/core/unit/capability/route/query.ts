@@ -1,5 +1,5 @@
 import { Vec2 } from "../../../common/vector.js";
-import { createRef, type Ref } from "../../../common/ref.js";
+import { createRef, type Ref } from "../../../ref.js";
 import type { State as BattleState } from "../../../battle/state.js";
 import * as navigation from "../../../battlefield/navigation/query.js";
 import type {
@@ -17,7 +17,7 @@ import type { Unit } from "../../unit.js";
 import type { MovementTarget } from "../locomotion/capability.js";
 import type { Context, Override, Route } from "./capability.js";
 
-export { ref } from "../../../common/ref.js";
+export { ref } from "../../../ref.js";
 
 export function createContextRef(host: Ref<Unit & Route>): Ref<Context> {
     return createRef<Context>({ host }, getContext);

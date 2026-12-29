@@ -1,4 +1,4 @@
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import type { State as BattleState } from "../../../battle/state.js";
 import * as hooks from "../../../hook.js";
 import type { Unit } from "../../unit.js";

@@ -1,7 +1,7 @@
 import { sourceOutput } from "../../../../../core/battle/resource/hp/damage/index.js";
 import { inRange } from "../../../../../core/battle/targeting/index.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import type { TilePosition } from "../../../../../core/geometry/coordinate.js";
 import { fromTiles } from "../../../../../core/geometry/range.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";

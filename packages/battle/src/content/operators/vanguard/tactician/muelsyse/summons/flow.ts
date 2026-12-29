@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import type { Card } from "../../../../../../core/battle/deployment/deck/card/index.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import type { TilePosition } from "../../../../../../core/geometry/coordinate.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
 import type { Direction } from "../../../../../../core/geometry/direction.js";

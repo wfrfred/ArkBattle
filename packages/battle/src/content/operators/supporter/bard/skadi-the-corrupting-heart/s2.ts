@@ -1,4 +1,4 @@
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import { install } from "../../../../../core/effect/index.js";
 import { attack, defense } from "../sampling.js";
 import { initial, type Song } from "../trait.js";

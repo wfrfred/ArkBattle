@@ -1,6 +1,6 @@
 import type { State } from "../../../../../../core/battle/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import { resolveMaxHp } from "../../../../../../core/unit/capability/vitality/index.js";
 import type { DeviceHost } from "./support.js";
 

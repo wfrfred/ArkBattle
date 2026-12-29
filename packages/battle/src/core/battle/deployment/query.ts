@@ -1,4 +1,4 @@
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import type { State as BattleState } from "../state.js";
 import type { Unit } from "../../unit/unit.js";
 import type { Card } from "./deck/card/card.js";

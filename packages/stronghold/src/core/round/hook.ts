@@ -1,5 +1,5 @@
 import type { BattleSettledContext } from "../battle/contract.js";
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import { key, type Hook } from "../hook.js";
 import type { PlayerState } from "../player.js";
 

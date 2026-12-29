@@ -1,5 +1,5 @@
 import type { State as BattleState } from "arkbattle/core/battle/index.js";
-import type { Ref } from "arkbattle/core/common/ref.js";
+import type { Ref } from "arkbattle/core/ref.js";
 import { secondsToTicks, TICKS_PER_SECOND } from "arkbattle/core/tick.js";
 import { all, ref, type Unit } from "arkbattle/core/unit/index.js";
 import {

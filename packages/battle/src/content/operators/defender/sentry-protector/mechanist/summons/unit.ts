@@ -2,7 +2,7 @@ import { calculateOffset } from "../../../../../../core/battle/blocking/index.js
 import * as card from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { initialCard, type State as BattleState } from "../../../../../../core/battle/index.js";
 import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { allyBursts } from "../../../../../../core/effects/elemental/index.js";
 import { healFree } from "../../../../../../core/effects/protection/index.js";

@@ -1,6 +1,6 @@
 import { roundToEven } from "../../../../../core/common/math.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type { Definition as SkillDefinition } from "../../../../../core/unit/capability/skill/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";

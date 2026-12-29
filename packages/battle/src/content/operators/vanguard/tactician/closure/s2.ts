@@ -3,7 +3,7 @@ import type { Card } from "../../../../../core/battle/deployment/deck/card/index
 import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as observers from "../../../../../core/battle/unit-hook.js";
 import { create as modifier } from "../../../../../core/common/modifier.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import {

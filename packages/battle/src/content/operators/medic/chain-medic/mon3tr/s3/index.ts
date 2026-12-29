@@ -1,5 +1,5 @@
 import type { State } from "../../../../../../core/battle/index.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import type { TilePosition } from "../../../../../../core/geometry/coordinate.js";
 import { defer } from "../../../../../../core/lifetime/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";

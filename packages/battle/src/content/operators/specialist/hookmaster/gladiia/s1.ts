@@ -1,5 +1,5 @@
 import type { State } from "../../../../../core/battle/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import type * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { distance } from "../../../../../core/battle/targeting/index.js";

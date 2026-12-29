@@ -7,7 +7,7 @@ import {
     inRange,
 } from "../../../../../../../core/battle/targeting/index.js";
 import { topK } from "../../../../../../../core/common/collection/order.js";
-import type { Ref } from "../../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../../core/ref.js";
 import { forHost } from "../../../../../../../core/effect/index.js";
 import { isInvincible } from "../../../../../../../core/effects/protection/index.js";
 import {

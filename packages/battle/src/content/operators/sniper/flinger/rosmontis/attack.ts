@@ -2,7 +2,7 @@ import type { State as BattleState } from "../../../../../core/battle/index.js";
 import * as rng from "../../../../../core/battle/rng.js";
 import { assertPositiveSafeInteger } from "../../../../../core/common/assert.js";
 import { roundToEven } from "../../../../../core/common/math.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { TICKS_PER_SECOND } from "../../../../../core/tick.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { hasLayer, resolveType } from "../../../../../core/unit/capability/layer/index.js";

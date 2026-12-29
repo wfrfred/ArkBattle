@@ -9,7 +9,7 @@ import {
     type AttackType,
 } from "../../../../core/battle/resource/hp/damage/index.js";
 import { receiving, type ReceivingHook } from "../../../../core/battle/resource/hp/decrease.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import { ref, removeHook, setHook, type Change, type Unit } from "../../../../core/unit/index.js";
 import { side } from "../../../../core/unit/capability/classification/index.js";
 import { hasSkill } from "../../../../core/unit/capability/skill/index.js";

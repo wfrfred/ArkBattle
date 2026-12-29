@@ -4,7 +4,7 @@ import * as rng from "../../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
-import { ref, type Ref } from "../../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import { Tile, World } from "../../../../../../core/geometry/coordinate.js";
 import { Hooks } from "../../../../../../core/hook.js";

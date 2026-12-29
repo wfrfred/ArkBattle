@@ -1,6 +1,6 @@
 import { duration } from "../../../effect/expiration.js";
 import { replace as replaceUnits } from "../../operations.js";
-import type { Ref } from "../../../common/ref.js";
+import type { Ref } from "../../../ref.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
 import { emitCoreEvent } from "../../../battle/event.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";

@@ -3,7 +3,7 @@ import type { State as BattleState } from "../../../../core/battle/index.js";
 import * as damage from "../../../../core/battle/resource/hp/damage/index.js";
 import * as decrease from "../../../../core/battle/resource/hp/decrease.js";
 import { create as modifier } from "../../../../core/common/modifier.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import * as effects from "../../../../core/effect/index.js";
 import { Hooks } from "../../../../core/hook.js";
 import { blocker, blockable } from "../../../../core/unit/capability/blocking/index.js";

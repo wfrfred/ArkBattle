@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { assertNonnegativeNumber, assertPositiveSafeInteger } from "../../../core/common/assert.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { duration, install, type Definition, type Initial } from "../../../core/effect/index.js";
 import { fragile } from "../../../core/effects/damage.js";
 import { secondsToTicks } from "../../../core/tick.js";

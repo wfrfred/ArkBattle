@@ -1,6 +1,6 @@
 import { resolveEntries } from "../../../../common/contribution.js";
 import { allows } from "../../../../restriction.js";
-import type { Ref } from "../../../../common/ref.js";
+import type { Ref } from "../../../../ref.js";
 import type { TilePosition } from "../../../../geometry/coordinate.js";
 import { DIRECTIONS, type Direction } from "../../../../geometry/direction.js";
 import { at } from "../../../../battlefield/occupancy.js";

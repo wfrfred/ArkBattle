@@ -1,4 +1,4 @@
-import type { Ref } from "../common/ref.js";
+import type { Ref } from "../ref.js";
 import type { TilePosition } from "../geometry/coordinate.js";
 import type { Occupancy } from "../unit/capability/occupancy/capability.js";
 import type { Unit } from "../unit/unit.js";

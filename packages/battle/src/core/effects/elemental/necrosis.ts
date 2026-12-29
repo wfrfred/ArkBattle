@@ -8,7 +8,7 @@ import * as units from "../../unit/query.js";
 import { modify } from "../../unit/capability/skill/sp.js";
 import { hasOffense } from "../../unit/capability/offense/capability.js";
 import { weaken } from "../attribute.js";
-import type { Ref } from "../../common/ref.js";
+import type { Ref } from "../../ref.js";
 import type { Effect } from "../../effect/effect.js";
 import { hasSkill } from "../../unit/capability/skill/capability.js";
 import { Type } from "../../unit/capability/elemental/capability.js";

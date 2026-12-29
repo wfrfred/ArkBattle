@@ -11,7 +11,7 @@ import {
     removeAttackContribution,
 } from "../../../../../core/unit/capability/offense/index.js";
 import { all, update } from "../../../../../core/unit/index.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import * as skills from "../../../../../core/unit/capability/skill/index.js";
 import { createTrackingHeal } from "../../../common/healing.js";
 import { hatred } from "../../../../common/targeting.js";

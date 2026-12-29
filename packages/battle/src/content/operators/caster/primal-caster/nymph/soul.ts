@@ -1,7 +1,7 @@
 import type { State } from "../../../../../core/battle/index.js";
 import { settling } from "../../../../../core/battle/resource/hp/decrease.js";
 import * as damage from "../../../../../core/battle/resource/hp/damage/index.js";
-import type { Ref } from "../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../core/ref.js";
 import * as effects from "../../../../../core/effect/index.js";
 import { Hooks } from "../../../../../core/hook.js";
 import { secondsToTicks, TICKS_PER_SECOND } from "../../../../../core/tick.js";

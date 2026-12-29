@@ -7,7 +7,7 @@ import {
     assertPositiveSafeInteger,
 } from "../../core/common/assert.js";
 import { topK } from "../../core/common/collection/order.js";
-import type { Ref } from "../../core/common/ref.js";
+import type { Ref } from "../../core/ref.js";
 import * as effects from "../../core/effect/index.js";
 import {
     frozenImmunity,

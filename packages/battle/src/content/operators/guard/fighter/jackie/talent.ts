@@ -1,7 +1,7 @@
 import type { State } from "../../../../../core/battle/index.js";
 import { completed } from "../../../../../core/battle/resource/hp/damage/index.js";
 import * as modifier from "../../../../../core/common/modifier.js";
-import { ref, type Ref } from "../../../../../core/common/ref.js";
+import { ref, type Ref } from "../../../../../core/ref.js";
 import { install, type Definition } from "../../../../../core/effect/index.js";
 import { entered, setHook, update, type Unit } from "../../../../../core/unit/index.js";
 import { Hooks } from "../../../../../core/hook.js";

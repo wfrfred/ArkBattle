@@ -3,7 +3,7 @@ import * as targeting from "../../core/battle/targeting/index.js";
 import { blockedUnits } from "../../core/battle/blocking/index.js";
 import { topK } from "../../core/common/collection/order.js";
 import { and } from "../../core/common/predicate.js";
-import type { Ref } from "../../core/common/ref.js";
+import type { Ref } from "../../core/ref.js";
 import type { Range } from "../../core/geometry/range.js";
 import type { Type as LayerType } from "../../core/unit/capability/layer/index.js";
 import { all as allUnits, ref, type Unit } from "../../core/unit/index.js";

@@ -7,7 +7,7 @@ import {
     assertPositiveSafeInteger,
 } from "../../../core/common/assert.js";
 import { create as modifier } from "../../../core/common/modifier.js";
-import type { Ref } from "../../../core/common/ref.js";
+import type { Ref } from "../../../core/ref.js";
 import { expired } from "../../../core/effect/expiration.js";
 import * as effects from "../../../core/effect/index.js";
 import { blockFree } from "../../../core/effects/abnormal/index.js";

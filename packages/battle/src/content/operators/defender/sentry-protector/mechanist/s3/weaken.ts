@@ -1,6 +1,6 @@
 import type { State as BattleState } from "../../../../../../core/battle/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
-import type { Ref } from "../../../../../../core/common/ref.js";
+import type { Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { weaken } from "../../../../../../core/effects/attribute.js";
 import type { Sided } from "../../../../../../core/unit/capability/classification/index.js";

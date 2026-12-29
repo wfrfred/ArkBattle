@@ -3,7 +3,7 @@ import * as healing from "../../../../core/battle/resource/hp/healing/index.js";
 import { assertNonnegativeSafeInteger } from "../../../../core/common/assert.js";
 import { topK } from "../../../../core/common/collection/order.js";
 import { by } from "../../../../core/common/predicate.js";
-import type { Ref } from "../../../../core/common/ref.js";
+import type { Ref } from "../../../../core/ref.js";
 import {
     World,
     type TilePosition,

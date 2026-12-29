@@ -1,5 +1,5 @@
 import * as damage from "../../../core/battle/resource/hp/damage/index.js";
-import { ref } from "../../../core/common/ref.js";
+import { ref } from "../../../core/ref.js";
 import * as timer from "../../../core/common/timer.js";
 import * as effects from "../../../core/effect/index.js";
 import {

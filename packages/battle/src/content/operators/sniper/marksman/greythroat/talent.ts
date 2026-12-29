@@ -4,7 +4,7 @@ import * as rng from "../../../../../core/battle/rng.js";
 import { Hooks } from "../../../../../core/hook.js";
 import * as actions from "../../../../../core/unit/capability/action/index.js";
 import { entered, update } from "../../../../../core/unit/index.js";
-import { ref } from "../../../../../core/common/ref.js";
+import { ref } from "../../../../../core/ref.js";
 import type { Parameters } from "./parameters.js";
 
 export function hooks({ talent }: Parameters) {

@@ -1,7 +1,7 @@
 import type { State as BattleState } from "../../../battle/state.js";
 import { mergeApplyWays, type ApplyWay } from "../../../battle/resource/damage.js";
 import { sort } from "../../../common/collection/order.js";
-import { ref, type Ref } from "../../../common/ref.js";
+import { ref, type Ref } from "../../../ref.js";
 import type { Unit } from "../../unit.js";
 import { hasAction, type Action as ActionCapability } from "./capability.js";
 import type { ExecutionRef } from "./execution.js";
