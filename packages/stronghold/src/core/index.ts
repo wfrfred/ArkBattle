@@ -125,9 +125,6 @@ export { operatorGained, promoted } from "./chess/hook.js";
 
 export {
     acquireChess,
-    setExchangeContribution,
-    removeExchangeContribution,
-    type Exchange,
     type GainCountContext,
     type GainCount,
     setGainCountContribution,
@@ -152,11 +149,6 @@ export {
     type PromotedContext,
     type ChessDetails,
     type ChessLocation,
-    type SaleContext,
-    type SoldContext,
-    type ExchangeContext,
-    type ExchangeTerms,
-    type ExchangeOption,
     type SaleQuote,
 } from "./chess/index.js";
 

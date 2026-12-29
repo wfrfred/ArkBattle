@@ -18,10 +18,8 @@ import {
     useCommand,
     sell,
     sellChess,
-    setExchangeContribution,
     setGainCountContribution,
     setGarrisonProgress,
-    shop,
     promoteChess,
 } from "arkbattle-stronghold/core";
 import {
@@ -30,8 +28,6 @@ import {
     equipment,
     garrison,
     makeMatch,
-    effect,
-    golden,
     normal,
     notify,
     slot,
@@ -265,76 +261,6 @@ test("a slot command rechecks occupancy when used", () => {
     const empty = buy(start, 0);
     assert.equal(quoteCommand(empty, player, target), null);
     assert.equal(useCommand(empty, player, quote), empty);
-});
-
-test("exchange delivers the current product and returns the sold form to the selected position", () => {
-    const first = operator("first", { golden: { id: "elite-first", requiredCopies: 3 } });
-    const second = operator("second", { golden: { id: "elite-second", requiredCopies: 3 } });
-    const token = effect("exchange");
-    const strategy = {
-        id: "exchange",
-        initialCommand: null,
-        initialize: (self) =>
-            setExchangeContribution(self, {
-                id: "exchange",
-                group: null,
-                value: (match, { player }) => {
-                    const grant = player
-                        .get(match)
-                        .effects.find((item) => item.definition === token);
-                    return grant ? { frozen: true, consume: grant.id } : null;
-                },
-            }),
-    };
-    const start = makeMatch({
-        funds: 0,
-        strategy,
-        definition: {
-            operatorPool: pool([first, second]),
-            shop: {
-                prices: new Map([
-                    [first, 2],
-                    [second, 0],
-                ]),
-            },
-        },
-        shop: { operators: [null, slot(second)] },
-    });
-    const player = start.players[0].ref;
-    const ready = installPlayerEffect(acquireChess(start, player, golden(first)), player, {
-        definition: token,
-        source: null,
-        target: { type: "PLAYER" },
-        lifetime: "MATCH",
-        amount: 1,
-    });
-    const quote = quoteSale(ready, player, 0);
-    assert.equal(quote.type, "EXCHANGE");
-    assert.deepEqual(quote.options[0].position, { row: "operators", index: 1 });
-    const empty = buy(ready, 1);
-    assert.equal(sell(empty, player, quote), empty);
-    const changed = shop.setOperatorSlot(ready, player, 1, {
-        product: golden(second),
-        frozen: false,
-    });
-    const traded = sell(changed, player, quote);
-    const self = player.get(traded);
-    assert.equal(self.shop.page.operators[0], null);
-    const swapped = self.shop.page.operators[1];
-    assert.equal(swapped.product.definition, first);
-    assert.equal(swapped.product.form, first.golden);
-    assert.equal(swapped.frozen, true);
-    assert.equal(shop.resolvePurchasePrice(traded, player, swapped.product), 2);
-    assert.equal(getChessDetails(traded, player, 1).chess.form, second.golden);
-    assert.equal(self.economy.funds, 0);
-    assert.equal(self.roundStats.sold, 0);
-    assert.equal(
-        self.effects.some((item) => item.definition === token),
-        false,
-    );
-    const sale = quoteSale(traded, player, 1);
-    assert.equal(sale.type, "SELL");
-    assert.equal(player.get(sell(traded, player, sale)).economy.funds, second.golden.sellPrice);
 });
 
 test("a copied carrier has independent equipment and a direct promotion grants no recruitment", () => {

@@ -45,7 +45,6 @@ export type {
     EquipmentInput,
     EquipmentForm,
     SaleQuote,
-    ExchangeOption,
     ChessId,
     Chess,
     ChessDefinition,

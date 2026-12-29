@@ -1,8 +1,9 @@
 import type { Ref } from "./ref.js";
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { isPendingChess, type ChessId } from "./chess/chess.js";
-import type { SoldContext } from "./chess/sale.js";
+import { isPendingChess, type Chess, type ChessId } from "./chess/chess.js";
+import type { ChessLocation } from "./chess/query.js";
+import type { Covenant } from "./covenant/index.js";
 import { targetEffects, type ChessEffect, type PlayerEffectId } from "./effects.js";
 import { dispatchLocal, invokeAll, type Hook, type Invocation } from "./hook.js";
 import type { MatchState } from "./match.js";
@@ -23,7 +24,11 @@ export interface GarrisonTriggerContext extends GarrisonContext {
     readonly retriggered: boolean;
 }
 
-export interface GarrisonSoldContext extends SoldContext, GarrisonContext {
+export interface GarrisonSoldContext extends GarrisonContext {
+    readonly chess: Chess;
+    readonly location: ChessLocation;
+    readonly covenants: readonly Covenant[];
+    readonly ordinal: number;
     readonly progress: number;
 }
 

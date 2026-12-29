@@ -4,7 +4,6 @@ import type { Ref } from "../ref.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type { Contribution } from "arkbattle/core/common/contribution.js";
-import type { Exchange } from "./sale.js";
 import type { Covenant } from "../covenant/index.js";
 import type { Equipment, Input as EquipmentInput } from "../equipment/index.js";
 import type { PlacementDefinition, SummonDefinition } from "../formation/index.js";
@@ -65,7 +64,6 @@ export type GainCount = (match: MatchState, context: GainCountContext) => number
 
 export interface InventoryState {
     readonly gainCount: readonly Contribution<GainCount>[];
-    readonly exchange: readonly Contribution<Exchange>[];
     readonly chess: ReadonlyMap<ChessId, Chess>;
     readonly equipment: readonly (Equipment | null)[];
     readonly acquiring: ReadonlySet<ChessId>;

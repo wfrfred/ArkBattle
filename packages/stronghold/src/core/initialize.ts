@@ -108,7 +108,6 @@ function createPlayerState(
         shop: initializeShop(definition.shop),
         inventory: {
             gainCount: [],
-            exchange: [],
             chess: new Map(),
             equipment: new Array<null>(definition.equipmentSlots).fill(null),
             acquiring: new Set(),

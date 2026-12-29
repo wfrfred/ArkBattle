@@ -40,7 +40,7 @@
 
 [派发](src/core/hook.ts)复用 Battle 的 [Hooks、Key 和 dispatch](../battle/src/core/common/hook.ts)。业务时点由类型化的键标识，`Hook<C, T>` 读取上下文及工作值，返回 `Result<T>`。通知的工作值为 `void`。按优先级降序执行，同级保持登记顺序。派发开始时固定候选 ID，全局阶段同时固定所有座次的候选。执行前按键和 ID 重读当前登记，再检查 `accepts`。撤销会跳过，原 ID 替换会执行新版，新 ID 等待下一次派发。换宿主后属于新绑定的监听应把宿主身份计入 ID。
 
-[Contribution](../battle/src/core/common/contribution.ts) 随被修正的状态保存。商店持有购买价格修正，经济持有收入修正，库存持有获得次数和交易修正，各盟约持有人数与转化修正。按 ID 设置或撤销。查询时先按 ID 排序，同组保留优先级最高的一项，同优先级取排序靠前者，再按领域语义求值。贡献值可以是读取当前对局的函数，盟约档位变化无需反复装卸。
+[Contribution](../battle/src/core/common/contribution.ts) 随被修正的状态保存。商店持有购买价格修正，经济持有收入修正，库存持有获得次数修正，各盟约持有人数与转化修正。按 ID 设置或撤销。查询时先按 ID 排序，同组保留优先级最高的一项，同优先级取排序靠前者，再按领域语义求值。贡献值可以是读取当前对局的函数，盟约档位变化无需反复装卸。
 
 [Restriction](src/core/restriction.ts) 通过 `allows(match, context)` 判断资格。组内竞争后，所有生效的限制都允许才通过，没有限制时直接通过。
 
@@ -131,7 +131,7 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 | --- | --- |
 | [购买](src/core/shop/purchase.ts) | `purchase` 先扣费、撤架并记购买。零价也算成交。随后 `beforeDelivery` 以原商品为初值，最终工作值决定实际交付物。价格与购买资格按原商品结算。取得流程完成后派发 `purchased`，分别记录架上的 `product` 和取得前的 `delivery`，可区分直接交付精锐和入库后晋升 |
 | [取货](src/core/shop/purchase.ts)和[换货](src/core/shop/operations.ts) | `shop.take` 先整批撤架再依次取得，跳过购买优惠和购买通知。`setOperatorSlot` 和 `setEquipmentSlot` 只写对应排，传 `null` 直接撤架 |
-| [出售](src/core/chess/sale.ts) | `quoteSale` 与 `sell` 区分售价和交换提议。交换按位置和条款复核，提交时随机抽取并交换现货。实际售出先解绑，再按售价与旧身份执行售出特质 |
+| [出售](src/core/chess/sale.ts) | `quoteSale` 返回棋子的当前售价。`sell` 复核回合、席位、棋子和售价。售出时归还库存、解绑棋子并结算售价，再按售出前的位置与盟约身份执行售出特质 |
 | [升级和冻结](src/core/shop/operations.ts) | `upgrade` 付款后升一级，新增栏位留空，容量不变也通知。`upgradePrice` 为零时免费，为 `null` 时满级。`setFrozen` 按位置批量设置冻结，跳过空格 |
 | [棋子](src/core/chess/index.ts) | 手牌从右向左补空。按模板所需份数自动晋升，优先保留合法场格与朝向，产物用新编号，归还穿戴物。普通晋升的免费招募从有余量的干员里选取高于中心一级、最高六阶的不同模板，数量上限由 `MatchDefinition.promotionOptions` 指定。直接晋升不发该招募 |
 | [装备](src/core/equipment/index.ts) | `WEAR` 穿戴，`CONSUME` 无槽使用，`CONSUME_SLOT` 指定槽位使用。替换需确认原物品。配方可取装备区和已穿的材料，先写成品、合成与进阶序号，再响应合成。直接升级不虚构合成 |
