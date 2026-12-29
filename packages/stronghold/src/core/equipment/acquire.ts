@@ -37,11 +37,7 @@ export function storeAcquiredEquipment(
     const acquired = store(
         {
             ...self,
-            inventory,
-            roundStats: {
-                ...self.roundStats,
-                chessGained: self.roundStats.chessGained + 1,
-            },
+            inventory: { ...inventory, roundItemsGained: inventory.roundItemsGained + 1 },
         },
         item,
     );

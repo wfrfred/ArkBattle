@@ -1,6 +1,7 @@
 import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { isPendingChess, type ChessId } from "../chess/chess.js";
+import type { ChessId } from "../chess/chess.js";
+import { isPendingChess } from "../inventory.js";
 import { refill } from "../chess/pending.js";
 import {
     consumeDecision,

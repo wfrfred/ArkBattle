@@ -3,7 +3,8 @@ import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { create, type Query } from "arkbattle/core/common/query.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import { isPendingChess, type ChessId } from "./chess/chess.js";
+import type { ChessId } from "./chess/chess.js";
+import { isPendingChess } from "./inventory.js";
 import type { Covenant } from "./covenant/index.js";
 import {
     enableGrantedGarrison,

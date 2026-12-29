@@ -4,10 +4,11 @@ import { memberships, type Covenant } from "../covenant/index.js";
 import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
 import { notify, type Invocation } from "../hook.js";
+import { isPendingChess } from "../inventory.js";
 import type { MatchState, Result } from "../match.js";
 import { occupyOperators } from "../pool/operations.js";
 import type { PlayerState } from "../player.js";
-import { isPendingChess, type Chess, type ChessId, type Input } from "./chess.js";
+import type { Chess, ChessId, Input } from "./chess.js";
 import { operatorGained } from "./hook.js";
 import { beginAcquisition, createChess, endAcquisition, insert } from "./inventory.js";
 import { gainCount } from "./query.js";
@@ -32,15 +33,15 @@ export function storeAcquiredChess(
 function storeChess(match: MatchState, player: Ref<PlayerState>, item: Chess): Result<Invocation> {
     const before = match;
     match = occupyOperators(match, player, [item]);
-    const self = player.get(match)!;
-    const { roundStats } = self;
-    const ordinal = roundStats.acquired + 1;
+    const self = beginAcquisition(insert(player.get(match)!, item, null), item.id);
+    const { inventory } = self;
+    const ordinal = inventory.roundOperatorsGained + 1;
     match = replaceIn(match, ["players", player.index], {
-        ...beginAcquisition(insert(self, item, null), item.id),
-        roundStats: {
-            ...roundStats,
-            acquired: ordinal,
-            chessGained: roundStats.chessGained + 1,
+        ...self,
+        inventory: {
+            ...inventory,
+            roundOperatorsGained: ordinal,
+            roundItemsGained: inventory.roundItemsGained + 1,
         },
     });
 

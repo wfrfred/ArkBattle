@@ -49,7 +49,7 @@ test("a shared turn leaves an affordable answer for every remaining seat", () =>
     const strategy = {
         ...player.strategy,
         initialize: (self) =>
-            setIncomeContribution(self, { id: "standard", group: null, value: () => 1 }),
+            setIncomeContribution(self, { id: "standard", group: null, value: 1 }),
     };
     const match = startMatch({ ...input, definition, players: [player, { ...player, strategy }] });
     assert.equal(

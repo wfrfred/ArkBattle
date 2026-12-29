@@ -7,13 +7,15 @@ import { clearTemporaryLayers } from "../covenant/index.js";
 import { currentDecision, startSelection } from "../decision/decision.js";
 import { assertCompletable } from "../decision/eligibility.js";
 import { resolvePending } from "../decision/operations.js";
-import { settleIncome } from "../economy.js";
+import * as economy from "../economy.js";
 import { consumeBattleEffects, expireRoundEffects, withBattleEffects } from "../effects.js";
 import { createEncounter } from "../encounter.js";
 import { reconcileFormation } from "../formation/summons.js";
+import * as inventory from "../inventory.js";
 import { activePlayers, type MatchState, type RoundDefinition } from "../match.js";
 import type { MatchPhase } from "../phase.js";
-import { emptyStatistics, type PlayerState } from "../player.js";
+import type { PlayerState } from "../player.js";
+import * as shop from "../shop/shop.js";
 import { discountUpgrade } from "../shop/operations.js";
 import { roundRefresh } from "../shop/refresh.js";
 import { notifyAll } from "../hook.js";
@@ -34,30 +36,28 @@ export function preparationPhase(
 }
 
 function resetRound(self: PlayerState, round: number): PlayerState {
-    return {
-        ...expireRoundEffects(self, round),
-        roundStats: emptyStatistics(),
-        strategy: { ...self.strategy, command: resetRoundUses(self.strategy.command) },
-    };
+    self = expireRoundEffects(self, round);
+    self = replaceIn(self, ["economy"], economy.resetRound(self.economy));
+    self = replaceIn(self, ["inventory"], inventory.resetRound(self.inventory));
+    self = replaceIn(self, ["shop"], shop.resetRound(self.shop));
+
+    return replaceIn(self, ["strategy", "command"], resetRoundUses(self.strategy.command));
 }
 
 export function enterPreparation(match: MatchState): MatchState {
     const active = activePlayers(match);
     if (match.round > 1) {
-        const players = match.players.slice();
-
         for (const player of active) {
-            players[player.index] = resetRound(player.get(match)!, match.round);
+            const next = resetRound(player.get(match)!, match.round);
+            match = replaceIn(match, ["players", player.index], next);
         }
-
-        match = replaceIn(match, ["players"], players);
 
         for (const player of active) {
             match = clearTemporaryLayers(match, player);
         }
     }
 
-    match = settleIncome(match);
+    match = economy.settleIncome(match);
 
     for (const player of active) {
         if (match.round > 1) {

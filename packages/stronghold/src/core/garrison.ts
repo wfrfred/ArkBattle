@@ -1,7 +1,8 @@
 import type { Ref } from "./ref.js";
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { isPendingChess, type Chess, type ChessId } from "./chess/chess.js";
+import type { Chess, ChessId } from "./chess/chess.js";
+import { isPendingChess } from "./inventory.js";
 import type { ChessLocation } from "./chess/query.js";
 import type { Covenant } from "./covenant/index.js";
 import { targetEffects, type ChessEffect, type PlayerEffectId } from "./effects.js";

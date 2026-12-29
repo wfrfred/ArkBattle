@@ -6,27 +6,27 @@ import { activePlayers, type MatchState } from "./match.js";
 import type { Ref } from "./ref.js";
 import type { PlayerState } from "./player.js";
 
-export interface Income {
-    readonly source: string;
-    readonly amount: number;
-}
-
-export type IncomeAdjustment = (match: MatchState, context: IncomeContext) => number;
+export type IncomeInput =
+    number | ((match: MatchState, player: Ref<PlayerState>, base: number) => number);
 
 export interface State {
-    readonly income: readonly Contribution<IncomeAdjustment>[];
     readonly funds: number;
     readonly totalSpent: number;
-    readonly nextRoundIncome: readonly Income[];
+    readonly roundSpent: number;
+    readonly income: readonly Contribution<IncomeInput>[];
 }
 
 export function initialize(): State {
-    return { income: [], funds: 0, totalSpent: 0, nextRoundIncome: [] };
+    return { funds: 0, totalSpent: 0, roundSpent: 0, income: [] };
+}
+
+export function resetRound(self: State): State {
+    return replaceIn(self, ["roundSpent"], 0);
 }
 
 export function setIncomeContribution(
     self: PlayerState,
-    entry: Contribution<IncomeAdjustment>,
+    entry: Contribution<IncomeInput>,
 ): PlayerState {
     return replaceIn(self, ["economy", "income"], entries.set(self.economy.income, entry));
 }
@@ -37,87 +37,60 @@ export function removeIncomeContribution(self: PlayerState, id: string): PlayerS
 
 export function credit(match: MatchState, player: Ref<PlayerState>, amount: number): MatchState {
     assertNonnegativeSafeInteger(amount, "income");
-    const self = player.get(match)!;
+
     if (amount === 0) {
         return match;
     }
 
-    const funds = self.economy.funds + amount;
+    const funds = player.get(match)!.economy.funds + amount;
 
     return replaceIn(match, ["players", player.index, "economy", "funds"], funds);
 }
 
 export function spend(match: MatchState, player: Ref<PlayerState>, amount: number): MatchState {
     assertNonnegativeSafeInteger(amount, "payment");
-    const self = player.get(match)!;
+
     if (amount === 0) {
         return match;
     }
-    if (amount > self.economy.funds) {
+
+    const { economy } = player.get(match)!;
+    if (amount > economy.funds) {
         throw new RangeError("payment exceeds available funds");
     }
 
-    const totalSpent = self.economy.totalSpent + amount;
-
-    return replaceIn(match, ["players", player.index], {
-        ...self,
-        economy: { ...self.economy, funds: self.economy.funds - amount, totalSpent },
-        roundStats: { ...self.roundStats, spent: self.roundStats.spent + amount },
+    return replaceIn(match, ["players", player.index, "economy"], {
+        ...economy,
+        funds: economy.funds - amount,
+        totalSpent: economy.totalSpent + amount,
+        roundSpent: economy.roundSpent + amount,
     });
 }
 
-export function scheduleIncome(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    income: Income,
-): MatchState {
-    assertNonnegativeSafeInteger(income.amount, "scheduled income");
-    const self = player.get(match)!;
-    if (income.amount === 0) {
-        return match;
-    }
-
-    return replaceIn(
-        match,
-        ["players", player.index, "economy", "nextRoundIncome"],
-        [...self.economy.nextRoundIncome, income],
-    );
-}
-
-export interface IncomeContext {
-    readonly player: Ref<PlayerState>;
-    readonly balance: number;
-    readonly base: number;
-}
-
 function resolveIncome(match: MatchState, player: Ref<PlayerState>): number {
-    const self = player.get(match)!;
-    const context = {
-        player,
-        balance: self.economy.funds,
-        base: match.definition.rounds[match.round - 1]!.income,
-    };
-    let base = context.base;
+    const base = match.definition.rounds[match.round - 1]!.income;
+    let income = base;
 
-    for (const adjust of resolve(self.economy.income)) {
-        base = adjust(match, { ...context, base });
+    for (const input of resolve(player.get(match)!.economy.income)) {
+        income += typeof input === "number" ? input : input(match, player, base);
     }
 
-    assertNonnegativeSafeInteger(base, "base income");
+    assertNonnegativeSafeInteger(income, "round income");
 
-    return self.economy.nextRoundIncome.reduce((sum, item) => sum + item.amount, base);
+    return income;
 }
 
 export function settleIncome(match: MatchState): MatchState {
-    const players = match.players.slice();
+    let players: PlayerState[] | undefined;
 
     for (const player of activePlayers(match)) {
         const self = player.get(match)!;
-        players[player.index] = {
-            ...self,
-            economy: { ...self.economy, funds: resolveIncome(match, player), nextRoundIncome: [] },
-        };
+        const funds = resolveIncome(match, player);
+        if (funds !== self.economy.funds) {
+            players ??= match.players.slice();
+            players[player.index] = { ...self, economy: { ...self.economy, funds } };
+        }
     }
 
-    return replaceIn(match, ["players"], players);
+    return players ? { ...match, players } : match;
 }

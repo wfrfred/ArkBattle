@@ -51,30 +51,12 @@ export interface Chess extends Input {
     readonly progress: ReadonlyMap<number, number>;
 }
 
-export type PendingItem =
-    | { readonly type: "OPERATOR"; readonly chess: ChessId }
-    | { readonly type: "EQUIPMENT"; readonly item: Equipment };
-
 export interface GainCountContext {
     readonly player: Ref<PlayerState>;
     readonly chess: Chess;
 }
 
 export type GainCount = (match: MatchState, context: GainCountContext) => number;
-
-export interface InventoryState {
-    readonly gainCount: readonly Contribution<GainCount>[];
-    readonly chess: ReadonlyMap<ChessId, Chess>;
-    readonly equipment: readonly (Equipment | null)[];
-    readonly acquiring: ReadonlySet<ChessId>;
-    readonly pending: readonly PendingItem[];
-    readonly nextChessId: number;
-    readonly nextEquipmentId: number;
-}
-
-export function isPendingChess(inventory: InventoryState, id: ChessId): boolean {
-    return inventory.pending.some((entry) => entry.type === "OPERATOR" && entry.chess === id);
-}
 
 export function setGainCountContribution(
     self: PlayerState,

@@ -1,6 +1,5 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { restoreCovenant } from "../covenant/index.js";
-import { scheduleIncome } from "../economy.js";
 import { allEquipment } from "../equipment/inventory.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
@@ -17,6 +16,7 @@ import type {
     PlayerPerformance,
     SettledEnemy,
 } from "./contract.js";
+import { awardBounties } from "./bounty.js";
 import { resolveCovenantResults } from "./covenants.js";
 import { planAssist } from "./plan.js";
 import { validateBatch } from "./validate.js";
@@ -115,13 +115,10 @@ function roundResults(
 }
 
 function settleRound(match: MatchState, contexts: readonly BattleSettledContext[]): MatchState {
-    for (const { player, lifeLoss, bounties } of contexts) {
+    for (const { player, lifeLoss } of contexts) {
         if (lifeLoss > 0) {
             const lifePoints = Math.max(0, player.get(match)!.lifePoints - lifeLoss);
             match = replaceIn(match, ["players", player.index, "lifePoints"], lifePoints);
-        }
-        for (const bounty of bounties) {
-            match = scheduleIncome(match, player, { source: bounty.id, amount: bounty.reward });
         }
     }
 
@@ -203,22 +200,17 @@ export function settleBatch(match: MatchState, input: BatchResult): MatchState {
         const won =
             result.sharedObjectives.every((o) => o.remainingLife === 0) &&
             result.battles.some((b) => b.defenseLife! > 0);
-        if (
-            alive &&
-            won &&
-            next?.boss?.type === "HIDDEN" &&
-            next.boss.unlock(match, plan, result)
-        ) {
-            return advanceRound(match);
+        const unlocked =
+            alive && won && next?.boss?.type === "HIDDEN" && next.boss.unlock(match, plan, result);
+        if (!unlocked) {
+            const cleared =
+                won || match.definition.rounds[match.round - 1]!.boss?.type === "HIDDEN";
+
+            return finish(match, won ? "BOSS_DEFEATED" : "BOSS_FAILED", cleared);
         }
-
-        const cleared = won || match.definition.rounds[match.round - 1]!.boss?.type === "HIDDEN";
-
-        return finish(match, won ? "BOSS_DEFEATED" : "BOSS_FAILED", cleared);
-    }
-    if (!alive || !next) {
+    } else if (!alive || !next) {
         return finish(match, alive ? "COMPLETED" : "ELIMINATED", alive);
     }
 
-    return advanceRound(match);
+    return advanceRound(awardBounties(match, contexts));
 }

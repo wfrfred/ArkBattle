@@ -1,6 +1,6 @@
 import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import type { InventoryState } from "../chess/chess.js";
+import type { State as InventoryState } from "../inventory.js";
 import { notify } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
@@ -67,7 +67,7 @@ export function mergeEquipment(
 ): MatchState {
     for (;;) {
         const self = player.get(match)!;
-        const { inventory, roundStats } = self;
+        const { inventory } = self;
         const available = accessibleEquipment(inventory);
         const source = available.find((entry) => entry.item.id === id);
         const pending = source ? undefined : pendingEquipment(inventory, id);
@@ -91,21 +91,20 @@ export function mergeEquipment(
             pair.product,
             "GRANT",
         );
-        const equipmentMerges = roundStats.equipmentMerges + 1;
-        const equipmentUpgrades = roundStats.equipmentUpgrades + Number(upgrade);
+        const roundEquipmentMerges = next.roundEquipmentMerges + 1;
+        const roundEquipmentUpgrades = next.roundEquipmentUpgrades + Number(upgrade);
         const context: EquipmentMergedContext = {
             player,
             materials: pair.first ? [item, partner.item] : [partner.item, item],
             product,
-            ordinal: equipmentMerges,
-            upgradeOrdinal: upgrade ? equipmentUpgrades : null,
+            ordinal: roundEquipmentMerges,
+            upgradeOrdinal: upgrade ? roundEquipmentUpgrades : null,
         };
         const released = releaseEquipment(match, context.materials);
         const updated = store(
             {
                 ...invalidateReplacements(consumed, item.id, partner.item.id),
-                inventory: next,
-                roundStats: { ...roundStats, equipmentMerges, equipmentUpgrades },
+                inventory: { ...next, roundEquipmentMerges, roundEquipmentUpgrades },
             },
             product,
         );

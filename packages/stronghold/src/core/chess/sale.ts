@@ -50,8 +50,8 @@ function commitSale(
     );
     match = reconcileFormation(match, player);
 
-    const ordinal = player.get(match)!.roundStats.sold + 1;
-    match = replaceIn(match, ["players", player.index, "roundStats", "sold"], ordinal);
+    const ordinal = player.get(match)!.inventory.roundOperatorsSold + 1;
+    match = replaceIn(match, ["players", player.index, "inventory", "roundOperatorsSold"], ordinal);
     match = mergeReturnedEquipment(match, player, [chess]);
     match = credit(match, player, chess.sellPrice);
 

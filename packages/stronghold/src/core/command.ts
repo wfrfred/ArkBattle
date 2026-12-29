@@ -5,7 +5,8 @@ import {
 } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import { isPendingChess, type ChessId } from "./chess/chess.js";
+import type { ChessId } from "./chess/chess.js";
+import { isPendingChess } from "./inventory.js";
 import { currentDecision } from "./decision/decision.js";
 import { spend } from "./economy.js";
 import type { EquipmentId } from "./equipment/index.js";

@@ -53,12 +53,12 @@ export function purchase(
 
     const { product, price } = terms;
     match = spend(match, player, price);
-    const self = player.get(match)!;
+    const { shop } = player.get(match)!;
 
-    match = replaceIn(match, ["players", player.index], {
-        ...self,
-        shop: replaceIn(self.shop, ["page", position.row, position.index], null),
-        roundStats: { ...self.roundStats, purchases: self.roundStats.purchases + 1 },
+    match = replaceIn(match, ["players", player.index, "shop"], {
+        ...shop,
+        page: replaceIn(shop.page, [position.row, position.index], null),
+        roundPurchases: shop.roundPurchases + 1,
     });
 
     const context = { player, position, product, price };

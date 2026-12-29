@@ -7,9 +7,10 @@ import { mergeEquipment } from "../equipment/merge.js";
 import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
 import { enableGarrisons, disableGarrisons } from "../garrison.js";
+import { isPendingChess } from "../inventory.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { isPendingChess, type Chess, type ChessId, type Input } from "./chess.js";
+import type { Chess, ChessId, Input } from "./chess.js";
 
 export function createChess(state: PlayerState, { definition, form }: Input): Chess {
     if (form !== definition.normal && form !== definition.golden) {

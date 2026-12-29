@@ -12,13 +12,7 @@ export type { Definition as PoolDefinition, State as PoolState } from "./pool/in
 
 export { startMatch, type StartInput } from "./initialize.js";
 
-export {
-    playerIndex,
-    type PlayerIndex,
-    type RoundStatistics,
-    type PlayerState,
-    type SelectedPlayer,
-} from "./player.js";
+export { playerIndex, type PlayerIndex, type PlayerState, type SelectedPlayer } from "./player.js";
 
 export type {
     BountyDefinition,
@@ -50,13 +44,10 @@ export { ref, createRef, type Ref, type Identified, type Identity, type Phantom 
 
 export {
     credit,
-    scheduleIncome,
     setIncomeContribution,
     removeIncomeContribution,
-    type IncomeAdjustment,
-    type Income,
+    type IncomeInput,
     type State as EconomyState,
-    type IncomeContext,
 } from "./economy.js";
 
 export { sample } from "./random.js";
@@ -121,6 +112,8 @@ export {
     type GarrisonBinding,
 } from "./garrison.js";
 
+export type { State as InventoryState, PendingItem } from "./inventory.js";
+
 export { operatorGained, promoted } from "./chess/hook.js";
 
 export {
@@ -142,8 +135,6 @@ export {
     type Input as ChessInput,
     type GoldenChessForm,
     type ChessId,
-    type InventoryState,
-    type PendingItem,
     type Tier,
     type OperatorGainedContext,
     type PromotedContext,

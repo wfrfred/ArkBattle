@@ -113,7 +113,7 @@ test("gain fixes the whole set of bindings before repetitions and a replay can a
     const binding = getChessDetails(acquired, acquired.players[0].ref, 1).garrisons.at(-1);
     const replay = executeGain(acquired, acquired.players[0].ref, binding.source, null);
     assert.equal(replay.players[0].economy.funds, 102);
-    assert.equal(replay.players[0].roundStats.acquired, 2);
+    assert.equal(replay.players[0].inventory.roundOperatorsGained, 2);
 });
 
 test("promotion replaces the carrier in place and resolves its free recruit separately", () => {
@@ -160,8 +160,8 @@ test("promotion replaces the carrier in place and resolves its free recruit sepa
         candidate.normal.id,
     );
     assert.equal(resolved.players[0].inventory.chess.size, 2);
-    assert.equal(resolved.players[0].roundStats.promotions, 1);
-    assert.equal(resolved.players[0].roundStats.purchases, 2);
+    assert.equal(resolved.players[0].inventory.roundPromotions, 1);
+    assert.equal(resolved.players[0].shop.roundPurchases, 2);
 });
 
 test("promotion skips a material tile already occupied in the product's slot", () => {
@@ -296,7 +296,8 @@ test("an overflowing copy merges once both gain programs finish", () => {
             notify(
                 "duplicate",
                 (state, { player, source }) => copyChess(state, player, source.chess),
-                (state, { player }) => state.players[player.index].roundStats.acquired === 1,
+                (state, { player }) =>
+                    state.players[player.index].inventory.roundOperatorsGained === 1,
             ),
         ],
     };

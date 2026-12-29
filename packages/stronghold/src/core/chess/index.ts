@@ -9,8 +9,6 @@ export type {
     GainCountContext,
     ChessId,
     Input,
-    InventoryState,
-    PendingItem,
     Tier,
 } from "./chess.js";
 

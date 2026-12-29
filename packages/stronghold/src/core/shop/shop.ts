@@ -51,6 +51,9 @@ export interface State {
     readonly level: number;
     readonly upgradePrice: number | null;
     readonly freeRefreshes: number;
+    readonly roundPurchases: number;
+    readonly roundRefreshes: number;
+    readonly roundManualRefreshes: number;
     readonly page: Page;
     readonly purchasePrice: readonly Contribution<PriceInput>[];
 }
@@ -126,12 +129,23 @@ export function initialize(definition: Definition): State {
         level: 1,
         upgradePrice: first.upgradePrice,
         freeRefreshes: 0,
+        roundPurchases: 0,
+        roundRefreshes: 0,
+        roundManualRefreshes: 0,
         purchasePrice: [],
         page: {
             operators: new Array<null>(first.operatorSlots).fill(null),
             equipment: new Array<null>(first.equipmentSlots).fill(null),
         },
     };
+}
+
+export function resetRound(self: State): State {
+    if (self.roundPurchases === 0 && self.roundRefreshes === 0 && self.roundManualRefreshes === 0) {
+        return self;
+    }
+
+    return { ...self, roundPurchases: 0, roundRefreshes: 0, roundManualRefreshes: 0 };
 }
 
 export function assertPriceModifier({ override, discount }: PriceModifier): void {

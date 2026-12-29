@@ -119,8 +119,8 @@ function stock(match: MatchState, context: RefreshContext): MatchState {
     } else {
         match = replaceIn(
             match,
-            ["players", player.index, "roundStats", "refreshes"],
-            self.roundStats.refreshes + 1,
+            ["players", player.index, "shop", "roundRefreshes"],
+            self.shop.roundRefreshes + 1,
         );
         slots = {
             operators: slots.operators.map(() => null),
@@ -153,26 +153,16 @@ export function manualRefresh(match: MatchState, player: Ref<PlayerState>): Matc
         return match;
     }
 
-    const { shop, roundStats } = player.get(match)!;
-    const manualNumber = roundStats.manualRefreshes + 1;
-    let price = 0;
-
-    if (shop.freeRefreshes > 0) {
-        match = replaceIn(
-            match,
-            ["players", player.index, "shop", "freeRefreshes"],
-            shop.freeRefreshes - 1,
-        );
-    } else {
-        price = shop.definition.refreshPrice;
-        match = spend(match, player, price);
-    }
-
-    match = replaceIn(
-        match,
-        ["players", player.index, "roundStats", "manualRefreshes"],
-        manualNumber,
-    );
+    const { shop } = player.get(match)!;
+    const manualNumber = shop.roundManualRefreshes + 1;
+    const free = shop.freeRefreshes > 0;
+    const price = free ? 0 : shop.definition.refreshPrice;
+    match = spend(match, player, price);
+    match = replaceIn(match, ["players", player.index, "shop"], {
+        ...shop,
+        freeRefreshes: free ? shop.freeRefreshes - 1 : shop.freeRefreshes,
+        roundManualRefreshes: manualNumber,
+    });
     match = stock(match, { player, source: "MANUAL" });
 
     return notify(match, manuallyRefreshed, { player, manualNumber, price });

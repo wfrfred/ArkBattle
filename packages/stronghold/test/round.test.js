@@ -15,13 +15,11 @@ import {
     move,
     offerChoice,
     preparationFinished,
-    preparationStarted,
     promoteChess,
     shop,
     removeCountBonusContribution,
     removePlayerEffect,
     replaceCommand,
-    scheduleIncome,
     sellChess,
     setCountBonusContribution,
     setGarrisonProgress,
@@ -341,18 +339,20 @@ test("a garrison inherited during another seat's turn joins the next phase dispa
             return { ...self, hooks: self.hooks.set(preparationFinished, promote) };
         },
     };
-    const initial = makeMatch({ strategy, funds: 0, definition: { operatorPool: pool([unit]) } });
+    const triggered = [];
+    const initial = makeMatch({ strategy, definition: { operatorPool: pool([unit]) } });
     const player = initial.players[1].ref;
     const held = acquireChess(initial, player, normal(unit));
     const granted = installPlayerEffect(held, player, {
         definition: chessEffect("bonus", {
             inheritOnPromotion: true,
-            garrison: garrison("income", {
+            garrison: garrison("inherited", {
                 location: "BOARD_AND_BENCH",
                 preparationFinished: [
-                    notify("pay", (state, { player }) =>
-                        scheduleIncome(state, player, { source: "pay", amount: 7 }),
-                    ),
+                    notify("observe", (state) => {
+                        triggered.push(state.round);
+                        return state;
+                    }),
                 ],
             }),
         }),
@@ -361,9 +361,8 @@ test("a garrison inherited during another seat's turn joins the next phase dispa
         lifetime: "MATCH",
         amount: 1,
     });
-    const next = nextRound(granted);
-    assert.equal(player.get(next).economy.funds, 0);
-    assert.equal(player.get(nextRound(next)).economy.funds, 7);
+    nextRound(nextRound(granted));
+    assert.deepEqual(triggered, [2]);
 });
 
 test("inherited garrison progress belongs only to the current host", () => {
@@ -469,15 +468,12 @@ test("locking excludes a benched deployment bonus but retains it for the next ba
     assert.equal(listCovenants(next, player)[0].tier, 2);
 });
 
-test("only selected battle grants expire and recurring income survives the one-off payment", () => {
+test("only grants selected for battle expire when the formation locks", () => {
     const unit = operator("a");
     const start = makeMatch({
         definition: {
             operatorPool: pool([unit]),
             covenants: [{ id: "YAN", area: "BOARD_AND_BENCH", tiers: [{ count: 1 }] }],
-            rounds: Array.from({ length: 3 }, () => ({
-                income: 4,
-            })),
         },
     });
     let match = acquireChess(start, start.players[0].ref, normal(unit));
@@ -492,44 +488,16 @@ test("only selected battle grants expire and recurring income survives the one-o
         lifetime: "NEXT_BATTLE",
         amount: 8,
     });
-    match = installPlayerEffect(match, match.players[0].ref, {
-        definition: {
-            id: "recurring",
-            battle: null,
-            onEnable(self, effect) {
-                const { amount } = effect;
-                const income = notify(`income:${effect.id}`, (state, { player }) =>
-                    credit(state, player, amount),
-                );
-                return { ...self, hooks: self.hooks.set(preparationStarted, income) };
-            },
-            onDisable(self, effect) {
-                return {
-                    ...self,
-                    hooks: self.hooks.remove(preparationStarted, `income:${effect.id}`),
-                };
-            },
-        },
-        target: { type: "PLAYER" },
-        source: null,
-        lifetime: "MATCH",
-        amount: 1,
-    });
     match = setGarrisonProgress(
         match,
         { player: match.players[0].ref, source: { type: "GRANTED", chess: 0, effect: 0 } },
         7,
     );
-    const benched = lockFormation(
-        scheduleIncome(match, match.players[0].ref, { source: "payout", amount: 2 }),
-        1,
-        "TIMEOUT",
-    );
+    const benched = lockFormation(match, 1, "TIMEOUT");
     const reserve = benched.phase.plan.battles[0].participants[0];
     assert.deepEqual(reserve.chess[0].garrisons, []);
     assert.deepEqual(reserve.covenants, []);
     const next = settleBatch(benched, victory(benched));
-    assert.equal(next.players[0].economy.funds, 7);
     const placed = move(next, next.players[0].ref, {
         from: { bench: 9, entry: next.players[0].formation.bench[9] },
         to: { tile: [0, 0], direction: "RIGHT" },
@@ -540,7 +508,6 @@ test("only selected battle grants expire and recurring income survives the one-o
     assert.equal(participant.grants[0].amount, 8);
     assert.equal(participant.chess[0].garrisons[0].progress, 7);
     const third = settleBatch(battle, victory(battle));
-    assert.equal(third.players[0].economy.funds, 5);
     assert.deepEqual(
         lockFormation(third, 3, "TIMEOUT").phase.plan.battles[0].participants[0].grants,
         [],
@@ -554,10 +521,12 @@ test("replacing even the same command invalidates its quote and round uses reset
         cost: 2,
         target: "NONE",
         usage: { type: "ROUND", count: 1 },
-        execute: (match) =>
-            scheduleIncome(match, match.players[1].ref, { source: "gift", amount: 5 }),
+        execute: (match) => match,
     };
-    const match = makeMatch({ strategy: { id: "strategy", initialCommand: command } });
+    const match = makeMatch({
+        strategy: { id: "strategy", initialCommand: command },
+        definition: { rounds: [{ income: 4 }, { income: 4 }] },
+    });
     const target = { type: "NONE" };
     const stale = quoteCommand(match, match.players[0].ref, target);
     const replaced = replaceCommand(match, match.players[0].ref, command);
@@ -569,11 +538,7 @@ test("replacing even the same command invalidates its quote and round uses reset
     );
     assert.equal(quoteCommand(used, used.players[0].ref, target), null);
     const next = nextRound(used);
-    assert.equal(next.players[1].economy.funds, 5);
-    assert.equal(
-        quoteCommand(credit(next, next.players[0].ref, 2), next.players[0].ref, target).price,
-        2,
-    );
+    assert.equal(quoteCommand(next, next.players[0].ref, target).price, 2);
 });
 
 test("multiple picks reserve distinct bounties and enough funds to complete the selection", () => {

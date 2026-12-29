@@ -167,14 +167,14 @@ test("ordered recipes can consume worn material and chain upgrades through a ful
         "GRANT",
     );
     const after = acquireEquipment(full, full.players[0].ref, normal(equipment("A")), "GRANT");
-    const { inventory, roundStats } = after.players[0];
+    const { inventory } = after.players[0];
     assert.deepEqual(worn(after), [null, null]);
     assert.equal(inventory.equipment[0], full.players[0].inventory.equipment[0]);
     assert.equal(inventory.equipment[1].definition, middle);
     assert.equal(inventory.equipment[1].form, middle.golden);
     assert.deepEqual(inventory.pending, []);
-    assert.equal(roundStats.equipmentMerges, 2);
-    assert.equal(roundStats.equipmentUpgrades, 1);
+    assert.equal(inventory.roundEquipmentMerges, 2);
+    assert.equal(inventory.roundEquipmentUpgrades, 1);
 });
 
 test("a nested reward can consume the first product without repeating its merge", () => {
@@ -205,12 +205,12 @@ test("a nested reward can consume the first product without repeating its merge"
         normal(equipment("second")),
         "GRANT",
     );
-    const { inventory, roundStats } = after.players[0];
+    const { inventory } = after.players[0];
     assert.deepEqual(inventory.equipment.filter(Boolean), [
         { id: 4, ...golden(middle), poolExempt: true, progress: 0 },
     ]);
-    assert.equal(roundStats.equipmentMerges, 2);
-    assert.equal(roundStats.equipmentUpgrades, 2);
+    assert.equal(inventory.roundEquipmentMerges, 2);
+    assert.equal(inventory.roundEquipmentUpgrades, 2);
     assert.equal(after.players[1], first.players[1]);
 });
 
@@ -234,8 +234,8 @@ test("progress follows the item and a direct upgrade does not claim a merge rewa
     ]);
     assert.equal(worn(upgraded)[1].form, base.golden);
     assert.equal(worn(upgraded)[1].progress, 0);
-    assert.equal(upgraded.players[0].roundStats.equipmentMerges, 0);
-    assert.equal(upgraded.players[0].roundStats.equipmentUpgrades, 0);
+    assert.equal(upgraded.players[0].inventory.roundEquipmentMerges, 0);
+    assert.equal(upgraded.players[0].inventory.roundEquipmentUpgrades, 0);
 });
 
 test("older overflow waits for a vacancy and retains its identity when refilled", () => {

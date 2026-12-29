@@ -224,22 +224,30 @@ test("manual, command and round refresh each own their costs and retention rules
     const free = shop.manualRefresh(start, player);
     assert.equal(player.get(free).shop.freeRefreshes, 0);
     const paid = shop.manualRefresh(free, player);
-    assert.equal(player.get(paid).economy.funds, 3);
+    const afterPaid = player.get(paid);
+    assert.equal(afterPaid.economy.funds, 3);
+    assert.equal(afterPaid.shop.roundRefreshes, 2);
+    assert.equal(afterPaid.shop.roundManualRefreshes, 2);
 
     const command = quoteCommand(start, player, { type: "NONE" });
     assert.ok(command);
     const used = player.get(useCommand(start, player, command));
     assert.equal(used.economy.funds, 2);
     assert.equal(used.shop.freeRefreshes, 1);
-    assert.equal(used.roundStats.manualRefreshes, 0);
+    assert.equal(used.shop.roundRefreshes, 1);
+    assert.equal(used.shop.roundManualRefreshes, 0);
     assert.deepEqual(used.shop.page.operators, [slot(fresh)]);
 
     const round = player.get(nextRound(start));
     assert.deepEqual(round.shop.page.operators, [slot(old)]);
     assert.equal(round.shop.freeRefreshes, 1);
-    assert.equal(round.roundStats.manualRefreshes, 0);
+    assert.equal(round.shop.roundManualRefreshes, 0);
     assert.equal(round.economy.totalSpent, 0);
     assert.deepEqual(events, ["MANUAL", [1, 0], "MANUAL", [2, 2], "RULE"]);
+
+    const reset = player.get(nextRound(paid)).shop;
+    assert.equal(reset.roundRefreshes, 0);
+    assert.equal(reset.roundManualRefreshes, 0);
 });
 
 test("a temporary selection filters both pools before the draw and the rightmost guarantee", () => {
@@ -365,14 +373,14 @@ test("a free manual refresh uses the pending operator filter for that page only"
 
     const refreshed = shop.manualRefresh(round, player);
     const self = player.get(refreshed);
-    assert.equal(self.roundStats.spent, 0);
+    assert.equal(self.economy.roundSpent, 0);
     assert.equal(self.shop.freeRefreshes, 0);
     assert.deepEqual(self.shop.page.operators, [slot(eligible), slot(eligible), null]);
     assert.deepEqual(self.shop.page.equipment, [slot(item)]);
     assert.equal(pool.remaining(refreshed.operatorPool, eligible), 2);
     assert.equal(pool.remaining(refreshed.equipmentPool, item), 1);
     const ordinary = player.get(shop.manualRefresh(refreshed, player));
-    assert.equal(ordinary.roundStats.spent, self.shop.definition.refreshPrice);
+    assert.equal(ordinary.economy.roundSpent, self.shop.definition.refreshPrice);
     assert.ok(ordinary.shop.page.operators.some((s) => s?.product.definition === excluded));
 });
 
@@ -561,7 +569,7 @@ test("the source of a discount removes it on the next matching purchase", () => 
     const afterOperator = buy(ready, 0);
     assert.equal(shop.resolvePurchasePrice(afterOperator, player, normal(item)), 3);
     const afterEquipment = shop.purchase(afterOperator, player, gear);
-    assert.equal(player.get(afterEquipment).roundStats.spent, 6);
+    assert.equal(player.get(afterEquipment).economy.roundSpent, 6);
     assert.equal(shop.resolvePurchasePrice(afterEquipment, player, normal(item)), 4);
 });
 
@@ -630,7 +638,7 @@ test("a purchase applies discounts to the lowest override regardless of contribu
     });
     const player = start.players[0].ref;
     assert.equal(shop.resolvePurchasePrice(start, player, normal(unit)), 1);
-    assert.equal(player.get(buy(start, 0)).roundStats.spent, 1);
+    assert.equal(player.get(buy(start, 0)).economy.roundSpent, 1);
 });
 
 test("automatic promotion and upgraded delivery produce the same elite with distinct receipts", () => {
@@ -664,8 +672,8 @@ test("automatic promotion and upgraded delivery produce the same elite with dist
         assert.equal(self.inventory.chess.size, 1);
         assert.equal([...self.inventory.chess.values()][0].form, unit.golden);
     }
-    assert.equal(promoted.roundStats.promotions, 1);
-    assert.equal(upgraded.roundStats.promotions, 0);
+    assert.equal(promoted.inventory.roundPromotions, 1);
+    assert.equal(upgraded.inventory.roundPromotions, 0);
     assert.equal(upgraded.effects.length, 0);
     assert.deepEqual(receipts, [
         [normal(unit), normal(unit)],
@@ -682,7 +690,7 @@ test("neither row can sell into a full inventory even when the pair would merge"
     });
     const player = start.players[0].ref;
     const full = shop.purchase(buy(start, 0), player, gear);
-    assert.equal(player.get(full).roundStats.purchases, 2);
+    assert.equal(player.get(full).shop.roundPurchases, 2);
     for (const position of [right, { row: "equipment", index: 1 }]) {
         assert.equal(shop.canPurchase(full, player, position), false);
         assert.equal(shop.purchase(full, player, position), full);
@@ -732,12 +740,12 @@ test("free sale, taking and removal have distinct purchase, gain and stock conse
     assert.equal(pool.remaining(bought.operatorPool, unit), 0);
     assert.deepEqual(events, ["gain", "gain", 0]);
     assert.deepEqual(
-        [removed, taken, bought].map((match) => player.get(match).roundStats.purchases),
+        [removed, taken, bought].map((match) => player.get(match).shop.roundPurchases),
         [0, 0, 1],
     );
     for (const match of [removed, taken, bought]) {
         assert.equal(player.get(match).shop.page.operators[0], null);
-        assert.equal(player.get(match).roundStats.spent, 0);
+        assert.equal(player.get(match).economy.roundSpent, 0);
     }
 });
 

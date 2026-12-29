@@ -28,11 +28,21 @@
 
 所有定义和输入按只读值使用。静态程序随版本定义共享。状态保存定义引用和实例数据。玩家操作失败返回原对局，报价和预览不推进随机序列。跨玩家操作从最新整局继续，单方改动沿用其他玩家的状态引用。
 
-[本轮统计](src/core/player.ts)按项目约定用 `acquired` 记取得的干员，用 `chessGained` 记干员和装备的发放总数。合成产物、晋升产物、重新入槽与特质重触发均不重复登记取得。原生两种统计的区别见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L85)，具体材料与产物口径待核。
+各领域自行维护本轮计数。换轮时，[回合流程](src/core/round/operations.ts)先移除过期效果，再调用各领域的 `resetRound`。休整结束和战后结算仍能读到刚结束一轮的统计。
+
+| 领域 | 本轮计数 |
+| --- | --- |
+| [经济](src/core/economy.ts) | `roundSpent` 记录实际支出，`totalSpent` 跨轮累计 |
+| [商店](src/core/shop/shop.ts) | `roundPurchases` 记录成交次数，`roundRefreshes` 记录主动和规则刷新总数，`roundManualRefreshes` 只记主动刷新 |
+| [库存](src/core/inventory.ts) | `roundOperatorsGained` 记录取得的干员数，`roundItemsGained` 记录干员和装备的发放总数。另记干员晋升与出售次数、装备合成与其中的进阶次数 |
+
+合成产物、晋升产物、重新入槽与特质重触发均不重复登记取得。原生两种获得统计的区别见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L85)，具体材料与产物口径待核。
 
 整备操作、查询和回调使用本局的 `Ref<PlayerState>`。[Ref](src/core/ref.ts) 将共享引用的状态类型绑定为 `MatchState`。房间在输入边界用 `match.players[index].ref` 取得引用，后续用 `player.get(match)` 从指定版本读取。不同对局的相同席位不共享引用。静态轮表、战斗计划和战果仍用数字 `PlayerIndex`。玩家淘汰只改变资格，原席位和引用保持有效。
 
-每席的 `economy` 保存余额、累计消费与下轮收入。商店、指令和选择分别确定费用，统一由 [economy](src/core/economy.ts) 扣款并更新累计消费和本轮支出。换轮结算以同一份对局读取各席收入，再一次性更新余额。
+商店、指令和选择分别确定费用，统一由 [economy](src/core/economy.ts) 的 `spend` 扣款并更新累计消费和本轮支出。`credit` 直接增加余额，两项消费统计保持原值。
+
+每席的 `economy.income` 保存收入贡献。按组选出胜者后，静态数值和动态函数 `(match, player, base) => number` 都提供增量。`base` 始终是本轮的 `RoundDefinition.income`。所有席位读取同一份结算前对局，可按上轮余额计算结转额。各席的新余额等于基础收入加全部生效增量，统一写回。
 
 ## 业务时点和贡献
 
@@ -178,7 +188,7 @@ const next = applyInput(match, match.players[seat]!.ref, input);
 
 [阶段推进](src/core/round/operations.ts)由显式输入驱动。以下同刻顺序、补货优先、超时选法及联防席位是当前项目约定，仍需更多实机证据。
 
-1. 新轮先用剩余临时层处理转正，再清余量。普通余额清零，按轮表基础收入、策略结转和上轮已记账的款项发放。一次性款项从待发账取走，持续收益由独立效果响应休整开始。
+1. 新轮处理过期效果和本轮计数，清理剩余临时层，再结算收入、补货并派发 `preparationStarted`。进入下一轮的玩家按席汇总上轮[悬赏](src/core/battle/bounty.ts)，由玩家效果登记一次收入贡献，在这次 `preparationStarted` 通知中移除自身并撤销贡献。
 2. 有特殊整备时先解决该阶段的共享轮选和个人待决。`finishSpecialPreparation` 只切换阶段，不重复发钱或补货。
 3. `setReady` 表达意愿。`lockFormation` 验证当前轮、全员就绪或截止。锁阵开始后 `PREPARATION.closing` 关闭玩家输入。超时取消换装，必答题按原顺序选择首个合法选项。休整结束程序只执行一次，其新增的当轮选择在锁阵内处理。
 4. [计划](src/core/battle/plan.ts)冻结本场玩家、阵型、有效盟约、授予、每次出场的来敌与悬赏、场次种子和目标。普通场每席一场，领袖场按座次两人一场，跨场目标使用共同裁决值。

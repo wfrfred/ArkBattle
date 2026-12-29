@@ -67,18 +67,21 @@ test("a purchase charges the current price and only delivers the selected copy",
         type: "PURCHASE",
         position: { row: "equipment", index: 0 },
     });
-    const {
-        inventory,
-        economy: { funds },
-        roundStats,
-    } = free.players[0];
+    const { inventory, economy } = free.players[0];
     assert.equal(inventory.equipment[0].definition, leithanienDrum);
-    assert.equal(funds, 7);
-    assert.equal(roundStats.spent, 3);
-    assert.equal(roundStats.purchases, 2);
-    assert.equal(roundStats.acquired, 1);
-    assert.equal(roundStats.chessGained, 2);
+    assert.equal(economy.funds, 7);
+    assert.equal(economy.roundSpent, 3);
+    assert.equal(free.players[0].shop.roundPurchases, 2);
+    assert.equal(inventory.roundOperatorsGained, 1);
+    assert.equal(inventory.roundItemsGained, 2);
     assert.equal(free.players[1], match.players[1]);
+
+    const locked = lockFormation(free, 1, "TIMEOUT");
+    const next = settleBatch(locked, victory(locked)).players[0];
+    assert.equal(next.economy.totalSpent, 3);
+    assert.equal(next.economy.roundSpent, 0);
+    assert.equal(next.shop.roundPurchases, 0);
+    assert.equal(next.inventory.roundItemsGained, 0);
 });
 
 test("promotion recruits distinct unpriced operators one tier above the shop", () => {
@@ -213,8 +216,8 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
     const recruited = buy(match, 0);
     const player = recruited.players[0];
     assert.equal(player.economy.funds, before.economy.funds - 3);
-    assert.equal(player.roundStats.purchases, before.roundStats.purchases + 1);
-    assert.equal(player.roundStats.acquired, before.roundStats.acquired + 1);
+    assert.equal(player.shop.roundPurchases, before.shop.roundPurchases + 1);
+    assert.equal(player.inventory.roundOperatorsGained, before.inventory.roundOperatorsGained + 1);
     assert.equal(player.inventory.equipment[1].form, leithanienDrum.golden);
 
     const [choice] = player.choices;
@@ -247,7 +250,7 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
     assert.equal(after.inventory.equipment[0].form, badge.golden);
     assert.equal(after.choices.length, 0);
     assert.equal(after.economy.funds, player.economy.funds);
-    assert.equal(after.roundStats.purchases, player.roundStats.purchases);
+    assert.equal(after.shop.roundPurchases, player.shop.roundPurchases);
     assert.equal(after.rngState, player.rngState);
     assert.equal(applyInput(resolved, player.ref, answer), resolved);
 });

@@ -10,7 +10,7 @@ import {
     grantLayers,
     lockFormation,
     pool,
-    scheduleIncome,
+    setIncomeContribution,
     settleBatch,
 } from "arkbattle-stronghold/core";
 import {
@@ -131,6 +131,39 @@ test("only perfect seats defend leaked spawns and every seat sees both outcomes"
         missed.players.map((p) => p.economy.funds),
         [0, 0, 3, 0],
     );
+});
+
+test("bounties add once without changing the base used by recurring income", () => {
+    const wave = [
+        { enemy: "wolf", bounty: { id: "hunt", player: 0, condition: "DEFEAT", reward: 3 } },
+        { enemy: "wolf", bounty: { id: "clear", player: 0, condition: "PERFECT", reward: 2 } },
+    ];
+    const first = lock(
+        makeMatch({
+            players: 1,
+            definition: {
+                rounds: [
+                    { income: 4, enemies: new Map([[0, wave]]) },
+                    { income: 5 },
+                    { income: 6 },
+                ],
+            },
+            strategy: {
+                id: "double-base",
+                initialCommand: null,
+                initialize: (self) =>
+                    setIncomeContribution(self, {
+                        id: "double-base",
+                        group: null,
+                        value: (_match, _player, base) => base,
+                    }),
+            },
+        }),
+    );
+    const second = settleBatch(first, victory(first));
+    assert.equal(second.players[0].economy.funds, 15);
+    const battle = lock(second);
+    assert.equal(settleBatch(battle, victory(battle)).players[0].economy.funds, 12);
 });
 
 test("disabled assistance settles capped losses and eliminates the original seat", () => {
@@ -277,12 +310,11 @@ test("assistance resumes locked membership and grants layers once from the norma
     assert.equal(settleBatch(more, victory(more)).players[1].covenants.get("YAN").permanent, 3);
 });
 
-test("only permanent intervals crossed after locking earn income", () => {
-    const reward = notify("interval", (match, { player, covenants }) => {
-        const result = covenants.find(({ id }) => id === "YAN");
-        return result
-            ? scheduleIncome(match, player, { source: "interval", amount: result.crossings })
-            : match;
+test("only permanent intervals crossed after locking count towards rewards", () => {
+    const crossings = [];
+    const observe = notify("interval", (match, { covenants }) => {
+        crossings.push(covenants.find(({ id }) => id === "YAN").crossings);
+        return match;
     });
     const start = makeMatch({
         players: 1,
@@ -296,7 +328,7 @@ test("only permanent intervals crossed after locking earn income", () => {
                     milestones: [7, 12],
                     initialize: (self) => ({
                         ...self,
-                        hooks: self.hooks.set(battleSettled, reward),
+                        hooks: self.hooks.set(battleSettled, observe),
                     }),
                 },
             ],
@@ -311,10 +343,10 @@ test("only permanent intervals crossed after locking earn income", () => {
     assert.equal(settleBatch(initial, result), initial);
     balance.permanent = 6;
     balance.temporary = 6;
-    assert.equal(settleBatch(initial, result).players[0].economy.funds, 1);
+    settleBatch(initial, result);
     balance.permanent = 10;
     const next = settleBatch(initial, result);
-    assert.equal(next.players[0].economy.funds, 2);
+    assert.deepEqual(crossings, [1, 2]);
     assert.deepEqual(next.players[0].covenants.get("YAN").claimedMilestones, new Set([7]));
 });
 

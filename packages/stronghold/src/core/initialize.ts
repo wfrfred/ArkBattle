@@ -7,12 +7,12 @@ import { Hooks } from "arkbattle/core/common/hook.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
 import { createRef } from "./ref.js";
 import * as economy from "./economy.js";
+import * as inventory from "./inventory.js";
 import { initialCommand } from "./command.js";
 import { assertCovenants } from "./covenant/covenant.js";
 import { emptyFormation } from "./formation/formation.js";
 import type { MatchDefinition, MatchState } from "./match.js";
 import {
-    emptyStatistics,
     getPlayer,
     playerIndex,
     type PlayerIndex,
@@ -106,15 +106,7 @@ function createPlayerState(
         hooks: Hooks.empty(),
         economy: economy.initialize(),
         shop: initializeShop(definition.shop),
-        inventory: {
-            gainCount: [],
-            chess: new Map(),
-            equipment: new Array<null>(definition.equipmentSlots).fill(null),
-            acquiring: new Set(),
-            pending: [],
-            nextChessId: 0,
-            nextEquipmentId: 0,
-        },
+        inventory: inventory.initialize(definition.equipmentSlots),
         formation: emptyFormation(definition.benchSize, definition.initialDeploymentLimit),
         strategy: {
             definition: strategy,
@@ -125,7 +117,6 @@ function createPlayerState(
         nextEffectId: 0,
         choices: [],
         nextChoiceId: 0,
-        roundStats: emptyStatistics(),
         rngState,
     };
 

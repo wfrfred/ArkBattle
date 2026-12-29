@@ -1,6 +1,7 @@
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { isPendingChess, type Chess, type ChessId, type InventoryState } from "../chess/chess.js";
+import type { Chess, ChessId } from "../chess/chess.js";
+import { isPendingChess, type State as InventoryState } from "../inventory.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type {

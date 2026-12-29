@@ -5,6 +5,7 @@ import { acceptsFormation } from "../formation/board.js";
 import { reconcileFormation } from "../formation/summons.js";
 import { repeatGain } from "../garrison.js";
 import { notify } from "../hook.js";
+import { isPendingChess, type State as InventoryState } from "../inventory.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { occupyOperators, releaseOperators } from "../pool/operations.js";
@@ -12,7 +13,7 @@ import { operators } from "../pool/query.js";
 import { sample } from "../random.js";
 import { gainCount } from "./query.js";
 import { promoted } from "./hook.js";
-import { isPendingChess, type Chess, type ChessId, type InventoryState } from "./chess.js";
+import type { Chess, ChessId } from "./chess.js";
 import {
     beginAcquisition,
     createChess,
@@ -129,7 +130,7 @@ export function preparePromotion(
     }
 
     const product = createChess(self, { definition: current.definition, form: golden });
-    const ordinal = self.roundStats.promotions + 1;
+    const ordinal = self.inventory.roundPromotions + 1;
     const context: PromotedContext = {
         player,
         materials,
@@ -147,8 +148,7 @@ export function preparePromotion(
     );
     const repetitions = context.cause === "MERGE" ? gainCount(match, player, product) : 0;
     match = occupyOperators(match, player, [product]);
-    const remaining = player.get(match)!;
-    const state = { ...remaining, roundStats: { ...remaining.roundStats, promotions: ordinal } };
+    const state = replaceIn(player.get(match)!, ["inventory", "roundPromotions"], ordinal);
 
     for (const placement of self.formation.placements) {
         if (placement.entry.type !== "OPERATOR" || !ids.has(placement.entry.chess)) {
