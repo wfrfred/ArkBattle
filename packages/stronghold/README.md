@@ -130,7 +130,7 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 | 入口 | 稳定语义 |
 | --- | --- |
 | [购买](src/core/shop/purchase.ts) | `purchase` 先扣费、撤架并记购买。零价也算成交。随后 `beforeDelivery` 以原商品为初值，最终工作值决定实际交付物。价格与购买资格按原商品结算。取得流程完成后派发 `purchased`，分别记录架上的 `product` 和取得前的 `delivery`，可区分直接交付精锐和入库后晋升 |
-| [取货](src/core/shop/purchase.ts)和[换货](src/core/shop/operations.ts) | `shop.take` 先整批撤架再依次取得，跳过购买优惠和购买通知。`setOperatorSlot` 和 `setEquipmentSlot` 只写对应排，传 `null` 直接撤架 |
+| [取货](src/core/shop/purchase.ts)和[换货](src/core/shop/operations.ts) | `shop.take` 先整批撤架再依次取得，跳过购买优惠和购买通知。`getSlot` 和 `setSlot` 使用同一份 `Position<R>`。行已知时按行推导商品类型，行未确定时只能写入 `null` 撤架 |
 | [出售](src/core/chess/sale.ts) | `quoteSale` 返回棋子的当前售价。`sell` 复核回合、席位、棋子和售价。售出时归还库存、解绑棋子并结算售价，再按售出前的位置与盟约身份执行售出特质 |
 | [升级和冻结](src/core/shop/operations.ts) | `upgrade` 付款后升一级，新增栏位留空，容量不变也通知。`upgradePrice` 为零时免费，为 `null` 时满级。`setFrozen` 按位置批量设置冻结，跳过空格 |
 | [棋子](src/core/chess/index.ts) | 手牌从右向左补空。按模板所需份数自动晋升，优先保留合法场格与朝向，产物用新编号，归还穿戴物。普通晋升的免费招募从有余量的干员里选取高于中心一级、最高六阶的不同模板，数量上限由 `MatchDefinition.promotionOptions` 指定。直接晋升不发该招募 |

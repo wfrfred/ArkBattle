@@ -2,7 +2,7 @@ import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/asse
 import * as entries from "arkbattle/core/common/collection/entries.js";
 import type { Contribution } from "arkbattle/core/common/contribution.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import type * as chess from "../chess/chess.js";
+import * as chess from "../chess/chess.js";
 import type { Ref } from "../ref.js";
 import type * as equipment from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
@@ -26,8 +26,10 @@ export interface Page {
     readonly equipment: readonly Slot<equipment.Input>[];
 }
 
-export interface Position {
-    readonly row: keyof Page;
+export type Row = keyof Page;
+
+export interface Position<R extends Row = Row> {
+    readonly row: R;
     readonly index: number;
 }
 
@@ -68,9 +70,17 @@ export type PriceInput =
 
 export { isOperator } from "../chess/chess.js";
 
-export function assertSlot(prices: Definition["prices"], slot: Slot<Product>): void {
+export function assertSlot<R extends Row>(
+    prices: Definition["prices"],
+    row: R,
+    slot: Slot<Product>,
+): asserts slot is Page[R][number] {
     if (!slot) {
         return;
+    }
+
+    if (row !== (chess.isOperator(slot.product) ? "operators" : "equipment")) {
+        throw new RangeError("product does not belong to this shop row");
     }
 
     const { definition, form } = slot.product;

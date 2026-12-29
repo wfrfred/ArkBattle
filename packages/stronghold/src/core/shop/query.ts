@@ -8,10 +8,10 @@ import {
     type Page,
     type Position,
     type Product,
-    type Slot,
+    type Row,
 } from "./shop.js";
 
-export function getSlot(page: Page, { row, index }: Position): Slot<Product> {
+export function getSlot<R extends Row>(page: Page, { row, index }: Position<R>): Page[R][number] {
     return page[row][index] ?? null;
 }
 

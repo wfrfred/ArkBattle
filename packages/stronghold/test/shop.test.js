@@ -245,12 +245,12 @@ test("manual, command and round refresh each own their costs and retention rules
 test("a temporary selection filters both pools before the draw and the rightmost guarantee", () => {
     const member = operator("member", { covenants: ["KJERAG"] });
     const other = operator("other");
-    const gear = equipment("gear");
+    const item = equipment("gear");
     const selected = equipment("selected");
     const start = makeMatch({
         // 该种子下，先抽整页再重抽会改变下一页的商品。
         seed: 1,
-        shop: { operators: [slot(other), slot(member)], equipment: [slot(gear), slot(selected)] },
+        shop: { operators: [slot(other), slot(member)], equipment: [slot(item), slot(selected)] },
     });
     const self = start.players[0];
     const player = self.ref;
@@ -302,7 +302,7 @@ test("a temporary selection filters both pools before the draw and the rightmost
     shop.refresh(next, player);
     assert.deepEqual(published, [
         { operators: [slot(member), slot(other)], equipment: [slot(selected), slot(selected)] },
-        { operators: [slot(other), slot(other)], equipment: [slot(gear), slot(gear)] },
+        { operators: [slot(other), slot(other)], equipment: [slot(item), slot(item)] },
     ]);
 });
 
@@ -379,13 +379,13 @@ test("a free manual refresh uses the pending operator filter for that page only"
 test("both direct edits and stocking reject invalid products before they reach the shelf", () => {
     const unit = operator("unit");
     const other = operator("other");
-    const gear = equipment("gear");
-    const start = makeMatch({ shop: { operators: [slot(unit)], equipment: [slot(gear)] } });
+    const item = equipment("gear");
+    const start = makeMatch({ shop: { operators: [slot(unit)], equipment: [slot(item)] } });
     const player = start.players[0].ref;
     const mismatch = { product: { definition: unit, form: other.normal }, frozen: false };
-    assert.throws(() => shop.setOperatorSlot(start, player, 0, mismatch), /form/);
+    assert.throws(() => shop.setSlot(start, player, left, mismatch), /form/);
     const unpriced = equipment("reward");
-    assert.throws(() => shop.setEquipmentSlot(start, player, 0, slot(unpriced)), /price/);
+    assert.throws(() => shop.setSlot(start, player, gear, slot(unpriced)), /price/);
     const invalid = grant(
         start,
         effect("replace", {
@@ -440,7 +440,7 @@ test("beforeStock sees retained positions and refreshed keeps the published page
                 .set(
                     shop.refreshed,
                     notify(`${source}:clear`, (match, { player }) =>
-                        shop.setOperatorSlot(match, player, 1, null),
+                        shop.setSlot(match, player, right, null),
                     ),
                 )
                 .set(
@@ -532,7 +532,7 @@ test("a purchase rereads the slot and reports the sale after delivery and gain",
     const product = shop.getSlot(player.get(start).shop.page, left).product;
     assert.equal(shop.resolvePurchasePrice(start, player, product), 2);
     assert.equal(shop.canPurchase(start, player, left), true);
-    const changed = shop.setOperatorSlot(start, player, 0, slot(costly));
+    const changed = shop.setSlot(start, player, left, slot(costly));
     assert.equal(shop.resolvePurchasePrice(changed, player, normal(costly)), 4);
     assert.equal(shop.canPurchase(changed, player, left), false);
     assert.equal(shop.purchase(changed, player, left), changed);
@@ -722,7 +722,7 @@ test("free sale, taking and removal have distinct purchase, gain and stock conse
         },
     });
     const player = start.players[0].ref;
-    const removed = shop.setOperatorSlot(start, player, 0, null);
+    const removed = shop.setSlot(start, player, left, null);
     assert.equal(pool.remaining(removed.operatorPool, unit), 1);
     assert.deepEqual(events, []);
     const taken = shop.take(start, player, [left]);
@@ -776,12 +776,7 @@ test("taking a batch clears both rows before a nested gain can replace later del
                                 operators: [null],
                                 equipment: [null],
                             });
-                            const stocked = shop.setEquipmentSlot(
-                                match,
-                                player,
-                                0,
-                                slot(replacement),
-                            );
+                            const stocked = shop.setSlot(match, player, gear, slot(replacement));
                             return acquireChess(stocked, player, normal(bonus));
                         }),
                     ),

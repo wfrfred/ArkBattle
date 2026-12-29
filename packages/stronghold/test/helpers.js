@@ -231,10 +231,10 @@ export function makeMatch({
             match = shop.upgrade(match, ref);
         }
         for (const [index, slot] of operators.entries()) {
-            match = shop.setOperatorSlot(match, ref, index, slot);
+            match = shop.setSlot(match, ref, { row: "operators", index }, slot);
         }
         for (const [index, slot] of equipment.entries()) {
-            match = shop.setEquipmentSlot(match, ref, index, slot);
+            match = shop.setSlot(match, ref, { row: "equipment", index }, slot);
         }
         match = shop.grantFreeRefreshes(match, ref, freeRefreshes);
     }

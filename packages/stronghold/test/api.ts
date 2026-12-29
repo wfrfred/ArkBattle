@@ -74,9 +74,18 @@ function consumer(
         room.useCommand(match, player, quote);
     }
     room.purchase(match, player, position);
-    rules.shop.setEquipmentSlot(match, player, 0, item);
+    const operator: room.ShopPosition<"operators"> = { row: "operators", index: 0 };
+    const unit = room.getSlot(self.shop.page, operator);
+    const gear = room.getSlot(self.shop.page, { row: "equipment", index: 0 });
+    rules.shop.setSlot(match, player, operator, unit);
+    rules.shop.setSlot(match, player, { row: "equipment", index: 1 }, gear);
+    rules.shop.setSlot(match, player, position, null);
+    // @ts-expect-error 行未确定时只能清空栏位。
+    rules.shop.setSlot(match, player, position, item);
     // @ts-expect-error 装备不能放进干员栏。
-    rules.shop.setOperatorSlot(match, player, 0, item);
+    rules.shop.setSlot(match, player, operator, item);
+    // @ts-expect-error 干员不能放进装备栏。
+    rules.shop.setSlot(match, player, { row: "equipment", index: 0 }, unit);
     // @ts-expect-error 席位和棋子编号不能互用。
     room.purchase(match, chess, position);
     // @ts-expect-error 玩家目标没有棋子的晋升和驻守语义。

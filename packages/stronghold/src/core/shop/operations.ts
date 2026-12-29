@@ -9,36 +9,50 @@ import { activePlayer, editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { upgraded } from "./hook.js";
 import { canUpgrade } from "./query.js";
-import { assertSlot, type Position, type Product, type Slot } from "./shop.js";
+import { assertSlot, type Position, type Product, type Row, type Slot } from "./shop.js";
 
-export function setOperatorSlot(
+export function setSlot(
     match: MatchState,
     player: Ref<PlayerState>,
-    index: number,
+    position: Position<"operators">,
     slot: Slot<chess.Input>,
-): MatchState {
-    const self = activePlayer(match, player);
-    if (!self) {
-        return match;
-    }
-
-    assertSlot(self.shop.definition.prices, slot);
-
-    return replaceIn(match, ["players", player.index, "shop", "page", "operators", index], slot);
-}
-
-export function setEquipmentSlot(
+): MatchState;
+export function setSlot(
     match: MatchState,
     player: Ref<PlayerState>,
-    index: number,
+    position: Position<"equipment">,
     slot: Slot<equipment.Input>,
+): MatchState;
+export function setSlot(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    position: Position,
+    slot: null,
+): MatchState;
+export function setSlot(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    { row, index }: Position,
+    slot: Slot<Product>,
 ): MatchState {
     const self = activePlayer(match, player);
     if (!self) {
         return match;
     }
 
-    assertSlot(self.shop.definition.prices, slot);
+    const { prices } = self.shop.definition;
+    // replaceIn 对联合路径只接受两行都能写入的值，先确定行才能校验并写入商品。
+    if (row === "operators") {
+        assertSlot(prices, row, slot);
+
+        return replaceIn(
+            match,
+            ["players", player.index, "shop", "page", "operators", index],
+            slot,
+        );
+    }
+
+    assertSlot(prices, row, slot);
 
     return replaceIn(match, ["players", player.index, "shop", "page", "equipment", index], slot);
 }
@@ -56,7 +70,7 @@ export function setFrozen(
 
     const { page } = self.shop;
 
-    function freeze<P extends Product>(slots: readonly Slot<P>[], row: Position["row"]) {
+    function freeze<P extends Product>(slots: readonly Slot<P>[], row: Row) {
         let result = slots;
 
         for (const position of positions) {

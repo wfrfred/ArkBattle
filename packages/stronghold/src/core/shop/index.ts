@@ -7,6 +7,7 @@ export {
     type Candidates,
     type Slot,
     type Page,
+    type Row,
     type Position,
     type Level,
     type Definition,
@@ -41,14 +42,7 @@ export {
     canUpgrade,
 } from "./query.js";
 
-export {
-    setOperatorSlot,
-    setEquipmentSlot,
-    setFrozen,
-    grantFreeRefreshes,
-    discountUpgrade,
-    upgrade,
-} from "./operations.js";
+export { setSlot, setFrozen, grantFreeRefreshes, discountUpgrade, upgrade } from "./operations.js";
 
 export { refresh, manualRefresh, roundRefresh } from "./refresh.js";
 

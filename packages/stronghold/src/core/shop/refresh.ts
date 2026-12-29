@@ -67,7 +67,7 @@ function assertStock(prices: Definition["prices"], pending: Page, updated: Page)
                 );
             }
 
-            assertSlot(prices, slot);
+            assertSlot(prices, row, slot);
         }
     }
 }
