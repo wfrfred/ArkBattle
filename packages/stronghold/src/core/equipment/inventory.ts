@@ -86,6 +86,22 @@ export function accessibleEquipment(inventory: InventoryState): EquipmentLocatio
     return result;
 }
 
+export function enableEquipment(
+    self: PlayerState,
+    item: Equipment,
+    chess: ChessId | null,
+): PlayerState {
+    return item.form.onEnable?.(self, { player: self.ref, equipment: item.id, chess }) ?? self;
+}
+
+export function disableEquipment(
+    self: PlayerState,
+    item: Equipment,
+    chess: ChessId | null,
+): PlayerState {
+    return item.form.onDisable?.(self, { player: self.ref, equipment: item.id, chess }) ?? self;
+}
+
 export function locateEquipment(
     match: MatchState,
     { player, chess, equipment }: EquipmentContext,
@@ -119,45 +135,51 @@ export function setEquipmentProgress(
 
     const self = context.player.get(match)!;
 
-    return replaceIn(
-        match,
-        ["players", context.player.index, "inventory"],
-        setSlot(self.inventory, source.chess, source.slot, {
-            ...source.item,
-            progress,
-        }),
-    );
+    const next = setSlot(self, source.chess, source.slot, { ...source.item, progress });
+
+    return replaceIn(match, ["players", context.player.index], next);
 }
 
 export function setSlot(
-    inventory: InventoryState,
+    self: PlayerState,
     chess: ChessId | null,
     slot: number,
     item: Equipment | null,
-): InventoryState {
-    if (chess === null) {
-        const equipment = inventory.equipment.slice();
-        equipment[slot] = item;
-
-        return { ...inventory, equipment };
-    }
-
-    const carrier = inventory.chess.get(chess)!;
-    const equipment = carrier.equipment.slice();
+): PlayerState {
+    const carrier = chess === null ? null : self.inventory.chess.get(chess)!;
+    const equipment = (carrier ?? self.inventory).equipment.slice();
+    const previous = equipment[slot];
     equipment[slot] = item;
 
-    return {
-        ...inventory,
-        chess: new Map(inventory.chess).set(chess, { ...carrier, equipment }),
-    };
+    if (carrier) {
+        const updated = new Map(self.inventory.chess).set(carrier.id, { ...carrier, equipment });
+        self = replaceIn(self, ["inventory", "chess"], updated);
+    } else {
+        self = replaceIn(self, ["inventory", "equipment"], equipment);
+    }
+
+    if (previous?.id === item?.id) {
+        return self;
+    }
+    if (previous) {
+        self = disableEquipment(self, previous, chess);
+    }
+
+    return item ? enableEquipment(self, item, chess) : self;
 }
 
-export function store(inventory: InventoryState, item: Equipment): InventoryState {
+export function store(self: PlayerState, item: Equipment): PlayerState {
+    const { inventory } = self;
     const slot = inventory.equipment.indexOf(null);
+    if (slot < 0) {
+        return replaceIn(
+            self,
+            ["inventory", "pending"],
+            [...inventory.pending, { type: "EQUIPMENT", item }],
+        );
+    }
 
-    return slot < 0
-        ? { ...inventory, pending: [...inventory.pending, { type: "EQUIPMENT", item }] }
-        : setSlot(inventory, null, slot, item);
+    return setSlot(self, null, slot, item);
 }
 
 export function invalidateReplacements(state: PlayerState, ...removed: EquipmentId[]): PlayerState {

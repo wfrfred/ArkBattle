@@ -1,7 +1,7 @@
 import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { InventoryState } from "../chess/chess.js";
-import { dispatch } from "../hook.js";
+import { notify } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { releaseEquipment } from "../pool/operations.js";
@@ -13,6 +13,7 @@ import {
     type EquipmentMergedContext,
     type Recipe,
 } from "./equipment.js";
+import { equipmentMerged } from "./hook.js";
 import {
     accessibleEquipment,
     createEquipment,
@@ -65,7 +66,8 @@ export function mergeEquipment(
     id: EquipmentId,
 ): MatchState {
     while (player.get(match)!.eliminatedRound === null) {
-        const { inventory, roundStats, strategy } = player.get(match)!;
+        const self = player.get(match)!;
+        const { inventory, roundStats } = self;
         const available = accessibleEquipment(inventory);
         const source = available.find((entry) => entry.item.id === id);
         const pending = source ? undefined : pendingEquipment(inventory, id);
@@ -76,11 +78,19 @@ export function mergeEquipment(
         }
 
         const { partner, upgrade } = pair;
-        const remaining = setSlot(inventory, partner.chess, partner.slot, null);
+        const remaining = setSlot(self, partner.chess, partner.slot, null);
         const consumed = source
             ? setSlot(remaining, source.chess, source.slot, null)
-            : { ...remaining, pending: remaining.pending.filter((entry) => entry !== pending) };
-        const { item: product, inventory: next } = createEquipment(consumed, pair.product, "GRANT");
+            : replaceIn(
+                  remaining,
+                  ["inventory", "pending"],
+                  inventory.pending.filter((entry) => entry !== pending),
+              );
+        const { item: product, inventory: next } = createEquipment(
+            consumed.inventory,
+            pair.product,
+            "GRANT",
+        );
         const equipmentMerges = roundStats.equipmentMerges + 1;
         const equipmentUpgrades = roundStats.equipmentUpgrades + Number(upgrade);
         const context: EquipmentMergedContext = {
@@ -91,12 +101,16 @@ export function mergeEquipment(
             upgradeOrdinal: upgrade ? equipmentUpgrades : null,
         };
         const released = releaseEquipment(match, context.materials);
-        const merged = replaceIn(released, ["players", player.index], {
-            ...invalidateReplacements(player.get(released)!, item.id, partner.item.id),
-            inventory: store(next, product),
-            roundStats: { ...roundStats, equipmentMerges, equipmentUpgrades },
-        });
-        match = dispatch(merged, strategy.definition.hooks?.equipmentMerged, context);
+        const updated = store(
+            {
+                ...invalidateReplacements(consumed, item.id, partner.item.id),
+                inventory: next,
+                roundStats: { ...roundStats, equipmentMerges, equipmentUpgrades },
+            },
+            product,
+        );
+        const merged = replaceIn(released, ["players", player.index], updated);
+        match = notify(merged, equipmentMerged, context);
         id = product.id;
     }
 

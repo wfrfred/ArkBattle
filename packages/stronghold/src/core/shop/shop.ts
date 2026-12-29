@@ -1,9 +1,12 @@
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import * as entries from "arkbattle/core/common/collection/entries.js";
+import type { Contribution } from "arkbattle/core/common/contribution.js";
+import { replaceIn } from "arkbattle/core/common/object.js";
 import type * as chess from "../chess/chess.js";
-import type { Contribution } from "../common/contribution.js";
 import type { Ref } from "../common/ref.js";
 import type { PlayerEffectId } from "../effects.js";
 import type * as equipment from "../equipment/equipment.js";
+import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 
 export type Product = chess.Input | equipment.Input;
@@ -42,6 +45,10 @@ export interface State {
     readonly upgradePrice: number | null;
     readonly freeRefreshes: number;
     readonly page: Page;
+    readonly purchasePrice: readonly Contribution<PurchasePrice>[];
+    readonly purchaseUpgrade: readonly Contribution<PurchaseUpgrade>[];
+    readonly specialRefresh: readonly Contribution<SpecialRefresh>[];
+    readonly operatorEligible: readonly Contribution<OperatorEligible>[];
 }
 
 export interface Context {
@@ -57,18 +64,22 @@ export type PurchasePriceAdjustment = { readonly consume: PlayerEffectId | null 
     | { readonly type: "DISCOUNT"; readonly amount: number }
 );
 
-export interface Contributions<C extends Context> {
-    readonly purchasePrice?: readonly Contribution<
-        C & PurchaseContext,
-        PurchasePriceAdjustment | null
-    >[];
-    readonly purchaseUpgrade?: readonly Contribution<C & PurchaseContext, PlayerEffectId | null>[];
-    readonly specialRefresh?: readonly Contribution<C, boolean>[];
-    readonly operatorEligible?: readonly Contribution<
-        C & { readonly definition: chess.ChessDefinition },
-        boolean
-    >[];
-}
+export type PurchasePrice = (
+    match: MatchState,
+    context: PurchaseContext,
+) => PurchasePriceAdjustment | null;
+
+export type PurchaseUpgrade = (
+    match: MatchState,
+    context: PurchaseContext,
+) => PlayerEffectId | null;
+
+export type SpecialRefresh = (match: MatchState, context: Context) => boolean;
+
+export type OperatorEligible = (
+    match: MatchState,
+    context: Context & { readonly definition: chess.ChessDefinition },
+) => boolean;
 
 export { isOperator } from "../chess/chess.js";
 
@@ -106,9 +117,81 @@ export function initialize(definition: Definition): State {
         level: 1,
         upgradePrice: first.upgradePrice,
         freeRefreshes: 0,
+        purchasePrice: [],
+        purchaseUpgrade: [],
+        specialRefresh: [],
+        operatorEligible: [],
         page: {
             operators: new Array<null>(first.operatorSlots).fill(null),
             equipment: new Array<null>(first.equipmentSlots).fill(null),
         },
     };
+}
+
+export function setPurchasePriceContribution(
+    self: PlayerState,
+    entry: Contribution<PurchasePrice>,
+): PlayerState {
+    return replaceIn(self, ["shop", "purchasePrice"], entries.set(self.shop.purchasePrice, entry));
+}
+
+export function removePurchasePriceContribution(self: PlayerState, id: string): PlayerState {
+    return replaceIn(self, ["shop", "purchasePrice"], entries.remove(self.shop.purchasePrice, id));
+}
+
+export function setPurchaseUpgradeContribution(
+    self: PlayerState,
+    entry: Contribution<PurchaseUpgrade>,
+): PlayerState {
+    return replaceIn(
+        self,
+        ["shop", "purchaseUpgrade"],
+        entries.set(self.shop.purchaseUpgrade, entry),
+    );
+}
+
+export function removePurchaseUpgradeContribution(self: PlayerState, id: string): PlayerState {
+    return replaceIn(
+        self,
+        ["shop", "purchaseUpgrade"],
+        entries.remove(self.shop.purchaseUpgrade, id),
+    );
+}
+
+export function setSpecialRefreshContribution(
+    self: PlayerState,
+    entry: Contribution<SpecialRefresh>,
+): PlayerState {
+    return replaceIn(
+        self,
+        ["shop", "specialRefresh"],
+        entries.set(self.shop.specialRefresh, entry),
+    );
+}
+
+export function removeSpecialRefreshContribution(self: PlayerState, id: string): PlayerState {
+    return replaceIn(
+        self,
+        ["shop", "specialRefresh"],
+        entries.remove(self.shop.specialRefresh, id),
+    );
+}
+
+export function setOperatorEligibleContribution(
+    self: PlayerState,
+    entry: Contribution<OperatorEligible>,
+): PlayerState {
+    return replaceIn(
+        self,
+        ["shop", "operatorEligible"],
+        entries.set(self.shop.operatorEligible, entry),
+    );
+}
+
+export function removeOperatorEligibleContribution(self: PlayerState, id: string): PlayerState {
+    return replaceIn(
+        self,
+        ["shop", "operatorEligible"],
+        entries.remove(self.shop.operatorEligible, id),
+    );
 }

@@ -1,14 +1,15 @@
 import type { Ref } from "../common/ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { releaseTargets } from "../effects.js";
-import { store, wornEquipment } from "../equipment/inventory.js";
+import { enableTarget, releaseTargets } from "../effects.js";
+import { disableEquipment, enableEquipment, store, wornEquipment } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
 import { assertPlacementRules } from "../formation/board.js";
 import type { FormationEntry, Placement } from "../formation/formation.js";
+import { enableGarrisons, disableGarrisons } from "../garrison.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import type { Chess, ChessId, Input } from "./chess.js";
+import { isPendingChess, type Chess, type ChessId, type Input } from "./chess.js";
 
 export function createChess(state: PlayerState, { definition, form }: Input): Chess {
     if (form !== definition.normal && form !== definition.golden) {
@@ -27,6 +28,19 @@ export function createChess(state: PlayerState, { definition, form }: Input): Ch
         sellPrice: form.sellPrice,
         progress: new Map(),
     };
+}
+
+export function enterInventory(next: PlayerState, chess: ChessId): PlayerState {
+    next = enableTarget(next, chess);
+    next = enableGarrisons(next, chess);
+
+    for (const item of next.inventory.chess.get(chess)!.equipment) {
+        if (item) {
+            next = enableEquipment(next, item, chess);
+        }
+    }
+
+    return next;
 }
 
 export function insert(state: PlayerState, item: Chess, placement: Placement | null): PlayerState {
@@ -50,7 +64,7 @@ export function insert(state: PlayerState, item: Chess, placement: Placement | n
         pending = [...pending, entry];
     }
 
-    return {
+    const inserted: PlayerState = {
         ...state,
         formation: next,
         inventory: {
@@ -60,6 +74,8 @@ export function insert(state: PlayerState, item: Chess, placement: Placement | n
             nextChessId: item.id + 1,
         },
     };
+
+    return pending === inventory.pending ? enterInventory(inserted, item.id) : inserted;
 }
 
 export function beginAcquisition(state: PlayerState, id: ChessId): PlayerState {
@@ -91,10 +107,26 @@ export function removeFromInventory(
         return ids.has(entry.type === "OPERATOR" ? entry.chess : entry.owner);
     }
 
+    let detached = state;
+
+    for (const id of ids) {
+        if (!isPendingChess(inventory, id)) {
+            detached = disableGarrisons(detached, id);
+
+            for (const item of inventory.chess.get(id)!.equipment) {
+                if (item) {
+                    detached = disableEquipment(detached, item, id);
+                }
+            }
+        }
+    }
+
+    detached = releaseTargets(detached, ids, product);
+
     return {
-        ...state,
+        ...detached,
         inventory: {
-            ...inventory,
+            ...detached.inventory,
             chess,
             acquiring,
             pending: inventory.pending.filter(
@@ -106,7 +138,6 @@ export function removeFromInventory(
             bench: formation.bench.map((entry) => (entry && removed(entry) ? null : entry)),
             placements: formation.placements.filter(({ entry }) => !removed(entry)),
         },
-        effects: releaseTargets(state.effects, ids, product),
         choices: state.choices.filter(
             (choice) => choice.type !== "REPLACEMENT" || !ids.has(choice.chess),
         ),
@@ -118,18 +149,17 @@ export function removeCarriers(
     ids: ReadonlySet<ChessId>,
     product: ChessId | null,
 ): PlayerState {
-    const next = removeFromInventory(state, ids, product);
-    let { inventory } = next;
+    let next = removeFromInventory(state, ids, product);
 
     for (const id of ids) {
         for (const item of state.inventory.chess.get(id)!.equipment) {
             if (item) {
-                inventory = store(inventory, item);
+                next = store(next, item);
             }
         }
     }
 
-    return { ...next, inventory };
+    return next;
 }
 
 export function mergeReturnedEquipment(

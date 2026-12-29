@@ -2,8 +2,6 @@ import type { Ref } from "../common/ref.js";
 import type { Chess, ChessId } from "../chess/chess.js";
 import type { ChoiceId } from "../decision/decision.js";
 import type { Covenant } from "../covenant/index.js";
-import type * as shop from "../shop/index.js";
-import type { Hook } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 
@@ -26,11 +24,8 @@ export interface EquipmentForm {
     readonly usage: "WEAR" | "CONSUME" | "CONSUME_SLOT";
     readonly canEquip?: (match: MatchState, context: EquipContext) => boolean;
     readonly onEquip?: (match: MatchState, context: EquipContext) => MatchState;
-    readonly contributions?: shop.Contributions<EquipmentContext>;
-    readonly hooks?: shop.Hooks<EquipmentContext> & {
-        readonly preparationStarted?: readonly Hook<EquipmentContext>[];
-        readonly preparationFinished?: readonly Hook<EquipmentContext>[];
-    };
+    readonly onEnable?: (self: PlayerState, context: EquipmentContext) => PlayerState;
+    readonly onDisable?: (self: PlayerState, context: EquipmentContext) => PlayerState;
 }
 
 export interface Input {

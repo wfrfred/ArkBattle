@@ -7,7 +7,7 @@ import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { releaseEquipment, releaseOperators } from "../pool/operations.js";
 import type { Chess, ChessId } from "./chess.js";
-import { removeFromInventory } from "./inventory.js";
+import { enterInventory, removeFromInventory } from "./inventory.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
 
 export function refill(match: MatchState, player: Ref<PlayerState>): MatchState {
@@ -32,8 +32,8 @@ export function refill(match: MatchState, player: Ref<PlayerState>): MatchState 
         if (item.type === "EQUIPMENT") {
             match = replaceIn(
                 match,
-                ["players", player.index, "inventory"],
-                setSlot(remaining, null, hand, item.item),
+                ["players", player.index],
+                setSlot({ ...self, inventory: remaining }, null, hand, item.item),
             );
             match = mergeEquipment(match, player, item.item.id);
             continue;
@@ -41,11 +41,18 @@ export function refill(match: MatchState, player: Ref<PlayerState>): MatchState 
 
         const bench = formation.bench.slice();
         bench[slot] = item;
-        match = replaceIn(match, ["players", player.index], {
-            ...self,
-            formation: { ...formation, bench },
-            inventory: remaining,
-        });
+        match = replaceIn(
+            match,
+            ["players", player.index],
+            enterInventory(
+                {
+                    ...self,
+                    formation: { ...formation, bench },
+                    inventory: remaining,
+                },
+                item.chess,
+            ),
+        );
         const promotion = preparePromotion(match, player, item.chess, "REFILL");
         if (promotion) {
             match = settlePromotion(promotion);

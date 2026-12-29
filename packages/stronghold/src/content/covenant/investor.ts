@@ -1,4 +1,8 @@
-import type { CovenantDefinition } from "../../core/index.js";
+import {
+    activeCovenants,
+    setGainCountContribution,
+    type CovenantDefinition,
+} from "../../core/index.js";
 
 export const investor: CovenantDefinition = {
     id: "INVESTOR",
@@ -10,7 +14,21 @@ export const investor: CovenantDefinition = {
     milestones: [],
     rewardBasis: "TOTAL",
     rewardInterval: null,
-    contributions: {
-        gainCount: [(_, { covenant }) => (covenant.tier === 2 ? 3 : 2)],
+    initialize(self) {
+        return setGainCountContribution(self, {
+            id: "INVESTOR",
+            group: null,
+            value(match, { player }) {
+                const active = activeCovenants(match, player).find(
+                    ({ definition }) => definition.id === "INVESTOR",
+                );
+
+                if (!active) {
+                    return 1;
+                }
+
+                return active.tier === 2 ? 3 : 2;
+            },
+        });
     },
 };

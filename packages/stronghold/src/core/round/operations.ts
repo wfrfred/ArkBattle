@@ -15,7 +15,8 @@ import { activePlayer, activePlayers, type MatchState, type RoundDefinition } fr
 import type { MatchPhase } from "../phase.js";
 import { emptyStatistics, type PlayerState } from "../player.js";
 import { replenish } from "../shop/refresh.js";
-import { notifyPreparation } from "./hook.js";
+import { notifyAll } from "../hook.js";
+import { preparationStarted, preparationFinished } from "./hook.js";
 
 export function preparationPhase(
     round: RoundDefinition,
@@ -61,7 +62,11 @@ export function enterPreparation(match: MatchState): MatchState {
         match = replenish(match, player);
     }
 
-    match = notifyPreparation(match, "preparationStarted");
+    match = notifyAll(
+        match,
+        preparationStarted,
+        active.map((player) => ({ player })),
+    );
 
     for (const player of active) {
         match = refill(reconcileFormation(match, player), player);
@@ -154,7 +159,13 @@ export function lockFormation(
     }
 
     match = resolvePending({ ...match, phase: { ...phase, closing: true } });
-    match = resolvePending(notifyPreparation(match, "preparationFinished"));
+    match = resolvePending(
+        notifyAll(
+            match,
+            preparationFinished,
+            activePlayers(match).map((player) => ({ player })),
+        ),
+    );
 
     for (const player of activePlayers(match)) {
         match = discardOverflow(match, player);

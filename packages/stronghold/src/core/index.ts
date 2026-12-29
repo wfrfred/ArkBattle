@@ -29,15 +29,20 @@ export type {
     MatchPhase,
 } from "./phase.js";
 
-export type { PreparationContext } from "./round/hook.js";
+export {
+    preparationStarted,
+    preparationFinished,
+    battleSettled,
+    type PreparationContext,
+} from "./round/hook.js";
 
 export { setReady, finishSpecialPreparation, lockFormation } from "./round/operations.js";
 
-export type { Contribution } from "./common/contribution.js";
+export type { Contribution } from "arkbattle/core/common/contribution.js";
 
-export type { Hook } from "./hook.js";
+export { key, type Hook } from "./hook.js";
 
-export type { StrategyHooks, StrategyDefinition, StrategyState } from "./strategy.js";
+export type { StrategyDefinition, StrategyState } from "./strategy.js";
 
 export {
     ref,
@@ -51,6 +56,9 @@ export {
 export {
     credit,
     scheduleIncome,
+    setIncomeContribution,
+    removeIncomeContribution,
+    type IncomeAdjustment,
     type Income,
     type State as EconomyState,
     type IncomeContext,
@@ -96,7 +104,6 @@ export {
     type PlayerEffectId,
     type EffectSource,
     type EffectTarget,
-    type PlayerEffectContext,
     type PlayerEffectDefinition,
     type ChessEffectDefinition,
     type EffectInput,
@@ -119,8 +126,17 @@ export {
     type GarrisonBinding,
 } from "./garrison.js";
 
+export { operatorGained, promoted } from "./chess/hook.js";
+
 export {
     acquireChess,
+    setExchangeContribution,
+    removeExchangeContribution,
+    type Exchange,
+    type GainCountContext,
+    type GainCount,
+    setGainCountContribution,
+    removeGainCountContribution,
     copyChess,
     promoteChess,
     setSellPrice,
@@ -148,6 +164,8 @@ export {
     type ExchangeOption,
     type SaleQuote,
 } from "./chess/index.js";
+
+export { equipmentMerged } from "./equipment/hook.js";
 
 export {
     acquireEquipment,
@@ -208,6 +226,10 @@ export type {
 
 export {
     activeCovenants,
+    setCountBonusContribution,
+    removeCountBonusContribution,
+    setConversionContribution,
+    removeConversionContribution,
     benefitsFrom,
     listCovenants,
     memberships,
@@ -224,9 +246,10 @@ export {
     type CovenantMemberContext,
     type CovenantCountContext,
     type CovenantBenefitContext,
-    type GainCountContext,
     type CovenantPreparationContext,
-    type CovenantSettledContext,
+    type CountBonus,
+    type Conversion,
+    type LayerState,
     type LayerRewards,
     type LayersChangedContext,
     type LayerRewardRule,

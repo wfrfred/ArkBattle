@@ -1,8 +1,12 @@
+export { setGainCountContribution, removeGainCountContribution } from "./chess.js";
+
 export type {
     Chess,
     ChessDefinition,
     ChessForm,
     GoldenChessForm,
+    GainCount,
+    GainCountContext,
     ChessId,
     Input,
     InventoryState,
@@ -20,6 +24,9 @@ export { getChessDetails, type ChessDetails, type ChessLocation } from "./query.
 
 export {
     quoteSale,
+    setExchangeContribution,
+    removeExchangeContribution,
+    type Exchange,
     sell,
     sellChess,
     type SaleContext,

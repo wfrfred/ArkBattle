@@ -7,7 +7,8 @@ import type { PlayerIndex } from "../player.js";
 import type { MatchOutcome } from "../phase.js";
 import { releaseEquipment, releaseOperators } from "../pool/operations.js";
 import { advanceRound } from "../round/operations.js";
-import { notifyBattleSettled } from "../round/hook.js";
+import { notifyAll } from "../hook.js";
+import { battleSettled } from "../round/hook.js";
 import type {
     BatchResult,
     BattlePlan,
@@ -124,7 +125,7 @@ function settleRound(match: MatchState, contexts: readonly BattleSettledContext[
         }
     }
 
-    match = notifyBattleSettled(match, contexts);
+    match = notifyAll(match, battleSettled, contexts);
 
     for (const player of activePlayers(match)) {
         const { lifePoints, inventory } = player.get(match)!;

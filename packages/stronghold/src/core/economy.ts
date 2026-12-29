@@ -1,3 +1,5 @@
+import * as entries from "arkbattle/core/common/collection/entries.js";
+import { resolve, type Contribution } from "arkbattle/core/common/contribution.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { activePlayers, type MatchState } from "./match.js";
@@ -9,14 +11,28 @@ export interface Income {
     readonly amount: number;
 }
 
+export type IncomeAdjustment = (match: MatchState, context: IncomeContext) => number;
+
 export interface State {
+    readonly income: readonly Contribution<IncomeAdjustment>[];
     readonly funds: number;
     readonly totalSpent: number;
     readonly nextRoundIncome: readonly Income[];
 }
 
 export function initialize(): State {
-    return { funds: 0, totalSpent: 0, nextRoundIncome: [] };
+    return { income: [], funds: 0, totalSpent: 0, nextRoundIncome: [] };
+}
+
+export function setIncomeContribution(
+    self: PlayerState,
+    entry: Contribution<IncomeAdjustment>,
+): PlayerState {
+    return replaceIn(self, ["economy", "income"], entries.set(self.economy.income, entry));
+}
+
+export function removeIncomeContribution(self: PlayerState, id: string): PlayerState {
+    return replaceIn(self, ["economy", "income"], entries.remove(self.economy.income, id));
 }
 
 export function credit(match: MatchState, player: Ref<PlayerState>, amount: number): MatchState {
@@ -83,7 +99,12 @@ function resolveIncome(match: MatchState, player: Ref<PlayerState>): number {
         balance: self.economy.funds,
         base: match.definition.rounds[match.round - 1]!.income,
     };
-    const base = self.strategy.definition.contributions?.income?.(match, context) ?? context.base;
+    let base = context.base;
+
+    for (const adjust of resolve(self.economy.income)) {
+        base = adjust(match, { ...context, base });
+    }
+
     assertNonnegativeSafeInteger(base, "base income");
     const funds = self.economy.nextRoundIncome.reduce((sum, item) => sum + item.amount, base);
     assertNonnegativeSafeInteger(funds, "round income");

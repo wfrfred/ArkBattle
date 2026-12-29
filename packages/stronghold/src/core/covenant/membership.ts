@@ -1,10 +1,11 @@
 import type { Ref } from "../common/ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
-import type { Chess, ChessDefinition, ChessId } from "../chess/chess.js";
+import { resolve } from "arkbattle/core/common/contribution.js";
+import type { ChessDefinition, ChessId } from "../chess/chess.js";
 import { additionalCovenants } from "../effects.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { balanceOf, resolveLayers } from "./balance.js";
+import { balanceOf, resolveLayers, stateOf } from "./balance.js";
 import type {
     Covenant,
     CovenantCandidate,
@@ -106,12 +107,12 @@ export function resolveStatus(
     definition: CovenantDefinition,
     { members, naturalCount, count }: Pick<CovenantStatus, "members" | "naturalCount" | "count">,
 ): CovenantStatus {
-    const state = balanceOf(player.get(match)!.covenants, definition.id);
+    const state = stateOf(player.get(match)!.covenants, definition.id);
     const layers = resolveLayers(state);
 
     return {
         definition,
-        ...state,
+        ...balanceOf(state),
         members,
         naturalCount,
         count,
@@ -128,18 +129,18 @@ function evaluate(
     const natural = match.definition.covenants.map((definition) =>
         naturalMembers(match, player, definition, roster),
     );
+    const { covenants } = player.get(match)!;
     // 人数修正不能再激活另一份人数修正。
     const sources = natural.flatMap((source) => {
         const { definition, naturalCount } = source;
-        const bonuses = definition.contributions?.countBonus;
-        if (!bonuses?.length) {
+        const state = covenants.get(definition.id);
+        if (!state?.countBonus.length) {
             return [];
         }
 
-        const balance = balanceOf(player.get(match)!.covenants, definition.id);
-        const tier = resolveTier(definition, naturalCount, resolveLayers(balance));
+        const tier = resolveTier(definition, naturalCount, resolveLayers(state));
 
-        return tier > 0 ? [{ source, bonuses }] : [];
+        return tier > 0 ? [{ source, bonuses: resolve(state.countBonus) }] : [];
     });
 
     return natural.map((target) => {
@@ -216,18 +217,4 @@ export function receivesBenefit(
     }
 
     return active.some((source) => source.definition.extendsBenefits?.({ ...context, source }));
-}
-
-export function gainCount(match: MatchState, player: Ref<PlayerState>, chess: Chess): number {
-    let count = 1;
-
-    for (const covenant of activeCovenants(match, player)) {
-        for (const resolve of covenant.definition.contributions?.gainCount ?? []) {
-            const value = resolve(match, { player, chess, covenant });
-            assertNonnegativeSafeInteger(value, "gain count");
-            count = Math.max(count, value);
-        }
-    }
-
-    return count;
 }

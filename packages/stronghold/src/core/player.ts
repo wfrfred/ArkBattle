@@ -1,4 +1,5 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import type { Hooks } from "arkbattle/core/common/hook.js";
 import type { Identified, Ref } from "./common/ref.js";
 import type { State as EconomyState } from "./economy.js";
 import type { MatchState } from "./match.js";
@@ -54,6 +55,7 @@ export interface PlayerState extends Identified<{ readonly index: PlayerIndex }>
     readonly loadouts: ReadonlyMap<ChessForm, OperatorConfiguration>;
     readonly lifePoints: number;
     readonly eliminatedRound: number | null;
+    readonly hooks: Hooks;
     readonly economy: EconomyState;
     readonly shop: shop.State;
     readonly inventory: InventoryState;

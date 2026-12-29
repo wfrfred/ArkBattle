@@ -1,14 +1,16 @@
 import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { gainCount, memberships, type Covenant } from "../covenant/index.js";
+import { memberships, type Covenant } from "../covenant/index.js";
 import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
-import { dispatch, type Invocation } from "../hook.js";
+import { notify, type Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
 import { occupyOperators } from "../pool/operations.js";
 import type { PlayerState } from "../player.js";
 import { isPendingChess, type Chess, type ChessId, type Input } from "./chess.js";
+import { operatorGained } from "./hook.js";
 import { beginAcquisition, createChess, endAcquisition, insert } from "./inventory.js";
+import { gainCount } from "./query.js";
 import { refill } from "./pending.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
 
@@ -58,7 +60,7 @@ function finishGain(
     context: OperatorGainedContext,
 ): MatchState {
     const { player, chess: item } = context;
-    const { strategy, eliminatedRound } = player.get(match)!;
+    const { eliminatedRound } = player.get(match)!;
     if (eliminatedRound !== null) {
         return match;
     }
@@ -87,7 +89,7 @@ function finishGain(
         match = replaceIn(match, ["players", player.index], next);
     }
 
-    return dispatch(refill(match, player), strategy.definition.hooks?.operatorGained, context);
+    return notify(refill(match, player), operatorGained, context);
 }
 
 export function acquireChess(

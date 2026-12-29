@@ -5,9 +5,10 @@ import { spend } from "../economy.js";
 import { removePlayerEffect } from "../effects.js";
 import { acquireEquipment } from "../equipment/acquire.js";
 import { upgradeInput } from "../equipment/equipment.js";
+import { notify } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { notify } from "./hook.js";
+import { purchased } from "./hook.js";
 import { getSlot, purchaseTerms, purchaseUpgrade } from "./query.js";
 import { isOperator, type Position, type Product } from "./shop.js";
 
@@ -90,5 +91,5 @@ export function purchase(
     const context = { player, position, product, price, delivery: delivery ?? product };
     match = deliver(match, player, context.delivery);
 
-    return notify(match, context, (hooks) => hooks.purchased);
+    return notify(match, purchased, context);
 }

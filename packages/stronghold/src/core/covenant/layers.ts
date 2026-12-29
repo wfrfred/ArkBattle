@@ -1,16 +1,18 @@
 import type { Ref } from "../common/ref.js";
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import { resolve } from "arkbattle/core/common/contribution.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { dispatch } from "../hook.js";
+import { dispatchLocal } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { balanceOf, layerLimit, resolveLayerGrant } from "./balance.js";
+import { balanceOf, layerLimit, resolveLayerGrant, stateOf } from "./balance.js";
 import type {
     Covenant,
     CovenantDefinition,
     CovenantState,
     LayerKind,
     LayersChangedContext,
+    LayerState,
 } from "./covenant.js";
 import { listCovenants } from "./membership.js";
 
@@ -91,10 +93,11 @@ export function grantLayers(
             continue;
         }
 
-        const before = balanceOf(self.covenants, definition.id);
+        const state = stateOf(self.covenants, definition.id);
+        const before = balanceOf(state);
         const change = resolveLayerGrant(definition, before, kind, granted);
         if (change) {
-            covenants.set(definition.id, change.after);
+            covenants.set(definition.id, { ...state, ...change.after });
             changes.push({
                 definition,
                 context: { player, covenant: definition.id, reason: kind, before, ...change },
@@ -113,7 +116,7 @@ export function grantLayers(
         match = budget.consume(match, player, budget.charge === "RECEIVED" ? received : granted);
     }
     for (const { definition, context } of changes) {
-        match = dispatch(match, definition.hooks?.layersChanged, context);
+        match = dispatchLocal(match, definition.layersChanged, context);
     }
 
     return match;
@@ -135,7 +138,7 @@ export function restoreCovenant(
     match: MatchState,
     player: Ref<PlayerState>,
     id: Covenant,
-    state: CovenantState,
+    state: LayerState,
 ): MatchState {
     assertNonnegativeSafeInteger(state.permanent, "permanent layers");
     assertNonnegativeSafeInteger(state.temporary, "temporary layers");
@@ -149,7 +152,7 @@ export function restoreCovenant(
         return match;
     }
 
-    const before = balanceOf(self.covenants, id);
+    const before = stateOf(self.covenants, id);
     const claimedMilestones = new Set([...before.claimedMilestones, ...state.claimedMilestones]);
     if (
         state.permanent === before.permanent &&
@@ -160,6 +163,7 @@ export function restoreCovenant(
     }
 
     return writeBalance(match, player, id, {
+        ...before,
         permanent: state.permanent,
         temporary: state.temporary,
         claimedMilestones,
@@ -190,8 +194,10 @@ export function clearTemporaryLayers(match: MatchState, player: Ref<PlayerState>
     if (!player.get(match)) {
         return match;
     }
-    for (const { id, contributions } of match.definition.covenants) {
-        for (const convert of contributions?.conversion ?? []) {
+    for (const { id } of match.definition.covenants) {
+        const conversions = player.get(match)!.covenants.get(id)?.conversion ?? [];
+
+        for (const convert of resolve(conversions)) {
             const balance = player.get(match)!.covenants.get(id);
             if (!balance?.temporary || balance.permanent === layerLimit) {
                 break;

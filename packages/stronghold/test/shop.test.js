@@ -4,6 +4,7 @@ import {
     acquireChess,
     installPlayerEffect,
     lockFormation,
+    operatorGained,
     pool,
     quoteCommand,
     removePlayerEffect,
@@ -28,6 +29,32 @@ import {
 const left = { row: "operators", index: 0 };
 const right = { row: "operators", index: 1 };
 const gear = { row: "equipment", index: 0 };
+
+const coupon = effect("coupon", {
+    onEnable(self, { id }) {
+        return shop.setPurchasePriceContribution(self, {
+            id: `coupon:${id}`,
+            group: { id: "coupon", priority: id },
+            value: () => ({ type: "DISCOUNT", amount: 1, consume: id }),
+        });
+    },
+    onDisable(self, { id }) {
+        return shop.removePurchasePriceContribution(self, `coupon:${id}`);
+    },
+});
+
+const upgradeDelivery = effect("upgrade", {
+    onEnable(self, { id }) {
+        return shop.setPurchaseUpgradeContribution(self, {
+            id: `upgrade:${id}`,
+            group: null,
+            value: () => id,
+        });
+    },
+    onDisable(self, { id }) {
+        return shop.removePurchaseUpgradeContribution(self, `upgrade:${id}`);
+    },
+});
 
 function nextRound(match) {
     const locked = lockFormation(match, match.round, "TIMEOUT");
@@ -63,21 +90,25 @@ test("a frozen duplicate keeps its position through expansion and refill but tra
         strategy: {
             id: "loyalty",
             initialCommand: null,
-            contributions: {
-                purchasePrice: [
-                    (match, { player }) =>
+            initialize(self) {
+                self = shop.setPurchasePriceContribution(self, {
+                    id: "loyalty",
+                    group: null,
+                    value: (match, { player }) =>
                         player.get(match).economy.totalSpent >= 3
                             ? { type: "DISCOUNT", amount: 1, consume: null }
                             : null,
-                ],
-            },
-            hooks: {
-                upgraded: [
-                    notify("record", (match, { previousLevel, level, price }) => {
-                        upgrades.push([previousLevel, level, price]);
-                        return match;
-                    }),
-                ],
+                });
+                return {
+                    ...self,
+                    hooks: self.hooks.set(
+                        shop.upgraded,
+                        notify("record", (match, { previousLevel, level, price }) => {
+                            upgrades.push([previousLevel, level, price]);
+                            return match;
+                        }),
+                    ),
+                };
             },
         },
     });
@@ -141,23 +172,33 @@ test("manual, command and round refresh each own their costs and retention rules
                 duringRecruitment: false,
                 execute: (match, { player }) => shop.refresh(match, player),
             },
-            contributions: { operatorEligible: [(_, { definition }) => definition === fresh] },
-            hooks: {
-                refreshed: [
-                    notify("publish", (match, { player, page }) => {
-                        if (player.index === 0) {
-                            assert.equal(player.get(match).shop.page, page);
-                            events.push(page.operators[0].product.form.id);
-                        }
-                        return match;
-                    }),
-                ],
-                manuallyRefreshed: [
-                    notify("receipt", (match, { manualNumber, price }) => {
-                        events.push([manualNumber, price]);
-                        return match;
-                    }),
-                ],
+            initialize(self) {
+                self = shop.setOperatorEligibleContribution(self, {
+                    id: "reroll",
+                    group: null,
+                    value: (_, { definition }) => definition === fresh,
+                });
+                return {
+                    ...self,
+                    hooks: self.hooks
+                        .set(
+                            shop.refreshed,
+                            notify("publish", (match, { player, page }) => {
+                                if (player.index === 0) {
+                                    assert.equal(player.get(match).shop.page, page);
+                                    events.push(page.operators[0].product.form.id);
+                                }
+                                return match;
+                            }),
+                        )
+                        .set(
+                            shop.manuallyRefreshed,
+                            notify("receipt", (match, { manualNumber, price }) => {
+                                events.push([manualNumber, price]);
+                                return match;
+                            }),
+                        ),
+                };
             },
         },
     });
@@ -208,23 +249,34 @@ test("a special filter expires on stocking even when the natural draw satisfies 
     const ready = grant(
         start,
         effect("restricted", {
-            contributions: {
-                specialRefresh: [() => true],
-                operatorEligible: [(_, { definition }) => definition === eligible],
-            },
-            hooks: {
-                beforeStock: [
-                    {
-                        id: "consume",
+            onEnable(self, { id }) {
+                const source = `restricted:${id}`;
+                self = shop.setSpecialRefreshContribution(self, {
+                    id: source,
+                    group: null,
+                    value: () => true,
+                });
+                self = shop.setOperatorEligibleContribution(self, {
+                    id: source,
+                    group: null,
+                    value: (_, { definition }) => definition === eligible,
+                });
+                return {
+                    ...self,
+                    hooks: self.hooks.set(shop.beforeStock, {
+                        id: source,
                         priority: 0,
-                        invoke(match, { player, effect }, page) {
-                            return {
-                                state: removePlayerEffect(match, player, effect.id),
-                                value: page,
-                            };
+                        invoke(match, { player }, page) {
+                            return { state: removePlayerEffect(match, player, id), value: page };
                         },
-                    },
-                ],
+                    }),
+                };
+            },
+            onDisable(self, { id }) {
+                const source = `restricted:${id}`;
+                self = shop.removeSpecialRefreshContribution(self, source);
+                self = shop.removeOperatorEligibleContribution(self, source);
+                return { ...self, hooks: self.hooks.remove(shop.beforeStock, source) };
             },
         }),
     );
@@ -263,10 +315,11 @@ test("beforeStock sees retained positions and refreshed keeps the published page
         },
     });
     const guarantee = effect("rightmost", {
-        hooks: {
-            beforeStock: [
-                {
-                    id: "guarantee",
+        onEnable(self, { id }) {
+            const source = `rightmost:${id}`;
+            const hooks = self.hooks
+                .set(shop.beforeStock, {
+                    id: source,
                     priority: 0,
                     invoke(state, _, page) {
                         assert.deepEqual(page.operators, [slot(target, true), slot(basic)]);
@@ -275,18 +328,30 @@ test("beforeStock sees retained positions and refreshed keeps the published page
                             value: { ...page, operators: [page.operators[0], slot(target)] },
                         };
                     },
-                },
-            ],
-            refreshed: [
-                notify("clear", (match, { player }) =>
-                    shop.setOperatorSlot(match, player, 1, null),
-                ),
-                notify("observe", (match, { player, page }) => {
-                    observed.push(page.operators);
-                    assert.equal(shop.getSlot(player.get(match).shop.page, right), null);
-                    return match;
-                }),
-            ],
+                })
+                .set(
+                    shop.refreshed,
+                    notify(`${source}:clear`, (match, { player }) =>
+                        shop.setOperatorSlot(match, player, 1, null),
+                    ),
+                )
+                .set(
+                    shop.refreshed,
+                    notify(`${source}:observe`, (match, { player, page }) => {
+                        observed.push(page.operators);
+                        assert.equal(shop.getSlot(player.get(match).shop.page, right), null);
+                        return match;
+                    }),
+                );
+            return { ...self, hooks };
+        },
+        onDisable(self, { id }) {
+            const source = `rightmost:${id}`;
+            const hooks = self.hooks
+                .remove(shop.beforeStock, source)
+                .remove(shop.refreshed, `${source}:clear`)
+                .remove(shop.refreshed, `${source}:observe`);
+            return { ...self, hooks };
         },
     });
     nextRound(grant(start, guarantee));
@@ -313,9 +378,10 @@ test("a queued refresh applies once and the next hook continues from its page an
         strategy: {
             id: "expand",
             initialCommand: null,
-            hooks: {
-                beforeStock: [
-                    {
+            initialize(self) {
+                return {
+                    ...self,
+                    hooks: self.hooks.set(shop.beforeStock, {
                         id: "upgrade",
                         priority: 0,
                         accepts: (_, __, page) => page.operators[0]?.product.definition === special,
@@ -326,27 +392,28 @@ test("a queued refresh applies once and the next hook continues from its page an
                                 value: page,
                             };
                         },
-                    },
-                ],
+                    }),
+                };
             },
         },
     });
     const player = start.players[0].ref;
     const guarantee = effect("guarantee", {
-        hooks: {
-            beforeStock: [
-                {
-                    id: "reserve",
+        onEnable(self, { id, amount }) {
+            const source = `guarantee:${id}`;
+            const hooks = self.hooks
+                .set(shop.beforeStock, {
+                    id: source,
                     priority: 10,
-                    invoke(match, { player, effect }, page) {
-                        let state = removePlayerEffect(match, player, effect.id);
-                        if (effect.amount > 1) {
+                    invoke(match, { player }, page) {
+                        let state = removePlayerEffect(match, player, id);
+                        if (amount > 1) {
                             state = installPlayerEffect(state, player, {
-                                definition: effect.definition,
+                                definition: guarantee,
                                 source: null,
                                 lifetime: "MATCH",
                                 target: { type: "PLAYER" },
-                                amount: effect.amount - 1,
+                                amount: amount - 1,
                             });
                         }
                         return {
@@ -357,13 +424,20 @@ test("a queued refresh applies once and the next hook continues from its page an
                             },
                         };
                     },
-                },
-                {
-                    id: "removed",
+                })
+                .set(shop.beforeStock, {
+                    id: `${source}:removed`,
                     priority: 0,
                     invoke: () => assert.fail("a consumed effect cannot edit the page again"),
-                },
-            ],
+                });
+            return { ...self, hooks };
+        },
+        onDisable(self, { id }) {
+            const source = `guarantee:${id}`;
+            const hooks = self.hooks
+                .remove(shop.beforeStock, source)
+                .remove(shop.beforeStock, `${source}:removed`);
+            return { ...self, hooks };
         },
     });
     const ready = installPlayerEffect(start, player, {
@@ -402,40 +476,37 @@ test("a purchase rereads the slot and consumes its discount before gain, never o
         strategy: {
             id: "receipt",
             initialCommand: null,
-            hooks: {
-                operatorGained: [
-                    notify("gain", (match, { player, chess }) => {
-                        const self = player.get(match);
-                        assert.equal(self.economy.funds, 0);
-                        assert.equal(self.effects.length, 0);
-                        assert.equal(self.shop.page.operators[0], null);
-                        assert.equal(self.roundStats.purchases, 1);
-                        events.push(chess.form);
-                        return match;
-                    }),
-                ],
-                purchased: [
-                    notify("sale", (match, { position, product, delivery, price }) => {
-                        assert.deepEqual(position, left);
-                        assert.equal(product, delivery);
-                        events.push(price);
-                        return match;
-                    }),
-                ],
+            initialize(self) {
+                return {
+                    ...self,
+                    hooks: self.hooks
+                        .set(
+                            operatorGained,
+                            notify("gain", (match, { player, chess }) => {
+                                const self = player.get(match);
+                                assert.equal(self.economy.funds, 0);
+                                assert.equal(self.effects.length, 0);
+                                assert.equal(self.shop.page.operators[0], null);
+                                assert.equal(self.roundStats.purchases, 1);
+                                events.push(chess.form);
+                                return match;
+                            }),
+                        )
+                        .set(
+                            shop.purchased,
+                            notify("sale", (match, { position, product, delivery, price }) => {
+                                assert.deepEqual(position, left);
+                                assert.equal(product, delivery);
+                                events.push(price);
+                                return match;
+                            }),
+                        ),
+                };
             },
         },
     });
     const player = start.players[0].ref;
-    const ready = grant(
-        start,
-        effect("coupon", {
-            contributions: {
-                purchasePrice: [
-                    (_, { effect }) => ({ type: "DISCOUNT", amount: 1, consume: effect.id }),
-                ],
-            },
-        }),
-    );
+    const ready = grant(start, coupon);
     const product = shop.getSlot(player.get(ready).shop.page, left).product;
     assert.equal(shop.resolvePurchasePrice(ready, player, product), 2);
     assert.equal(shop.canPurchase(ready, player, left), true);
@@ -450,6 +521,25 @@ test("a purchase rereads the slot and consumes its discount before gain, never o
     assert.equal(shop.purchase(bought, player, left), bought);
 });
 
+test("only the newest coupon discounts the intrinsic price until it is consumed", () => {
+    const unit = operator("A", {
+        purchasePrice: () => ({ type: "PRICE", price: 3, consume: null }),
+    });
+    const start = makeMatch({ shop: { operators: [slot(unit), slot(unit)] } });
+    const player = start.players[0].ref;
+    const first = grant(start, coupon);
+    const both = grant(first, coupon);
+    assert.equal(shop.resolvePurchasePrice(both, player, normal(unit)), 2);
+
+    const bought = buy(both, 0);
+    assert.deepEqual(player.get(bought).effects, player.get(first).effects);
+    assert.equal(shop.resolvePurchasePrice(bought, player, normal(unit)), 2);
+
+    const last = buy(bought, 1);
+    assert.equal(player.get(last).effects.length, 0);
+    assert.equal(shop.resolvePurchasePrice(last, player, normal(unit)), 3);
+});
+
 test("automatic promotion and upgraded delivery produce the same elite with distinct receipts", () => {
     const unit = operator("A", { golden: { id: "elite", requiredCopies: 3 } });
     const receipts = [];
@@ -458,13 +548,17 @@ test("automatic promotion and upgraded delivery produce the same elite with dist
         strategy: {
             id: "delivery",
             initialCommand: null,
-            hooks: {
-                purchased: [
-                    notify("receipt", (match, { product, delivery }) => {
-                        receipts.push([product, delivery]);
-                        return match;
-                    }),
-                ],
+            initialize(self) {
+                return {
+                    ...self,
+                    hooks: self.hooks.set(
+                        shop.purchased,
+                        notify("receipt", (match, { product, delivery }) => {
+                            receipts.push([product, delivery]);
+                            return match;
+                        }),
+                    ),
+                };
             },
         },
     });
@@ -472,17 +566,7 @@ test("automatic promotion and upgraded delivery produce the same elite with dist
     const one = acquireChess(start, player, normal(unit));
     const two = acquireChess(one, player, normal(unit));
     const promoted = player.get(buy(two, 0));
-    const upgraded = player.get(
-        buy(
-            grant(
-                start,
-                effect("elite", {
-                    contributions: { purchaseUpgrade: [(_, { effect }) => effect.id] },
-                }),
-            ),
-            0,
-        ),
-    );
+    const upgraded = player.get(buy(grant(start, upgradeDelivery), 0));
     for (const self of [promoted, upgraded]) {
         assert.equal(self.inventory.chess.size, 1);
         assert.equal([...self.inventory.chess.values()][0].form, unit.golden);
@@ -522,19 +606,25 @@ test("free sale, taking and removal have distinct purchase, gain and stock conse
         strategy: {
             id: "audit",
             initialCommand: null,
-            hooks: {
-                operatorGained: [
-                    notify("gain", (match) => {
-                        events.push("gain");
-                        return match;
-                    }),
-                ],
-                purchased: [
-                    notify("sale", (match, { price }) => {
-                        events.push(price);
-                        return match;
-                    }),
-                ],
+            initialize(self) {
+                return {
+                    ...self,
+                    hooks: self.hooks
+                        .set(
+                            operatorGained,
+                            notify("gain", (match) => {
+                                events.push("gain");
+                                return match;
+                            }),
+                        )
+                        .set(
+                            shop.purchased,
+                            notify("sale", (match, { price }) => {
+                                events.push(price);
+                                return match;
+                            }),
+                        ),
+                };
             },
         },
     });
@@ -581,19 +671,28 @@ test("taking a batch clears both rows before a nested gain can replace later del
         strategy: {
             id: "nested",
             initialCommand: null,
-            hooks: {
-                operatorGained: [
-                    notify("bonus", (match, { player, chess }) => {
-                        gains.push(chess.form);
-                        if (chess.form !== first.normal) return match;
-                        assert.deepEqual(player.get(match).shop.page, {
-                            operators: [null],
-                            equipment: [null],
-                        });
-                        const stocked = shop.setEquipmentSlot(match, player, 0, slot(replacement));
-                        return acquireChess(stocked, player, normal(bonus));
-                    }),
-                ],
+            initialize(self) {
+                return {
+                    ...self,
+                    hooks: self.hooks.set(
+                        operatorGained,
+                        notify("bonus", (match, { player, chess }) => {
+                            gains.push(chess.form);
+                            if (chess.form !== first.normal) return match;
+                            assert.deepEqual(player.get(match).shop.page, {
+                                operators: [null],
+                                equipment: [null],
+                            });
+                            const stocked = shop.setEquipmentSlot(
+                                match,
+                                player,
+                                0,
+                                slot(replacement),
+                            );
+                            return acquireChess(stocked, player, normal(bonus));
+                        }),
+                    ),
+                };
             },
         },
     });
@@ -601,10 +700,15 @@ test("taking a batch clears both rows before a nested gain can replace later del
     const ready = grant(
         start,
         effect("voucher", {
-            contributions: {
-                purchasePrice: [
-                    (_, { effect }) => ({ type: "PRICE", price: 0, consume: effect.id }),
-                ],
+            onEnable(self, { id }) {
+                return shop.setPurchasePriceContribution(self, {
+                    id: `voucher:${id}`,
+                    group: null,
+                    value: () => ({ type: "PRICE", price: 0, consume: id }),
+                });
+            },
+            onDisable(self, { id }) {
+                return shop.removePurchasePriceContribution(self, `voucher:${id}`);
             },
         }),
     );
@@ -652,12 +756,7 @@ test("upgraded equipment delivery leaves the ordinary pool copy available", () =
         definition: { equipmentPool: copies([item], 1) },
     });
     const player = start.players[0].ref;
-    const ready = grant(
-        start,
-        effect("upgrade", {
-            contributions: { purchaseUpgrade: [(_, { effect }) => effect.id] },
-        }),
-    );
+    const ready = grant(start, upgradeDelivery);
     const bought = shop.purchase(ready, player, gear);
     assert.equal(player.get(bought).inventory.equipment[0].form, item.golden);
     assert.equal(pool.remaining(bought.equipmentPool, item), 1);

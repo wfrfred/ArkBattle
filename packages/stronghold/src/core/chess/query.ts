@@ -1,3 +1,5 @@
+import { resolve } from "arkbattle/core/common/contribution.js";
+import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type { Ref } from "../common/ref.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { targetEffects, type ChessEffect } from "../effects.js";
@@ -56,6 +58,18 @@ export function getChessDetails(
         ...located,
         covenants: memberships(match, player, id),
         garrisons: garrisonsOf(match, player, id),
-        effects: targetEffects(match, player, id),
+        effects: targetEffects(self, id),
     };
+}
+
+export function gainCount(match: MatchState, player: Ref<PlayerState>, chess: Chess): number {
+    let count = 1;
+
+    for (const gain of resolve(player.get(match)!.inventory.gainCount)) {
+        const value = gain(match, { player, chess });
+        assertNonnegativeSafeInteger(value, "gain count");
+        count = Math.max(count, value);
+    }
+
+    return count;
 }

@@ -1,6 +1,14 @@
 export {
     initialize,
     isOperator,
+    setPurchasePriceContribution,
+    removePurchasePriceContribution,
+    setPurchaseUpgradeContribution,
+    removePurchaseUpgradeContribution,
+    setSpecialRefreshContribution,
+    removeSpecialRefreshContribution,
+    setOperatorEligibleContribution,
+    removeOperatorEligibleContribution,
     type Product,
     type Slot,
     type Page,
@@ -11,15 +19,22 @@ export {
     type Context,
     type PurchaseContext,
     type PurchasePriceAdjustment,
-    type Contributions,
+    type PurchasePrice,
+    type PurchaseUpgrade,
+    type SpecialRefresh,
+    type OperatorEligible,
 } from "./shop.js";
 
-export type {
-    RefreshedContext,
-    ManuallyRefreshedContext,
-    PurchasedContext,
-    UpgradedContext,
-    Hooks,
+export {
+    beforeStock,
+    refreshed,
+    manuallyRefreshed,
+    purchased,
+    upgraded,
+    type RefreshedContext,
+    type ManuallyRefreshedContext,
+    type PurchasedContext,
+    type UpgradedContext,
 } from "./hook.js";
 
 export {

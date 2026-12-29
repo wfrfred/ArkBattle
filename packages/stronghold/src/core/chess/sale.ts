@@ -1,3 +1,5 @@
+import * as entries from "arkbattle/core/common/collection/entries.js";
+import { resolve, type Contribution } from "arkbattle/core/common/contribution.js";
 import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { memberships, type Covenant } from "../covenant/index.js";
@@ -5,7 +7,7 @@ import { credit } from "../economy.js";
 import { removePlayerEffect, type PlayerEffectId } from "../effects.js";
 import { reconcileFormation } from "../formation/summons.js";
 import { garrisonsOf } from "../garrison.js";
-import { dispatch } from "../hook.js";
+import { dispatchLocal } from "../hook.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import { releaseOperators } from "../pool/operations.js";
@@ -38,6 +40,19 @@ export interface ExchangeTerms {
     readonly consume: PlayerEffectId | null;
 }
 
+export type Exchange = (match: MatchState, context: ExchangeContext) => ExchangeTerms | null;
+
+export function setExchangeContribution(
+    self: PlayerState,
+    entry: Contribution<Exchange>,
+): PlayerState {
+    return replaceIn(self, ["inventory", "exchange"], entries.set(self.inventory.exchange, entry));
+}
+
+export function removeExchangeContribution(self: PlayerState, id: string): PlayerState {
+    return replaceIn(self, ["inventory", "exchange"], entries.remove(self.inventory.exchange, id));
+}
+
 export interface ExchangeOption extends ExchangeTerms {
     readonly position: Position;
 }
@@ -67,8 +82,8 @@ function resolveSale(match: MatchState, player: Ref<PlayerState>, id: ChessId): 
     }
 
     const context = { player, ...located, covenants: memberships(match, player, id) };
-    const exchange = self.strategy.definition.contributions?.exchange;
-    if (!exchange || !self.shop.definition.prices.has(located.chess.definition)) {
+    const exchanges = resolve(self.inventory.exchange);
+    if (!exchanges.length || !self.shop.definition.prices.has(located.chess.definition)) {
         return { context, candidates: [] };
     }
 
@@ -78,20 +93,18 @@ function resolveSale(match: MatchState, player: Ref<PlayerState>, id: ChessId): 
         }
 
         const position: Position = { row: "operators", index };
-        const terms = exchange(match, { ...context, position, slot });
-        if (
-            !terms ||
-            (terms.consume !== null && !self.effects.some((effect) => effect.id === terms.consume))
-        ) {
-            return [];
+
+        for (const exchange of exchanges) {
+            const terms = exchange(match, { ...context, position, slot });
+            if (
+                terms &&
+                (terms.consume === null || self.effects.some(({ id }) => id === terms.consume))
+            ) {
+                return [{ option: { position, ...terms }, product: slot.product }];
+            }
         }
 
-        return [
-            {
-                option: { position, frozen: terms.frozen, consume: terms.consume },
-                product: slot.product,
-            },
-        ];
+        return [];
     });
 
     return { context, candidates };
@@ -180,7 +193,7 @@ function commitSale(match: MatchState, { context, candidates }: Sale): MatchStat
     match = credit(match, player, chess.sellPrice);
 
     for (const { source, definition, progress } of sold) {
-        match = dispatch(match, definition.hooks?.sold, {
+        match = dispatchLocal(match, definition.sold, {
             ...context,
             ordinal,
             source,

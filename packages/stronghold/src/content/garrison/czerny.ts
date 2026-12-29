@@ -4,12 +4,12 @@ import {
     type ChessForm,
     type GoldenChessForm,
     type SelectedPlayer,
-    type GarrisonContext,
+    type GarrisonTriggerContext,
     type Hook,
 } from "../../core/index.js";
 import { leithanienDrum } from "../equipment/leithanien-drum.js";
 
-function grantDrums(count: number): Hook<GarrisonContext> {
+function grantDrums(count: number): Hook<GarrisonTriggerContext> {
     return {
         id: "czerny/grant-drums",
         priority: 0,
@@ -36,9 +36,7 @@ const normal: ChessForm = {
     placement,
     summons: [],
     sellPrice: 1,
-    garrisons: [
-        { id: "garrison_210_a", location: "BOARD_AND_BENCH", hooks: { gain: [grantDrums(1)] } },
-    ],
+    garrisons: [{ id: "garrison_210_a", location: "BOARD_AND_BENCH", gain: [grantDrums(1)] }],
 };
 
 const golden: GoldenChessForm = {
@@ -48,13 +46,7 @@ const golden: GoldenChessForm = {
     placement,
     summons: [],
     sellPrice: 1,
-    garrisons: [
-        {
-            id: "garrison_210_b",
-            location: "BOARD_AND_BENCH",
-            hooks: { gain: [grantDrums(2)] },
-        },
-    ],
+    garrisons: [{ id: "garrison_210_b", location: "BOARD_AND_BENCH", gain: [grantDrums(2)] }],
 };
 
 export const czerny: ChessDefinition = {

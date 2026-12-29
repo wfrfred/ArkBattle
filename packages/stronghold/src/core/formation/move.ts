@@ -4,6 +4,7 @@ import { Vec2 } from "arkbattle/core/common/vector.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Direction } from "arkbattle/core/geometry/direction.js";
 import { refill } from "../chess/pending.js";
+import { updateBoardGarrisons } from "../garrison.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { acceptsFormation, slotOf } from "./board.js";
@@ -239,7 +240,9 @@ export function move(
         return match;
     }
 
-    const next = replaceIn(match, ["players", player.index, "formation"], plan.formation);
+    const self = player.get(match)!;
+    const updated = updateBoardGarrisons(self, { ...self, formation: plan.formation });
+    const next = replaceIn(match, ["players", player.index], updated);
 
     return refill(next, player);
 }

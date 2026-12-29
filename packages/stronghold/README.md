@@ -36,11 +36,15 @@
 
 ## 业务时点和贡献
 
-[Hook](src/core/hook.ts) 在定义的 `hooks` 内按业务时点声明。`Hook<C, T>` 显式声明 `id` 和 `priority`。上下文 `C` 带所属玩家和具体事实，`accepts` 在执行前检查当前资格，`invoke` 返回 `Result<T>`，同时接续对局和工作值。通知使用 `void`。每个领域确定候选来源和顺序。候选在本次事实成立时固定，逐条重读编号、位置和资格。内层业务先处理完毕，新增来源从下一次事实参与。全局阶段一次收集各座次的候选。
+每位玩家持有一份 `PlayerState.hooks`。策略和盟约在 `initialize` 登记整局规则。驻守、装备、玩家效果在 `onEnable` 登记，在 `onDisable` 按来源 ID 撤销。装卸只更新传入的玩家状态，锁阵可以在副本上撤掉未随战的授予，保留原局的登记。
+
+[派发](src/core/hook.ts)复用 Battle 的 [Hooks、Key 和 dispatch](../battle/src/core/common/hook.ts)。业务时点由类型化的键标识，`Hook<C, T>` 读取上下文及工作值，返回 `Result<T>`。通知的工作值为 `void`。按优先级降序执行，同级保持登记顺序。派发开始时固定候选 ID，全局阶段同时固定所有座次的候选。执行前按键和 ID 重读当前登记，再检查 `accepts`。撤销会跳过，原 ID 替换会执行新版，新 ID 等待下一次派发。换宿主后属于新绑定的监听应把宿主身份计入 ID。
+
+[Contribution](../battle/src/core/common/contribution.ts) 随被修正的状态保存。商店持有价格、购买升级和刷新条件，经济持有收入修正，库存持有获得次数和交易修正，各盟约持有人数与转化修正。按 ID 设置或撤销。查询时先按 ID 排序，同组保留优先级最高的一项，同优先级取排序靠前者，再按领域语义求值。贡献值可以是读取当前对局的函数，盟约档位变化无需反复装卸。
 
 | 业务 | 规则位置 | 契约 |
 | --- | --- | --- |
-| 修正查询 | [价格与刷新](src/core/shop/query.ts)、[盟约](src/core/covenant/index.ts) | [Contribution](src/core/common/contribution.ts) 只读。价格、保底、人数、受益与获得次数各有合并规则 |
+| 修正查询 | [价格与刷新](src/core/shop/query.ts)、[盟约](src/core/covenant/index.ts) | 报价和预览只读，使用结算时相同的贡献求值逻辑 |
 | 商店事件 | [商店派发](src/core/shop/hook.ts) | 上架前可修改待发布的货架。刷新、手动刷新、购买和升级在操作完成后分别通知 |
 | 定向执行 | [驻守](src/core/garrison.ts) | 一枚棋子可绑定多条特质。固有特质按棋子和绑定位定位，外授按棋子和授予号定位。晋升继承后，旧宿主不能再读写该进度。重触发只执行选中绑定，复制时传递当前调用路径，遇循环跳过该绑定 |
 | 跨阶段授予 | [玩家效果](src/core/effects.ts) | 玩家与地块使用 `PlayerEffectDefinition`。`ChessEffectDefinition` 另外声明驻守、追加盟约和晋升继承。持有对象移除时解绑，暂存期间不提供持续贡献 |
@@ -85,7 +89,7 @@
 
 `shop.Definition.prices` 以定义引用为键，未定价模板仍可用于招募和奖励。UI 用 [`resolvePurchasePrice`](src/core/shop/query.ts) 查询当下售价，指定价先于减价，最低为零。冻结只保留货品，优惠变化立即反映在售价中。查询即使在资金或容量不足时也能使用，不消耗权益。
 
-[整页上架](src/core/shop/refresh.ts)先按等级、定价和可抽余量筛选，`operatorEligible` 进一步限定干员范围。两排依次批抽，抽不到的格子留空。`beforeStock` 逐项修改待发页，可以从新对局继续补抽。商店按策略、已激活盟约、驻守、装备、玩家效果收集候选，按优先级降序执行，同级保持收集顺序。发布后 `refreshed` 保存该次上架的页引用，后续监听者可区分上架时的页面与当前货架。
+[整页上架](src/core/shop/refresh.ts)先按等级、定价和可抽余量筛选，`operatorEligible` 进一步限定干员范围。两排依次批抽，抽不到的格子留空。`beforeStock` 逐项修改待发页，可以从新对局继续补抽。发布后 `refreshed` 保存该次上架的页引用，后续监听者可区分上架时的页面与当前货架。
 
 同一保底分多次兑现时，内容用一份玩家效果记录剩余次数。每次上架前只兑现一次，移除旧效果后将余次登记为新效果。新登记不参与当前派发。两次各保一名和一次保两名由内容分别决定。
 

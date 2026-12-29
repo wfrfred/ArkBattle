@@ -39,17 +39,20 @@ export function storeAcquiredEquipment(
 ): Result<Invocation> {
     const self = player.get(match)!;
     const { inventory, item } = createEquipment(self.inventory, input, source);
-    const acquired = replaceIn(match, ["players", player.index], {
-        ...self,
-        inventory: store(inventory, item),
-        roundStats: {
-            ...self.roundStats,
-            chessGained: self.roundStats.chessGained + 1,
+    const acquired = store(
+        {
+            ...self,
+            inventory,
+            roundStats: {
+                ...self.roundStats,
+                chessGained: self.roundStats.chessGained + 1,
+            },
         },
-    });
+        item,
+    );
 
     return {
-        state: occupyEquipment(acquired, [item]),
+        state: occupyEquipment(replaceIn(match, ["players", player.index], acquired), [item]),
         value: (current) => refill(mergeEquipment(current, player, item.id), player),
     };
 }
@@ -73,10 +76,13 @@ export function upgradeEquipment(
 
     const upgraded = createEquipment(inventory, input, "GRANT");
     const released = releaseEquipment(match, [source.item]);
-    const next = replaceIn(released, ["players", player.index], {
-        ...invalidateReplacements(player.get(released)!, equipment),
-        inventory: setSlot(upgraded.inventory, source.chess, source.slot, upgraded.item),
-    });
+    const updated = setSlot(
+        { ...invalidateReplacements(self, equipment), inventory: upgraded.inventory },
+        source.chess,
+        source.slot,
+        upgraded.item,
+    );
+    const next = replaceIn(released, ["players", player.index], updated);
 
     return refill(mergeEquipment(next, player, upgraded.item.id), player);
 }

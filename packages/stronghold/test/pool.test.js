@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { acquireChess, acquireEquipment, pool, shop, sellChess } from "arkbattle-stronghold/core";
+import {
+    acquireChess,
+    acquireEquipment,
+    equipmentMerged,
+    pool,
+    shop,
+    sellChess,
+} from "arkbattle-stronghold/core";
 import {
     equipment,
     makeMatch,
@@ -58,14 +65,16 @@ test("merging a gift with a drawn item releases only the drawn copy before the m
         strategy: {
             id: "check",
             initialCommand: null,
-            hooks: {
-                equipmentMerged: [
+            initialize: (self) => ({
+                ...self,
+                hooks: self.hooks.set(
+                    equipmentMerged,
                     notify("check-pool", (match) => {
                         assert.equal(pool.remaining(match.equipmentPool, drum), 1);
                         return match;
                     }),
-                ],
-            },
+                ),
+            }),
         },
     });
     const held = acquireEquipment(start, start.players[1].ref, normal(drum), "POOL");

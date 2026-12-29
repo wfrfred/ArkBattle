@@ -3,6 +3,7 @@ import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
+import { Hooks } from "arkbattle/core/common/hook.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
 import { createRef } from "./common/ref.js";
 import * as economy from "./economy.js";
@@ -96,15 +97,18 @@ function createPlayerState(
         }
     }
 
-    return {
+    let self: PlayerState = {
         ref: createRef<PlayerState>({ index }, getPlayer),
         personalPool: initializePool(personalPool),
         loadouts,
         lifePoints,
         eliminatedRound: null,
+        hooks: Hooks.empty(),
         economy: economy.initialize(),
         shop: initializeShop(definition.shop),
         inventory: {
+            gainCount: [],
+            exchange: [],
             chess: new Map(),
             equipment: new Array<null>(definition.equipmentSlots).fill(null),
             acquiring: new Set(),
@@ -125,6 +129,17 @@ function createPlayerState(
         roundStats: emptyStatistics(),
         rngState,
     };
+
+    if (strategy.initialize) {
+        self = strategy.initialize(self);
+    }
+    for (const covenant of definition.covenants) {
+        if (covenant.initialize) {
+            self = covenant.initialize(self);
+        }
+    }
+
+    return self;
 }
 
 function validateRounds({ rounds, battle }: MatchDefinition): void {

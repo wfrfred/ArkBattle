@@ -32,6 +32,18 @@ function consumer(
     position: room.ShopPosition,
     item: room.ShopSlot<room.EquipmentInput>,
 ) {
+    const self = player.get(match)!;
+    const keepPage: rules.Hook<rules.shop.Context, rules.shop.Page> = {
+        id: "keep-page",
+        priority: 0,
+        invoke: (state, _, value) => ({ state, value }),
+    };
+    self.hooks.set(rules.shop.beforeStock, keepPage);
+    // @ts-expect-error 上架完成后的通知不携带可改写的页面。
+    self.hooks.set(rules.shop.refreshed, keepPage);
+    // @ts-expect-error 获得次数贡献必须返回数字。
+    rules.setGainCountContribution(self, { id: "extra", group: null, value: () => true });
+
     const quote = room.quoteCommand(match, player, { type: "CHESS", chess });
     if (quote) {
         room.useCommand(match, player, quote);

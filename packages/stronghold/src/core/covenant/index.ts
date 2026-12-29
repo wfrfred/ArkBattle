@@ -2,6 +2,7 @@ export type {
     Covenant,
     LayerBalance,
     LayerKind,
+    LayerState,
     CovenantState,
     CovenantTier,
     CovenantMembers,
@@ -10,9 +11,9 @@ export type {
     CovenantMemberContext,
     CovenantCountContext,
     CovenantBenefitContext,
-    GainCountContext,
     CovenantPreparationContext,
-    CovenantSettledContext,
+    CountBonus,
+    Conversion,
     LayerRewards,
     LayersChangedContext,
     LayerRewardRule,
@@ -20,12 +21,13 @@ export type {
 } from "./covenant.js";
 
 export {
-    activeCovenants,
-    benefitsFrom,
-    gainCount,
-    listCovenants,
-    memberships,
-} from "./membership.js";
+    setCountBonusContribution,
+    removeCountBonusContribution,
+    setConversionContribution,
+    removeConversionContribution,
+} from "./registration.js";
+
+export { activeCovenants, benefitsFrom, listCovenants, memberships } from "./membership.js";
 
 export {
     clearTemporaryLayers,

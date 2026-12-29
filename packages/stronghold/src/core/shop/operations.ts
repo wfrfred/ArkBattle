@@ -4,9 +4,10 @@ import type * as chess from "../chess/chess.js";
 import type { Ref } from "../common/ref.js";
 import { spend } from "../economy.js";
 import type * as equipment from "../equipment/equipment.js";
+import { notify } from "../hook.js";
 import { activePlayer, editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { notify } from "./hook.js";
+import { upgraded } from "./hook.js";
 import { canUpgrade } from "./query.js";
 import type { Position, Product, Slot } from "./shop.js";
 
@@ -133,9 +134,5 @@ export function upgrade(match: MatchState, player: Ref<PlayerState>): MatchState
         page: { operators, equipment },
     });
 
-    return notify(
-        match,
-        { player, previousLevel: shop.level, level, price },
-        (hooks) => hooks.upgraded,
-    );
+    return notify(match, upgraded, { player, previousLevel: shop.level, level, price });
 }

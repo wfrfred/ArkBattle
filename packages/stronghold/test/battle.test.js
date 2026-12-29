@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
     acquireChess,
     acquireEquipment,
+    battleSettled,
     equip,
     grantLayers,
     lockFormation,
@@ -50,7 +51,11 @@ test("only perfect seats defend leaked spawns and every seat sees both outcomes"
     const initial = lock(
         makeMatch({
             players: 4,
-            strategy: { id: "defense", initialCommand: null, hooks: { battleSettled: [observe] } },
+            strategy: {
+                id: "defense",
+                initialCommand: null,
+                initialize: (self) => ({ ...self, hooks: self.hooks.set(battleSettled, observe) }),
+            },
             matchId: "room",
             definition: { rounds: [{ enemies: new Map([[0, wave]]) }, {}] },
         }),
@@ -144,7 +149,7 @@ test("disabled assistance settles capped losses and eliminates the original seat
         strategy: {
             id: "defense",
             initialCommand: null,
-            hooks: { battleSettled: [checkLoss] },
+            initialize: (self) => ({ ...self, hooks: self.hooks.set(battleSettled, checkLoss) }),
         },
     });
     const initial = lock(buy(start, 0));
@@ -211,7 +216,8 @@ test("assistance resumes locked membership and grants layers once from the norma
             assert.equal(settleBatch(match, victory(match)), match);
             return grantLayers(match, player, ["YAN"], survivingOperators, permanent);
         },
-        (_, { covenant }) => covenant.newMilestones.includes(7),
+        (_, { covenants }) =>
+            covenants.find(({ id }) => id === "YAN")?.newMilestones.includes(7) ?? false,
     );
     const start = makeMatch({
         loadouts,
@@ -226,7 +232,10 @@ test("assistance resumes locked membership and grants layers once from the norma
                     benefits: ({ target, memberships }) =>
                         target.tier === 2 && memberships.includes("YAN"),
                     milestones: [7],
-                    hooks: { battleSettled: [reward] },
+                    initialize: (self) => ({
+                        ...self,
+                        hooks: self.hooks.set(battleSettled, reward),
+                    }),
                 },
             ],
         },
@@ -257,20 +266,22 @@ test("assistance resumes locked membership and grants layers once from the norma
     rescue.battles[0].players[0].covenants = helper.covenants;
     assert.equal(settleBatch(assist, rescue), assist);
     const next = settleBatch(assist, victory(assist));
-    assert.deepEqual(next.players[1].covenants.get("YAN"), {
-        permanent: 1,
-        temporary: 0,
-        claimedMilestones: new Set([7]),
-    });
+    const yan = next.players[1].covenants.get("YAN");
+    assert.equal(yan.permanent, 1);
+    assert.equal(yan.temporary, 0);
+    assert.deepEqual(yan.claimedMilestones, new Set([7]));
     helper.survivingOperators = 3;
     const more = settleBatch(initial, normal);
     assert.equal(settleBatch(more, victory(more)).players[1].covenants.get("YAN").permanent, 3);
 });
 
 test("only permanent intervals crossed after locking earn income", () => {
-    const reward = notify("interval", (match, { player, covenant }) =>
-        scheduleIncome(match, player, { source: "interval", amount: covenant.crossings }),
-    );
+    const reward = notify("interval", (match, { player, covenants }) => {
+        const result = covenants.find(({ id }) => id === "YAN");
+        return result
+            ? scheduleIncome(match, player, { source: "interval", amount: result.crossings })
+            : match;
+    });
     const start = makeMatch({
         players: 1,
         definition: {
@@ -281,7 +292,10 @@ test("only permanent intervals crossed after locking earn income", () => {
                     rewardBasis: "PERMANENT",
                     rewardInterval: 3,
                     milestones: [7, 12],
-                    hooks: { battleSettled: [reward] },
+                    initialize: (self) => ({
+                        ...self,
+                        hooks: self.hooks.set(battleSettled, reward),
+                    }),
                 },
             ],
         },

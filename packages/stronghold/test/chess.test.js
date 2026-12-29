@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
     acquireChess,
     acquireEquipment,
+    activeCovenants,
     confirmChoice,
     copyChess,
     credit,
@@ -17,6 +18,8 @@ import {
     useCommand,
     sell,
     sellChess,
+    setExchangeContribution,
+    setGainCountContribution,
     setGarrisonProgress,
     shop,
     promoteChess,
@@ -46,27 +49,41 @@ function deploy(match, bench, tile = [1, 2]) {
 
 function gain(id, amount) {
     return garrison(id, {
-        hooks: { gain: [notify(id, (state, { player }) => credit(state, player, amount))] },
+        gain: [notify(id, (state, { player }) => credit(state, player, amount))],
     });
 }
+
+test("a replacement for a gain hook runs once under its existing ID", () => {
+    const unit = operator("a", {
+        garrisons: [
+            garrison("reward", {
+                gain: [
+                    notify("grant", () => assert.fail("superseded")),
+                    notify("grant", (state, { player }) => credit(state, player, 2)),
+                ],
+            }),
+        ],
+    });
+    const match = makeMatch({ funds: 0, definition: { operatorPool: pool([unit]) } });
+    const gained = acquireChess(match, match.players[0].ref, normal(unit));
+    assert.equal(gained.players[0].economy.funds, 2);
+});
 
 test("gain fixes the whole set of bindings before repetitions and a replay can address just one", () => {
     const extra = gain("gift", 100);
     const install = {
         id: "attach",
-        hooks: {
-            gain: [
-                notify("attach", (match, { player, source }) =>
-                    installPlayerEffect(match, player, {
-                        definition: chessEffect("granted", { garrison: extra }),
-                        source: null,
-                        target: { type: "CHESS", chess: source.chess },
-                        amount: 1,
-                        lifetime: "MATCH",
-                    }),
-                ),
-            ],
-        },
+        gain: [
+            notify("attach", (match, { player, source }) =>
+                installPlayerEffect(match, player, {
+                    definition: chessEffect("granted", { garrison: extra }),
+                    source: null,
+                    target: { type: "CHESS", chess: source.chess },
+                    amount: 1,
+                    lifetime: "MATCH",
+                }),
+            ),
+        ],
     };
     const partner = operator("b", { covenants: ["YAN"] });
     const unit = operator("a", { garrisons: [install, gain("innate", 1)] });
@@ -79,7 +96,17 @@ test("gain fixes the whole set of bindings before repetitions and a replay can a
                     id: "YAN",
                     area: "BOARD_AND_BENCH",
                     tiers: [{ count: 1 }],
-                    contributions: { gainCount: [() => 2] },
+                    initialize: (self) =>
+                        setGainCountContribution(self, {
+                            id: "YAN",
+                            group: null,
+                            value: (match, { player }) =>
+                                activeCovenants(match, player).some(
+                                    ({ definition }) => definition.id === "YAN",
+                                )
+                                    ? 2
+                                    : 1,
+                        }),
                 },
             ],
         },
@@ -188,14 +215,12 @@ test("a promotion over deployment capacity waits for a bench vacancy", () => {
 test("an overflow gift executes on receipt, then fills the next vacancy without a second gain", () => {
     const sold = {
         id: "sale",
-        hooks: {
-            gain: [notify("progress", (state, context) => setGarrisonProgress(state, context, 3))],
-            sold: [
-                notify("sale", (state, { chess, progress }) =>
-                    credit(state, state.players[1].ref, chess.sellPrice * progress),
-                ),
-            ],
-        },
+        gain: [notify("progress", (state, context) => setGarrisonProgress(state, context, 3))],
+        sold: [
+            notify("sale", (state, { chess, progress }) =>
+                credit(state, state.players[1].ref, chess.sellPrice * progress),
+            ),
+        ],
     };
     const first = operator("first", { garrisons: [sold] });
     const second = operator("second", { garrisons: [gain("gift", 2)] });
@@ -249,12 +274,17 @@ test("exchange delivers the current product and returns the sold form to the sel
     const strategy = {
         id: "exchange",
         initialCommand: null,
-        contributions: {
-            exchange: (match, { player }) => {
-                const grant = player.get(match).effects.find((item) => item.definition === token);
-                return grant ? { frozen: true, consume: grant.id } : null;
-            },
-        },
+        initialize: (self) =>
+            setExchangeContribution(self, {
+                id: "exchange",
+                group: null,
+                value: (match, { player }) => {
+                    const grant = player
+                        .get(match)
+                        .effects.find((item) => item.definition === token);
+                    return grant ? { frozen: true, consume: grant.id } : null;
+                },
+            }),
     };
     const start = makeMatch({
         funds: 0,
@@ -336,15 +366,13 @@ test("a copied carrier has independent equipment and a direct promotion grants n
 test("an overflowing copy merges once both gain programs finish", () => {
     const duplicate = {
         id: "duplicate",
-        hooks: {
-            gain: [
-                notify(
-                    "duplicate",
-                    (state, { player, source }) => copyChess(state, player, source.chess),
-                    (state, { player }) => state.players[player.index].roundStats.acquired === 1,
-                ),
-            ],
-        },
+        gain: [
+            notify(
+                "duplicate",
+                (state, { player, source }) => copyChess(state, player, source.chess),
+                (state, { player }) => state.players[player.index].roundStats.acquired === 1,
+            ),
+        ],
     };
     const unit = operator("a", {
         golden: { id: "elite", requiredCopies: 2 },
@@ -363,16 +391,14 @@ test("an overflowing copy merges once both gain programs finish", () => {
 test("a copy released from overflow during gain can complete the promotion", () => {
     const trade = {
         id: "free-slot",
-        hooks: {
-            gain: [
-                notify(
-                    "free-slot",
-                    (state) => sellChess(state, state.players[0].ref, 1),
-                    (state, { source }) =>
-                        getChessDetails(state, state.players[0].ref, source.chess) !== null,
-                ),
-            ],
-        },
+        gain: [
+            notify(
+                "free-slot",
+                (state) => sellChess(state, state.players[0].ref, 1),
+                (state, { source }) =>
+                    getChessDetails(state, state.players[0].ref, source.chess) !== null,
+            ),
+        ],
     };
     const unit = operator("a", {
         golden: { id: "elite", requiredCopies: 2 },
@@ -382,13 +408,11 @@ test("a copy released from overflow during gain can complete the promotion", () 
         garrisons: [
             {
                 id: "gift",
-                hooks: {
-                    sold: [
-                        notify("gift", (state) =>
-                            acquireChess(state, state.players[0].ref, normal(unit)),
-                        ),
-                    ],
-                },
+                sold: [
+                    notify("gift", (state) =>
+                        acquireChess(state, state.players[0].ref, normal(unit)),
+                    ),
+                ],
             },
         ],
     });
@@ -408,15 +432,13 @@ test("a copy released from overflow during gain can complete the promotion", () 
 test("a cycle between two copied bindings stops at the recursive edge", () => {
     const relay = {
         id: "relay",
-        hooks: {
-            gain: [
-                notify(
-                    "relay",
-                    (state, ctx) => executeGain(state, ctx.player, 1 - ctx.source.chess, ctx),
-                    (_, ctx) => ctx.retriggered,
-                ),
-            ],
-        },
+        gain: [
+            notify(
+                "relay",
+                (state, ctx) => executeGain(state, ctx.player, 1 - ctx.source.chess, ctx),
+                (_, ctx) => ctx.retriggered,
+            ),
+        ],
     };
     const unit = operator("a", { garrisons: [relay, gain("credit", 1)] });
     const initial = makeMatch({ funds: 0, definition: { operatorPool: pool([unit]) } });

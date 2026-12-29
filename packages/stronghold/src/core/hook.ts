@@ -1,50 +1,71 @@
+import { set } from "arkbattle/core/common/collection/entries.js";
+import * as common from "arkbattle/core/common/hook.js";
+import type { Ref } from "./common/ref.js";
 import type { MatchState, Result } from "./match.js";
+import type { PlayerState } from "./player.js";
 
-export interface Hook<C, T = void> {
-    readonly id: string;
-    readonly priority: number;
-    readonly accepts?: (match: MatchState, context: C, current: T) => boolean;
-    readonly invoke: (match: MatchState, context: C, current: T) => Result<T>;
+export { key } from "arkbattle/core/common/hook.js";
+
+export type Hook<C, T = void> = common.Hook<MatchState, C, T>;
+
+interface Context {
+    readonly player: Ref<PlayerState>;
 }
 
-export function invokeHook<C, T>(
+export function dispatch<C extends Context, T>(
     match: MatchState,
-    hook: Hook<C, T>,
+    key: common.Key<Hook<C, T>>,
     context: C,
-    current: T,
+    initial: T,
+    snapshot: MatchState = match,
 ): Result<T> {
-    if (hook.accepts && !hook.accepts(match, context, current)) {
-        return { state: match, value: current };
-    }
+    const { player } = context;
 
-    return hook.invoke(match, context, current);
+    return common.dispatch(match, context, initial, {
+        candidates: () => player.get(snapshot)!.hooks.get(key),
+        find: (current, id) => player.get(current)!.hooks.find(key, id),
+    });
 }
 
-export function ordered<T extends { readonly priority: number }>(
-    hooks: readonly T[] | undefined,
-): readonly T[] {
-    if (!hooks || hooks.length < 2) {
-        return hooks ?? [];
-    }
-
-    return [...hooks].sort((a, b) => b.priority - a.priority);
+export function notify<C extends Context>(
+    match: MatchState,
+    key: common.Key<Hook<C>>,
+    context: C,
+): MatchState {
+    return dispatch(match, key, context, undefined).state;
 }
 
-export function dispatch<C>(
+export function notifyAll<C extends Context>(
+    match: MatchState,
+    key: common.Key<Hook<C>>,
+    contexts: readonly C[],
+): MatchState {
+    const snapshot = match;
+
+    for (const context of contexts) {
+        match = dispatch(match, key, context, undefined, snapshot).state;
+    }
+
+    return match;
+}
+
+export function dispatchLocal<C>(
     match: MatchState,
     hooks: readonly Hook<C>[] | undefined,
     context: C,
     shouldContinue?: (match: MatchState) => boolean,
 ): MatchState {
-    for (const hook of ordered(hooks)) {
-        if (shouldContinue && !shouldContinue(match)) {
-            break;
-        }
-
-        match = invokeHook(match, hook, context, undefined).state;
+    if (!hooks?.length) {
+        return match;
     }
 
-    return match;
+    const entries = hooks.reduce<readonly Hook<C>[]>(set, []);
+
+    return common.dispatch(match, context, undefined, {
+        candidates: () => entries,
+        find: (_, id) => entries.find((entry) => entry.id === id),
+        stop: (state) => shouldContinue?.(state) === false,
+    }).state;
 }
 
 export type Invocation = (match: MatchState) => MatchState;

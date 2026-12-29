@@ -1,16 +1,17 @@
 import type { Ref } from "../common/ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { gainCount } from "../covenant/index.js";
 import { offerChoice } from "../decision/decision.js";
 import { acceptsFormation } from "../formation/board.js";
 import { reconcileFormation } from "../formation/summons.js";
 import { repeatGain } from "../garrison.js";
-import { dispatch } from "../hook.js";
+import { notify } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { occupyOperators, releaseOperators } from "../pool/operations.js";
 import { operators } from "../pool/query.js";
 import { sample } from "../random.js";
+import { gainCount } from "./query.js";
+import { promoted } from "./hook.js";
 import { isPendingChess, type Chess, type ChessId, type InventoryState } from "./chess.js";
 import {
     beginAcquisition,
@@ -173,7 +174,6 @@ export function preparePromotion(
 
 export function settlePromotion({ state, context, repetitions }: Promotion): MatchState {
     const { player, materials, product, cause } = context;
-    const hooks = player.get(state)!.strategy.definition.hooks?.promoted;
     let match = state;
     if (cause === "MERGE") {
         const acquiring = beginAcquisition(player.get(match)!, product.id);
@@ -189,5 +189,5 @@ export function settlePromotion({ state, context, repetitions }: Promotion): Mat
         match = recruit(match, player);
     }
 
-    return dispatch(match, hooks, context);
+    return notify(match, promoted, context);
 }

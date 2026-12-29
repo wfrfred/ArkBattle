@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { finishSpecialPreparation, selectShared, startMatch } from "arkbattle-stronghold";
-import { credit, ref } from "arkbattle-stronghold/core";
+import { credit, ref, setIncomeContribution } from "arkbattle-stronghold/core";
 import { matchDefinition, pool } from "./helpers.js";
 
 const player = {
@@ -46,7 +46,11 @@ test("a shared turn leaves an affordable answer for every remaining seat", () =>
         waitForPersonalChoice: false,
     };
     const definition = matchDefinition({ rounds: [{ specialPreparation: { selection } }] });
-    const strategy = { ...player.strategy, contributions: { income: () => 1 } };
+    const strategy = {
+        ...player.strategy,
+        initialize: (self) =>
+            setIncomeContribution(self, { id: "standard", group: null, value: () => 1 }),
+    };
     const match = startMatch({ ...input, definition, players: [player, { ...player, strategy }] });
     assert.equal(selectShared(match, match.players[1].ref, 1, "free"), match);
     const next = finishSpecialPreparation(match, 1, "TIMEOUT");

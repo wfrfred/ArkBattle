@@ -1,14 +1,18 @@
 import type { Ref } from "./common/ref.js";
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import type { BattleSettledContext } from "./battle/index.js";
 import { isPendingChess, type ChessId } from "./chess/chess.js";
 import type { SoldContext } from "./chess/sale.js";
-import { targetEffects, type PlayerEffectId } from "./effects.js";
-import { dispatch, invokeAll, type Hook, type Invocation } from "./hook.js";
+import {
+    assertEffectHooks,
+    targetEffects,
+    type ChessEffect,
+    type PlayerEffectId,
+} from "./effects.js";
+import { dispatchLocal, invokeAll, type Hook, type Invocation } from "./hook.js";
 import type { MatchState } from "./match.js";
 import type { PlayerState } from "./player.js";
-import type * as shop from "./shop/index.js";
+import { preparationFinished } from "./round/hook.js";
 
 export type GarrisonSource =
     | { readonly type: "INNATE"; readonly chess: ChessId; readonly slot: number }
@@ -31,14 +35,11 @@ export interface GarrisonSoldContext extends SoldContext, GarrisonContext {
 export interface GarrisonDefinition {
     readonly id: string;
     readonly location: "BOARD" | "BOARD_AND_BENCH";
-    readonly contributions?: shop.Contributions<GarrisonContext>;
-    readonly hooks?: shop.Hooks<GarrisonContext> & {
-        readonly gain?: readonly Hook<GarrisonTriggerContext>[];
-        readonly sold?: readonly Hook<GarrisonSoldContext>[];
-        readonly preparationStarted?: readonly Hook<GarrisonContext>[];
-        readonly preparationFinished?: readonly Hook<GarrisonTriggerContext>[];
-        readonly battleSettled?: readonly Hook<BattleSettledContext & GarrisonContext>[];
-    };
+    readonly gain?: readonly Hook<GarrisonTriggerContext>[];
+    readonly sold?: readonly Hook<GarrisonSoldContext>[];
+    readonly preparationFinished?: readonly Hook<GarrisonTriggerContext>[];
+    readonly onEnable?: (self: PlayerState, source: GarrisonSource) => PlayerState;
+    readonly onDisable?: (self: PlayerState, source: GarrisonSource) => PlayerState;
 }
 
 export interface GarrisonBinding {
@@ -47,12 +48,20 @@ export interface GarrisonBinding {
     readonly progress: number;
 }
 
-export function garrisonsOf(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    chess: ChessId,
-): readonly GarrisonBinding[] {
-    const owner = player.get(match)?.inventory.chess.get(chess);
+function grantedBinding(effect: ChessEffect): GarrisonBinding | null {
+    const { garrison } = effect.definition;
+
+    return (
+        garrison && {
+            source: { type: "GRANTED", chess: effect.target.chess, effect: effect.id },
+            definition: garrison,
+            progress: effect.progress,
+        }
+    );
+}
+
+function bindingsOf(self: PlayerState, chess: ChessId): readonly GarrisonBinding[] {
+    const owner = self.inventory.chess.get(chess);
     if (!owner) {
         return [];
     }
@@ -63,23 +72,30 @@ export function garrisonsOf(
         progress: owner.progress.get(slot) ?? 0,
     }));
 
-    for (const effect of targetEffects(match, player, chess)) {
-        const definition = effect.definition.garrison;
-        if (definition) {
-            bindings.push({
-                source: { type: "GRANTED", chess, effect: effect.id },
-                definition,
-                progress: effect.progress,
-            });
+    for (const effect of targetEffects(self, chess)) {
+        const binding = grantedBinding(effect);
+        if (binding) {
+            bindings.push(binding);
         }
     }
 
     return bindings;
 }
 
+export function garrisonsOf(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    chess: ChessId,
+): readonly GarrisonBinding[] {
+    const self = player.get(match);
+
+    return self ? bindingsOf(self, chess) : [];
+}
+
 function current(match: MatchState, { player, source }: GarrisonContext) {
-    const owner = player.get(match)?.inventory.chess.get(source.chess);
-    if (!owner) {
+    const self = player.get(match);
+    const owner = self?.inventory.chess.get(source.chess);
+    if (!self || !owner) {
         return undefined;
     }
     if (source.type === "INNATE") {
@@ -98,7 +114,7 @@ function current(match: MatchState, { player, source }: GarrisonContext) {
         } as const;
     }
 
-    const grant = targetEffects(match, player, source.chess).find(({ id }) => id === source.effect);
+    const grant = targetEffects(self, source.chess).find(({ id }) => id === source.effect);
     if (grant?.definition.garrison) {
         return {
             type: source.type,
@@ -109,10 +125,6 @@ function current(match: MatchState, { player, source }: GarrisonContext) {
     }
 
     return undefined;
-}
-
-export function currentGarrison(match: MatchState, context: GarrisonContext) {
-    return current(match, context)?.definition;
 }
 
 export function garrisonProgress(match: MatchState, context: GarrisonContext): number | null {
@@ -147,13 +159,12 @@ export function setGarrisonProgress(
     return replaceIn(match, ["players", player.index, "inventory", "chess"], chess);
 }
 
-export function eligible(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    binding: GarrisonBinding,
-): boolean {
-    const { formation } = player.get(match)!;
+function isEligible(self: PlayerState, binding: GarrisonBinding): boolean {
+    const { formation, inventory } = self;
     const chess = binding.source.chess;
+    if (isPendingChess(inventory, chess)) {
+        return false;
+    }
 
     return (
         formation.placements.some(
@@ -173,36 +184,112 @@ function sameSource(a: GarrisonSource, b: GarrisonSource): boolean {
     );
 }
 
-export function collectGarrisons<C extends { readonly player: Ref<PlayerState> }>(
-    match: MatchState,
-    context: C,
-    hooks: (definition: GarrisonDefinition) => readonly Hook<C & GarrisonContext>[] | undefined,
-): readonly Invocation[] {
-    const { player } = context;
-    const candidates: Invocation[] = [];
+function sourceId(source: GarrisonSource): string {
+    return source.type === "INNATE"
+        ? `garrison/${source.chess}/innate/${source.slot}`
+        : `garrison/${source.chess}/granted/${source.effect}`;
+}
 
-    for (const chess of player.get(match)!.inventory.chess.keys()) {
-        for (const binding of garrisonsOf(match, player, chess)) {
-            const entries = hooks(binding.definition);
-            if (!entries?.length || !eligible(match, player, binding)) {
-                continue;
-            }
+function triggerContext(
+    host: GarrisonContext,
+    path: readonly GarrisonContext[] = [],
+    retriggered = false,
+): GarrisonTriggerContext {
+    return { ...host, path: [...path, host], retriggered };
+}
 
-            const host = { ...context, source: binding.source };
-            candidates.push((state) =>
-                dispatch(
-                    state,
-                    entries,
-                    host,
-                    (next) =>
-                        current(next, host)?.definition === binding.definition &&
-                        eligible(next, player, binding),
-                ),
-            );
+function enable(self: PlayerState, { source, definition }: GarrisonBinding): PlayerState {
+    const previous = self;
+    if (definition.onEnable) {
+        self = definition.onEnable(self, source);
+
+        if (source.type === "GRANTED") {
+            const effect = self.effects.find((item) => item.id === source.effect)!;
+            assertEffectHooks(previous, self, effect);
         }
     }
 
-    return candidates;
+    let hooks = self.hooks;
+
+    for (const hook of definition.preparationFinished ?? []) {
+        hooks = hooks.set(preparationFinished, {
+            id: `${sourceId(source)}/${hook.id}`,
+            priority: hook.priority,
+            accepts: (match, { player }, current) =>
+                hook.accepts?.(match, triggerContext({ player, source }), current) ?? true,
+            invoke: (match, { player }, current) =>
+                hook.invoke(match, triggerContext({ player, source }), current),
+        });
+    }
+
+    return replaceIn(self, ["hooks"], hooks);
+}
+
+function disable(self: PlayerState, { source, definition }: GarrisonBinding): PlayerState {
+    let hooks = self.hooks;
+
+    for (const hook of definition.preparationFinished ?? []) {
+        hooks = hooks.remove(preparationFinished, `${sourceId(source)}/${hook.id}`);
+    }
+
+    self = replaceIn(self, ["hooks"], hooks);
+
+    return definition.onDisable?.(self, source) ?? self;
+}
+
+export function enableGarrisons(self: PlayerState, chess: ChessId): PlayerState {
+    for (const binding of bindingsOf(self, chess)) {
+        if (isEligible(self, binding)) {
+            self = enable(self, binding);
+        }
+    }
+
+    return self;
+}
+
+export function disableGarrisons(self: PlayerState, chess: ChessId): PlayerState {
+    for (const binding of bindingsOf(self, chess)) {
+        if (isEligible(self, binding)) {
+            self = disable(self, binding);
+        }
+    }
+
+    return self;
+}
+
+export function updateBoardGarrisons(previous: PlayerState, next: PlayerState): PlayerState {
+    for (const { entry } of previous.formation.placements) {
+        if (entry.type === "OPERATOR") {
+            for (const binding of bindingsOf(previous, entry.chess)) {
+                if (!isEligible(next, binding)) {
+                    next = disable(next, binding);
+                }
+            }
+        }
+    }
+    for (const { entry } of next.formation.placements) {
+        if (entry.type === "OPERATOR") {
+            for (const binding of bindingsOf(next, entry.chess)) {
+                if (!isEligible(previous, binding)) {
+                    next = enable(next, binding);
+                }
+            }
+        }
+    }
+
+    return next;
+}
+
+export function enableGrantedGarrison(self: PlayerState, effect: ChessEffect): PlayerState {
+    const binding = grantedBinding(effect);
+
+    return binding && isEligible(self, binding) ? enable(self, binding) : self;
+}
+
+export function disableGrantedGarrison(self: PlayerState, effect: ChessEffect): PlayerState {
+    const binding = grantedBinding(effect);
+
+    return binding && isEligible(self, binding) ? disable(self, binding) : self;
 }
 
 function collectTarget(
@@ -218,7 +305,7 @@ function collectTarget(
 
     for (const binding of garrisonsOf(match, player, chess)) {
         const { source, definition } = binding;
-        const hooks = definition.hooks?.[timing];
+        const hooks = definition[timing];
         if (
             !hooks?.length ||
             (typeof target !== "number" && !sameSource(target, source)) ||
@@ -229,35 +316,22 @@ function collectTarget(
 
         const qualifies = (state: MatchState) =>
             timing === "preparationFinished"
-                ? eligible(state, player, binding)
+                ? isEligible(player.get(state)!, binding)
                 : !retriggered || !isPendingChess(player.get(state)!.inventory, chess);
         if (!qualifies(match)) {
             continue;
         }
 
         const host = { player, source };
-        const context = { ...host, path: [...path, host], retriggered };
+        const context = triggerContext(host, path, retriggered);
         candidates.push((state) =>
-            dispatch(
+            dispatchLocal(
                 state,
                 hooks,
                 context,
                 (next) => current(next, host)?.definition === definition && qualifies(next),
             ),
         );
-    }
-
-    return candidates;
-}
-
-export function collectPreparationFinished(
-    match: MatchState,
-    player: Ref<PlayerState>,
-): readonly Invocation[] {
-    const candidates: Invocation[] = [];
-
-    for (const chess of player.get(match)!.inventory.chess.keys()) {
-        candidates.push(...collectTarget(match, player, chess, "preparationFinished", [], false));
     }
 
     return candidates;

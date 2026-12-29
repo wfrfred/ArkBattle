@@ -4,13 +4,12 @@ import {
     assertNonnegativeSafeInteger,
     assertPositiveSafeInteger,
 } from "arkbattle/core/common/assert.js";
-import type { BattleSettledContext, CovenantResult } from "../battle/index.js";
+import type { Contribution } from "arkbattle/core/common/contribution.js";
 import type { Chess, ChessId } from "../chess/chess.js";
-import type { Contribution } from "../common/contribution.js";
 import type { Hook } from "../hook.js";
+import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type { PreparationContext } from "../round/hook.js";
-import type * as shop from "../shop/index.js";
 import { layerLimit } from "./balance.js";
 
 const covenantIds = [
@@ -51,8 +50,13 @@ export interface LayerBalance {
 
 export type LayerKind = keyof LayerBalance;
 
-export interface CovenantState extends LayerBalance {
+export interface LayerState extends LayerBalance {
     readonly claimedMilestones: ReadonlySet<number>;
+}
+
+export interface CovenantState extends LayerState {
+    readonly countBonus: readonly Contribution<CountBonus>[];
+    readonly conversion: readonly Contribution<Conversion>[];
 }
 
 export interface CovenantTier {
@@ -67,7 +71,7 @@ export interface CovenantMembers {
     readonly naturalCount: number;
 }
 
-export interface CovenantStatus extends CovenantMembers, CovenantState {
+export interface CovenantStatus extends CovenantMembers, LayerState {
     readonly count: number;
     readonly layers: number;
     readonly tier: number;
@@ -95,19 +99,13 @@ export interface CovenantBenefitContext extends CovenantCandidate {
     readonly target: CovenantStatus;
 }
 
-export interface GainCountContext {
-    readonly player: Ref<PlayerState>;
-    readonly chess: Chess;
-    readonly covenant: CovenantStatus;
-}
-
 export interface CovenantPreparationContext extends PreparationContext {
     readonly covenant: Covenant;
 }
 
-export interface CovenantSettledContext extends BattleSettledContext {
-    readonly covenant: CovenantResult;
-}
+export type CountBonus = (match: MatchState, context: CovenantCountContext) => number;
+
+export type Conversion = (match: MatchState, context: CovenantPreparationContext) => number;
 
 export interface LayerRewards {
     readonly newMilestones: readonly number[];
@@ -118,8 +116,8 @@ export interface LayersChangedContext extends LayerRewards {
     readonly player: Ref<PlayerState>;
     readonly covenant: Covenant;
     readonly reason: LayerKind;
-    readonly before: CovenantState;
-    readonly after: CovenantState;
+    readonly before: LayerState;
+    readonly after: LayerState;
 }
 
 export interface LayerRewardRule {
@@ -131,24 +129,15 @@ export interface LayerRewardRule {
 export interface CovenantDefinition extends LayerRewardRule {
     readonly id: Covenant;
     readonly area: "BOARD" | "BOARD_AND_BENCH";
-    readonly counts?: Contribution<CovenantMemberContext, boolean>;
-    readonly countKey?: Contribution<CovenantMemberContext, string | number>;
+    readonly initialize?: (self: PlayerState) => PlayerState;
+    readonly counts?: (match: MatchState, context: CovenantMemberContext) => boolean;
+    readonly countKey?: (match: MatchState, context: CovenantMemberContext) => string | number;
     readonly tiers: readonly CovenantTier[];
     readonly benefits?: (context: CovenantBenefitContext) => boolean;
     readonly extendsBenefits?: (
         context: CovenantBenefitContext & { readonly source: CovenantStatus },
     ) => boolean;
-    readonly contributions?: shop.Contributions<shop.Context> & {
-        readonly countBonus?: readonly Contribution<CovenantCountContext, number>[];
-        readonly conversion?: readonly Contribution<CovenantPreparationContext, number>[];
-        readonly gainCount?: readonly Contribution<GainCountContext, number>[];
-    };
-    readonly hooks?: shop.Hooks<shop.Context> & {
-        readonly preparationStarted?: readonly Hook<CovenantPreparationContext>[];
-        readonly preparationFinished?: readonly Hook<CovenantPreparationContext>[];
-        readonly layersChanged?: readonly Hook<LayersChangedContext>[];
-        readonly battleSettled?: readonly Hook<CovenantSettledContext>[];
-    };
+    readonly layersChanged?: readonly Hook<LayersChangedContext>[];
 }
 
 function assertArray(value: unknown, name: string): void {

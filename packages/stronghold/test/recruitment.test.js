@@ -7,7 +7,13 @@ import {
     move,
     settleBatch,
 } from "arkbattle-stronghold";
-import { acquireChess, acquireEquipment, grantLayers, shop } from "arkbattle-stronghold/core";
+import {
+    acquireChess,
+    acquireEquipment,
+    battleSettled,
+    grantLayers,
+    shop,
+} from "arkbattle-stronghold/core";
 import {
     buy,
     makeMatch,
@@ -152,13 +158,11 @@ test("Tin Man samples Investor before entry and after removing all promotion mat
     function trait(amount) {
         return {
             id: "invest-" + amount,
-            hooks: {
-                gain: [
-                    notify("invest", (match, { player }) =>
-                        grantLayers(match, player, ["INVESTOR"], amount, layers),
-                    ),
-                ],
-            },
+            gain: [
+                notify("invest", (match, { player }) =>
+                    grantLayers(match, player, ["INVESTOR"], amount, layers),
+                ),
+            ],
         };
     }
     const tin = operator("tin", {
@@ -250,14 +254,25 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
 });
 
 test("a first equipment upgrade during settlement opens its reward at the next preparation", () => {
-    const grant = notify("grant", (state, { player }) =>
-        acquireEquipment(state, player, normal(badge), "GRANT"),
+    const grant = notify(
+        "grant",
+        (state, { player }) => acquireEquipment(state, player, normal(badge), "GRANT"),
+        (_, { covenants }) => covenants.some(({ id }) => id === "YAN"),
     );
     const start = makeMatch({
         players: 1,
         strategy: ingeniousDesign,
         definition: {
-            covenants: [{ id: "YAN", tiers: [{ count: 0 }], hooks: { battleSettled: [grant] } }],
+            covenants: [
+                {
+                    id: "YAN",
+                    tiers: [{ count: 0 }],
+                    initialize: (self) => ({
+                        ...self,
+                        hooks: self.hooks.set(battleSettled, grant),
+                    }),
+                },
+            ],
             equipmentPool: pool(["sword", "shield", "staff"].map((id) => equipment(id))),
         },
     });

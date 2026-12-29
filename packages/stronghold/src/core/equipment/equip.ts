@@ -62,17 +62,15 @@ function wear(
         });
     }
 
-    const remaining = setSlot(inventory, null, source.slot, null);
+    const remaining = setSlot(self, null, source.slot, null);
     const removed = previous ? [previous] : [];
     if (usage !== "WEAR") {
         removed.push(item);
     }
 
-    const worn = replaceIn(
-        releaseEquipment(match, removed),
-        ["players", player.index, "inventory"],
-        slot === null ? remaining : setSlot(remaining, chess, slot, usage === "WEAR" ? item : null),
-    );
+    const updated =
+        slot === null ? remaining : setSlot(remaining, chess, slot, usage === "WEAR" ? item : null);
+    const worn = replaceIn(releaseEquipment(match, removed), ["players", player.index], updated);
 
     return refill(onEquip ? onEquip(worn, context) : worn, player);
 }
@@ -119,10 +117,8 @@ export function consumeEquipment(match: MatchState, context: EquipmentContext): 
     }
 
     const { player, equipment, chess } = context;
-    const consumed = replaceIn(match, ["players", player.index], {
-        ...invalidateReplacements(self, equipment),
-        inventory: setSlot(self.inventory, chess, source.slot, null),
-    });
+    const updated = setSlot(invalidateReplacements(self, equipment), chess, source.slot, null);
+    const consumed = replaceIn(match, ["players", player.index], updated);
 
     return refill(releaseEquipment(consumed, [source.item]), player);
 }

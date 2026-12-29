@@ -1,10 +1,11 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Ref } from "../common/ref.js";
 import { spend } from "../economy.js";
+import { dispatch, notify } from "../hook.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import * as pool from "../pool/index.js";
-import { dispatch, notify } from "./hook.js";
+import { beforeStock, manuallyRefreshed, refreshed } from "./hook.js";
 import { discountUpgrade } from "./operations.js";
 import { manualRefreshCost, operatorFilters } from "./query.js";
 import type { Page, Product, Slot } from "./shop.js";
@@ -81,7 +82,7 @@ function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchS
             items.value.map((definition) => ({ definition, form: definition.normal })),
         ),
     };
-    const result = dispatch(items.state, { player }, pending, (hooks) => hooks.beforeStock);
+    const result = dispatch(items.state, beforeStock, { player }, pending);
     const current = player.get(result.state)!.shop.page;
     const page: Page = {
         operators: publishRow(slots.operators, result.value.operators, current.operators),
@@ -89,7 +90,7 @@ function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchS
     };
     match = replaceIn(result.state, ["players", player.index, "shop", "page"], page);
 
-    return notify(match, { player, page }, (hooks) => hooks.refreshed);
+    return notify(match, refreshed, { player, page });
 }
 
 export function refresh(match: MatchState, player: Ref<PlayerState>): MatchState {
@@ -140,7 +141,7 @@ export function manualRefresh(match: MatchState, player: Ref<PlayerState>): Matc
     );
     match = refresh(match, player);
 
-    return notify(match, { player, manualNumber, price }, (hooks) => hooks.manuallyRefreshed);
+    return notify(match, manuallyRefreshed, { player, manualNumber, price });
 }
 
 export function replenish(match: MatchState, player: Ref<PlayerState>): MatchState {

@@ -5,15 +5,25 @@ import type {
     LayerKind,
     LayerRewardRule,
     LayerRewards,
+    LayerState,
 } from "./covenant.js";
 
 export const layerLimit = 999;
 
-export function balanceOf(
-    states: ReadonlyMap<Covenant, CovenantState>,
-    id: Covenant,
-): CovenantState {
-    return states.get(id) ?? { permanent: 0, temporary: 0, claimedMilestones: new Set<number>() };
+export function stateOf(states: ReadonlyMap<Covenant, CovenantState>, id: Covenant): CovenantState {
+    return (
+        states.get(id) ?? {
+            permanent: 0,
+            temporary: 0,
+            claimedMilestones: new Set<number>(),
+            countBonus: [],
+            conversion: [],
+        }
+    );
+}
+
+export function balanceOf({ permanent, temporary, claimedMilestones }: CovenantState): LayerState {
+    return { permanent, temporary, claimedMilestones };
 }
 
 export function resolveLayers(balance: LayerBalance): number {
@@ -22,7 +32,7 @@ export function resolveLayers(balance: LayerBalance): number {
 
 export function resolveLayerRewards(
     definition: LayerRewardRule,
-    before: CovenantState,
+    before: LayerState,
     after: LayerBalance,
 ): LayerRewards {
     const permanentOnly = definition.rewardBasis === "PERMANENT";
@@ -39,12 +49,12 @@ export function resolveLayerRewards(
 }
 
 interface LayerGrant extends LayerRewards {
-    readonly after: CovenantState;
+    readonly after: LayerState;
 }
 
 export function resolveLayerGrant(
     definition: LayerRewardRule,
-    before: CovenantState,
+    before: LayerState,
     kind: LayerKind,
     amount: number,
 ): LayerGrant | null {

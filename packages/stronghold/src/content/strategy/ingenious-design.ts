@@ -1,4 +1,5 @@
 import {
+    equipmentMerged,
     offerChoice,
     pool,
     sample,
@@ -38,17 +39,17 @@ function offerEquipment(match: MatchState, { player }: EquipmentMergedContext): 
 export const ingeniousDesign: StrategyDefinition = {
     id: "band_equipment",
     initialCommand: null,
-    hooks: {
-        equipmentMerged: [
-            {
-                id: "ingenious-design/offer-equipment",
-                priority: 0,
-                accepts: (_, context) => context.upgradeOrdinal === 1,
-                invoke: (match, context) => ({
-                    state: offerEquipment(match, context),
-                    value: undefined,
-                }),
-            },
-        ],
+    initialize(self) {
+        const hooks = self.hooks.set(equipmentMerged, {
+            id: "ingenious-design/offer-equipment",
+            priority: 0,
+            accepts: (_, context) => context.upgradeOrdinal === 1,
+            invoke: (match, context) => ({
+                state: offerEquipment(match, context),
+                value: undefined,
+            }),
+        });
+
+        return { ...self, hooks };
     },
 };
