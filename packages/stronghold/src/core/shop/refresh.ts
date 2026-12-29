@@ -1,3 +1,4 @@
+import { assert } from "arkbattle/core/common/assert.js";
 import { resolve } from "arkbattle/core/common/contribution.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Ref } from "../common/ref.js";
@@ -32,31 +33,32 @@ function fill<P extends Product>(
     });
 }
 
-function unlock<P extends Product>(slot: Slot<P>): Slot<P> {
-    return slot?.frozen ? { product: slot.product, frozen: false } : slot;
+function unlock(page: Page): Page {
+    function thaw<P extends Product>(slot: Slot<P>): Slot<P> {
+        return slot?.frozen ? { product: slot.product, frozen: false } : slot;
+    }
+
+    return { operators: page.operators.map(thaw), equipment: page.equipment.map(thaw) };
 }
 
-function publishRow<P extends Product>(
-    prices: Definition["prices"],
-    retained: readonly Slot<P>[],
-    stocked: readonly Slot<P>[],
-    current: readonly Slot<P>[],
-): readonly Slot<P>[] {
-    return current.map((slot, i) => {
-        // 补货期间可以取走或替换冻结商品，也可以升本增加空位。
-        const kept = retained[i];
-        if (kept?.frozen) {
-            return slot === kept ? unlock(kept) : slot;
-        }
-        if (i >= retained.length) {
-            return slot;
-        }
+function assertStock(prices: Definition["prices"], pending: Page, updated: Page): void {
+    for (const row of ["operators", "equipment"] as const) {
+        assert(updated[row].length === pending[row].length, "cannot resize shop row", RangeError);
 
-        const next = stocked[i] ?? null;
-        assertSlot(prices, next);
+        for (const [index, slot] of updated[row].entries()) {
+            const retained = pending[row][index];
+            if (retained?.frozen) {
+                assert(
+                    slot?.product.definition === retained.product.definition &&
+                        slot.product.form === retained.product.form,
+                    "cannot replace frozen product",
+                    RangeError,
+                );
+            }
 
-        return next;
-    });
+            assertSlot(prices, slot);
+        }
+    }
 }
 
 function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchState {
@@ -90,13 +92,12 @@ function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchS
             items.value.map((definition) => ({ definition, form: definition.normal })),
         ),
     };
-    const result = dispatch(items.state, beforeStock, { player }, pending);
-    const current = player.get(result.state)!.shop.page;
-    const page: Page = {
-        operators: publishRow(prices, slots.operators, result.value.operators, current.operators),
-        equipment: publishRow(prices, slots.equipment, result.value.equipment, current.equipment),
-    };
-    match = replaceIn(result.state, ["players", player.index, "shop", "page"], page);
+    const { state, value: updated } = dispatch(items.state, beforeStock, { player }, pending);
+
+    assertStock(prices, pending, updated);
+
+    const page = unlock(updated);
+    match = replaceIn(state, ["players", player.index, "shop", "page"], page);
 
     return notify(match, refreshed, { player, page });
 }
@@ -157,10 +158,7 @@ export function replenish(match: MatchState, player: Ref<PlayerState>): MatchSta
 
     const { page } = shop;
     if (!vacancies(page.operators) && !vacancies(page.equipment)) {
-        return replaceIn(match, ["players", player.index, "shop", "page"], {
-            operators: page.operators.map(unlock),
-            equipment: page.equipment.map(unlock),
-        });
+        return replaceIn(match, ["players", player.index, "shop", "page"], unlock(page));
     }
 
     return stock(match, player, page);

@@ -322,37 +322,6 @@ test("a special filter expires on stocking even when the natural draw satisfies 
     assert.ok(ordinary.shop.page.operators.some((s) => s?.product.definition === excluded));
 });
 
-test("replenishment preserves changes to frozen slots made while stocking", () => {
-    const unit = operator("unit");
-    const other = operator("other");
-    const start = makeMatch({
-        shop: { operators: [slot(unit, true), slot(unit, true), slot(other)] },
-        strategy: {
-            id: "exchange",
-            initialCommand: null,
-            initialize(self) {
-                const hooks = self.hooks.set(shop.beforeStock, {
-                    id: "exchange",
-                    priority: 0,
-                    accepts: (_, __, page) => page.operators[0]?.frozen === true,
-                    invoke(match, { player }, page) {
-                        const taken = shop.take(match, player, [left]);
-                        return {
-                            state: shop.setOperatorSlot(taken, player, 1, slot(other, true)),
-                            value: page,
-                        };
-                    },
-                });
-                return { ...self, hooks };
-            },
-        },
-    });
-    const [self] = nextRound(start).players;
-    assert.equal(self.inventory.chess.size, 1);
-    assert.equal(shop.getSlot(self.shop.page, left), null);
-    assert.deepEqual(shop.getSlot(self.shop.page, right), slot(other, true));
-});
-
 test("both direct edits and stocking reject invalid products before they reach the shelf", () => {
     const unit = operator("unit");
     const other = operator("other");
@@ -409,7 +378,7 @@ test("beforeStock sees retained positions and refreshed keeps the published page
                         assert.deepEqual(page.operators, [slot(target, true), slot(basic)]);
                         return {
                             state,
-                            value: { ...page, operators: [slot(basic), slot(target)] },
+                            value: { ...page, operators: page.operators.with(1, slot(target)) },
                         };
                     },
                 })
@@ -440,105 +409,6 @@ test("beforeStock sees retained positions and refreshed keeps the published page
     });
     nextRound(grant(start, guarantee));
     assert.deepEqual(observed, [[slot(target), slot(target)]]);
-});
-
-test("a queued refresh applies once and the next hook continues from its page and updated shop", () => {
-    const ordinary = operator("ordinary");
-    const special = operator("special", { tier: 2 });
-    const start = makeMatch({
-        definition: {
-            operatorPool: copies([ordinary, special]),
-            shop: {
-                prices: new Map([
-                    [ordinary, 1],
-                    [special, 2],
-                ]),
-                levels: [
-                    { operatorSlots: 1, equipmentSlots: 0, upgradePrice: 0 },
-                    { operatorSlots: 2, equipmentSlots: 0, upgradePrice: null },
-                ],
-            },
-        },
-        strategy: {
-            id: "expand",
-            initialCommand: null,
-            initialize(self) {
-                return {
-                    ...self,
-                    hooks: self.hooks.set(shop.beforeStock, {
-                        id: "upgrade",
-                        priority: 0,
-                        accepts: (_, __, page) => page.operators[0]?.product.definition === special,
-                        invoke(match, { player }, page) {
-                            const expanded = shop.upgrade(match, player);
-                            return {
-                                state: shop.setOperatorSlot(expanded, player, 1, slot(ordinary)),
-                                value: page,
-                            };
-                        },
-                    }),
-                };
-            },
-        },
-    });
-    const player = start.players[0].ref;
-    const guarantee = effect("guarantee", {
-        onEnable(self, { id, amount }) {
-            const source = `guarantee:${id}`;
-            const hooks = self.hooks
-                .set(shop.beforeStock, {
-                    id: source,
-                    priority: 10,
-                    invoke(match, { player }, page) {
-                        let state = removePlayerEffect(match, player, id);
-                        if (amount > 1) {
-                            state = installPlayerEffect(state, player, {
-                                definition: guarantee,
-                                source: null,
-                                lifetime: "MATCH",
-                                target: { type: "PLAYER" },
-                                amount: amount - 1,
-                            });
-                        }
-                        return {
-                            state,
-                            value: {
-                                ...page,
-                                operators: [slot(special), ...page.operators.slice(1)],
-                            },
-                        };
-                    },
-                })
-                .set(shop.beforeStock, {
-                    id: `${source}:removed`,
-                    priority: 0,
-                    invoke: () => assert.fail("a consumed effect cannot edit the page again"),
-                });
-            return { ...self, hooks };
-        },
-        onDisable(self, { id }) {
-            const source = `guarantee:${id}`;
-            const hooks = self.hooks
-                .remove(shop.beforeStock, source)
-                .remove(shop.beforeStock, `${source}:removed`);
-            return { ...self, hooks };
-        },
-    });
-    const ready = installPlayerEffect(start, player, {
-        definition: guarantee,
-        source: null,
-        lifetime: "MATCH",
-        target: { type: "PLAYER" },
-        amount: 2,
-    });
-    const first = shop.refresh(ready, player);
-    assert.deepEqual(player.get(first).shop.page.operators, [slot(special), slot(ordinary)]);
-    assert.deepEqual(
-        player.get(first).effects.map((effect) => effect.amount),
-        [1],
-    );
-    const second = shop.refresh(first, player);
-    assert.equal(player.get(second).effects.length, 0);
 });
 
 test("a purchase rereads the slot and reports the sale after delivery and gain", () => {
