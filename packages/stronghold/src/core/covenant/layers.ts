@@ -67,9 +67,8 @@ export function grantLayers(
     assert(Array.isArray(targets), "layer targets must be an array", TypeError);
     assert(["permanent", "temporary"].includes(kind), "invalid layer kind", RangeError);
     assert(typeof allowInactive === "boolean", "missing inactive grant policy", TypeError);
-    const self = player.get(match);
+    const self = player.get(match)!;
     if (
-        self?.eliminatedRound !== null ||
         match.phase.type === "FINISHED" ||
         (match.phase.type === "BATTLE" && !match.phase.settling) ||
         amount === 0 ||

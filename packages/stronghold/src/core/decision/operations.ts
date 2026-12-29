@@ -124,12 +124,7 @@ export function confirmChoice(
     optionId: string,
 ): MatchState {
     const choice = currentDecision(match, player);
-    if (
-        choice?.type !== "CHOICE" ||
-        choice.id !== id ||
-        (match.phase.type === "PREPARATION" &&
-            (match.phase.closing || match.phase.ready.has(player)))
-    ) {
+    if (choice?.type !== "CHOICE" || choice.id !== id) {
         return match;
     }
 

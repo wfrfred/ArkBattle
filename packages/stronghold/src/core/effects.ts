@@ -141,11 +141,8 @@ export function installPlayerEffect(
     input: EffectInput,
 ): MatchState {
     validateEffect(match, input);
-    const self = player.get(match);
-    if (
-        self?.eliminatedRound !== null ||
-        (input.target.type === "CHESS" && !self.inventory.chess.has(input.target.chess))
-    ) {
+    const self = player.get(match)!;
+    if (input.target.type === "CHESS" && !self.inventory.chess.has(input.target.chess)) {
         return match;
     }
 

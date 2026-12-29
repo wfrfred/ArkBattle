@@ -3,7 +3,7 @@ import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Ref } from "../ref.js";
 import { spend } from "../economy.js";
 import { dispatch, notify } from "../hook.js";
-import { activePlayer, type MatchState, type Result } from "../match.js";
+import type { MatchState, Result } from "../match.js";
 import type { PlayerState } from "../player.js";
 import * as pool from "../pool/index.js";
 import {
@@ -110,11 +110,7 @@ function drawPage(
 
 function stock(match: MatchState, context: RefreshContext): MatchState {
     const { player, source } = context;
-    const self = activePlayer(match, player);
-    if (!self) {
-        return match;
-    }
-
+    const self = player.get(match)!;
     let slots = self.shop.page;
     if (source === "ROUND") {
         if (!vacancies(slots.operators) && !vacancies(slots.equipment)) {

@@ -12,7 +12,7 @@
 | [`arkbattle-stronghold/core`](src/core/index.ts) | 玩法规则、规则测试 | 领域操作、静态定义、发放、授层、定向执行、选择构造 |
 | [`arkbattle-stronghold/content`](src/content/index.ts) | 版本装配 | 具名定义，按本局配置选择使用 |
 
-房间绑定玩家座次，只接受相应的请求。超时、锁阵和战果交付归房间。规则使用的 `credit`、`acquireChess`、`grantLayers` 等操作不开放为玩家请求。包入口划分职责，房间仍须校验请求身份和顺序。
+房间校验请求身份、格式和顺序，按座次取得本局的玩家引用。玩家操作统一通过 [`applyInput(match, player, input)`](src/core/input.ts) 提交。超时、锁阵和战果交付由房间单独推进。
 
 `core/` 不导入具名玩法或战斗内容实现。`content/` 只从本包 `core/index.js` 导入规则接口。战斗领域的干员配置沿用公共类型。[地图适配](src/board.ts)把已有地图转换为整备使用的静态地形，战斗中的实际占用、阻挡、回补和费用仍由 [Battle](../../docs/architecture/ARCHITECTURE.md) 及其调用方处理。
 
@@ -123,9 +123,33 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 
 [特殊刷新对照](../../docs/research/evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)记录来源差异。按项目约定，佩佩只在主动刷新时通过 `beforeDraw` 筛选萨尔贡干员，照常使用免费次数。灵知在回合和主动刷新时通过 `beforeStock` 补足谢拉格干员，奇迹在同一阶段晚于灵知改最右格。具体资格和优先级由 Content 登记，官服完整顺序待核。
 
+## 玩家输入
+
+[`PlayerInput`](src/core/input.ts) 是可序列化的操作数据。房间按顺序记录席位和输入，重放时从对应对局取回该席位的引用。下面的购买请求只指定货架位置。
+
+```ts
+import { applyInput, type PlayerInput } from "arkbattle-stronghold";
+
+const input: PlayerInput = {
+    type: "PURCHASE",
+    position: { row: "operators", index: 0 },
+};
+const next = applyInput(match, match.players[seat]!.ref, input);
+```
+
+包根的 `canPurchase`、`canManualRefresh`、`canUpgrade`、`previewMove`、`quoteSale`、`quoteCommand` 与 `applyInput` 共用输入资格判断。提交时按当前对局复核，拒绝时返回原对局。商品现价和货架在无法操作时仍可查看。
+
+| 当前状态 | 可提交的操作 |
+| --- | --- |
+| 淘汰、锁阵中、战斗中或终局 | 无 |
+| 特殊整备 | `SELECT_SHARED`、`CONFIRM_CHOICE`，按轮选队列与当期待决处理 |
+| 普通整备，已就绪 | `READY` 撤销就绪 |
+| 普通整备，有个人待决 | `CONFIRM_CHOICE` 或 `CONFIRM_REPLACEMENT` 处理当前待决。特殊招募期间，`USE_COMMAND` 还须符合指令许可并为必选项留足资金 |
+| 普通整备，未就绪且无待决 | `PURCHASE`、`REFRESH`、`FREEZE`、`UPGRADE`、`SELL`、`MOVE`、`EQUIP`、`DESTROY_EQUIPMENT`、`USE_COMMAND`、`READY` |
+
 ## 整备操作
 
-购买按位置提交，刷新和升级按当前玩家提交，商店在执行时读取现货、价格和资格。出售与指令仍使用绑定席位和轮次的报价。房间负责按对局和输入序号去重。
+下表列出 `arkbattle-stronghold/core` 供规则直接调用的领域操作。它们只检查本领域的业务条件。规则自行选择本局的有效目标，跨席发放从 `activePlayers(match)` 选取或过滤接收者。淘汰席保留历史持有物，占用已经归还，不能再次操作其库存。出售与指令使用绑定席位和轮次的报价。
 
 | 入口 | 稳定语义 |
 | --- | --- |
@@ -144,7 +168,7 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 
 ## 个人选择和共享轮选
 
-[待决操作](src/core/decision/index.ts)保留本次候选与报价，沿用只读选项和奖励。协作奖励对重复席位只发放一次。特殊招募和晋升选奖通过 `confirmChoice` 确认，换装通过 `confirmReplacement` 确认。个人待决阻止本方就绪，其他席位仍可操作。新增待决会撤销接收者的就绪。
+[待决操作](src/core/decision/index.ts)保留本次候选与报价，沿用只读选项和奖励。协作奖励对重复席位只发放一次。特殊招募和晋升选奖通过 `CONFIRM_CHOICE` 确认，换装通过 `CONFIRM_REPLACEMENT` 确认。个人待决阻止本方就绪，其他席位仍可操作。新增待决会撤销接收者的就绪。
 
 - 个人选择只消费当前阶段的首项，先扣款并移除已选项，再发奖。多选可逐件发放或在最后一次集中发放。同批悬赏在第一件奖励触发新业务前一起登记。
 - `selectShared` 校验轮次和当前席位。需要等待个人奖励的轮选，在对应待决完成后才放行下一席。确认和超时共用[可完成性判断](src/core/decision/eligibility.ts)，给剩余选择保留资金和互斥资格，不预支未发放的奖励。

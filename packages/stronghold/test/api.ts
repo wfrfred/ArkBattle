@@ -71,9 +71,10 @@ function consumer(
 
     const quote = room.quoteCommand(match, player, { type: "CHESS", chess });
     if (quote) {
-        room.useCommand(match, player, quote);
+        room.applyInput(match, player, { type: "USE_COMMAND", quote });
     }
-    room.purchase(match, player, position);
+    const purchase: room.PlayerInput = { type: "PURCHASE", position };
+    room.applyInput(match, player, purchase);
     const operator: room.ShopPosition<"operators"> = { row: "operators", index: 0 };
     const unit = room.getSlot(self.shop.page, operator);
     const gear = room.getSlot(self.shop.page, { row: "equipment", index: 0 });
@@ -87,7 +88,7 @@ function consumer(
     // @ts-expect-error 干员不能放进装备栏。
     rules.shop.setSlot(match, player, { row: "equipment", index: 0 }, unit);
     // @ts-expect-error 席位和棋子编号不能互用。
-    room.purchase(match, chess, position);
+    room.applyInput(match, chess, purchase);
     // @ts-expect-error 玩家目标没有棋子的晋升和驻守语义。
     rules.installPlayerEffect(match, player, {
         target: { type: "PLAYER" },

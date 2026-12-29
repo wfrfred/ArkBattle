@@ -11,11 +11,9 @@ import {
     listPlacements,
     listSummons,
     move,
-    previewMove,
     remainingDeployments,
-    setReady,
 } from "arkbattle-stronghold/core";
-import { boardFromMap } from "arkbattle-stronghold";
+import { applyInput, boardFromMap, previewMove } from "arkbattle-stronghold";
 import { makeMatch, operator, pool, normal } from "./helpers.js";
 
 function recruit(definitions, definition = {}) {
@@ -63,7 +61,7 @@ test("hand order and source identity survive rejected moves, including a full be
     const [a, b] = listPlacements(match, match.players[0].ref);
     const swap = { from: { placement: a.id }, to: { tile: b.tile, direction: a.direction } };
     const preview = previewMove(match, match.players[0].ref, swap);
-    const swapped = move(match, match.players[0].ref, swap);
+    const swapped = applyInput(match, match.players[0].ref, { type: "MOVE", move: swap });
     assert.deepEqual(listPlacements(swapped, swapped.players[0].ref), preview.formation.placements);
     assert.deepEqual(listPlacements(swapped, swapped.players[0].ref), [
         { ...a, tile: b.tile },
@@ -83,9 +81,9 @@ test("hand order and source identity survive rejected moves, including a full be
         "LEFT",
     );
 
-    const ready = setReady(match, match.players[0].ref, true);
+    const ready = applyInput(match, match.players[0].ref, { type: "READY", ready: true });
     assert.equal(previewMove(ready, ready.players[0].ref, swap), null);
-    assert.equal(move(ready, ready.players[0].ref, swap), ready);
+    assert.equal(applyInput(ready, ready.players[0].ref, { type: "MOVE", move: swap }), ready);
 });
 
 test("static terrain and the player's area constrain both sides of a swap", () => {

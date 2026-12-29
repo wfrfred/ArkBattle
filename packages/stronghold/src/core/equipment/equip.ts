@@ -2,16 +2,16 @@ import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { isPendingChess, type ChessId } from "../chess/chess.js";
 import { refill } from "../chess/pending.js";
-import { consumeDecision, currentDecision, type ChoiceId } from "../decision/decision.js";
-import { editablePlayer, type MatchState, preparingPlayer } from "../match.js";
+import {
+    consumeDecision,
+    currentDecision,
+    enqueueDecision,
+    type ChoiceId,
+} from "../decision/decision.js";
+import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { releaseEquipment } from "../pool/operations.js";
-import type {
-    EquipContext,
-    EquipmentContext,
-    EquipmentId,
-    EquipmentReplacement,
-} from "./equipment.js";
+import type { EquipContext, EquipmentContext, EquipmentId } from "./equipment.js";
 import { invalidateReplacements, locateEquipment, setSlot } from "./inventory.js";
 
 function wear(
@@ -23,7 +23,7 @@ function wear(
     confirmed: EquipmentId | null,
 ): MatchState {
     const self = player.get(match)!;
-    const { inventory, nextChoiceId } = self;
+    const { inventory } = self;
     const source = locateEquipment(match, { player, equipment, chess: null });
     const carrier = inventory.chess.get(chess);
     if (!source || !carrier || isPendingChess(inventory, chess)) {
@@ -46,19 +46,12 @@ function wear(
         return match;
     }
     if (slot !== null && previous && confirmed === null) {
-        const proposal: EquipmentReplacement = {
+        return enqueueDecision(match, player, {
             type: "REPLACEMENT",
-            id: nextChoiceId as ChoiceId,
             equipment,
             chess,
             slot,
             previous: previous.id,
-        };
-
-        return replaceIn(match, ["players", player.index], {
-            ...self,
-            nextChoiceId: nextChoiceId + 1,
-            choices: [...self.choices, proposal],
         });
     }
 
@@ -82,9 +75,7 @@ export function equip(
     chess: ChessId,
     slot: number | null,
 ): MatchState {
-    return editablePlayer(match, player)
-        ? wear(match, player, equipment, chess, slot, null)
-        : match;
+    return wear(match, player, equipment, chess, slot, null);
 }
 
 export function confirmReplacement(
@@ -93,7 +84,7 @@ export function confirmReplacement(
     id: ChoiceId,
     accept: boolean,
 ): MatchState {
-    const choice = preparingPlayer(match, player) && currentDecision(match, player);
+    const choice = currentDecision(match, player);
     if (choice?.type !== "REPLACEMENT" || choice.id !== id || typeof accept !== "boolean") {
         return match;
     }
@@ -106,11 +97,7 @@ export function confirmReplacement(
 }
 
 export function consumeEquipment(match: MatchState, context: EquipmentContext): MatchState {
-    const self = context.player.get(match);
-    if (self?.eliminatedRound !== null) {
-        return match;
-    }
-
+    const self = context.player.get(match)!;
     const source = locateEquipment(match, context);
     if (!source) {
         return match;
@@ -128,7 +115,5 @@ export function destroyEquipment(
     player: Ref<PlayerState>,
     equipment: EquipmentId,
 ): MatchState {
-    return editablePlayer(match, player)
-        ? consumeEquipment(match, { player, equipment, chess: null })
-        : match;
+    return consumeEquipment(match, { player, equipment, chess: null });
 }

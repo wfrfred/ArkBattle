@@ -5,7 +5,7 @@ import { credit } from "../economy.js";
 import { reconcileFormation } from "../formation/summons.js";
 import { garrisonsOf } from "../garrison.js";
 import { dispatchLocal } from "../hook.js";
-import { activePlayer, editablePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import { releaseOperators } from "../pool/operations.js";
 import type { Chess, ChessId } from "./chess.js";
@@ -25,8 +25,7 @@ export function quoteSale(
     player: Ref<PlayerState>,
     id: ChessId,
 ): SaleQuote | null {
-    const self = editablePlayer(match, player);
-    const located = self && locateChess(self, id);
+    const located = locateChess(player.get(match)!, id);
     if (!located) {
         return null;
     }
@@ -72,8 +71,7 @@ function commitSale(
 }
 
 export function sellChess(match: MatchState, player: Ref<PlayerState>, id: ChessId): MatchState {
-    const self = activePlayer(match, player);
-    const located = self && locateChess(self, id);
+    const located = locateChess(player.get(match)!, id);
 
     return located ? commitSale(match, player, located.chess, located.location) : match;
 }
@@ -83,8 +81,7 @@ export function sell(match: MatchState, player: Ref<PlayerState>, quote: SaleQuo
         return match;
     }
 
-    const self = editablePlayer(match, player);
-    const located = self && locateChess(self, quote.chess);
+    const located = locateChess(player.get(match)!, quote.chess);
     if (!located) {
         return match;
     }

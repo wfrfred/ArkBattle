@@ -107,11 +107,10 @@ export function preparePromotion(
     chess: ChessId,
     trigger: "GAIN" | "REFILL" | "DIRECT",
 ): Promotion | null {
-    const self = player.get(match);
-    const current = self?.inventory.chess.get(chess);
+    const self = player.get(match)!;
+    const current = self.inventory.chess.get(chess);
     const golden = current?.definition.golden;
     if (
-        self?.eliminatedRound !== null ||
         !current ||
         !golden ||
         current.form === golden ||

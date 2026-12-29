@@ -8,7 +8,7 @@ import type {
     EquipmentReplacement,
     EquipmentSource,
 } from "../equipment/index.js";
-import { activePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import { validateEnemy } from "../encounter.js";
 import type { BountyDefinition, MatchPhase } from "../phase.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
@@ -153,28 +153,22 @@ function canOffer(phase: MatchPhase, input: ChoiceInput): boolean {
     }
 }
 
-export function offerChoice(
+export function enqueueDecision(
     match: MatchState,
     player: Ref<PlayerState>,
-    input: ChoiceInput,
+    input: Omit<PersonalChoice, "id"> | Omit<EquipmentReplacement, "id">,
 ): MatchState {
-    const self = player.get(match);
-    if (self?.eliminatedRound !== null || !canOffer(match.phase, input)) {
-        return match;
-    }
-
-    const options = choiceOptions(input.options, input.remaining);
-    const original = match;
     const { phase } = match;
+    const self = player.get(match)!;
+    const id = self.nextChoiceId as ChoiceId;
     if (phase.type === "PREPARATION" && !phase.closing && phase.ready.has(player)) {
         const ready = new Set(phase.ready);
         ready.delete(player);
         match = { ...match, phase: { ...phase, ready } };
     }
-
-    const id = self.nextChoiceId as ChoiceId;
     if (
         phase.type === "SPECIAL_PREPARATION" &&
+        input.type === "CHOICE" &&
         input.phase === phase.type &&
         phase.selection?.waitForPersonalChoice &&
         phase.encounter.selections.at(-1)?.player === player.index
@@ -183,24 +177,33 @@ export function offerChoice(
         match = { ...match, phase: { ...phase, selection } };
     }
 
-    const choice: PersonalChoice = {
+    return replaceIn(match, ["players", player.index], {
+        ...self,
+        choices: [...self.choices, { ...input, id }],
+        nextChoiceId: self.nextChoiceId + 1,
+    });
+}
+
+export function offerChoice(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    input: ChoiceInput,
+): MatchState {
+    if (!canOffer(match.phase, input)) {
+        return match;
+    }
+
+    const next = enqueueDecision(match, player, {
         type: "CHOICE",
         source: input.source,
         phase: input.phase,
         remaining: input.remaining,
         recruitment: input.recruitment,
-        options,
-        id,
+        options: choiceOptions(input.options, input.remaining),
         pending: input.deliverTogether ? [] : null,
-    };
-
-    const next = replaceIn(match, ["players", player.index], {
-        ...self,
-        choices: [...self.choices, choice],
-        nextChoiceId: self.nextChoiceId + 1,
     });
 
-    return canCompleteSelections(next) ? next : original;
+    return canCompleteSelections(next) ? next : match;
 }
 
 export function consumeDecision(
@@ -239,14 +242,11 @@ export function currentDecision(
     match: MatchState,
     player: Ref<PlayerState>,
 ): PersonalDecision | undefined {
-    const self = activePlayer(match, player);
-    if (!self) {
-        return undefined;
-    }
-
     const { phase } = match;
 
-    return self.choices.find((item) =>
-        item.type === "REPLACEMENT" ? phase.type === "PREPARATION" : item.phase === phase.type,
-    );
+    return player
+        .get(match)
+        ?.choices.find((item) =>
+            item.type === "REPLACEMENT" ? phase.type === "PREPARATION" : item.phase === phase.type,
+        );
 }

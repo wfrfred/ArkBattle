@@ -5,7 +5,7 @@ import type { Ref } from "../ref.js";
 import { spend } from "../economy.js";
 import type * as equipment from "../equipment/equipment.js";
 import { notify } from "../hook.js";
-import { activePlayer, editablePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { upgraded } from "./hook.js";
 import { canUpgrade } from "./query.js";
@@ -35,12 +35,7 @@ export function setSlot(
     { row, index }: Position,
     slot: Slot<Product>,
 ): MatchState {
-    const self = activePlayer(match, player);
-    if (!self) {
-        return match;
-    }
-
-    const { prices } = self.shop.definition;
+    const { prices } = player.get(match)!.shop.definition;
     // replaceIn 对联合路径只接受两行都能写入的值，先确定行才能校验并写入商品。
     if (row === "operators") {
         assertSlot(prices, row, slot);
@@ -63,12 +58,7 @@ export function setFrozen(
     positions: readonly Position[],
     frozen: boolean,
 ): MatchState {
-    const self = editablePlayer(match, player);
-    if (!self) {
-        return match;
-    }
-
-    const { page } = self.shop;
+    const { page } = player.get(match)!.shop;
 
     function freeze<P extends Product>(slots: readonly Slot<P>[], row: Row) {
         let result = slots;

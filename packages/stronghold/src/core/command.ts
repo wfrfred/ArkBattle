@@ -10,7 +10,7 @@ import { currentDecision } from "./decision/decision.js";
 import { spend } from "./economy.js";
 import type { EquipmentId } from "./equipment/index.js";
 import { boardTile } from "./formation/board.js";
-import { preparingPlayer, type MatchState } from "./match.js";
+import type { MatchState } from "./match.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
 import { canAffordChoices } from "./decision/eligibility.js";
 import { getSlot, type Position } from "./shop/index.js";
@@ -183,10 +183,9 @@ export function quoteCommand(
     player: Ref<PlayerState>,
     target: CommandTarget,
 ): CommandQuote | null {
-    const self = preparingPlayer(match, player);
-    const command = self?.strategy.command;
+    const self = player.get(match)!;
+    const command = self.strategy.command;
     if (
-        !self ||
         !command ||
         command.remainingUses === 0 ||
         command.availableRound > match.round ||

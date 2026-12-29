@@ -60,11 +60,6 @@ function finishGain(
     context: OperatorGainedContext,
 ): MatchState {
     const { player, chess: item } = context;
-    const { eliminatedRound } = player.get(match)!;
-    if (eliminatedRound !== null) {
-        return match;
-    }
-
     let promotion = preparePromotion(match, player, item.id, "GAIN");
     if (!promotion) {
         const next = repeatGain(match, player, item.id, gainCount(before, player, item));
@@ -97,20 +92,15 @@ export function acquireChess(
     player: Ref<PlayerState>,
     input: Input,
 ): MatchState {
-    const self = player.get(match);
-    if (self?.eliminatedRound !== null) {
-        return match;
-    }
-
     const { state, value: finish } = storeAcquiredChess(match, player, input);
 
     return finish(state);
 }
 
 export function copyChess(match: MatchState, player: Ref<PlayerState>, chess: ChessId): MatchState {
-    const self = player.get(match);
-    const original = self?.inventory.chess.get(chess);
-    if (self?.eliminatedRound !== null || !original || isPendingChess(self.inventory, chess)) {
+    const self = player.get(match)!;
+    const original = self.inventory.chess.get(chess);
+    if (!original || isPendingChess(self.inventory, chess)) {
         return match;
     }
 

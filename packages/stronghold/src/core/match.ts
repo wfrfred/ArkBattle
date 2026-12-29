@@ -55,36 +55,3 @@ export interface Result<T> {
 export function activePlayers(match: MatchState): readonly Ref<PlayerState>[] {
     return match.players.flatMap((player) => (player.eliminatedRound === null ? [player.ref] : []));
 }
-
-export function activePlayer(
-    match: MatchState,
-    reference: Ref<PlayerState>,
-): PlayerState | undefined {
-    const player = reference.get(match);
-
-    return player?.eliminatedRound === null ? player : undefined;
-}
-
-export function preparingPlayer(
-    match: MatchState,
-    player: Ref<PlayerState>,
-): PlayerState | undefined {
-    if (
-        match.phase.type !== "PREPARATION" ||
-        match.phase.closing ||
-        match.phase.ready.has(player)
-    ) {
-        return undefined;
-    }
-
-    return activePlayer(match, player);
-}
-
-export function editablePlayer(
-    match: MatchState,
-    player: Ref<PlayerState>,
-): PlayerState | undefined {
-    const self = preparingPlayer(match, player);
-
-    return self?.choices.length === 0 ? self : undefined;
-}

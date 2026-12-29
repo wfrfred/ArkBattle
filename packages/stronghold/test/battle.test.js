@@ -1,6 +1,7 @@
 // Contract: ../README.md#回合与战果
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { applyInput } from "arkbattle-stronghold";
 import {
     acquireChess,
     acquireEquipment,
@@ -157,6 +158,7 @@ test("disabled assistance settles capped losses and eliminates the original seat
     leak(result.battles[0], 0, 15);
     const next = settleBatch(initial, result);
     assert.equal(next.players[0].eliminatedRound, 1);
+    assert.equal(applyInput(next, next.players[0].ref, { type: "READY", ready: true }), next);
     assert.equal(next.players[1].shop.page.operators[0].product.definition, defender);
     assert.deepEqual(
         lock(next).phase.plan.battles.map((b) => b.participants[0].player),

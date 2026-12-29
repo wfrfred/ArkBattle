@@ -1,6 +1,6 @@
 import { resolve } from "arkbattle/core/common/contribution.js";
 import type { Ref } from "../ref.js";
-import { editablePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import {
     assertPriceModifier,
@@ -53,9 +53,9 @@ export function resolvePurchasePrice(
 }
 
 export function purchaseTerms(match: MatchState, player: Ref<PlayerState>, position: Position) {
-    const self = editablePlayer(match, player);
-    const slot = self && getSlot(self.shop.page, position);
-    if (!self || !slot) {
+    const self = player.get(match)!;
+    const slot = getSlot(self.shop.page, position);
+    if (!slot) {
         return null;
     }
 
@@ -79,18 +79,13 @@ export function canPurchase(
 }
 
 export function canManualRefresh(match: MatchState, player: Ref<PlayerState>): boolean {
-    const self = editablePlayer(match, player);
+    const self = player.get(match)!;
 
-    return (
-        !!self &&
-        (self.shop.freeRefreshes > 0 || self.economy.funds >= self.shop.definition.refreshPrice)
-    );
+    return self.shop.freeRefreshes > 0 || self.economy.funds >= self.shop.definition.refreshPrice;
 }
 
 export function canUpgrade(match: MatchState, player: Ref<PlayerState>): boolean {
-    const self = editablePlayer(match, player);
+    const self = player.get(match)!;
 
-    return (
-        !!self && self.shop.upgradePrice !== null && self.shop.upgradePrice <= self.economy.funds
-    );
+    return self.shop.upgradePrice !== null && self.shop.upgradePrice <= self.economy.funds;
 }

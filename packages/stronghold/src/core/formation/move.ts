@@ -5,7 +5,7 @@ import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Direction } from "arkbattle/core/geometry/direction.js";
 import { refill } from "../chess/pending.js";
 import { updateBoardGarrisons } from "../garrison.js";
-import { editablePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { acceptsFormation, slotOf } from "./board.js";
 import {
@@ -181,12 +181,7 @@ function candidate(state: PlayerState, { from, to }: FormationMove): Candidate |
 }
 
 function planMove(match: MatchState, player: Ref<PlayerState>, request: FormationMove) {
-    const state = editablePlayer(match, player);
-    if (!state) {
-        return null;
-    }
-
-    const next = candidate(state, request);
+    const next = candidate(player.get(match)!, request);
     if (!next) {
         return null;
     }

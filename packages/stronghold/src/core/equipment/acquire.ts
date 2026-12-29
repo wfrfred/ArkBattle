@@ -21,11 +21,6 @@ export function acquireEquipment(
     input: Input,
     source: EquipmentSource,
 ): MatchState {
-    const state = player.get(match);
-    if (state?.eliminatedRound !== null) {
-        return match;
-    }
-
     const { state: acquired, value: finish } = storeAcquiredEquipment(match, player, input, source);
 
     return finish(acquired);
@@ -62,11 +57,7 @@ export function upgradeEquipment(
     player: Ref<PlayerState>,
     equipment: EquipmentId,
 ): MatchState {
-    const self = player.get(match);
-    if (self?.eliminatedRound !== null) {
-        return match;
-    }
-
+    const self = player.get(match)!;
     const { inventory } = self;
     const source = accessibleEquipment(inventory).find((entry) => entry.item.id === equipment);
     const input = source && upgradeInput(source.item);

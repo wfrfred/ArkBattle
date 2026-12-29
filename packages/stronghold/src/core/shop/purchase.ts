@@ -4,7 +4,7 @@ import type { Ref } from "../ref.js";
 import { spend } from "../economy.js";
 import { acquireEquipment } from "../equipment/acquire.js";
 import { dispatch, notify } from "../hook.js";
-import { activePlayer, type MatchState } from "../match.js";
+import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { beforeDelivery, purchased } from "./hook.js";
 import { getSlot, purchaseTerms } from "./query.js";
@@ -21,12 +21,7 @@ export function take(
     player: Ref<PlayerState>,
     positions: readonly Position[],
 ): MatchState {
-    const self = activePlayer(match, player);
-    if (!self) {
-        return match;
-    }
-
-    let { page } = self.shop;
+    let { page } = player.get(match)!.shop;
     const goods: Product[] = [];
 
     for (const position of positions) {

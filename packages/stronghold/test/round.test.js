@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { applyInput, canManualRefresh, quoteCommand } from "arkbattle-stronghold";
 import {
     acquireChess,
     confirmChoice,
@@ -16,17 +17,14 @@ import {
     preparationFinished,
     preparationStarted,
     promoteChess,
-    quoteCommand,
     shop,
     removeCountBonusContribution,
     removePlayerEffect,
     replaceCommand,
     scheduleIncome,
-    selectShared,
     sellChess,
     setCountBonusContribution,
     setGarrisonProgress,
-    setReady,
     settleBatch,
     useCommand,
 } from "arkbattle-stronghold/core";
@@ -73,18 +71,11 @@ test("opening stocks once and personal decisions do not consume another seat's s
                 id: "invite",
                 gain: [
                     notify("invite", (state, { player }) => {
-                        const offered = offerChoice(
+                        return offerChoice(
                             state,
                             player,
                             pick([reward("invited", 3)], { phase: "SPECIAL_PREPARATION" }),
                         );
-
-                        assert.equal(
-                            selectShared(offered, offered.players[0].ref, 1, "a"),
-                            offered,
-                        );
-
-                        return offered;
                     }),
                 ],
             },
@@ -122,21 +113,22 @@ test("opening stocks once and personal decisions do not consume another seat's s
         match.players[0].ref,
         pick([reward("early", 5)], { phase: "SPECIAL_PREPARATION" }),
     );
-    assert.equal(selectShared(match, match.players[0].ref, 1, "b"), match);
-    match = confirmChoice(
-        match,
-        match.players[0].ref,
-        currentDecision(match, match.players[0].ref).id,
-        "early",
-    );
-    match = selectShared(match, match.players[1].ref, 1, "b");
-    assert.equal(selectShared(match, match.players[0].ref, 1, "a"), match);
-    match = confirmChoice(
-        match,
-        match.players[1].ref,
-        currentDecision(match, match.players[1].ref).id,
-        "invited",
-    );
+    const [first, second] = match.players.map((self) => self.ref);
+    assert.equal(buy(match, 0), match);
+    const pickB = { type: "SELECT_SHARED", round: 1, option: "b" };
+    assert.equal(applyInput(match, first, pickB), match);
+    match = applyInput(match, first, {
+        type: "CONFIRM_CHOICE",
+        choice: currentDecision(match, first).id,
+        option: "early",
+    });
+    match = applyInput(match, second, pickB);
+    assert.equal(applyInput(match, first, { ...pickB, option: "a" }), match);
+    match = applyInput(match, second, {
+        type: "CONFIRM_CHOICE",
+        choice: currentDecision(match, second).id,
+        option: "invited",
+    });
     assert.equal(finishSpecialPreparation(match, 1, "COMPLETE"), match);
     const ordinary = finishSpecialPreparation(match, 1, "TIMEOUT");
     assert.deepEqual(
@@ -175,7 +167,7 @@ test("multi-pick consumes the current option before appending nested rewards", (
     ];
     const initial = makeMatch({ funds: 0, definition: { operatorPool: pool([unit]) } });
     const start = offerChoice(
-        setReady(initial, initial.players[0].ref, true),
+        applyInput(initial, initial.players[0].ref, { type: "READY", ready: true }),
         initial.players[0].ref,
         pick(choices, { remaining: 2 }),
     );
@@ -188,6 +180,19 @@ test("multi-pick consumes the current option before appending nested rewards", (
         confirmChoice(second, second.players[0].ref, 1, "bonus").players[0].economy.funds,
         5,
     );
+});
+
+test("ready blocks player refresh until the same seat withdraws readiness", () => {
+    const start = makeMatch({ funds: 0, shop: { freeRefreshes: 1 } });
+    const { ref } = start.players[0];
+    const refresh = { type: "REFRESH" };
+    const ready = applyInput(start, ref, { type: "READY", ready: true });
+    assert.equal(canManualRefresh(ready, ref), false);
+    assert.equal(applyInput(ready, ref, refresh), ready);
+
+    const open = applyInput(ready, ref, { type: "READY", ready: false });
+    assert.equal(canManualRefresh(open, ref), true);
+    assert.equal(ref.get(applyInput(open, ref, refresh)).shop.freeRefreshes, 0);
 });
 
 test("phase candidates are fixed for all seats and lock resolves new decisions only once", () => {
@@ -236,11 +241,15 @@ test("phase candidates are fixed for all seats and lock resolves new decisions o
             lifetime: "MATCH",
             amount: 1,
         });
-        match = setReady(match, player, true);
+        match = applyInput(match, player, { type: "READY", ready: true });
     }
-    match = setReady(match, match.players[0].ref, false);
+    match = applyInput(match, match.players[0].ref, { type: "READY", ready: false });
     assert.equal(lockFormation(match, 1, "READY"), match);
-    const locked = lockFormation(setReady(match, match.players[0].ref, true), 1, "READY");
+    const locked = lockFormation(
+        applyInput(match, match.players[0].ref, { type: "READY", ready: true }),
+        1,
+        "READY",
+    );
     assert.deepEqual(
         locked.players.map((p) => p.economy.funds),
         [4, 0],
@@ -649,8 +658,9 @@ test("recruitment reserves enough funds for mandatory choices through timeout", 
     assert.equal(lockFormation(queued, 1, "TIMEOUT").players[0].economy.funds, 3);
 
     const quote = quoteCommand(pending, pending.players[0].ref, target);
-    const used = useCommand(pending, pending.players[0].ref, quote);
+    const action = { type: "USE_COMMAND", quote };
+    const used = applyInput(pending, pending.players[0].ref, action);
     assert.equal(quoteCommand(used, used.players[0].ref, target), null);
-    assert.equal(useCommand(used, used.players[0].ref, quote), used);
+    assert.equal(applyInput(used, used.players[0].ref, action), used);
     assert.equal(lockFormation(used, 1, "TIMEOUT").players[0].economy.funds, 3);
 });

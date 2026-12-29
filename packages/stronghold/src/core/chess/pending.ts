@@ -11,7 +11,7 @@ import { enterInventory, removeFromInventory } from "./inventory.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
 
 export function refill(match: MatchState, player: Ref<PlayerState>): MatchState {
-    while (player.get(match)!.eliminatedRound === null) {
+    for (;;) {
         const self = player.get(match)!;
         const { inventory, formation } = self;
         const slot = formation.bench.lastIndexOf(null);
@@ -58,8 +58,6 @@ export function refill(match: MatchState, player: Ref<PlayerState>): MatchState 
             match = settlePromotion(promotion);
         }
     }
-
-    return match;
 }
 
 export function discardOverflow(match: MatchState, player: Ref<PlayerState>): MatchState {

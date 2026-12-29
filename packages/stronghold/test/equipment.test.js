@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { applyInput } from "arkbattle-stronghold";
 import {
     acquireChess,
     acquireEquipment,
@@ -72,23 +73,28 @@ test("replacement preserves both items until acceptance and never compacts fixed
         normal(equipment("next", lifecycle)),
         "GRANT",
     );
-    const proposal = equip(ready, ready.players[0].ref, 1, 0, 1);
+    const player = ready.players[0].ref;
+    const replace = { type: "EQUIP", equipment: 1, chess: 0, slot: 1 };
+    const proposal = applyInput(ready, player, replace);
     const [choice] = proposal.players[0].choices;
     assert.equal(proposal.players[0].inventory, ready.players[0].inventory);
-    assert.equal(destroyEquipment(proposal, proposal.players[0].ref, 1), proposal);
-    const cancelled = confirmReplacement(proposal, proposal.players[0].ref, choice.id, false);
+    assert.equal(
+        applyInput(proposal, player, { type: "DESTROY_EQUIPMENT", equipment: 1 }),
+        proposal,
+    );
+    const answer = { type: "CONFIRM_REPLACEMENT", choice: choice.id, accept: false };
+    const cancelled = applyInput(proposal, player, answer);
     assert.equal(cancelled.players[0].inventory, ready.players[0].inventory);
     assert.equal(cancelled.players[0].rngState, ready.players[0].rngState);
     assert.deepEqual(events, [["enable", 1, null]]);
 
-    const retry = equip(cancelled, cancelled.players[0].ref, 1, 0, 1);
-    assert.equal(confirmReplacement(retry, retry.players[0].ref, choice.id, true), retry);
-    const accepted = confirmReplacement(
-        retry,
-        retry.players[0].ref,
-        retry.players[0].choices[0].id,
-        true,
-    );
+    const retry = applyInput(cancelled, player, replace);
+    assert.equal(applyInput(retry, player, { ...answer, accept: true }), retry);
+    const accepted = applyInput(retry, player, {
+        type: "CONFIRM_REPLACEMENT",
+        choice: retry.players[0].choices[0].id,
+        accept: true,
+    });
     assert.deepEqual(worn(accepted), [null, ready.players[0].inventory.equipment[0]]);
     assert.deepEqual(accepted.players[0].inventory.equipment.filter(Boolean), []);
     assert.deepEqual(accepted.players[0].choices, []);

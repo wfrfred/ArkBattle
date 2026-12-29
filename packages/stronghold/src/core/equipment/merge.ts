@@ -65,7 +65,7 @@ export function mergeEquipment(
     player: Ref<PlayerState>,
     id: EquipmentId,
 ): MatchState {
-    while (player.get(match)!.eliminatedRound === null) {
+    for (;;) {
         const self = player.get(match)!;
         const { inventory, roundStats } = self;
         const available = accessibleEquipment(inventory);
@@ -113,6 +113,4 @@ export function mergeEquipment(
         match = notify(merged, equipmentMerged, context);
         id = product.id;
     }
-
-    return match;
 }

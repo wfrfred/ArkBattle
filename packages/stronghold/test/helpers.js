@@ -1,4 +1,5 @@
-import { shop, startMatch } from "arkbattle-stronghold/core";
+import { applyInput, startMatch } from "arkbattle-stronghold";
+import { shop } from "arkbattle-stronghold/core";
 
 const placement = { position: "ALL", slot: "OCCUPANT", deploymentCost: 1 };
 
@@ -243,7 +244,10 @@ export function makeMatch({
 }
 
 export function buy(match, index, player = 0) {
-    return shop.purchase(match, match.players[player].ref, { row: "operators", index });
+    return applyInput(match, match.players[player].ref, {
+        type: "PURCHASE",
+        position: { row: "operators", index },
+    });
 }
 
 export function victory({ phase: { plan } }) {

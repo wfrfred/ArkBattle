@@ -11,7 +11,7 @@ import { settleIncome } from "../economy.js";
 import { consumeBattleEffects, expireRoundEffects, withBattleEffects } from "../effects.js";
 import { createEncounter } from "../encounter.js";
 import { reconcileFormation } from "../formation/summons.js";
-import { activePlayer, activePlayers, type MatchState, type RoundDefinition } from "../match.js";
+import { activePlayers, type MatchState, type RoundDefinition } from "../match.js";
 import type { MatchPhase } from "../phase.js";
 import { emptyStatistics, type PlayerState } from "../player.js";
 import { discountUpgrade } from "../shop/operations.js";
@@ -126,14 +126,10 @@ export function finishSpecialPreparation(
 
 export function setReady(match: MatchState, player: Ref<PlayerState>, ready: boolean): MatchState {
     const { phase } = match;
-    const self = activePlayer(match, player);
     if (
         phase.type !== "PREPARATION" ||
-        phase.closing ||
         typeof ready !== "boolean" ||
-        !self ||
-        phase.ready.has(player) === ready ||
-        (ready && self.choices.length > 0)
+        phase.ready.has(player) === ready
     ) {
         return match;
     }
