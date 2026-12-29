@@ -91,9 +91,10 @@
 
 [定价](src/core/shop/query.ts)沿用 [Battle 卡牌费用](../battle/src/core/battle/deployment/deck/card/dp/query.ts)的做法，由领域公式决定各项修正的先后。UI 调用 `resolvePurchasePrice`，即使余额或容量不足也能显示现价。冻结只保留商品，价格随当前贡献变化。
 
-1. `PriceModifier.applies` 根据对局、玩家和商品判断适用性。仅适用的贡献参与 `resolveEntries` 组内竞争，避免只给甲减价的优惠挤掉乙可用的同组优惠。
-2. 取第一项非空 `override` 作为指定价，否则使用基础价。随后按解析顺序应用 `discount`，降到零为止。指定价先于减价沿用项目约定。
-3. 只有成功成交才撤销本次采用且 `once` 为真的贡献。未选中的指定价和降到零后剩下的优惠继续保留。永久优惠由来源按 ID 撤销。
+1. `PriceModifier.applies` 根据对局、玩家和商品判断适用性。仅适用的贡献参与 `resolve` 组内竞争，避免只给甲减价的优惠挤掉乙可用的同组优惠。
+2. 取第一项非空 `override` 作为指定价，否则使用基础价。减去所有生效的 `discount` 之和，最低为零。
+
+定价只返回金额。贡献的来源负责登记和撤销。例如“下一件装备减 1”由玩家效果同时登记价格贡献和 `purchased` 监听。两者使用同一个装备判定。购买装备后，监听移除效果，效果在 `onDisable` 撤销贡献和监听。预览、购买干员和直接取货都保留该优惠。
 
 [整页上架](src/core/shop/refresh.ts)先按等级、定价和可抽余量筛选。干员还须通过 `operatorRestrictions` 中各生效限制的 `allows` 检查。两排依次批抽，抽不到的格子留空。`beforeStock` 的工作值是待发页，监听可以使用最新对局继续补抽。发布后 `refreshed` 保存该次上架的页引用，后续监听者可区分上架时的页面与当前货架。
 
@@ -107,7 +108,7 @@
 
 | 入口 | 稳定语义 |
 | --- | --- |
-| [购买](src/core/shop/purchase.ts) | `purchase` 先扣费、核销一次性优惠、撤架并记购买。零价也算成交。随后 `beforeDelivery` 可以在同一定义内改变交付形态。即使监听嵌套购买，也无法重复使用已核销的优惠。`purchased` 分别记录架上的 `product` 和取得前的 `delivery`，可区分直接交付精锐和入库后晋升 |
+| [购买](src/core/shop/purchase.ts) | `purchase` 先扣费、撤架并记购买。零价也算成交。随后 `beforeDelivery` 可以在同一定义内改变交付形态。取得流程完成后派发 `purchased`，分别记录架上的 `product` 和取得前的 `delivery`，可区分直接交付精锐和入库后晋升 |
 | [取货](src/core/shop/purchase.ts)和[换货](src/core/shop/operations.ts) | `shop.take` 先整批撤架再依次取得，跳过购买优惠和购买通知。`setOperatorSlot` 和 `setEquipmentSlot` 只写对应排，传 `null` 直接撤架 |
 | [出售](src/core/chess/sale.ts) | `quoteSale` 与 `sell` 区分售价和交换提议。交换按位置和条款复核，提交时随机抽取并交换现货。实际售出先解绑，再按售价与旧身份执行售出特质 |
 | [刷新](src/core/shop/refresh.ts) | `manualRefresh` 有免费次数且通过全部生效的 `freeRefreshRestrictions` 时消耗一次。否则保留次数并付刷新费。指令与装备自行结算消耗，然后调用 `shop.refresh`。仅主动入口累计主动序号，在上架通知后派发 `manuallyRefreshed` |

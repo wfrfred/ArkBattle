@@ -30,8 +30,29 @@ const left = { row: "operators", index: 0 };
 const right = { row: "operators", index: 1 };
 const gear = { row: "equipment", index: 0 };
 
-const discount = { applies: () => true, override: null, discount: 1, once: true };
-const coupon = { id: "coupon", group: null, value: discount };
+const discount = { applies: () => true, override: null, discount: 1 };
+
+const nextEquipmentDiscount = effect("next-equipment", {
+    onEnable(self, { id }) {
+        const source = `next-equipment:${id}`;
+        const applies = (_, { product }) => !shop.isOperator(product);
+        self = shop.setPurchasePriceContribution(self, {
+            id: source,
+            group: null,
+            value: { ...discount, applies },
+        });
+        const hooks = self.hooks.set(
+            shop.purchased,
+            notify(source, (match, { player }) => removePlayerEffect(match, player, id), applies),
+        );
+        return { ...self, hooks };
+    },
+    onDisable(self, { id }) {
+        const source = `next-equipment:${id}`;
+        self = shop.removePurchasePriceContribution(self, source);
+        return { ...self, hooks: self.hooks.remove(shop.purchased, source) };
+    },
+});
 
 const upgradeDelivery = effect("upgrade", {
     onEnable(self, { id }) {
@@ -100,7 +121,6 @@ test("a frozen duplicate keeps its position through expansion and refill but tra
                         applies: (match, { player }) => player.get(match).economy.totalSpent >= 3,
                         override: null,
                         discount: 1,
-                        once: false,
                     },
                 });
                 return {
@@ -521,7 +541,7 @@ test("a queued refresh applies once and the next hook continues from its page an
     assert.equal(player.get(second).effects.length, 0);
 });
 
-test("a purchase rereads the slot and consumes its discount before gain, never on inspection or refusal", () => {
+test("a purchase rereads the slot and reports the sale after delivery and gain", () => {
     const cheap = operator("cheap");
     const costly = operator("costly");
     const events = [];
@@ -541,7 +561,11 @@ test("a purchase rereads the slot and consumes its discount before gain, never o
             id: "receipt",
             initialCommand: null,
             initialize(self) {
-                self = shop.setPurchasePriceContribution(self, coupon);
+                self = shop.setPurchasePriceContribution(self, {
+                    id: "sale",
+                    group: null,
+                    value: discount,
+                });
                 return {
                     ...self,
                     hooks: self.hooks
@@ -561,13 +585,7 @@ test("a purchase rereads the slot and consumes its discount before gain, never o
                         })
                         .set(
                             operatorGained,
-                            notify("gain", (match, { player, chess }) => {
-                                const self = player.get(match);
-                                assert.equal(
-                                    shop.resolvePurchasePrice(match, player, normal(cheap)),
-                                    3,
-                                );
-                                assert.equal(self.roundStats.purchases, 1);
+                            notify("gain", (match, { chess }) => {
                                 events.push(chess.form);
                                 return match;
                             }),
@@ -593,14 +611,36 @@ test("a purchase rereads the slot and consumes its discount before gain, never o
     assert.equal(shop.resolvePurchasePrice(changed, player, normal(costly)), 4);
     assert.equal(shop.canPurchase(changed, player, left), false);
     assert.equal(shop.purchase(changed, player, left), changed);
-    assert.equal(shop.resolvePurchasePrice(changed, player, normal(cheap)), 2);
     const bought = shop.purchase(start, player, left);
     assert.deepEqual(events, ["delivery", cheap.normal, 2]);
     assert.equal(shop.canPurchase(bought, player, left), false);
     assert.equal(shop.purchase(bought, player, left), bought);
 });
 
-test("a purchase from beforeDelivery cannot spend the same coupon twice", () => {
+test("the source of a discount removes it on the next matching purchase", () => {
+    const unit = operator("A");
+    const item = equipment("item");
+    const start = makeMatch({
+        shop: { operators: [slot(unit)], equipment: [slot(item)] },
+        definition: {
+            shop: {
+                prices: new Map([
+                    [unit, 3],
+                    [item, 4],
+                ]),
+            },
+        },
+    });
+    const player = start.players[0].ref;
+    const ready = grant(start, nextEquipmentDiscount);
+    const afterOperator = buy(ready, 0);
+    assert.equal(shop.resolvePurchasePrice(afterOperator, player, normal(item)), 3);
+    const afterEquipment = shop.purchase(afterOperator, player, gear);
+    assert.equal(player.get(afterEquipment).roundStats.spent, 6);
+    assert.equal(shop.resolvePurchasePrice(afterEquipment, player, normal(item)), 4);
+});
+
+test("a first-purchase modifier sees the updated purchase count during nested delivery", () => {
     const unit = operator("A");
     const start = makeMatch({
         funds: 6,
@@ -610,7 +650,15 @@ test("a purchase from beforeDelivery cannot spend the same coupon twice", () => 
             id: "buy-both",
             initialCommand: null,
             initialize(self) {
-                self = shop.setPurchasePriceContribution(self, coupon);
+                self = shop.setPurchasePriceContribution(self, {
+                    id: "first-purchase",
+                    group: null,
+                    value: {
+                        ...discount,
+                        applies: (match, { player }) =>
+                            player.get(match).roundStats.purchases === 0,
+                    },
+                });
                 const hooks = self.hooks.set(shop.beforeDelivery, {
                     id: "buy-second",
                     priority: 1,
@@ -628,7 +676,7 @@ test("a purchase from beforeDelivery cannot spend the same coupon twice", () => 
     assert.equal(buyer.economy.funds, 1);
 });
 
-test("only coupons applicable to the product compete within their group", () => {
+test("only discounts applicable to the product compete within their group", () => {
     const a = operator("A");
     const b = operator("B");
     const both = makeMatch({
@@ -646,7 +694,8 @@ test("only coupons applicable to the product compete within their group", () => 
             initialCommand: null,
             initialize(self) {
                 self = shop.setPurchasePriceContribution(self, {
-                    ...coupon,
+                    id: "general",
+                    value: discount,
                     group: { id: "sale", priority: 1 },
                 });
                 return shop.setPurchasePriceContribution(self, {
@@ -665,14 +714,12 @@ test("only coupons applicable to the product compete within their group", () => 
     assert.equal(shop.resolvePurchasePrice(both, player, normal(a)), 1);
     assert.equal(shop.resolvePurchasePrice(both, player, normal(b)), 2);
 
-    const bought = buy(both, 0);
-    assert.equal(shop.resolvePurchasePrice(bought, player, normal(a)), 2);
-    assert.equal(shop.resolvePurchasePrice(buy(bought, 1), player, normal(b)), 3);
+    assert.equal(shop.resolvePurchasePrice(buy(both, 0), player, normal(a)), 1);
 });
 
-test("the first override precedes discounts and unused modifiers carry over", () => {
+test("the first resolved override is discounted even when the discount sorts earlier", () => {
     const unit = operator("A");
-    const fixed = { applies: () => true, override: 2, discount: 0, once: true };
+    const fixed = { applies: () => true, override: 2, discount: 0 };
     const start = makeMatch({
         shop: { operators: [slot(unit), slot(unit)] },
         definition: { shop: { prices: new Map([[unit, 8]]) } },
@@ -690,18 +737,16 @@ test("the first override precedes discounts and unused modifiers carry over", ()
                     group: null,
                     value: fixed,
                 });
-                self = shop.setPurchasePriceContribution(self, { ...coupon, id: "spare" });
                 return shop.setPurchasePriceContribution(self, {
-                    ...coupon,
-                    value: { ...discount, discount: 3 },
+                    id: "discount",
+                    group: null,
+                    value: discount,
                 });
             },
         },
     });
     const player = start.players[0].ref;
-    const bought = buy(start, 0);
-    assert.equal(player.get(bought).roundStats.spent, 0);
-    assert.equal(shop.resolvePurchasePrice(bought, player, normal(unit)), 4);
+    assert.equal(shop.resolvePurchasePrice(start, player, normal(unit)), 1);
 });
 
 test("beforeDelivery cannot substitute a different product definition after payment", () => {
@@ -857,7 +902,6 @@ test("taking a batch clears both rows before a nested gain can replace later del
             id: "nested",
             initialCommand: null,
             initialize(self) {
-                self = shop.setPurchasePriceContribution(self, coupon);
                 return {
                     ...self,
                     hooks: self.hooks.set(
@@ -883,10 +927,10 @@ test("taking a batch clears both rows before a nested gain can replace later del
         },
     });
     const player = start.players[0].ref;
-    const taken = shop.take(start, player, [left, gear]);
+    const taken = shop.take(grant(start, nextEquipmentDiscount), player, [left, gear]);
     const self = player.get(taken);
     assert.deepEqual(gains, [first.normal, bonus.normal]);
-    assert.equal(shop.resolvePurchasePrice(taken, player, normal(first)), 2);
+    assert.equal(shop.resolvePurchasePrice(taken, player, normal(replacement)), 0);
     assert.equal(self.inventory.equipment[0].form, original.normal);
     assert.deepEqual(shop.getSlot(self.shop.page, gear), slot(replacement));
     assert.equal(pool.remaining(taken.equipmentPool, original), 0);

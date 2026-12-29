@@ -8,12 +8,7 @@ import { activePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { beforeDelivery, purchased } from "./hook.js";
 import { getSlot, purchaseTerms } from "./query.js";
-import {
-    isOperator,
-    removePurchasePriceContribution,
-    type Position,
-    type Product,
-} from "./shop.js";
+import { isOperator, type Position, type Product } from "./shop.js";
 
 function deliver(match: MatchState, player: Ref<PlayerState>, product: Product): MatchState {
     return isOperator(product)
@@ -61,13 +56,9 @@ export function purchase(
         return match;
     }
 
-    const { product, price, consumed } = terms;
+    const { product, price } = terms;
     match = spend(match, player, price);
-    let self = player.get(match)!;
-
-    for (const id of consumed) {
-        self = removePurchasePriceContribution(self, id);
-    }
+    const self = player.get(match)!;
 
     match = replaceIn(match, ["players", player.index], {
         ...self,

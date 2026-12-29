@@ -61,7 +61,6 @@ export interface PriceModifier {
     readonly applies: (match: MatchState, context: PriceContext) => boolean;
     readonly override: number | null;
     readonly discount: number;
-    readonly once: boolean;
 }
 
 export interface FreeRefreshRestriction {

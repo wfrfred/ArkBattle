@@ -1,4 +1,4 @@
-import { resolve, resolveEntries } from "arkbattle/core/common/contribution.js";
+import { resolve } from "arkbattle/core/common/contribution.js";
 import type { Ref } from "../common/ref.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
@@ -8,45 +8,28 @@ export function getSlot(page: Page, { row, index }: Position): Slot<Product> {
     return page[row][index] ?? null;
 }
 
-function purchasePrice(match: MatchState, self: PlayerState, product: Product) {
-    const { shop } = self;
-    const base = shop.definition.prices.get(product.definition);
-    if (base === undefined) {
-        throw new RangeError("missing shop price");
-    }
-
-    const context = { player: self.ref, product };
-    const applicable = shop.purchasePrice.filter(({ value }) => value.applies(match, context));
-    const entries = resolveEntries(applicable);
-    const fixed = entries.find(({ value }) => value.override !== null);
-    let price = fixed?.value.override ?? base;
-    const consumed = new Set<string>();
-
-    if (fixed?.value.once) {
-        consumed.add(fixed.id);
-    }
-    for (const { id, value } of entries) {
-        if (price === 0) {
-            break;
-        }
-        if (value.discount > 0) {
-            price = Math.max(0, price - value.discount);
-
-            if (value.once) {
-                consumed.add(id);
-            }
-        }
-    }
-
-    return { price, consumed };
-}
-
 export function resolvePurchasePrice(
     match: MatchState,
     player: Ref<PlayerState>,
     product: Product,
 ): number {
-    return purchasePrice(match, player.get(match)!, product).price;
+    const { shop } = player.get(match)!;
+    const base = shop.definition.prices.get(product.definition);
+    if (base === undefined) {
+        throw new RangeError("missing shop price");
+    }
+
+    const context = { player, product };
+    const applicable = shop.purchasePrice.filter(({ value }) => value.applies(match, context));
+    let override: number | null = null;
+    let discount = 0;
+
+    for (const modifier of resolve(applicable)) {
+        override ??= modifier.override;
+        discount += modifier.discount;
+    }
+
+    return Math.max(0, (override ?? base) - discount);
 }
 
 export function purchaseTerms(match: MatchState, player: Ref<PlayerState>, position: Position) {
@@ -62,9 +45,9 @@ export function purchaseTerms(match: MatchState, player: Ref<PlayerState>, posit
         return null;
     }
 
-    const { price, consumed } = purchasePrice(match, self, product);
+    const price = resolvePurchasePrice(match, player, product);
 
-    return price <= self.economy.funds ? { product, price, consumed } : null;
+    return price <= self.economy.funds ? { product, price } : null;
 }
 
 export function canPurchase(

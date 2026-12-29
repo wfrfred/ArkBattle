@@ -48,7 +48,6 @@ function consumer(
             applies: (_, { product }) => rules.shop.isOperator(product),
             override: null,
             discount: 1,
-            once: true,
         },
     };
     rules.shop.setPurchasePriceContribution(self, sale);
