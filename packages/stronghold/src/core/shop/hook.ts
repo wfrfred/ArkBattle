@@ -1,31 +1,44 @@
 import { key, type Hook } from "../hook.js";
-import type { Candidates, Context, Page, Position, PriceContext, Product } from "./shop.js";
+import type { PlayerState } from "../player.js";
+import type { Ref } from "../ref.js";
+import type { Candidates, Page, Position, Product } from "./shop.js";
 
 export type RefreshSource = "MANUAL" | "ROUND" | "RULE";
 
-export interface RefreshContext extends Context {
+export interface RefreshContext {
+    readonly player: Ref<PlayerState>;
     readonly source: RefreshSource;
 }
 
-export interface RefreshedContext extends RefreshContext {
+export interface RefreshedContext {
+    readonly player: Ref<PlayerState>;
+    readonly source: RefreshSource;
     readonly page: Page;
 }
 
-export interface ManuallyRefreshedContext extends Context {
+export interface ManuallyRefreshedContext {
+    readonly player: Ref<PlayerState>;
     readonly manualNumber: number;
     readonly price: number;
 }
 
-export interface PurchaseContext extends PriceContext {
+export interface PurchaseContext {
+    readonly player: Ref<PlayerState>;
+    readonly product: Product;
     readonly position: Position;
     readonly price: number;
 }
 
-export interface PurchasedContext extends PurchaseContext {
+export interface PurchasedContext {
+    readonly player: Ref<PlayerState>;
+    readonly product: Product;
+    readonly position: Position;
+    readonly price: number;
     readonly delivery: Product;
 }
 
-export interface UpgradedContext extends Context {
+export interface UpgradedContext {
+    readonly player: Ref<PlayerState>;
     readonly previousLevel: number;
     readonly level: number;
     readonly price: number;

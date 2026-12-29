@@ -53,11 +53,8 @@ export interface State {
     readonly purchasePrice: readonly Contribution<PriceInput>[];
 }
 
-export interface Context {
+export interface PriceContext {
     readonly player: Ref<PlayerState>;
-}
-
-export interface PriceContext extends Context {
     readonly product: Product;
 }
 

@@ -11,7 +11,6 @@ export {
     type Level,
     type Definition,
     type State,
-    type Context,
     type PriceContext,
     type PriceModifier,
     type PriceInput,
