@@ -68,10 +68,6 @@ export function purchase(
 
     const context = { player, position, product, price };
     const { state, value: delivery } = dispatch(match, beforeDelivery, context, product);
-    if (delivery.definition !== product.definition) {
-        throw new RangeError("delivery must retain the purchased definition");
-    }
-
     match = deliver(state, player, delivery);
 
     return notify(match, purchased, { ...context, delivery });

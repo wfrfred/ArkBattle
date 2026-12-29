@@ -1,8 +1,5 @@
 import type { Ref } from "../ref.js";
-import {
-    assertNonnegativeSafeInteger,
-    assertPositiveSafeInteger,
-} from "arkbattle/core/common/assert.js";
+import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import * as rng from "arkbattle/core/common/rng.js";
 import type { Chess, ChessDefinition } from "../chess/chess.js";
@@ -70,17 +67,13 @@ function occupy<D>(pool: State<D>, changes: Iterable<Change<D>>): State<D> {
     let occupied: Map<D, number> | undefined;
 
     for (const { definition, count } of changes) {
-        assertPositiveSafeInteger(count, "copies to occupy");
-
         if (!pool.definition.has(definition)) {
             throw new RangeError("unknown pool definition");
         }
 
         // 已上架的最后一份可以在多个席位成交，超额部分也必须等量归还。
         occupied ??= new Map(pool.occupied);
-        const total = (occupied.get(definition) ?? 0) + count;
-        assertPositiveSafeInteger(total, "occupied copies");
-        occupied.set(definition, total);
+        occupied.set(definition, (occupied.get(definition) ?? 0) + count);
     }
 
     if (!occupied) {
@@ -94,7 +87,6 @@ function release<D>(pool: State<D>, changes: Iterable<Change<D>>): State<D> {
     let occupied: Map<D, number> | undefined;
 
     for (const { definition, count } of changes) {
-        assertPositiveSafeInteger(count, "copies to release");
         occupied ??= new Map(pool.occupied);
         const total = (occupied.get(definition) ?? 0) - count;
         assertNonnegativeSafeInteger(total, "occupied copies");

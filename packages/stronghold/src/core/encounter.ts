@@ -1,5 +1,4 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
-import type { MatchState } from "./match.js";
 import type { BountyDefinition, Encounter, EncounterEnemy } from "./phase.js";
 import type { PlayerIndex } from "./player.js";
 
@@ -66,18 +65,12 @@ export function bountyIds(encounter: Encounter, player: PlayerIndex): Set<string
 }
 
 export function addEnemies(
-    match: MatchState,
+    encounter: Encounter,
     player: PlayerIndex,
     entries: readonly EncounterEnemy[],
-): MatchState {
-    const { phase } = match;
-    if (!entries.length || (phase.type !== "PREPARATION" && phase.type !== "SPECIAL_PREPARATION")) {
-        return match;
-    }
-
-    const { encounter } = phase;
+): Encounter {
     const own = encounter.enemies.get(player) ?? [];
     const enemies = new Map(encounter.enemies).set(player, [...own, ...entries]);
 
-    return { ...match, phase: { ...phase, encounter: { ...encounter, enemies } } };
+    return { ...encounter, enemies };
 }

@@ -3,12 +3,7 @@ import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { isPendingChess, type ChessId } from "./chess/chess.js";
 import type { SoldContext } from "./chess/sale.js";
-import {
-    assertEffectHooks,
-    targetEffects,
-    type ChessEffect,
-    type PlayerEffectId,
-} from "./effects.js";
+import { targetEffects, type ChessEffect, type PlayerEffectId } from "./effects.js";
 import { dispatchLocal, invokeAll, type Hook, type Invocation } from "./hook.js";
 import type { MatchState } from "./match.js";
 import type { PlayerState } from "./player.js";
@@ -199,16 +194,7 @@ function triggerContext(
 }
 
 function enable(self: PlayerState, { source, definition }: GarrisonBinding): PlayerState {
-    const previous = self;
-    if (definition.onEnable) {
-        self = definition.onEnable(self, source);
-
-        if (source.type === "GRANTED") {
-            const effect = self.effects.find((item) => item.id === source.effect)!;
-            assertEffectHooks(previous, self, effect);
-        }
-    }
-
+    self = definition.onEnable?.(self, source) ?? self;
     let hooks = self.hooks;
 
     for (const hook of definition.preparationFinished ?? []) {

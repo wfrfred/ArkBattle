@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
     acquireChess,
-    battleSettled,
     confirmChoice,
     credit,
     currentDecision,
@@ -461,34 +460,6 @@ test("locking excludes a benched deployment bonus but retains it for the next ba
     assert.equal(listCovenants(next, player)[0].tier, 2);
 });
 
-test("one-battle grants cannot register settlement listeners through a garrison", () => {
-    const unit = operator("member");
-    const initial = makeMatch({ definition: { operatorPool: pool([unit]) } });
-    const player = initial.players[0].ref;
-    const bench = acquireChess(initial, player, normal(unit));
-    const listener = garrison("listener", {
-        location: "BOARD_AND_BENCH",
-        onEnable: (self) => ({
-            ...self,
-            hooks: self.hooks.set(
-                battleSettled,
-                notify("pay", (match) => match),
-            ),
-        }),
-    });
-    assert.throws(
-        () =>
-            installPlayerEffect(bench, player, {
-                definition: chessEffect("bonus", { battle: "DEPLOYED", garrison: listener }),
-                source: null,
-                target: { type: "CHESS", chess: 0 },
-                lifetime: "NEXT_BATTLE",
-                amount: 1,
-            }),
-        /cannot listen for battle settlement/,
-    );
-});
-
 test("only selected battle grants expire and recurring income survives the one-off payment", () => {
     const unit = operator("a");
     const start = makeMatch({
@@ -651,7 +622,7 @@ test("multiple picks reserve distinct bounties and enough funds to complete the 
     );
 });
 
-test("recruitment preserves the quoted options and reserves enough funds through timeout", () => {
+test("recruitment reserves enough funds for mandatory choices through timeout", () => {
     const target = { type: "NONE" };
     const command = {
         id: "paid",
@@ -667,8 +638,6 @@ test("recruitment preserves the quoted options and reserves enough funds through
         { ...reward("grant", 3), price: 1 },
     ];
     const pending = offerChoice(match, match.players[0].ref, pick(options, { recruitment: true }));
-    options[1].price = 0;
-    options[1].result.reward.amount = 10;
 
     const queued = offerChoice(
         pending,

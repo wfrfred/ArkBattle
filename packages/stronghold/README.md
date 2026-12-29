@@ -52,7 +52,7 @@
 | 跨阶段授予 | [玩家效果](src/core/effects.ts) | 玩家与地块使用 `PlayerEffectDefinition`。`ChessEffectDefinition` 另外声明驻守、追加盟约和晋升继承。持有对象移除时解绑，暂存期间不提供持续贡献 |
 | 休整与战后 | [阶段派发](src/core/round/hook.ts) | 进入休整、休整结束和本轮战果归并分别派发。联防期间不重复进入休整或结算普通战 |
 
-授予的期限和随战范围分别声明。`battle: null` 不随战，仍可响应对局层业务，`HELD` 随持有入战，`DEPLOYED` 要求目标棋子上场。锁阵用同一组有效授予计算成员、驻守、受益和随战资料，随后只消费计划实际采用的 `NEXT_BATTLE`。这种一次性授予必须有随战范围，不能登记战后监听。未被采用的授予保留到符合条件的下一场。
+授予的期限和随战范围分别声明。`battle: null` 不随战，仍可响应对局层业务，`HELD` 随持有入战，`DEPLOYED` 要求目标棋子上场。锁阵用同一组有效授予计算成员、驻守、受益和随战资料，随后只消费计划实际采用的 `NEXT_BATTLE`。这种一次性授予必须有随战范围。未被采用的授予保留到符合条件的下一场。Content 应保证该授予及其附带的驻守均不登记战后监听。
 
 [投资人](src/content/covenant/investor.ts)在本局启用并登记定义后，按场上与候补的 `ChessDefinition` 引用去重。三名激活，获得次数共两次，总层数达到 100 后共三次。[车尔尼](src/content/garrison/czerny.ts)每次获得发一件[莱塔尼亚小鼓](src/content/equipment/leithanien-drum.ts)，精锐发两件。投资人只贡献总次数。新棋子入库前按当时的盟约状态确定次数，入库后固定特质绑定并按整组顺序执行。
 
@@ -129,7 +129,7 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 
 | 入口 | 稳定语义 |
 | --- | --- |
-| [购买](src/core/shop/purchase.ts) | `purchase` 先扣费、撤架并记购买。零价也算成交。随后 `beforeDelivery` 可以在同一定义内改变交付形态。取得流程完成后派发 `purchased`，分别记录架上的 `product` 和取得前的 `delivery`，可区分直接交付精锐和入库后晋升 |
+| [购买](src/core/shop/purchase.ts) | `purchase` 先扣费、撤架并记购买。零价也算成交。随后 `beforeDelivery` 以原商品为初值，最终工作值决定实际交付物。价格与购买资格按原商品结算。取得流程完成后派发 `purchased`，分别记录架上的 `product` 和取得前的 `delivery`，可区分直接交付精锐和入库后晋升 |
 | [取货](src/core/shop/purchase.ts)和[换货](src/core/shop/operations.ts) | `shop.take` 先整批撤架再依次取得，跳过购买优惠和购买通知。`setOperatorSlot` 和 `setEquipmentSlot` 只写对应排，传 `null` 直接撤架 |
 | [出售](src/core/chess/sale.ts) | `quoteSale` 与 `sell` 区分售价和交换提议。交换按位置和条款复核，提交时随机抽取并交换现货。实际售出先解绑，再按售价与旧身份执行售出特质 |
 | [升级和冻结](src/core/shop/operations.ts) | `upgrade` 付款后升一级，新增栏位留空，容量不变也通知。`upgradePrice` 为零时免费，为 `null` 时满级。`setFrozen` 按位置批量设置冻结，跳过空格 |
@@ -144,7 +144,7 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 
 ## 个人选择和共享轮选
 
-[待决操作](src/core/decision/index.ts)保存候选内容与报价快照。特殊招募和晋升选奖通过 `confirmChoice` 确认，换装通过 `confirmReplacement` 确认。个人待决阻止本方就绪，其他席位仍可操作。新增待决会撤销接收者的就绪。
+[待决操作](src/core/decision/index.ts)保留本次候选与报价，沿用只读选项和奖励。协作奖励对重复席位只发放一次。特殊招募和晋升选奖通过 `confirmChoice` 确认，换装通过 `confirmReplacement` 确认。个人待决阻止本方就绪，其他席位仍可操作。新增待决会撤销接收者的就绪。
 
 - 个人选择只消费当前阶段的首项，先扣款并移除已选项，再发奖。多选可逐件发放或在最后一次集中发放。同批悬赏在第一件奖励触发新业务前一起登记。
 - `selectShared` 校验轮次和当前席位。需要等待个人奖励的轮选，在对应待决完成后才放行下一席。确认和超时共用[可完成性判断](src/core/decision/eligibility.ts)，给剩余选择保留资金和互斥资格，不预支未发放的奖励。

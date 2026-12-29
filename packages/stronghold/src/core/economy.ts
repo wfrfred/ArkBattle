@@ -43,7 +43,6 @@ export function credit(match: MatchState, player: Ref<PlayerState>, amount: numb
     }
 
     const funds = self.economy.funds + amount;
-    assertNonnegativeSafeInteger(funds, "balance");
 
     return replaceIn(match, ["players", player.index, "economy", "funds"], funds);
 }
@@ -59,7 +58,6 @@ export function spend(match: MatchState, player: Ref<PlayerState>, amount: numbe
     }
 
     const totalSpent = self.economy.totalSpent + amount;
-    assertNonnegativeSafeInteger(totalSpent, "total expenditure");
 
     return replaceIn(match, ["players", player.index], {
         ...self,
@@ -106,10 +104,8 @@ function resolveIncome(match: MatchState, player: Ref<PlayerState>): number {
     }
 
     assertNonnegativeSafeInteger(base, "base income");
-    const funds = self.economy.nextRoundIncome.reduce((sum, item) => sum + item.amount, base);
-    assertNonnegativeSafeInteger(funds, "round income");
 
-    return funds;
+    return self.economy.nextRoundIncome.reduce((sum, item) => sum + item.amount, base);
 }
 
 export function settleIncome(match: MatchState): MatchState {

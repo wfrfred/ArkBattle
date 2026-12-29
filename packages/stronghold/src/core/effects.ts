@@ -12,7 +12,6 @@ import {
 } from "./garrison.js";
 import type { MatchState } from "./match.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
-import { battleSettled } from "./round/hook.js";
 
 export type PlayerEffectId = number & { readonly playerEffect: unique symbol };
 
@@ -126,30 +125,10 @@ function active(self: PlayerState, { target }: PlayerEffect): boolean {
     return self.inventory.chess.has(target.chess) && !isPendingChess(self.inventory, target.chess);
 }
 
-export function assertEffectHooks(
-    self: PlayerState,
-    next: PlayerState,
-    effect: PlayerEffect,
-): void {
-    if (effect.lifetime === "NEXT_BATTLE" && next.hooks !== self.hooks) {
-        const previous = self.hooks.get(battleSettled);
-        if (next.hooks.get(battleSettled).some((entry) => !previous.includes(entry))) {
-            throw new RangeError("a next battle effect cannot listen for battle settlement");
-        }
-    }
-}
-
-function enable(self: PlayerState, effect: PlayerEffect): PlayerState {
-    const next = effect.definition.onEnable?.(self, effect) ?? self;
-    assertEffectHooks(self, next, effect);
-
-    return next;
-}
-
 export function enableTarget(self: PlayerState, chess: ChessId): PlayerState {
     for (const effect of self.effects) {
         if (effect.target.type === "CHESS" && effect.target.chess === chess) {
-            self = enable(self, effect);
+            self = effect.definition.onEnable?.(self, effect) ?? self;
         }
     }
 
@@ -202,7 +181,7 @@ export function installPlayerEffect(
         nextEffectId: self.nextEffectId + 1,
     };
     if (active(next, effect)) {
-        next = enable(next, effect);
+        next = effect.definition.onEnable?.(next, effect) ?? next;
 
         if (targetsChess(effect)) {
             next = enableGrantedGarrison(next, effect);

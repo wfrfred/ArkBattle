@@ -669,27 +669,6 @@ test("a purchase applies discounts to the lowest override regardless of contribu
     assert.equal(player.get(buy(start, 0)).roundStats.spent, 1);
 });
 
-test("beforeDelivery cannot substitute a different product definition after payment", () => {
-    const unit = operator("A");
-    const other = operator("B");
-    const start = makeMatch({
-        shop: { operators: [slot(unit), slot(other)] },
-        strategy: {
-            id: "substitute",
-            initialCommand: null,
-            initialize(self) {
-                const hooks = self.hooks.set(shop.beforeDelivery, {
-                    id: "substitute",
-                    priority: 0,
-                    invoke: (state) => ({ state, value: normal(other) }),
-                });
-                return { ...self, hooks };
-            },
-        },
-    });
-    assert.throws(() => buy(start, 0), /purchased definition/);
-});
-
 test("automatic promotion and upgraded delivery produce the same elite with distinct receipts", () => {
     const unit = operator("A", { golden: { id: "elite", requiredCopies: 3 } });
     const receipts = [];

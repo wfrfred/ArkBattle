@@ -94,12 +94,7 @@ function withdraw(
     { bench: index, replacement }: BenchDestination,
 ): Candidate | null {
     const { formation } = state;
-    const bench = formation.bench.slice();
-    if (!bench.includes(null)) {
-        return null;
-    }
-
-    const target = bench[index];
+    const target = formation.bench[index];
     if (replacement !== null) {
         if (
             !target ||
@@ -112,9 +107,11 @@ function withdraw(
 
         return deploy(formation, index, source.tile, replacement.direction, source);
     }
-    if (target && !sameEntry(target, source.entry)) {
+    if (!formation.bench.includes(null) || (target && !sameEntry(target, source.entry))) {
         return null;
     }
+
+    const bench = formation.bench.slice();
     if (!bench.some((item) => item && sameEntry(item, source.entry))) {
         bench[index] = source.entry;
     }

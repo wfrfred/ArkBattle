@@ -73,7 +73,12 @@ function settleChoice(
         }
     }
 
-    match = addEnemies(spend(match, player, price), player.index, additions);
+    if (additions.length) {
+        const encounter = addEnemies(phase.encounter, player.index, additions);
+        match = { ...match, phase: { ...phase, encounter } };
+    }
+
+    match = spend(match, player, price);
 
     if (!canCompleteSelections(match)) {
         return null;
@@ -139,13 +144,13 @@ function choose(
     choice: PersonalChoice,
     option: ChoiceOption,
 ): MatchState {
-    if (!canDeliver(match, option.result)) {
+    const remaining = choice.remaining - 1;
+    const defer = choice.pending !== null && remaining > 0;
+    if (defer && !canDeliver(match, option.result)) {
         return match;
     }
 
-    const remaining = choice.remaining - 1;
     const rewards = choice.pending === null ? [option.result] : [...choice.pending, option.result];
-    const defer = choice.pending !== null && remaining > 0;
     const next =
         remaining > 0
             ? {

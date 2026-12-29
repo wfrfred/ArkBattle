@@ -99,7 +99,7 @@ function remainingBudget(
         return null;
     }
 
-    const bounties = new Set(bountyIds(phase.encounter, player.index));
+    const bounties = bountyIds(phase.encounter, player.index);
 
     for (const choice of player.get(match)!.choices) {
         if (choice.type !== "CHOICE") {

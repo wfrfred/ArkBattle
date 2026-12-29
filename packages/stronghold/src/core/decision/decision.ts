@@ -2,7 +2,7 @@ import type { Ref } from "../ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { CommandDefinition } from "../command.js";
-import { isOperator, type Input as ChessInput } from "../chess/chess.js";
+import type { Input as ChessInput } from "../chess/chess.js";
 import type {
     Input as EquipmentInput,
     EquipmentReplacement,
@@ -66,42 +66,6 @@ export interface SharedSelection extends Omit<SharedSelectionInput, "queue"> {
     readonly waiting: { readonly player: Ref<PlayerState>; readonly choice: ChoiceId } | null;
 }
 
-function copyReward(reward: Reward): Reward {
-    if ("type" in reward) {
-        assertNonnegativeSafeInteger(reward.amount, "choice funds");
-
-        return { type: reward.type, amount: reward.amount };
-    }
-
-    return isOperator(reward)
-        ? { definition: reward.definition, form: reward.form }
-        : { definition: reward.definition, form: reward.form, source: reward.source };
-}
-
-function copyResult(result: ChoiceResult): ChoiceResult {
-    switch (result.type) {
-        case "REWARD":
-            return { type: result.type, reward: copyReward(result.reward) };
-
-        case "COMMAND":
-            return { type: result.type, command: result.command };
-
-        case "BOUNTY": {
-            validateEnemy(result.enemy, result.bounty);
-            const { id, condition, reward } = result.bounty;
-
-            return { type: result.type, enemy: result.enemy, bounty: { id, condition, reward } };
-        }
-
-        case "COOPERATION":
-            return {
-                type: result.type,
-                players: [...new Set(result.players)],
-                reward: copyReward(result.reward),
-            };
-    }
-}
-
 function choiceOptions(options: readonly ChoiceOption[], count: number): readonly ChoiceOption[] {
     if (
         !Number.isSafeInteger(count) ||
@@ -112,11 +76,28 @@ function choiceOptions(options: readonly ChoiceOption[], count: number): readonl
         throw new RangeError("a selection requires enough distinct options");
     }
 
-    return options.map(({ id, price, result }) => {
+    let normalized: ChoiceOption[] | undefined;
+
+    for (const [index, option] of options.entries()) {
+        const { price, result } = option;
         assertNonnegativeSafeInteger(price, "option price");
 
-        return { id, price, result: copyResult(result) };
-    });
+        if (result.type === "BOUNTY") {
+            validateEnemy(result.enemy, result.bounty);
+        }
+        if ("reward" in result && "type" in result.reward) {
+            assertNonnegativeSafeInteger(result.reward.amount, "choice funds");
+        }
+        if (result.type === "COOPERATION") {
+            const players = new Set(result.players);
+            if (players.size !== result.players.length) {
+                normalized ??= options.slice();
+                normalized[index] = { ...option, result: { ...result, players: [...players] } };
+            }
+        }
+    }
+
+    return normalized ?? options;
 }
 
 export function startSelection(
