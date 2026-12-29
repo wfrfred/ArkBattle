@@ -13,7 +13,7 @@ import {
     refreshed,
     type RefreshContext,
 } from "./hook.js";
-import { manualRefreshTerms } from "./query.js";
+import { canManualRefresh } from "./query.js";
 import {
     assertSlot,
     type Candidates,
@@ -153,21 +153,22 @@ export function roundRefresh(match: MatchState, player: Ref<PlayerState>): Match
 }
 
 export function manualRefresh(match: MatchState, player: Ref<PlayerState>): MatchState {
-    const terms = manualRefreshTerms(match, player);
-    if (!terms) {
+    if (!canManualRefresh(match, player)) {
         return match;
     }
 
-    const { free, price } = terms;
-    const self = player.get(match)!;
-    const manualNumber = self.roundStats.manualRefreshes + 1;
-    if (free) {
+    const { shop, roundStats } = player.get(match)!;
+    const manualNumber = roundStats.manualRefreshes + 1;
+    let price = 0;
+
+    if (shop.freeRefreshes > 0) {
         match = replaceIn(
             match,
             ["players", player.index, "shop", "freeRefreshes"],
-            self.shop.freeRefreshes - 1,
+            shop.freeRefreshes - 1,
         );
     } else {
+        price = shop.definition.refreshPrice;
         match = spend(match, player, price);
     }
 

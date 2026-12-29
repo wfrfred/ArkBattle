@@ -36,7 +36,6 @@ export {
 export {
     getSlot,
     resolvePurchasePrice,
-    resolveManualRefreshPrice,
     canPurchase,
     canManualRefresh,
     canUpgrade,

@@ -102,7 +102,7 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 
 ### 刷新与上架
 
-[三个刷新入口](src/core/shop/refresh.ts)自行确定 `source`。房间只开放主动刷新。
+[三个刷新入口](src/core/shop/refresh.ts)自行确定 `source`。房间只开放主动刷新。按钮用 `canManualRefresh` 判断是否可用，`shop.freeRefreshes` 大于零时显示剩余免费次数，用尽后显示 `shop.definition.refreshPrice`。
 
 | 入口 | 来源 | 费用、统计与冻结 |
 | --- | --- | --- |

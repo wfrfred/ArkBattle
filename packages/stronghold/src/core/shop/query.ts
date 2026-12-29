@@ -9,7 +9,6 @@ import {
     type Position,
     type Product,
     type Slot,
-    type State,
 } from "./shop.js";
 
 export function getSlot(page: Page, { row, index }: Position): Slot<Product> {
@@ -79,29 +78,13 @@ export function canPurchase(
     return purchaseTerms(match, player, position) !== null;
 }
 
-function manualRefreshCost(shop: State) {
-    const free = shop.freeRefreshes > 0;
-
-    return { free, price: free ? 0 : shop.definition.refreshPrice };
-}
-
-export function resolveManualRefreshPrice(match: MatchState, player: Ref<PlayerState>): number {
-    return manualRefreshCost(player.get(match)!.shop).price;
-}
-
-export function manualRefreshTerms(match: MatchState, player: Ref<PlayerState>) {
-    const self = editablePlayer(match, player);
-    if (!self) {
-        return null;
-    }
-
-    const cost = manualRefreshCost(self.shop);
-
-    return cost.price <= self.economy.funds ? cost : null;
-}
-
 export function canManualRefresh(match: MatchState, player: Ref<PlayerState>): boolean {
-    return manualRefreshTerms(match, player) !== null;
+    const self = editablePlayer(match, player);
+
+    return (
+        !!self &&
+        (self.shop.freeRefreshes > 0 || self.economy.funds >= self.shop.definition.refreshPrice)
+    );
 }
 
 export function canUpgrade(match: MatchState, player: Ref<PlayerState>): boolean {

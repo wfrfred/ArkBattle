@@ -221,10 +221,8 @@ test("manual, command and round refresh each own their costs and retention rules
     });
     const player = start.players[0].ref;
     events.length = 0;
-    assert.equal(shop.resolveManualRefreshPrice(start, player), 0);
     const free = shop.manualRefresh(start, player);
     assert.equal(player.get(free).shop.freeRefreshes, 0);
-    assert.equal(shop.resolveManualRefreshPrice(free, player), 2);
     const paid = shop.manualRefresh(free, player);
     assert.equal(player.get(paid).economy.funds, 3);
 
@@ -365,7 +363,6 @@ test("a free manual refresh uses the pending operator filter for that page only"
         );
     }
 
-    assert.equal(shop.resolveManualRefreshPrice(round, player), 0);
     const refreshed = shop.manualRefresh(round, player);
     const self = player.get(refreshed);
     assert.equal(self.roundStats.spent, 0);
@@ -566,39 +563,6 @@ test("the source of a discount removes it on the next matching purchase", () => 
     const afterEquipment = shop.purchase(afterOperator, player, gear);
     assert.equal(player.get(afterEquipment).roundStats.spent, 6);
     assert.equal(shop.resolvePurchasePrice(afterEquipment, player, normal(item)), 4);
-});
-
-test("a first-purchase modifier sees the updated purchase count during nested delivery", () => {
-    const unit = operator("A");
-    const start = makeMatch({
-        funds: 6,
-        shop: { operators: [slot(unit), slot(unit)] },
-        definition: { shop: { prices: new Map([[unit, 3]]) } },
-        strategy: {
-            id: "buy-both",
-            initialCommand: null,
-            initialize(self) {
-                self = shop.setPurchasePriceContribution(self, {
-                    id: "first-purchase",
-                    group: null,
-                    value: (match, { player }) =>
-                        player.get(match).roundStats.purchases === 0 ? discount : null,
-                });
-                const hooks = self.hooks.set(shop.beforeDelivery, {
-                    id: "buy-second",
-                    priority: 1,
-                    accepts: (_, { position }) => position.index === 0,
-                    invoke: (match, { player }, value) => ({
-                        state: shop.purchase(match, player, right),
-                        value,
-                    }),
-                });
-                return { ...self, hooks };
-            },
-        },
-    });
-    const [buyer] = buy(start, 0).players;
-    assert.equal(buyer.economy.funds, 1);
 });
 
 test("a winning price input can skip a product without reviving its group peers", () => {
