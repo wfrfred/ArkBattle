@@ -96,11 +96,26 @@
 
 定价只返回金额。贡献的来源负责登记和撤销。例如“下一件装备减 1”由玩家效果同时登记价格贡献和 `purchased` 监听。两者使用同一个装备判定。购买装备后，监听移除效果，效果在 `onDisable` 撤销贡献和监听。预览、购买干员和直接取货都保留该优惠。
 
-[整页上架](src/core/shop/refresh.ts)先按等级、定价和可抽余量筛选。干员还须通过 `operatorRestrictions` 中各生效限制的 `allows` 检查。两排依次批抽，抽不到的格子留空。`beforeStock` 的工作值是待发页，监听可以使用最新对局继续补抽。改货只写这份工作值，保持栏位数和冻结商品。商店一次写入最终页面，再派发 `refreshed`。通知携带上架时的页面，后续货架操作不改变这份记录。
+### 刷新与上架
 
-同一保底分多次兑现时，内容用一份玩家效果记录剩余次数。每次上架前只兑现一次，移除旧效果后将余次登记为新效果。新登记不参与当前派发。两次各保一名和一次保两名由内容分别决定。
+[三个刷新入口](src/core/shop/refresh.ts)自行确定 `source`。房间只开放主动刷新。
 
-只有换轮补货保留冻结商品。原格不占本批抽取份数，上架前可见冻结标记，发布时解冻。全冻且无空格时只解冻。主动刷新和规则刷新均重抽整页。
+| 入口 | 来源 | 费用、统计与冻结 |
+| --- | --- | --- |
+| `manualRefresh(match, player)` | `MANUAL` | 通过全部免费限制时优先使用免费次数，否则付费。重抽整页，累计刷新次数和主动刷新序号 |
+| `roundRefresh(match, player)` | `ROUND` | 只补未冻结格，不计刷新次数。全冻且没有空格时只解冻，不抽取也不派发刷新事件 |
+| `refresh(match, player, adjust?)` | `RULE` | 指令或装备自行结算消耗，重抽整页，只累计刷新次数 |
+
+每次实际刷新只发布一页商品。
+
+1. 按等级、定价和余量筛选，干员还要通过 `operatorRestrictions`。两排依次批抽，保留的冻结商品不占本批抽取份数，抽不到的格子留空。
+2. 规则刷新可以传入当次 `Adjustment`。它接收对局、玩家引用和草稿页，返回 `Result<Page>`，补抽推进的随机状态与改好的页面一起交给下一步。
+3. `beforeStock` 接收 `{ player, source }`，按优先级改写同一份 `Page` 工作值。监听通过 `accepts` 判断资格，自行消费次数。改货只写工作值，保持栏位数和冻结商品。
+4. 校验最终商品、解除保留格的冻结并一次写入货架。`refreshed` 携带 `{ player, source, page }`，保留本次发布的页面。主动刷新随后派发 `manuallyRefreshed`，报告本轮主动序号与实付金额。
+
+[回合推进](src/core/round/operations.ts)从第二轮起在补货前按配置调用 `discountUpgrade`。即使全冻跳过抽取，升级费也会递减。
+
+[特殊刷新对照](../../docs/research/evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)记录来源差异。按项目约定，灵知接受回合和主动刷新，佩佩只接受主动刷新，奇迹排在两者之后改最右格。人事部记录通过当次调整筛选干员，奇迹仍能覆盖末格。具体资格和优先级由 Content 登记，官服完整顺序待核。
 
 ## 整备操作
 
@@ -111,7 +126,6 @@
 | [购买](src/core/shop/purchase.ts) | `purchase` 先扣费、撤架并记购买。零价也算成交。随后 `beforeDelivery` 可以在同一定义内改变交付形态。取得流程完成后派发 `purchased`，分别记录架上的 `product` 和取得前的 `delivery`，可区分直接交付精锐和入库后晋升 |
 | [取货](src/core/shop/purchase.ts)和[换货](src/core/shop/operations.ts) | `shop.take` 先整批撤架再依次取得，跳过购买优惠和购买通知。`setOperatorSlot` 和 `setEquipmentSlot` 只写对应排，传 `null` 直接撤架 |
 | [出售](src/core/chess/sale.ts) | `quoteSale` 与 `sell` 区分售价和交换提议。交换按位置和条款复核，提交时随机抽取并交换现货。实际售出先解绑，再按售价与旧身份执行售出特质 |
-| [刷新](src/core/shop/refresh.ts) | `manualRefresh` 有免费次数且通过全部生效的 `freeRefreshRestrictions` 时消耗一次。否则保留次数并付刷新费。指令与装备自行结算消耗，然后调用 `shop.refresh`。仅主动入口累计主动序号，在上架通知后派发 `manuallyRefreshed` |
 | [升级和冻结](src/core/shop/operations.ts) | `upgrade` 付款后升一级，新增栏位留空，容量不变也通知。`upgradePrice` 为零时免费，为 `null` 时满级。`setFrozen` 按位置批量设置冻结，跳过空格 |
 | [棋子](src/core/chess/index.ts) | 手牌从右向左补空。按模板所需份数自动晋升，优先保留合法场格与朝向，产物用新编号，归还穿戴物。普通晋升的免费招募从有余量的干员里选取高于中心一级、最高六阶的不同模板，数量上限由 `MatchDefinition.promotionOptions` 指定。直接晋升不发该招募 |
 | [装备](src/core/equipment/index.ts) | `WEAR` 穿戴，`CONSUME` 无槽使用，`CONSUME_SLOT` 指定槽位使用。替换需确认原物品。配方可取装备区和已穿的材料，先写成品、合成与进阶序号，再响应合成。直接升级不虚构合成 |

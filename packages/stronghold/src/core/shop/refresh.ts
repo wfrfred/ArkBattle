@@ -4,13 +4,14 @@ import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Ref } from "../common/ref.js";
 import { spend } from "../economy.js";
 import { dispatch, notify } from "../hook.js";
-import { activePlayer, type MatchState } from "../match.js";
+import { activePlayer, type MatchState, type Result } from "../match.js";
 import type { PlayerState } from "../player.js";
 import * as pool from "../pool/index.js";
-import { beforeStock, manuallyRefreshed, refreshed } from "./hook.js";
-import { discountUpgrade } from "./operations.js";
+import { beforeStock, manuallyRefreshed, refreshed, type RefreshContext } from "./hook.js";
 import { manualRefreshTerms } from "./query.js";
 import { assertSlot, type Definition, type Page, type Product, type Slot } from "./shop.js";
+
+export type Adjustment = (match: MatchState, player: Ref<PlayerState>, page: Page) => Result<Page>;
 
 function vacancies(slots: readonly Slot<Product>[]): number {
     return slots.filter((slot) => !slot?.frozen).length;
@@ -61,7 +62,7 @@ function assertStock(prices: Definition["prices"], pending: Page, updated: Page)
     }
 }
 
-function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchState {
+function drawPage(match: MatchState, player: Ref<PlayerState>, slots: Page): Result<Page> {
     const {
         level,
         operatorRestrictions,
@@ -82,7 +83,7 @@ function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchS
 
     const units = pool.draw(match, player, operators, vacancies(slots.operators));
     const items = pool.draw(units.state, player, equipment, vacancies(slots.equipment));
-    const pending: Page = {
+    const page: Page = {
         operators: fill(
             slots.operators,
             units.value.map((definition) => ({ definition, form: definition.normal })),
@@ -92,33 +93,56 @@ function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchS
             items.value.map((definition) => ({ definition, form: definition.normal })),
         ),
     };
-    const { state, value: updated } = dispatch(items.state, beforeStock, { player }, pending);
 
-    assertStock(prices, pending, updated);
-
-    const page = unlock(updated);
-    match = replaceIn(state, ["players", player.index, "shop", "page"], page);
-
-    return notify(match, refreshed, { player, page });
+    return { state: items.state, value: page };
 }
 
-export function refresh(match: MatchState, player: Ref<PlayerState>): MatchState {
+function stock(match: MatchState, context: RefreshContext, adjust?: Adjustment): MatchState {
+    const { player, source } = context;
     const self = activePlayer(match, player);
     if (!self) {
         return match;
     }
 
-    const { page } = self.shop;
-    match = replaceIn(
-        match,
-        ["players", player.index, "roundStats", "refreshes"],
-        self.roundStats.refreshes + 1,
-    );
+    let slots = self.shop.page;
+    if (source === "ROUND") {
+        if (!vacancies(slots.operators) && !vacancies(slots.equipment)) {
+            return replaceIn(match, ["players", player.index, "shop", "page"], unlock(slots));
+        }
+    } else {
+        match = replaceIn(
+            match,
+            ["players", player.index, "roundStats", "refreshes"],
+            self.roundStats.refreshes + 1,
+        );
+        slots = {
+            operators: slots.operators.map(() => null),
+            equipment: slots.equipment.map(() => null),
+        };
+    }
 
-    return stock(match, player, {
-        operators: page.operators.map(() => null),
-        equipment: page.equipment.map(() => null),
-    });
+    const drawn = drawPage(match, player, slots);
+    const pending = adjust ? adjust(drawn.state, player, drawn.value) : drawn;
+    const { state, value } = dispatch(pending.state, beforeStock, context, pending.value);
+
+    assertStock(self.shop.definition.prices, drawn.value, value);
+
+    const page = unlock(value);
+    match = replaceIn(state, ["players", player.index, "shop", "page"], page);
+
+    return notify(match, refreshed, { ...context, page });
+}
+
+export function refresh(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    adjust?: Adjustment,
+): MatchState {
+    return stock(match, { player, source: "RULE" }, adjust);
+}
+
+export function roundRefresh(match: MatchState, player: Ref<PlayerState>): MatchState {
+    return stock(match, { player, source: "ROUND" });
 }
 
 export function manualRefresh(match: MatchState, player: Ref<PlayerState>): MatchState {
@@ -145,21 +169,7 @@ export function manualRefresh(match: MatchState, player: Ref<PlayerState>): Matc
         ["players", player.index, "roundStats", "manualRefreshes"],
         manualNumber,
     );
-    match = refresh(match, player);
+    match = stock(match, { player, source: "MANUAL" });
 
     return notify(match, manuallyRefreshed, { player, manualNumber, price });
-}
-
-export function replenish(match: MatchState, player: Ref<PlayerState>): MatchState {
-    const { shop } = player.get(match)!;
-    if (match.round > 1) {
-        match = discountUpgrade(match, player, shop.definition.upgradeDiscount);
-    }
-
-    const { page } = shop;
-    if (!vacancies(page.operators) && !vacancies(page.equipment)) {
-        return replaceIn(match, ["players", player.index, "shop", "page"], unlock(page));
-    }
-
-    return stock(match, player, page);
 }

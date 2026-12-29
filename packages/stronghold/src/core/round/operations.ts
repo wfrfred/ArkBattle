@@ -14,7 +14,8 @@ import { reconcileFormation } from "../formation/summons.js";
 import { activePlayer, activePlayers, type MatchState, type RoundDefinition } from "../match.js";
 import type { MatchPhase } from "../phase.js";
 import { emptyStatistics, type PlayerState } from "../player.js";
-import { replenish } from "../shop/refresh.js";
+import { discountUpgrade } from "../shop/operations.js";
+import { roundRefresh } from "../shop/refresh.js";
 import { notifyAll } from "../hook.js";
 import { preparationStarted, preparationFinished } from "./hook.js";
 
@@ -59,7 +60,12 @@ export function enterPreparation(match: MatchState): MatchState {
     match = settleIncome(match);
 
     for (const player of active) {
-        match = replenish(match, player);
+        if (match.round > 1) {
+            const { upgradeDiscount } = player.get(match)!.shop.definition;
+            match = discountUpgrade(match, player, upgradeDiscount);
+        }
+
+        match = roundRefresh(match, player);
     }
 
     match = notifyAll(

@@ -207,10 +207,10 @@ test("manual, command and round refresh each own their costs and retention rules
                     hooks: self.hooks
                         .set(
                             shop.refreshed,
-                            notify("publish", (match, { player, page }) => {
+                            notify("publish", (match, { player, source, page }) => {
                                 if (player.index === 0) {
                                     assert.equal(player.get(match).shop.page, page);
-                                    events.push(page.operators[0].product.form.id);
+                                    events.push(source);
                                 }
                                 return match;
                             }),
@@ -242,13 +242,65 @@ test("manual, command and round refresh each own their costs and retention rules
     assert.equal(used.shop.freeRefreshes, 1);
     assert.equal(used.roundStats.manualRefreshes, 0);
     assert.deepEqual(used.shop.page.operators, [slot(fresh)]);
-    assert.deepEqual(events, ["fresh", [1, 0], "fresh", [2, 2], "fresh"]);
 
     const round = player.get(nextRound(start));
     assert.deepEqual(round.shop.page.operators, [slot(old)]);
     assert.equal(round.shop.freeRefreshes, 1);
     assert.equal(round.roundStats.manualRefreshes, 0);
     assert.equal(round.economy.totalSpent, 0);
+    assert.deepEqual(events, ["MANUAL", [1, 0], "MANUAL", [2, 2], "RULE"]);
+});
+
+test("a rule draws its selection before the rightmost guarantee and publishes only the final page", () => {
+    const member = operator("member", { covenants: ["KJERAG"] });
+    const other = operator("other");
+    const start = makeMatch({ shop: { operators: [slot(other), slot(member)] } });
+    const player = start.players[0].ref;
+    const original = player.get(start).shop.page;
+    const published = [];
+    let rngAfterDraw;
+    const guarantee = effect("same-tier", {
+        onEnable(self) {
+            const hooks = self.hooks
+                .set(shop.beforeStock, {
+                    id: "rightmost",
+                    priority: -1,
+                    accepts: (_, { source }) => source === "RULE",
+                    invoke(state, _, page) {
+                        assert.equal(player.get(state).shop.page, original);
+                        assert.equal(player.get(state).rngState, rngAfterDraw);
+                        assert.deepEqual(page.operators, [slot(member), slot(member)]);
+                        return {
+                            state,
+                            value: { ...page, operators: page.operators.with(-1, slot(other)) },
+                        };
+                    },
+                })
+                .set(
+                    shop.refreshed,
+                    notify("record", (state, { page }) => {
+                        published.push(page.operators);
+                        return state;
+                    }),
+                );
+            return { ...self, hooks };
+        },
+    });
+    const result = shop.refresh(grant(start, guarantee), player, (match, owner, page) => {
+        assert.equal(owner.get(match).shop.page, original);
+        const candidates = pool
+            .operators(match, owner)
+            .filter(({ definition }) => definition.covenants.includes("KJERAG"));
+        const draw = pool.draw(match, owner, candidates, page.operators.length);
+        rngAfterDraw = owner.get(draw.state).rngState;
+        return {
+            state: draw.state,
+            value: { ...page, operators: draw.value.map((unit) => slot(unit)) },
+        };
+    });
+    assert.deepEqual(published, [[slot(member), slot(other)]]);
+    assert.equal(player.get(result).shop.page.operators, published[0]);
+    assert.equal(player.get(result).rngState, rngAfterDraw);
 });
 
 test("a special filter expires on stocking even when the natural draw satisfies it", () => {
@@ -290,6 +342,7 @@ test("a special filter expires on stocking even when the natural draw satisfies 
                     hooks: self.hooks.set(shop.beforeStock, {
                         id: source,
                         priority: 0,
+                        accepts: (_, { source }) => source === "MANUAL",
                         invoke(match, { player }, page) {
                             return { state: removePlayerEffect(match, player, id), value: page };
                         },
@@ -374,6 +427,7 @@ test("beforeStock sees retained positions and refreshed keeps the published page
                 .set(shop.beforeStock, {
                     id: source,
                     priority: 0,
+                    accepts: (_, { source }) => source === "ROUND",
                     invoke(state, _, page) {
                         assert.deepEqual(page.operators, [slot(target, true), slot(basic)]);
                         return {

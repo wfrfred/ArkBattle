@@ -33,14 +33,20 @@ function consumer(
     item: room.ShopSlot<room.EquipmentInput>,
 ) {
     const self = player.get(match)!;
-    const keepPage: rules.Hook<rules.shop.Context, rules.shop.Page> = {
+    const keepPage: rules.Hook<rules.shop.RefreshContext, rules.shop.Page> = {
         id: "keep-page",
         priority: 0,
+        accepts: (_, { source }) => source !== "RULE",
         invoke: (state, _, value) => ({ state, value }),
     };
     self.hooks.set(rules.shop.beforeStock, keepPage);
     // @ts-expect-error 上架完成后的通知不携带可改写的页面。
     self.hooks.set(rules.shop.refreshed, keepPage);
+    const adjust: rules.shop.Adjustment = (state, _, page) => ({ state, value: page });
+    rules.shop.refresh(match, player, adjust);
+    rules.shop.roundRefresh(match, player);
+    // @ts-expect-error 主动刷新不接受规则传入的改页程序。
+    rules.shop.manualRefresh(match, player, adjust);
     const sale: rules.Contribution<rules.shop.PriceModifier> = {
         id: "sale",
         group: null,
