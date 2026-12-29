@@ -4,7 +4,6 @@ import { acquireChess, acquireEquipment, pool, shop, sellChess } from "arkbattle
 import {
     equipment,
     makeMatch,
-    opening,
     operator,
     pool as makePool,
     normal,
@@ -14,7 +13,7 @@ import {
 
 test("two shops can sell the last copy and new rolls wait until the excess is returned", () => {
     const unit = operator("shared");
-    const start = opening({
+    const start = makeMatch({
         definition: {
             operatorPool: makePool([unit], 1),
             shop: {

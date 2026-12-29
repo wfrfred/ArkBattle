@@ -10,7 +10,7 @@ export * as pool from "./pool/index.js";
 
 export type { Definition as PoolDefinition, State as PoolState } from "./pool/index.js";
 
-export { startMatch, createMatchState, type StartInput, type MatchInput } from "./initialize.js";
+export { startMatch, type StartInput } from "./initialize.js";
 
 export {
     playerIndex,
@@ -18,7 +18,6 @@ export {
     type RoundStatistics,
     type PlayerState,
     type SelectedPlayer,
-    type InitialPlayer,
 } from "./player.js";
 
 export type {

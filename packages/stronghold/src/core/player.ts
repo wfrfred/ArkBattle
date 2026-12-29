@@ -75,10 +75,6 @@ export interface SelectedPlayer {
     readonly strategy: StrategyDefinition;
 }
 
-export interface InitialPlayer extends SelectedPlayer {
-    readonly funds: number;
-}
-
 export function getPlayer(this: object, match: MatchState): PlayerState | undefined {
     const reference = this as Ref<PlayerState>;
     const player = match.players[reference.index];

@@ -15,13 +15,11 @@ import {
     getPlayer,
     playerIndex,
     type PlayerIndex,
-    type InitialPlayer,
     type PlayerState,
     type SelectedPlayer,
 } from "./player.js";
 import { initialize as initializePool } from "./pool/pool.js";
 import { enterPreparation, preparationPhase } from "./round.js";
-import { assertCompletable } from "./decision/eligibility.js";
 import { initialize as initializeShop } from "./shop/shop.js";
 
 export interface StartInput {
@@ -29,10 +27,6 @@ export interface StartInput {
     readonly definition: MatchDefinition;
     readonly players: readonly SelectedPlayer[];
     readonly seed: Seed;
-}
-
-export interface MatchInput extends Omit<StartInput, "players"> {
-    readonly initialPlayers: readonly InitialPlayer[];
 }
 
 function validateEquipment({ equipmentPool, recipes }: MatchDefinition): void {
@@ -63,12 +57,11 @@ function validateEquipment({ equipmentPool, recipes }: MatchDefinition): void {
 
 function createPlayerState(
     definition: MatchDefinition,
-    initial: InitialPlayer,
+    { lifePoints, strategy, personalPool, loadouts }: SelectedPlayer,
     index: PlayerIndex,
     rngState: Seed,
 ): PlayerState {
-    assertPositiveSafeInteger(initial.lifePoints, "initial life points");
-    const { strategy, personalPool, loadouts } = initial;
+    assertPositiveSafeInteger(lifePoints, "initial life points");
 
     for (const chess of personalPool.keys()) {
         if (definition.operatorPool.has(chess)) {
@@ -107,9 +100,9 @@ function createPlayerState(
         ref: createRef<PlayerState>({ index }, getPlayer),
         personalPool: initializePool(personalPool),
         loadouts,
-        lifePoints: initial.lifePoints,
+        lifePoints,
         eliminatedRound: null,
-        economy: economy.initialize(initial.funds),
+        economy: economy.initialize(),
         shop: initializeShop(definition.shop),
         inventory: {
             chess: new Map(),
@@ -158,14 +151,14 @@ function validateRounds({ rounds, battle }: MatchDefinition): void {
     }
 }
 
-function initialize({
+export function startMatch({
     matchId,
     definition,
-    initialPlayers,
+    players,
     seed: inputSeed,
-}: MatchInput): MatchState {
+}: StartInput): MatchState {
     const first = definition.rounds[0];
-    if (!first || initialPlayers.length === 0) {
+    if (!first || players.length === 0) {
         throw new RangeError("a match requires a first round and at least one player");
     }
 
@@ -191,7 +184,7 @@ function initialize({
     assertCovenants(definition.covenants);
     const seed = normalizeSeed(inputSeed);
     const firstPlayerSeed = int(seed, 2 ** 32).value;
-    const seats = Array.from(initialPlayers, (player, index) => {
+    const seats = Array.from(players, (player, index) => {
         assert(player, "a match requires every seat to be filled", RangeError);
 
         return createPlayerState(
@@ -202,7 +195,7 @@ function initialize({
         );
     });
 
-    return {
+    return enterPreparation({
         matchId,
         definition,
         players: seats,
@@ -211,21 +204,5 @@ function initialize({
         round: 1,
         phase: preparationPhase(first, seats),
         seed,
-    };
-}
-
-export function createMatchState(input: MatchInput): MatchState {
-    const match = initialize(input);
-    assertCompletable(match);
-
-    return match;
-}
-
-export function startMatch(input: StartInput): MatchState {
-    return enterPreparation(
-        initialize({
-            ...input,
-            initialPlayers: input.players.map((player) => ({ ...player, funds: 0 })),
-        }),
-    );
+    });
 }

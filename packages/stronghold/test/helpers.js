@@ -1,4 +1,4 @@
-import { createMatchState, shop, startMatch } from "arkbattle-stronghold/core";
+import { shop, startMatch } from "arkbattle-stronghold/core";
 
 const placement = { position: "ALL", slot: "OCCUPANT", deploymentCost: 1 };
 
@@ -175,24 +175,20 @@ export function matchDefinition(overrides = {}) {
     };
 }
 
-function input(
-    {
-        matchId = "test",
-        seed = 3,
-        players = 2,
-        shop = {},
-        definition = {},
-        strategy = { id: "standard", initialCommand: null },
-        personalPool = pool([]),
-        loadouts,
-        funds = 20,
-        rounds = 3,
-    },
-    income,
-) {
-    const { operators = [], equipment = [] } = shop;
+export function makeMatch({
+    matchId = "test",
+    seed = 3,
+    players = 2,
+    shop: { level = 1, operators = [], equipment = [], freeRefreshes = 0 } = {},
+    definition = {},
+    strategy = { id: "standard", initialCommand: null },
+    personalPool = pool([]),
+    loadouts,
+    funds = 20,
+    rounds = 3,
+} = {}) {
+    const schedule = definition.rounds ?? Array.from({ length: rounds }, () => ({}));
     const rules = matchDefinition({
-        rounds: Array.from({ length: rounds }, () => ({ income })),
         operatorPool: pool(
             operators
                 .filter(Boolean)
@@ -201,6 +197,7 @@ function input(
         ),
         equipmentPool: pool(equipment.filter(Boolean).map(({ product }) => product.definition)),
         ...definition,
+        rounds: schedule.map((round, index) => (index === 0 ? { income: funds, ...round } : round)),
         shop: {
             levels: [
                 {
@@ -221,24 +218,15 @@ function input(
         personalPool,
         loadouts: loadouts ?? defaultLoadouts(rules.operatorPool, personalPool),
         lifePoints: 10,
-        funds,
         strategy,
     };
-    return {
+    let match = startMatch({
         matchId,
         seed,
         definition: rules,
-        initialPlayers: Array.from({ length: players }, () => player),
-    };
-}
+        players: Array.from({ length: players }, () => player),
+    });
 
-export function makeMatch(options = {}) {
-    let match = createMatchState(input(options, 0));
-    if (!options.shop) {
-        return match;
-    }
-
-    const { level = 1, operators = [], equipment = [], freeRefreshes = 0 } = options.shop;
     for (const { ref } of match.players) {
         for (let i = 1; i < level; i++) {
             match = shop.upgrade(match, ref);
@@ -253,19 +241,6 @@ export function makeMatch(options = {}) {
     }
 
     return match;
-}
-
-export function opening(options = {}) {
-    const { initialPlayers, ...setup } = input(options, options.funds ?? 20);
-    return startMatch({
-        ...setup,
-        players: initialPlayers.map(({ personalPool, loadouts, lifePoints, strategy }) => ({
-            personalPool,
-            loadouts,
-            lifePoints,
-            strategy,
-        })),
-    });
 }
 
 export function buy(match, index, player = 0) {

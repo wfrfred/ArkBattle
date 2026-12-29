@@ -1,26 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishSpecialPreparation, selectShared } from "arkbattle-stronghold";
-import { createMatchState, credit, ref } from "arkbattle-stronghold/core";
+import { finishSpecialPreparation, selectShared, startMatch } from "arkbattle-stronghold";
+import { credit, ref } from "arkbattle-stronghold/core";
 import { matchDefinition, pool } from "./helpers.js";
 
 const player = {
     personalPool: pool([]),
     loadouts: new Map(),
     lifePoints: 10,
-    funds: 4,
     strategy: { id: "standard", initialCommand: null },
 };
 
 const input = {
     matchId: "test",
-    definition: matchDefinition(),
-    initialPlayers: [player, { ...player, lifePoints: 12 }],
+    definition: matchDefinition({ rounds: [{ income: 4 }] }),
+    players: [player, { ...player, lifePoints: 12 }],
     seed: 37,
 };
 
 test("opening preparation keeps seat order and separates the three capacity limits", () => {
-    const match = createMatchState(input);
+    const match = startMatch(input);
     assert.equal(match.round, 1);
     assert.equal(match.phase.type, "PREPARATION");
     assert.deepEqual(
@@ -46,12 +45,9 @@ test("a shared turn leaves an affordable answer for every remaining seat", () =>
         queue: [1, 0],
         waitForPersonalChoice: false,
     };
-    const initialPlayers = [
-        { ...player, funds: 0 },
-        { ...player, funds: 1 },
-    ];
     const definition = matchDefinition({ rounds: [{ specialPreparation: { selection } }] });
-    const match = createMatchState({ ...input, definition, initialPlayers });
+    const strategy = { ...player.strategy, contributions: { income: () => 1 } };
+    const match = startMatch({ ...input, definition, players: [player, { ...player, strategy }] });
     assert.equal(selectShared(match, match.players[1].ref, 1, "free"), match);
     const next = finishSpecialPreparation(match, 1, "TIMEOUT");
     assert.deepEqual(
@@ -61,11 +57,11 @@ test("a shared turn leaves an affordable answer for every remaining seat", () =>
 });
 
 test("a player reference follows a seat across versions of its own match only", () => {
-    const match = createMatchState(input);
+    const match = startMatch(input);
     const player = ref(match.players[0]);
     const next = credit(match, player, 2);
 
     assert.equal(player.get(match).economy.funds, 4);
     assert.equal(player.get(next).economy.funds, 6);
-    assert.equal(player.get(createMatchState(input)), undefined);
+    assert.equal(player.get(startMatch(input)), undefined);
 });

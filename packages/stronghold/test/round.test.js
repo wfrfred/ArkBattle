@@ -33,7 +33,6 @@ import {
     garrison,
     makeMatch,
     slot,
-    opening,
     operator,
     pool,
     victory,
@@ -104,7 +103,7 @@ test("opening stocks once and personal decisions do not consume another seat's s
             },
         ],
     };
-    const start = opening({
+    const start = makeMatch({
         definition: {
             operatorPool: pool([unit]),
             rounds: [{ specialPreparation: { selection }, income: 4 }],

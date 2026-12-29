@@ -18,10 +18,9 @@
 
 ## 建局与状态
 
-[建局](src/core/initialize.ts)将本局身份 `matchId` 与可复用的 `MatchDefinition` 分开。定义声明模式、规则和战斗版本、轮表、容量、棋盘与启用内容。两种入口都要求连续、完整的座次。每种干员共用一份 [ChessDefinition](src/core/chess/chess.ts)，包含普通形态 `normal` 和精锐形态 `golden`。不可晋升时 `golden` 为 `null`。棋子实例引用定义和当前形态，装备槽、售价初值、驻守与布阵规则由形态提供。各席位的 `loadouts` 以形态引用为键保存技能、模组和练度，[锁阵](src/core/battle/plan.ts)时读取所属玩家的配置。车尔尼的两份示例配置见 [czernyLoadouts](src/content/garrison/czerny.ts)。
+[建局](src/core/initialize.ts)将本局身份 `matchId` 与可复用的 `MatchDefinition` 分开。定义声明模式、规则和战斗版本、轮表、容量、棋盘与启用内容。每种干员共用一份 [ChessDefinition](src/core/chess/chess.ts)，包含普通形态 `normal` 和精锐形态 `golden`。不可晋升时 `golden` 为 `null`。棋子实例引用定义和当前形态，装备槽、售价初值、驻守与布阵规则由形态提供。各席位的 `loadouts` 以形态引用为键保存技能、模组和练度，[锁阵](src/core/battle/plan.ts)时读取所属玩家的配置。车尔尼的两份示例配置见 [czernyLoadouts](src/content/garrison/czerny.ts)。
 
-- 房间用 `startMatch`，传入 `StartInput.players` 的选配。首轮执行收入、补货与休整开始程序。
-- 规则样本可以从 `arkbattle-stronghold/core` 调用 `createMatchState`，以 `MatchInput.initialPlayers` 指定首轮资金，跳过首轮发放和补货。两种建局方式都从轮表读取来敌与轮选。
+`startMatch` 按 `StartInput.players` 的顺序分配连续座次。每席的 `SelectedPlayer` 提供自选池、练度、生命值与策略。建局时资金为零，首轮与后续回合共用[休整流程](src/core/round.ts)，依次结算收入、补货并派发休整开始通知。测试样本通过首轮收入设置资金，指定货品用商店操作上架。
 
 `RoundDefinition.specialPreparation` 为 `null` 时直接进入普通休整。特殊整备中 `selection` 可为 `null`，此时仍能处理个人选择。`boss` 为 `null` 表示普通轮，`FINAL` 指定最终首领，`HIDDEN` 另外提供该轮的解锁判定，只能接在最终首领之后。每条来敌记录直接带本次出场的悬赏或 `null`。
 

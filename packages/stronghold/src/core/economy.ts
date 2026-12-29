@@ -15,10 +15,8 @@ export interface State {
     readonly nextRoundIncome: readonly Income[];
 }
 
-export function initialize(funds: number): State {
-    assertNonnegativeSafeInteger(funds, "initial funds");
-
-    return { funds, totalSpent: 0, nextRoundIncome: [] };
+export function initialize(): State {
+    return { funds: 0, totalSpent: 0, nextRoundIncome: [] };
 }
 
 export function credit(match: MatchState, player: Ref<PlayerState>, amount: number): MatchState {

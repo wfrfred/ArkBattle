@@ -162,13 +162,13 @@ test("manual, command and round refresh each own their costs and retention rules
         },
     });
     const player = start.players[0].ref;
+    events.length = 0;
     assert.equal(shop.resolveManualRefreshPrice(start, player), 0);
     const free = shop.manualRefresh(start, player);
     assert.equal(player.get(free).shop.freeRefreshes, 0);
     assert.equal(shop.resolveManualRefreshPrice(free, player), 2);
     const paid = shop.manualRefresh(free, player);
     assert.equal(player.get(paid).economy.funds, 3);
-    assert.deepEqual(events, ["fresh", [1, 0], "fresh", [2, 2]]);
 
     const command = quoteCommand(start, player, { type: "NONE" });
     assert.ok(command);
@@ -177,7 +177,7 @@ test("manual, command and round refresh each own their costs and retention rules
     assert.equal(used.shop.freeRefreshes, 1);
     assert.equal(used.roundStats.manualRefreshes, 0);
     assert.deepEqual(used.shop.page.operators, [slot(fresh)]);
-    assert.deepEqual(events.slice(4), ["fresh"]);
+    assert.deepEqual(events, ["fresh", [1, 0], "fresh", [2, 2], "fresh"]);
 
     const round = player.get(nextRound(start));
     assert.deepEqual(round.shop.page.operators, [slot(old)]);
@@ -261,40 +261,35 @@ test("beforeStock sees retained positions and refreshed keeps the published page
                 ]),
             },
         },
-        strategy: {
-            id: "rightmost",
-            initialCommand: null,
-            hooks: {
-                beforeStock: [
-                    {
-                        id: "guarantee",
-                        priority: 0,
-                        accepts: (_, { player }) => player.index === 0,
-                        invoke(state, _, page) {
-                            assert.deepEqual(page.operators, [slot(target, true), slot(basic)]);
-                            return {
-                                state,
-                                value: { ...page, operators: [page.operators[0], slot(target)] },
-                            };
-                        },
+    });
+    const guarantee = effect("rightmost", {
+        hooks: {
+            beforeStock: [
+                {
+                    id: "guarantee",
+                    priority: 0,
+                    invoke(state, _, page) {
+                        assert.deepEqual(page.operators, [slot(target, true), slot(basic)]);
+                        return {
+                            state,
+                            value: { ...page, operators: [page.operators[0], slot(target)] },
+                        };
                     },
-                ],
-                refreshed: [
-                    notify("clear", (match, { player }) =>
-                        shop.setOperatorSlot(match, player, 1, null),
-                    ),
-                    notify("observe", (match, { player, page }) => {
-                        if (player.index === 0) {
-                            observed.push(page.operators);
-                            assert.equal(shop.getSlot(player.get(match).shop.page, right), null);
-                        }
-                        return match;
-                    }),
-                ],
-            },
+                },
+            ],
+            refreshed: [
+                notify("clear", (match, { player }) =>
+                    shop.setOperatorSlot(match, player, 1, null),
+                ),
+                notify("observe", (match, { player, page }) => {
+                    observed.push(page.operators);
+                    assert.equal(shop.getSlot(player.get(match).shop.page, right), null);
+                    return match;
+                }),
+            ],
         },
     });
-    nextRound(start);
+    nextRound(grant(start, guarantee));
     assert.deepEqual(observed, [[slot(target), slot(target)]]);
 });
 
@@ -627,7 +622,7 @@ test("level sizes apply to both rows and upgrading only adds empty slots", () =>
     const unit = operator("unit");
     const start = makeMatch({
         definition: {
-            operatorPool: copies([unit]),
+            operatorPool: copies([unit], 1),
             shop: {
                 levels: [
                     { operatorSlots: 2, equipmentSlots: 1, upgradePrice: 0 },
@@ -638,9 +633,11 @@ test("level sizes apply to both rows and upgrading only adds empty slots", () =>
         },
     });
     const player = start.players[0].ref;
-    assert.deepEqual(player.get(start).shop.page, { operators: [null, null], equipment: [null] });
-    const stocked = shop.setOperatorSlot(start, player, 0, slot(unit));
-    const frozen = shop.setFrozen(stocked, player, [left, right, gear], true);
+    assert.deepEqual(player.get(start).shop.page, {
+        operators: [slot(unit), null],
+        equipment: [null],
+    });
+    const frozen = shop.setFrozen(start, player, [left, right, gear], true);
     const upgraded = shop.upgrade(frozen, player);
     assert.deepEqual(player.get(upgraded).shop.page, {
         operators: [slot(unit, true), null],
