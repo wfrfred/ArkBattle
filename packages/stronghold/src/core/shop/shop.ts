@@ -45,7 +45,7 @@ export interface State {
     readonly upgradePrice: number | null;
     readonly freeRefreshes: number;
     readonly page: Page;
-    readonly purchasePrice: readonly Contribution<PriceModifier>[];
+    readonly purchasePrice: readonly Contribution<PriceInput>[];
     readonly freeRefreshRestrictions: readonly Contribution<FreeRefreshRestriction>[];
     readonly operatorRestrictions: readonly Contribution<OperatorRestriction>[];
 }
@@ -59,10 +59,12 @@ export interface PriceContext extends Context {
 }
 
 export interface PriceModifier {
-    readonly applies: (match: MatchState, context: PriceContext) => boolean;
     readonly override: number | null;
     readonly discount: number;
 }
+
+export type PriceInput =
+    PriceModifier | ((match: MatchState, context: PriceContext) => PriceModifier | null);
 
 export type FreeRefreshRestriction = Restriction<Context>;
 
@@ -132,16 +134,21 @@ export function initialize(definition: Definition): State {
     };
 }
 
-export function setPurchasePriceContribution(
-    self: PlayerState,
-    entry: Contribution<PriceModifier>,
-): PlayerState {
-    const { override, discount } = entry.value;
+export function assertPriceModifier({ override, discount }: PriceModifier): void {
     if (override !== null) {
         assertNonnegativeSafeInteger(override, "purchase price override");
     }
 
     assertNonnegativeSafeInteger(discount, "purchase discount");
+}
+
+export function setPurchasePriceContribution(
+    self: PlayerState,
+    entry: Contribution<PriceInput>,
+): PlayerState {
+    if (typeof entry.value !== "function") {
+        assertPriceModifier(entry.value);
+    }
 
     return replaceIn(self, ["shop", "purchasePrice"], entries.set(self.shop.purchasePrice, entry));
 }

@@ -17,6 +17,7 @@ export {
     type Context,
     type PriceContext,
     type PriceModifier,
+    type PriceInput,
     type FreeRefreshRestriction,
     type OperatorContext,
     type OperatorRestriction,

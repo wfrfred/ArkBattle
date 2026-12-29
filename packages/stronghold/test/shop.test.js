@@ -31,7 +31,7 @@ const left = { row: "operators", index: 0 };
 const right = { row: "operators", index: 1 };
 const gear = { row: "equipment", index: 0 };
 
-const discount = { applies: () => true, override: null, discount: 1 };
+const discount = { override: null, discount: 1 };
 
 const nextEquipmentDiscount = effect("next-equipment", {
     onEnable(self, { id }) {
@@ -40,7 +40,7 @@ const nextEquipmentDiscount = effect("next-equipment", {
         self = shop.setPurchasePriceContribution(self, {
             id: source,
             group: null,
-            value: { ...discount, applies },
+            value: (match, context) => (applies(match, context) ? discount : null),
         });
         const hooks = self.hooks.set(
             shop.purchased,
@@ -118,11 +118,8 @@ test("a frozen duplicate keeps its position through expansion and refill but tra
                 self = shop.setPurchasePriceContribution(self, {
                     id: "loyalty",
                     group: null,
-                    value: {
-                        applies: (match, { player }) => player.get(match).economy.totalSpent >= 3,
-                        override: null,
-                        discount: 1,
-                    },
+                    value: (match, { player }) =>
+                        player.get(match).economy.totalSpent >= 3 ? discount : null,
                 });
                 return {
                     ...self,
@@ -585,11 +582,8 @@ test("a first-purchase modifier sees the updated purchase count during nested de
                 self = shop.setPurchasePriceContribution(self, {
                     id: "first-purchase",
                     group: null,
-                    value: {
-                        ...discount,
-                        applies: (match, { player }) =>
-                            player.get(match).roundStats.purchases === 0,
-                    },
+                    value: (match, { player }) =>
+                        player.get(match).roundStats.purchases === 0 ? discount : null,
                 });
                 const hooks = self.hooks.set(shop.beforeDelivery, {
                     id: "buy-second",
@@ -608,7 +602,7 @@ test("a first-purchase modifier sees the updated purchase count during nested de
     assert.equal(buyer.economy.funds, 1);
 });
 
-test("only discounts applicable to the product compete within their group", () => {
+test("a winning price input can skip a product without reviving its group peers", () => {
     const a = operator("A");
     const b = operator("B");
     const both = makeMatch({
@@ -633,41 +627,35 @@ test("only discounts applicable to the product compete within their group", () =
                 return shop.setPurchasePriceContribution(self, {
                     id: "exclusive",
                     group: { id: "sale", priority: 2 },
-                    value: {
-                        ...discount,
-                        applies: (_, { product }) => product.definition === a,
-                        discount: 2,
-                    },
+                    value: (_, { product }) =>
+                        product.definition === a ? { override: null, discount: 2 } : null,
                 });
             },
         },
     });
     const player = both.players[0].ref;
     assert.equal(shop.resolvePurchasePrice(both, player, normal(a)), 1);
-    assert.equal(shop.resolvePurchasePrice(both, player, normal(b)), 2);
-
-    assert.equal(shop.resolvePurchasePrice(buy(both, 0), player, normal(a)), 1);
+    assert.equal(shop.resolvePurchasePrice(both, player, normal(b)), 3);
 });
 
-test("the first resolved override is discounted even when the discount sorts earlier", () => {
+test("a purchase applies discounts to the lowest override regardless of contribution order", () => {
     const unit = operator("A");
-    const fixed = { applies: () => true, override: 2, discount: 0 };
     const start = makeMatch({
-        shop: { operators: [slot(unit), slot(unit)] },
+        shop: { operators: [slot(unit)] },
         definition: { shop: { prices: new Map([[unit, 8]]) } },
         strategy: {
             id: "sale",
             initialCommand: null,
             initialize(self) {
                 self = shop.setPurchasePriceContribution(self, {
-                    id: "later",
+                    id: "higher",
                     group: null,
-                    value: { ...fixed, override: 5 },
+                    value: { override: 5, discount: 0 },
                 });
                 self = shop.setPurchasePriceContribution(self, {
-                    id: "fixed",
+                    id: "lower",
                     group: null,
-                    value: fixed,
+                    value: { override: 2, discount: 0 },
                 });
                 return shop.setPurchasePriceContribution(self, {
                     id: "discount",
@@ -679,6 +667,7 @@ test("the first resolved override is discounted even when the discount sorts ear
     });
     const player = start.players[0].ref;
     assert.equal(shop.resolvePurchasePrice(start, player, normal(unit)), 1);
+    assert.equal(player.get(buy(start, 0)).roundStats.spent, 1);
 });
 
 test("beforeDelivery cannot substitute a different product definition after payment", () => {

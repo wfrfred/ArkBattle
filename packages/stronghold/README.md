@@ -91,10 +91,12 @@
 
 `shop.Definition.prices` 以定义引用为键。基础价和个别商品的固定售价都在装配时填入该表。单格写入和整页发布均校验商品已定价、形态属于该定义。未定价的模板仍可用于招募和奖励。
 
-[定价](src/core/shop/query.ts)沿用 [Battle 卡牌费用](../battle/src/core/battle/deployment/deck/card/dp/query.ts)的做法，由领域公式决定各项修正的先后。UI 调用 `resolvePurchasePrice`，即使余额或容量不足也能显示现价。冻结只保留商品，价格随当前贡献变化。
+[商店状态](src/core/shop/shop.ts)的 `purchasePrice` 保存 `Contribution<PriceInput>`。静态修正直接提供 `PriceModifier`，只含指定价 `override` 和减价额 `discount`。动态修正通过 `(match, { player, product }) => PriceModifier | null` 按对局和商品求值。
 
-1. `PriceModifier.applies` 根据对局、玩家和商品判断适用性。仅适用的贡献参与 `resolve` 组内竞争，避免只给甲减价的优惠挤掉乙可用的同组优惠。
-2. 取第一项非空 `override` 作为指定价，否则使用基础价。减去所有生效的 `discount` 之和，最低为零。
+UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余额或容量不足也能显示现价。冻结只保留商品，价格随当前贡献变化。
+
+1. 沿用 [Battle 属性](../battle/src/core/unit/attribute.ts)的顺序，先由 `resolve` 选出同组胜者，再求值。动态输入返回 `null` 时该组本次没有修正，落败项不会递补。
+2. 按项目约定，多个指定价取最低值，无指定价时使用基础价。扣除全部生效的减价额，最低为零。
 
 定价只返回金额。贡献的来源负责登记和撤销。例如“下一件装备减 1”由玩家效果同时登记价格贡献和 `purchased` 监听。两者使用同一个装备判定。购买装备后，监听移除效果，效果在 `onDisable` 撤销贡献和监听。预览、购买干员和直接取货都保留该优惠。
 

@@ -3,7 +3,14 @@ import type { Ref } from "../ref.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { allows } from "../restriction.js";
-import { isOperator, type Page, type Position, type Product, type Slot } from "./shop.js";
+import {
+    assertPriceModifier,
+    isOperator,
+    type Page,
+    type Position,
+    type Product,
+    type Slot,
+} from "./shop.js";
 
 export function getSlot(page: Page, { row, index }: Position): Slot<Product> {
     return page[row][index] ?? null;
@@ -21,12 +28,25 @@ export function resolvePurchasePrice(
     }
 
     const context = { player, product };
-    const applicable = shop.purchasePrice.filter(({ value }) => value.applies(match, context));
     let override: number | null = null;
     let discount = 0;
 
-    for (const modifier of resolve(applicable)) {
-        override ??= modifier.override;
+    for (const input of resolve(shop.purchasePrice)) {
+        let modifier = input;
+        if (typeof modifier === "function") {
+            const value = modifier(match, context);
+            if (value === null) {
+                continue;
+            }
+
+            assertPriceModifier(value);
+            modifier = value;
+        }
+
+        if (modifier.override !== null && (override === null || modifier.override < override)) {
+            override = modifier.override;
+        }
+
         discount += modifier.discount;
     }
 

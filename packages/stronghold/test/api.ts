@@ -49,14 +49,11 @@ function consumer(
     rules.shop.refresh(match, player);
     rules.shop.roundRefresh(match, player);
     rules.shop.manualRefresh(match, player);
-    const sale: rules.Contribution<rules.shop.PriceModifier> = {
+    const sale: rules.Contribution<rules.shop.PriceInput> = {
         id: "sale",
         group: null,
-        value: {
-            applies: (_, { product }) => rules.shop.isOperator(product),
-            override: null,
-            discount: 1,
-        },
+        value: (_, { product }) =>
+            rules.shop.isOperator(product) ? { override: null, discount: 1 } : null,
     };
     rules.shop.setPurchasePriceContribution(self, sale);
     const delivery: rules.Hook<rules.shop.PurchaseContext, rules.shop.Product> = {
