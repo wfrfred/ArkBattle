@@ -20,10 +20,6 @@ export function initialize(): State {
     return { funds: 0, totalSpent: 0, roundSpent: 0, income: [] };
 }
 
-export function resetRound(self: State): State {
-    return replaceIn(self, ["roundSpent"], 0);
-}
-
 export function setIncomeContribution(
     self: PlayerState,
     entry: Contribution<IncomeInput>,
@@ -86,9 +82,9 @@ export function settleIncome(match: MatchState): MatchState {
     for (const player of activePlayers(match)) {
         const self = player.get(match)!;
         const funds = resolveIncome(match, player);
-        if (funds !== self.economy.funds) {
+        if (funds !== self.economy.funds || self.economy.roundSpent !== 0) {
             players ??= match.players.slice();
-            players[player.index] = { ...self, economy: { ...self.economy, funds } };
+            players[player.index] = { ...self, economy: { ...self.economy, funds, roundSpent: 0 } };
         }
     }
 

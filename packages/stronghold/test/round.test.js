@@ -23,6 +23,7 @@ import {
     sellChess,
     setCountBonusContribution,
     setGarrisonProgress,
+    setIncomeContribution,
     settleBatch,
     useCommand,
 } from "arkbattle-stronghold/core";
@@ -61,6 +62,29 @@ function nextRound(match) {
     const locked = lockFormation(match, match.round, "TIMEOUT");
     return settleBatch(locked, victory(locked));
 }
+
+test("income reads last round's spending and clears it even when the balance stays the same", () => {
+    const start = makeMatch({
+        players: 1,
+        definition: { rounds: [{ income: 6 }, { income: 4 }] },
+        strategy: {
+            id: "refund",
+            initialCommand: null,
+            initialize: (self) =>
+                setIncomeContribution(self, {
+                    id: "refund",
+                    group: null,
+                    value: (match, player) => player.get(match).economy.roundSpent,
+                }),
+        },
+    });
+    const player = start.players[0].ref;
+    const paid = shop.manualRefresh(start, player);
+    const { economy } = player.get(nextRound(paid));
+    assert.equal(economy.funds, 5);
+    assert.equal(economy.roundSpent, 0);
+    assert.equal(economy.totalSpent, 1);
+});
 
 test("opening stocks once and personal decisions do not consume another seat's shared turn", () => {
     const unit = operator("a", {

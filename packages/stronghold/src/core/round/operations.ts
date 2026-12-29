@@ -7,7 +7,7 @@ import { clearTemporaryLayers } from "../covenant/index.js";
 import { currentDecision, startSelection } from "../decision/decision.js";
 import { assertCompletable } from "../decision/eligibility.js";
 import { resolvePending } from "../decision/operations.js";
-import * as economy from "../economy.js";
+import { settleIncome } from "../economy.js";
 import { consumeBattleEffects, expireRoundEffects, withBattleEffects } from "../effects.js";
 import { createEncounter } from "../encounter.js";
 import { reconcileFormation } from "../formation/summons.js";
@@ -37,7 +37,6 @@ export function preparationPhase(
 
 function resetRound(self: PlayerState, round: number): PlayerState {
     self = expireRoundEffects(self, round);
-    self = replaceIn(self, ["economy"], economy.resetRound(self.economy));
     self = replaceIn(self, ["inventory"], inventory.resetRound(self.inventory));
     self = replaceIn(self, ["shop"], shop.resetRound(self.shop));
 
@@ -57,7 +56,7 @@ export function enterPreparation(match: MatchState): MatchState {
         }
     }
 
-    match = economy.settleIncome(match);
+    match = settleIncome(match);
 
     for (const player of active) {
         if (match.round > 1) {
