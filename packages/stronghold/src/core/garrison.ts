@@ -2,8 +2,8 @@ import type { Ref } from "./ref.js";
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Chess, ChessId } from "./chess/chess.js";
-import { isPendingChess } from "./inventory.js";
-import type { ChessLocation } from "./chess/query.js";
+import { findChess, findPlacedChess } from "./board/query.js";
+import type { ChessDetails } from "./chess/query.js";
 import type { Covenant } from "./covenant/index.js";
 import { targetEffects, type ChessEffect, type PlayerEffectId } from "./effects.js";
 import { dispatchLocal, invokeAll, type Hook, type Invocation } from "./hook.js";
@@ -27,7 +27,7 @@ export interface GarrisonTriggerContext extends GarrisonContext {
 
 export interface GarrisonSoldContext extends GarrisonContext {
     readonly chess: Chess;
-    readonly location: ChessLocation;
+    readonly location: ChessDetails["location"];
     readonly covenants: readonly Covenant[];
     readonly ordinal: number;
     readonly progress: number;
@@ -62,7 +62,7 @@ function grantedBinding(effect: ChessEffect): GarrisonBinding | null {
 }
 
 function bindingsOf(self: PlayerState, chess: ChessId): readonly GarrisonBinding[] {
-    const owner = self.inventory.chess.get(chess);
+    const owner = findChess(self.board, chess);
     if (!owner) {
         return [];
     }
@@ -95,7 +95,7 @@ export function garrisonsOf(
 
 function current(match: MatchState, { player, source }: GarrisonContext) {
     const self = player.get(match);
-    const owner = self?.inventory.chess.get(source.chess);
+    const owner = self && findChess(self.board, source.chess);
     if (!self || !owner) {
         return undefined;
     }
@@ -155,24 +155,17 @@ export function setGarrisonProgress(
 
     const { owner, slot } = binding;
     const progress = new Map(owner.progress).set(slot, value);
-    const chess = new Map(self.inventory.chess).set(owner.id, { ...owner, progress });
+    const chess = self.board.chess.replace(owner.ref, { ...owner, progress });
 
-    return replaceIn(match, ["players", player.index, "inventory", "chess"], chess);
+    return replaceIn(match, ["players", player.index, "board", "chess"], chess);
 }
 
 function isEligible(self: PlayerState, binding: GarrisonBinding): boolean {
-    const { formation, inventory } = self;
-    const chess = binding.source.chess;
-    if (isPendingChess(inventory, chess)) {
-        return false;
-    }
+    const placed = findPlacedChess(self.board, binding.source.chess);
 
     return (
-        formation.placements.some(
-            ({ entry }) => entry.type === "OPERATOR" && entry.chess === chess,
-        ) ||
-        (binding.definition.location === "BOARD_AND_BENCH" &&
-            formation.bench.some((entry) => entry?.type === "OPERATOR" && entry.chess === chess))
+        placed !== undefined &&
+        (placed.location.type === "FIELD" || binding.definition.location === "BOARD_AND_BENCH")
     );
 }
 
@@ -250,18 +243,18 @@ export function disableGarrisons(self: PlayerState, chess: ChessId): PlayerState
 }
 
 export function updateBoardGarrisons(previous: PlayerState, next: PlayerState): PlayerState {
-    for (const { entry } of previous.formation.placements) {
-        if (entry.type === "OPERATOR") {
-            for (const binding of bindingsOf(previous, entry.chess)) {
+    for (const { unit } of previous.board.placements) {
+        if (unit.type === "OPERATOR") {
+            for (const binding of bindingsOf(previous, unit.chess.id)) {
                 if (!isEligible(next, binding)) {
                     next = disable(next, binding);
                 }
             }
         }
     }
-    for (const { entry } of next.formation.placements) {
-        if (entry.type === "OPERATOR") {
-            for (const binding of bindingsOf(next, entry.chess)) {
+    for (const { unit } of next.board.placements) {
+        if (unit.type === "OPERATOR") {
+            for (const binding of bindingsOf(next, unit.chess.id)) {
                 if (!isEligible(previous, binding)) {
                     next = enable(next, binding);
                 }
@@ -309,7 +302,7 @@ function collectTarget(
         const qualifies = (state: MatchState) =>
             timing === "preparationFinished"
                 ? isEligible(player.get(state)!, binding)
-                : !retriggered || !isPendingChess(player.get(state)!.inventory, chess);
+                : !retriggered || findPlacedChess(player.get(state)!.board, chess) !== undefined;
         if (!qualifies(match)) {
             continue;
         }

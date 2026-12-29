@@ -57,8 +57,8 @@ test("a purchase charges the current price and only delivers the selected copy",
     const input = { type: "PURCHASE", position };
     const bought = applyInput(match, match.players[0].ref, input);
     const player = bought.players[0];
-    const [chess] = player.inventory.chess.values();
-    assert.deepEqual(player.formation.bench.at(-1), { type: "OPERATOR", chess: chess.id });
+    const [chess] = player.board.chess.values();
+    assert.deepEqual(player.board.bench.at(-1), { type: "OPERATOR", chess: chess.ref });
     assert.equal(player.shop.page.operators[0], match.players[0].shop.page.operators[0]);
     assert.equal(player.shop.page.operators[1], null);
     assert.equal(applyInput(bought, bought.players[0].ref, input), bought);
@@ -67,13 +67,13 @@ test("a purchase charges the current price and only delivers the selected copy",
         type: "PURCHASE",
         position: { row: "equipment", index: 0 },
     });
-    const { inventory, economy } = free.players[0];
-    assert.equal(inventory.equipment[0].definition, leithanienDrum);
+    const { board, economy } = free.players[0];
+    assert.equal(board.backpack[0].get(free).definition, leithanienDrum);
     assert.equal(economy.funds, 7);
     assert.equal(economy.roundSpent, 3);
     assert.equal(free.players[0].shop.roundPurchases, 2);
-    assert.equal(inventory.roundOperatorsGained, 1);
-    assert.equal(inventory.roundItemsGained, 2);
+    assert.equal(free.players[0].chess.roundGained, 1);
+    assert.equal(free.players[0].chess.roundGained + free.players[0].equipment.roundGained, 2);
     assert.equal(free.players[1], match.players[1]);
 
     const locked = lockFormation(free, 1, "TIMEOUT");
@@ -81,7 +81,7 @@ test("a purchase charges the current price and only delivers the selected copy",
     assert.equal(next.economy.totalSpent, 3);
     assert.equal(next.economy.roundSpent, 0);
     assert.equal(next.shop.roundPurchases, 0);
-    assert.equal(next.inventory.roundItemsGained, 0);
+    assert.equal(next.chess.roundGained + next.equipment.roundGained, 0);
 });
 
 test("promotion recruits distinct unpriced operators one tier above the shop", () => {
@@ -132,12 +132,11 @@ function beforeCzerny(strategy) {
     for (let index = 1; index <= investors.length; index++) {
         match = buy(match, index);
     }
-    const entry = match.players[0].formation.bench[9];
     return applyInput(match, match.players[0].ref, {
         type: "MOVE",
         move: {
-            from: { bench: 9, entry },
-            to: { tile: [1, 1], direction: "RIGHT" },
+            from: { type: "BENCH", index: 9 },
+            to: { type: "FIELD", tile: [1, 1], direction: "RIGHT" },
         },
     });
 }
@@ -156,7 +155,7 @@ test("temporary Investor layers count toward the third trigger", () => {
             budget: null,
         });
         const after = buy(ready, 0);
-        return after.players[0].inventory.equipment.filter(Boolean).map((item) => item.form);
+        return after.players[0].board.backpack.filter(Boolean).map((ref) => ref.get(after).form);
     }
 
     assert.deepEqual(drums(0), [leithanienDrum.golden]);
@@ -217,8 +216,8 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
     const player = recruited.players[0];
     assert.equal(player.economy.funds, before.economy.funds - 3);
     assert.equal(player.shop.roundPurchases, before.shop.roundPurchases + 1);
-    assert.equal(player.inventory.roundOperatorsGained, before.inventory.roundOperatorsGained + 1);
-    assert.equal(player.inventory.equipment[1].form, leithanienDrum.golden);
+    assert.equal(player.chess.roundGained, before.chess.roundGained + 1);
+    assert.equal(player.board.backpack[1].get(recruited).form, leithanienDrum.golden);
 
     const [choice] = player.choices;
     assert.deepEqual(choice.options.find((item) => item.id === badge.normal.id).result, {
@@ -247,7 +246,7 @@ test("Czerny triggers twice, then the free pick can merge without reopening the 
     assert.equal(concurrent.players[1].economy.funds, recruited.players[1].economy.funds - 3);
     const resolved = applyInput(concurrent, player.ref, answer);
     const after = resolved.players[0];
-    assert.equal(after.inventory.equipment[0].form, badge.golden);
+    assert.equal(after.board.backpack[0].get(resolved).form, badge.golden);
     assert.equal(after.choices.length, 0);
     assert.equal(after.economy.funds, player.economy.funds);
     assert.equal(after.shop.roundPurchases, player.shop.roundPurchases);
@@ -292,7 +291,7 @@ test("a first equipment upgrade during settlement opens its reward at the next p
         option: "shield",
     });
     assert.deepEqual(
-        resolved.players[0].inventory.equipment.filter(Boolean).map((item) => item.form.id),
+        resolved.players[0].board.backpack.filter(Boolean).map((ref) => ref.get(resolved).form.id),
         ["upgraded-badge", "shield"],
     );
 });

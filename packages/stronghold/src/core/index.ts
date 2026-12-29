@@ -112,8 +112,6 @@ export {
     type GarrisonBinding,
 } from "./garrison.js";
 
-export type { State as InventoryState, PendingItem } from "./inventory.js";
-
 export { operatorGained, promoted } from "./chess/hook.js";
 
 export {
@@ -139,7 +137,6 @@ export {
     type OperatorGainedContext,
     type PromotedContext,
     type ChessDetails,
-    type ChessLocation,
     type SaleQuote,
 } from "./chess/index.js";
 
@@ -168,27 +165,7 @@ export {
     type EquipmentMergedContext,
 } from "./equipment/index.js";
 
-export {
-    boardTile,
-    remainingDeployments,
-    listPlacements,
-    move,
-    previewMove,
-    listSummons,
-    type BoardDefinition,
-    type BoardTile,
-    type PlacementContext,
-    type PlacementDefinition,
-    type SummonDefinition,
-    type FormationEntry,
-    type FormationState,
-    type Placement,
-    type PlacementId,
-    type BenchDestination,
-    type FormationMove,
-    type MovePreview,
-    type SummonGroup,
-} from "./formation/index.js";
+export * as board from "./board/index.js";
 
 export * as shop from "./shop/index.js";
 
@@ -245,6 +222,9 @@ export {
     type LockedChess,
     type CovenantBalance,
     type LockedCovenant,
+    type LockedUnit,
+    type LockedPlacement,
+    type LockedFormation,
     type LockedPlayer,
     type OperatorSnapshot,
     type SummonSnapshot,

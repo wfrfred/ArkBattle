@@ -60,7 +60,7 @@ export function purchaseTerms(match: MatchState, player: Ref<PlayerState>, posit
     }
 
     const { product } = slot;
-    const destination = isOperator(product) ? self.formation.bench : self.inventory.equipment;
+    const destination = isOperator(product) ? self.board.bench : self.board.backpack;
     if (!destination.includes(null)) {
         return null;
     }

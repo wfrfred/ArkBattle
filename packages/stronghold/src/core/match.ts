@@ -4,7 +4,7 @@ import type { SharedSelectionInput } from "./decision/decision.js";
 import type { CovenantDefinition } from "./covenant/index.js";
 import type { ChessDefinition } from "./chess/chess.js";
 import type { EquipmentDefinition, Recipe } from "./equipment/index.js";
-import type { BoardDefinition } from "./formation/index.js";
+import type { Definition as BoardDefinition } from "./board/board.js";
 import type { Encounter, MatchPhase } from "./phase.js";
 import type { Ref } from "./ref.js";
 import type { PlayerState } from "./player.js";
@@ -23,9 +23,6 @@ export interface MatchDefinition {
     readonly modeId: string;
     readonly versions: VersionSet;
     readonly rounds: readonly RoundDefinition[];
-    readonly benchSize: number;
-    readonly equipmentSlots: number;
-    readonly initialDeploymentLimit: number;
     readonly board: BoardDefinition;
     readonly shop: shop.Definition;
     readonly operatorPool: PoolDefinition<ChessDefinition>;

@@ -1,7 +1,41 @@
+import { normal as normalSite } from "arkbattle/content/terrain/condition.js";
+import { normal as normalTerrain } from "arkbattle/content/terrain/definition.js";
+import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
+import { create as createTile } from "arkbattle/core/battlefield/map/tile.js";
+import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
 import { applyInput, startMatch } from "arkbattle-stronghold";
 import { shop } from "arkbattle-stronghold/core";
 
-const placement = { position: "ALL", slot: "OCCUPANT", deploymentCost: 1 };
+const placement = {
+    position: "ALL",
+    slot: "OCCUPANT",
+    deploymentCost: 1,
+    allowsSiteCondition: (condition) => condition === normalSite,
+};
+
+export function tile(placement, elevation, siteCondition = normalSite) {
+    return createTile({
+        terrain: normalTerrain.create({}),
+        initial: {
+            placement,
+            elevation,
+            passability: "ALL",
+            walkCost: 1,
+            allowsBlocking: true,
+            collision: null,
+            siteCondition,
+        },
+    });
+}
+
+const low = tile("MELEE", "LOWLAND");
+const map = createMap(
+    10,
+    10,
+    Array.from({ length: 100 }).reduce((tiles) => tiles.add(low), Tiles.empty()),
+    [],
+    [],
+);
 
 export function garrison(id, overrides = {}) {
     return { id, location: "BOARD", ...overrides };
@@ -150,18 +184,12 @@ export function matchDefinition(overrides = {}) {
         versions: { rules: "rules-test", battle: "battle-test" },
         modeId: "mode_multi_abyss",
         rounds: rounds.map(round),
-        benchSize: 10,
-        equipmentSlots: 5,
-        initialDeploymentLimit: 8,
         board: {
-            rows: 10,
-            columns: 10,
-            tile: () => ({
-                placement: "MELEE",
-                elevation: "LOWLAND",
-                passability: "ALL",
-                siteCondition: null,
-            }),
+            map,
+            inArea: () => true,
+            benchSize: 10,
+            backpackSize: 5,
+            initialDeploymentLimit: 8,
             ...board,
         },
         covenants: covenants.map(covenant),

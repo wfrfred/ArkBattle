@@ -18,6 +18,6 @@ export type { PromotedContext } from "./promotion.js";
 
 export { setSellPrice } from "./inventory.js";
 
-export { getChessDetails, type ChessDetails, type ChessLocation } from "./query.js";
+export { getChessDetails, type ChessDetails } from "./query.js";
 
 export { quoteSale, sell, sellChess, type SaleQuote } from "./sale.js";

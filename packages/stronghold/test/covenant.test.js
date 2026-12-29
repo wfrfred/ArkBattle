@@ -13,7 +13,7 @@ import {
     listCovenants,
     lockFormation,
     memberships,
-    move,
+    board,
     removeCountBonusContribution,
     removeGainCountContribution,
     setConversionContribution,
@@ -38,11 +38,13 @@ const temporary = { kind: "temporary", allowInactive: false, budget: null };
 
 function deploy(match, ...ids) {
     for (const chess of ids) {
-        const { bench } = match.players[0].formation;
-        const index = bench.findIndex((entry) => entry?.chess === chess);
-        match = move(match, match.players[0].ref, {
-            from: { bench: index, entry: bench[index] },
-            to: { tile: [chess, 0], direction: "RIGHT" },
+        const { bench } = match.players[0].board;
+        const index = bench.findIndex(
+            (entry) => entry?.type === "OPERATOR" && entry.chess.id === chess,
+        );
+        match = board.move(match, match.players[0].ref, {
+            from: { type: "BENCH", index },
+            to: { type: "FIELD", tile: [chess, 0], direction: "RIGHT" },
         });
     }
     return match;
@@ -64,7 +66,7 @@ test("count bonuses use natural membership and extend benefits without changing 
         {
             id: "HARMONY",
             tiers: [{ count: 1 }],
-            extendsBenefits: ({ source, chess }) => source.members.includes(chess.id),
+            extendsBenefits: ({ source, chess }) => source.members.includes(chess.ref.id),
             initialize(self) {
                 self = setCountBonusContribution(self, "HARMONY", {
                     id: "fallback",
@@ -132,7 +134,7 @@ test("gain counts use the largest resolved contribution before the chess enters"
                 value(match, context) {
                     const { player, chess } = context;
                     assert.equal(chess.definition, unit);
-                    assert.equal(player.get(match).inventory.chess.has(chess.id), false);
+                    assert.equal(player.get(match).board.chess.get(chess.ref), undefined);
                     return 2;
                 },
             });
@@ -158,7 +160,7 @@ test("equipment grants an ordered identity while a custom count grants no benefi
             id: "MASTERY",
             tiers: [{ count: 2 }],
             counts: (_, { chess }) => chess.form === chess.definition.golden,
-            countKey: (_, { chess }) => chess.id,
+            countKey: (_, { chess }) => chess.ref.id,
         },
     ];
     const a = operator("a", { covenants: ["KJERAG"], golden: { id: "elite", requiredCopies: 3 } });

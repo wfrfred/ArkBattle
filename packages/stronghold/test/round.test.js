@@ -12,7 +12,7 @@ import {
     installPlayerEffect,
     listCovenants,
     lockFormation,
-    move,
+    board,
     offerChoice,
     preparationFinished,
     promoteChess,
@@ -330,14 +330,14 @@ test("overflow grants start contributing after refill and cannot join a phase al
     const item = equipment("item");
     const start = makeMatch({
         definition: {
-            benchSize: 1,
+            board: { benchSize: 1 },
             operatorPool: pool([host, recipient]),
             shop: { prices: new Map([[item, 4]]) },
         },
         shop: { equipment: [slot(item)] },
     });
     const full = acquireChess(start, start.players[0].ref, normal(host));
-    const first = full.players[0].formation.bench[0].chess;
+    const first = full.players[0].board.bench[0].chess.id;
     const pending = acquireChess(full, full.players[0].ref, normal(recipient));
     const { product } = pending.players[0].shop.page.equipment[0];
     assert.equal(shop.resolvePurchasePrice(pending, pending.players[0].ref, product), 4);
@@ -393,9 +393,11 @@ test("inherited garrison progress belongs only to the current host", () => {
     const unit = operator("base", {
         golden: { id: "elite", requiredCopies: 2 },
     });
-    const initial = makeMatch({ definition: { benchSize: 1, operatorPool: pool([unit]) } });
+    const initial = makeMatch({
+        definition: { board: { benchSize: 1 }, operatorPool: pool([unit]) },
+    });
     const start = acquireChess(initial, initial.players[0].ref, normal(unit));
-    const chess = start.players[0].formation.bench[0].chess;
+    const chess = start.players[0].board.bench[0].chess.id;
     const granted = installPlayerEffect(start, start.players[0].ref, {
         definition: chessEffect("gift", {
             inheritOnPromotion: true,
@@ -415,7 +417,7 @@ test("inherited garrison progress belongs only to the current host", () => {
         granted.players[0].ref,
         chess,
     );
-    const product = promoted.players[0].formation.bench[0].chess;
+    const product = promoted.players[0].board.bench[0].chess.id;
     const current = {
         player: promoted.players[0].ref,
         source: garrisonsOf(promoted, promoted.players[0].ref, product)[0].source,
@@ -428,13 +430,12 @@ test("inherited garrison progress belongs only to the current host", () => {
 });
 
 test("effect inputs use map bounds and retain historical source identity", () => {
-    const board = { rows: 1, columns: 2, inArea: () => false };
     const source = operator("source");
     const initial = makeMatch({
-        definition: { board, benchSize: 1, operatorPool: pool([source]) },
+        definition: { board: { benchSize: 1, inArea: () => false }, operatorPool: pool([source]) },
     });
     const start = acquireChess(initial, initial.players[1].ref, normal(source));
-    const chess = start.players[1].formation.bench[0].chess;
+    const chess = start.players[1].board.bench[0].chess.id;
     const match = sellChess(start, start.players[1].ref, chess);
     const input = {
         definition: effect("tile"),
@@ -451,7 +452,7 @@ test("effect inputs use map bounds and retain historical source identity", () =>
         () =>
             installPlayerEffect(match, match.players[0].ref, {
                 ...input,
-                target: { type: "TILE", tile: [0, 1] },
+                target: { type: "TILE", tile: [0, 10] },
             }),
         RangeError,
     );
@@ -522,9 +523,9 @@ test("only grants selected for battle expire when the formation locks", () => {
     assert.deepEqual(reserve.chess[0].garrisons, []);
     assert.deepEqual(reserve.covenants, []);
     const next = settleBatch(benched, victory(benched));
-    const placed = move(next, next.players[0].ref, {
-        from: { bench: 9, entry: next.players[0].formation.bench[9] },
-        to: { tile: [0, 0], direction: "RIGHT" },
+    const placed = board.move(next, next.players[0].ref, {
+        from: { type: "BENCH", index: 9 },
+        to: { type: "FIELD", tile: [0, 0], direction: "RIGHT" },
     });
     const battle = lockFormation(placed, 2, "TIMEOUT");
     const participant = battle.phase.plan.battles[0].participants[0];

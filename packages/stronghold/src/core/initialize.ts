@@ -7,10 +7,11 @@ import { Hooks } from "arkbattle/core/common/hook.js";
 import { int, normalizeSeed, type Seed } from "arkbattle/core/common/rng.js";
 import { createRef } from "./ref.js";
 import * as economy from "./economy.js";
-import * as inventory from "./inventory.js";
+import * as board from "./board/board.js";
+import * as chess from "./chess/chess.js";
+import * as equipment from "./equipment/equipment.js";
 import { initialCommand } from "./command.js";
 import { assertCovenants } from "./covenant/covenant.js";
-import { emptyFormation } from "./formation/formation.js";
 import type { MatchDefinition, MatchState } from "./match.js";
 import {
     getPlayer,
@@ -106,8 +107,9 @@ function createPlayerState(
         hooks: Hooks.empty(),
         economy: economy.initialize(),
         shop: initializeShop(definition.shop),
-        inventory: inventory.initialize(definition.equipmentSlots),
-        formation: emptyFormation(definition.benchSize, definition.initialDeploymentLimit),
+        board: board.initialize(definition.board),
+        chess: chess.initialize(),
+        equipment: equipment.initialize(),
         strategy: {
             definition: strategy,
             command: strategy.initialCommand && initialCommand(strategy.initialCommand, 0),
@@ -166,10 +168,6 @@ export function startMatch({
     if (!first || players.length === 0) {
         throw new RangeError("a match requires a first round and at least one player");
     }
-
-    assertNonnegativeSafeInteger(definition.equipmentSlots, "equipment slots");
-    assertPositiveSafeInteger(definition.board.rows, "board rows");
-    assertPositiveSafeInteger(definition.board.columns, "board columns");
 
     validateEquipment(definition);
 

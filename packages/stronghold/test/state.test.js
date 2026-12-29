@@ -28,10 +28,10 @@ test("opening preparation keeps seat order and separates the three capacity limi
     );
     assert.notEqual(match.players[0].rngState, match.players[1].rngState);
 
-    const { formation, inventory } = match.players[0];
-    assert.equal(formation.bench.length, 10);
-    assert.equal(inventory.equipment.length, 5);
-    assert.equal(formation.deploymentLimit, 8);
+    const { board } = match.players[0];
+    assert.equal(board.bench.length, 10);
+    assert.equal(board.backpack.length, 5);
+    assert.equal(board.deploymentLimit, 8);
 });
 
 test("a shared turn leaves an affordable answer for every remaining seat", () => {

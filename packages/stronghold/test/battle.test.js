@@ -206,8 +206,7 @@ test("locking returns only overflow and elimination returns both carried and sto
     let match = makeMatch({
         personalPool: makePool([personal], 1),
         definition: {
-            benchSize: 2,
-            equipmentSlots: 1,
+            board: { benchSize: 2, backpackSize: 1 },
             operatorPool: makePool([shared], 2),
             equipmentPool: makePool([gear], 3),
             battle: { assistStageId: null },

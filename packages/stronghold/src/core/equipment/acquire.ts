@@ -1,16 +1,17 @@
 import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { refill } from "../chess/pending.js";
+import { addEquipment } from "../board/operations.js";
 import type { Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
+import { refill } from "../overflow.js";
 import type { PlayerState } from "../player.js";
 import { occupyEquipment, releaseEquipment } from "../pool/operations.js";
 import { upgradeInput, type Input, type EquipmentId, type EquipmentSource } from "./equipment.js";
 import {
-    accessibleEquipment,
     createEquipment,
+    findActiveEquipment,
     invalidateReplacements,
-    setSlot,
+    replaceSlot,
     store,
 } from "./inventory.js";
 import { mergeEquipment } from "./merge.js";
@@ -33,18 +34,19 @@ export function storeAcquiredEquipment(
     source: EquipmentSource,
 ): Result<Invocation> {
     const self = player.get(match)!;
-    const { inventory, item } = createEquipment(self.inventory, input, source);
+    const item = createEquipment(self, input, source);
     const acquired = store(
         {
             ...self,
-            inventory: { ...inventory, roundItemsGained: inventory.roundItemsGained + 1 },
+            board: addEquipment(self.board, item),
+            equipment: { ...self.equipment, roundGained: self.equipment.roundGained + 1 },
         },
         item,
     );
 
     return {
         state: occupyEquipment(replaceIn(match, ["players", player.index], acquired), [item]),
-        value: (current) => refill(mergeEquipment(current, player, item.id), player),
+        value: (current) => refill(mergeEquipment(current, player, item.ref.id), player),
     };
 }
 
@@ -54,22 +56,20 @@ export function upgradeEquipment(
     equipment: EquipmentId,
 ): MatchState {
     const self = player.get(match)!;
-    const { inventory } = self;
-    const source = accessibleEquipment(inventory).find((entry) => entry.item.id === equipment);
+    const source = findActiveEquipment(self.board, equipment);
     const input = source && upgradeInput(source.item);
     if (!source || !input) {
         return match;
     }
 
-    const upgraded = createEquipment(inventory, input, "GRANT");
+    const upgraded = createEquipment(self, input, "GRANT");
     const released = releaseEquipment(match, [source.item]);
-    const updated = setSlot(
-        { ...invalidateReplacements(self, equipment), inventory: upgraded.inventory },
-        source.chess,
-        source.slot,
-        upgraded.item,
+    const updated = replaceSlot(
+        { ...invalidateReplacements(self, equipment), board: addEquipment(self.board, upgraded) },
+        source.location,
+        upgraded,
     );
     const next = replaceIn(released, ["players", player.index], updated);
 
-    return refill(mergeEquipment(next, player, upgraded.item.id), player);
+    return refill(mergeEquipment(next, player, upgraded.ref.id), player);
 }

@@ -2,7 +2,7 @@ import * as chess from "./chess/index.js";
 import * as command from "./command.js";
 import * as decision from "./decision/index.js";
 import * as equipment from "./equipment/index.js";
-import * as formation from "./formation/index.js";
+import * as board from "./board/index.js";
 import type { MatchState } from "./match.js";
 import type { PlayerState } from "./player.js";
 import type { Ref } from "./ref.js";
@@ -19,7 +19,7 @@ export type PlayerInput =
           readonly frozen: boolean;
       }
     | { readonly type: "SELL"; readonly quote: chess.SaleQuote }
-    | { readonly type: "MOVE"; readonly move: formation.FormationMove }
+    | { readonly type: "MOVE"; readonly move: board.Move }
     | {
           readonly type: "EQUIP";
           readonly equipment: equipment.EquipmentId;
@@ -92,7 +92,7 @@ export function applyInput(
             return chess.sell(match, player, input.quote);
 
         case "MOVE":
-            return formation.move(match, player, input.move);
+            return board.move(match, player, input.move);
 
         case "EQUIP":
             return equipment.equip(match, player, input.equipment, input.chess, input.slot);
@@ -136,9 +136,9 @@ export function canUpgrade(match: MatchState, player: Ref<PlayerState>): boolean
 export function previewMove(
     match: MatchState,
     player: Ref<PlayerState>,
-    move: formation.FormationMove,
-): formation.MovePreview | null {
-    return accepts(match, player, "MOVE") ? formation.previewMove(match, player, move) : null;
+    move: board.Move,
+): board.MovePreview | null {
+    return accepts(match, player, "MOVE") ? board.previewMove(match, player, move) : null;
 }
 
 export function quoteSale(

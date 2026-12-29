@@ -14,7 +14,7 @@
 
 房间校验请求身份、格式和顺序，按座次取得本局的玩家引用。玩家操作统一通过 [`applyInput(match, player, input)`](src/core/input.ts) 提交。超时、锁阵和战果交付由房间单独推进。
 
-`core/` 不导入具名玩法或战斗内容实现。`content/` 只从本包 `core/index.js` 导入规则接口。战斗领域的干员配置沿用公共类型。[地图适配](src/board.ts)把已有地图转换为整备使用的静态地形，战斗中的实际占用、阻挡、回补和费用仍由 [Battle](../../docs/architecture/ARCHITECTURE.md) 及其调用方处理。
+`core/` 不导入具名玩法或战斗内容实现。`content/` 只从本包 `core/index.js` 导入规则接口。战斗领域的干员配置沿用公共类型。[棋盘](src/core/board/board.ts)直接使用 Battle 地图，整备仅读取地块定义的初始状态。战斗中的实际占用、阻挡、回补和费用仍由 [Battle](../../docs/architecture/ARCHITECTURE.md) 及其调用方处理。
 
 ## 建局与状态
 
@@ -28,15 +28,16 @@
 
 所有定义和输入按只读值使用。静态程序随版本定义共享。状态保存定义引用和实例数据。玩家操作失败返回原对局，报价和预览不推进随机序列。跨玩家操作从最新整局继续，单方改动沿用其他玩家的状态引用。
 
-各领域自行维护本轮计数。休整结束和战后结算仍能读到刚结束一轮的统计。换轮时，[回合流程](src/core/round/operations.ts)先移除过期效果，再重置库存、商店计数和指令次数。经济领域在结算收入时清零本轮支出。
+各领域自行维护本轮计数。休整结束和战后结算仍能读到刚结束一轮的统计。换轮时，[回合流程](src/core/round/operations.ts)先移除过期效果，再重置棋子、装备、商店的计数和指令次数。经济领域在结算收入时清零本轮支出。
 
 | 领域 | 本轮计数 |
 | --- | --- |
 | [经济](src/core/economy.ts) | `roundSpent` 记录实际支出，`totalSpent` 跨轮累计 |
 | [商店](src/core/shop/shop.ts) | `roundPurchases` 记录成交次数，`roundRefreshes` 记录主动和规则刷新总数，`roundManualRefreshes` 只记主动刷新 |
-| [库存](src/core/inventory.ts) | `roundOperatorsGained` 记录取得的干员数，`roundItemsGained` 记录干员和装备的发放总数。另记干员晋升与出售次数、装备合成与其中的进阶次数 |
+| [棋子](src/core/chess/chess.ts) | `roundGained`、`roundSold`、`roundPromotions` 分别记录取得、出售和晋升次数 |
+| [装备](src/core/equipment/equipment.ts) | `roundGained`、`roundMerges`、`roundUpgrades` 分别记录取得、合成以及合成中的进阶次数 |
 
-合成产物、晋升产物、重新入槽与特质重触发均不重复登记取得。原生两种获得统计的区别见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L85)，具体材料与产物口径待核。
+本轮取得总数为 `player.chess.roundGained + player.equipment.roundGained`。合成产物、晋升产物、重新入槽与特质重触发均不重复登记取得。原生两种获得统计的区别见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L85)，具体材料与产物口径待核。
 
 整备操作、查询和回调使用本局的 `Ref<PlayerState>`。[Ref](src/core/ref.ts) 将共享引用的状态类型绑定为 `MatchState`。房间在输入边界用 `match.players[index].ref` 取得引用，后续用 `player.get(match)` 从指定版本读取。不同对局的相同席位不共享引用。静态轮表、战斗计划和战果仍用数字 `PlayerIndex`。玩家淘汰只改变资格，原席位和引用保持有效。
 
@@ -87,7 +88,7 @@
 | 暂存、补位、穿戴、返装、上场、撤回 | 持有权不变。覆盖销毁旧装备时只归还被销毁的一件 |
 | 出售、消耗、销毁、锁阵清理溢出、淘汰 | 归还离开持有表的份数。淘汰一次性释放该席全部占用，历史持有物保留 |
 
-[库存变更](src/core/pool/operations.ts)由持有物所属领域负责。干员使用 `occupyOperators` 和 `releaseOperators`，装备使用 `occupyEquipment` 和 `releaseEquipment`。每批对每个受影响的池只复制一次占用表。归还棋子只释放干员份数。出售和晋升时穿戴装备退回背包。锁阵丢弃溢出物和淘汰时由 [Inventory](src/core/equipment/inventory.ts) 列出随棋子一起归还的装备。
+[库存变更](src/core/pool/operations.ts)由持有物所属领域负责。干员使用 `occupyOperators` 和 `releaseOperators`，装备使用 `occupyEquipment` 和 `releaseEquipment`。每批对每个受影响的池只复制一次占用表。归还棋子只释放干员份数。出售和晋升时穿戴装备退回背包。[锁阵清理](src/core/overflow.ts)同时归还溢出棋子穿戴的装备。[淘汰](src/core/battle/settle.ts)对两个持有表各结算一次。
 
 合成晋升先归还并移除全部材料，再按当时的盟约状态确定获得特质触发次数，最后占用精锐份数。
 
@@ -157,6 +158,20 @@ const next = applyInput(match, match.players[seat]!.ref, input);
 | 普通整备，有个人待决 | `CONFIRM_CHOICE` 或 `CONFIRM_REPLACEMENT` 处理当前待决。特殊招募期间，`USE_COMMAND` 还须符合指令许可并为必选项留足资金 |
 | 普通整备，未就绪且无待决 | `PURCHASE`、`REFRESH`、`FREEZE`、`UPGRADE`、`SELL`、`MOVE`、`EQUIP`、`DESTROY_EQUIPMENT`、`USE_COMMAND`、`READY` |
 
+## 棋盘
+
+[棋盘定义](src/core/board/board.ts)使用 `MatchDefinition.board` 配置地图、各席可用区域 `inArea`、整备栏容量 `benchSize`、背包容量 `backpackSize` 与初始部署位 `initialDeploymentLimit`。每席的 `player.board` 持有棋子和装备实例。查询实例可用 `ref.get(match)`，按数字编号查找用 `board.findChess` 和 `board.findEquipment`。
+
+| 区域 | 位置与身份 |
+| --- | --- |
+| 战场 | `placements` 中每个落点有独立的 `PlacementId`、地块、朝向和 `FormationUnit`。干员引用棋子，召唤物引用主人与召唤定义。同组可有多个落点 |
+| 整备区 | `bench` 放干员或召唤组，`backpack` 放装备引用。撤回整备栏后丢弃朝向。穿戴关系归 `Chess.equipment`，穿戴和替换均指定槽位 |
+| 溢出区 | [查询](src/core/board/query.ts)从持有表中找出没有位置的实例。穿戴中的装备随棋子保留，即使棋子溢出也不会单独补进背包。召唤物的剩余数量由主人和已有落点决定 |
+
+[移动](src/core/board/move.ts)以房间确认的操作顺序为准，起点是当前整备栏下标或战场落点编号，终点是整备栏下标或带朝向的地块。换上候补时从整备栏拖向被替换的战场位置。场内交换时，被换位的一方保留朝向。[召唤](src/core/board/summon.ts)按交换完成后各自主人的位置和方向判定回收。锁阵将布阵引用转成 [LockedFormation](src/core/battle/contract.ts) 中的棋子编号、召唤定义 ID 与落点编号。
+
+[补位](src/core/overflow.ts)按各自持有表的登记顺序处理。返装时若背包已满，返还的装备排在已溢出的装备之后。当两类同时有空位时，当前先补干员再补装备。这个顺序是项目约定，原生证据见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L73)。
+
 ## 整备操作
 
 下表列出 `arkbattle-stronghold/core` 供规则直接调用的领域操作。它们只检查本领域的业务条件。规则自行选择本局的有效目标，跨席发放从 `activePlayers(match)` 选取或过滤接收者。淘汰席保留历史持有物，占用已经归还，不能再次操作其库存。出售与指令使用绑定席位和轮次的报价。
@@ -169,8 +184,8 @@ const next = applyInput(match, match.players[seat]!.ref, input);
 | [升级和冻结](src/core/shop/operations.ts) | `upgrade` 付款后升一级，新增栏位留空，容量不变也通知。`upgradePrice` 为零时免费，为 `null` 时满级。`setFrozen` 按位置批量设置冻结，跳过空格 |
 | [棋子](src/core/chess/index.ts) | 手牌从右向左补空。按模板所需份数自动晋升，优先保留合法场格与朝向，产物用新编号，归还穿戴物。普通晋升的免费招募从有余量的干员里选取高于中心一级、最高六阶的不同模板，数量上限由 `MatchDefinition.promotionOptions` 指定。直接晋升不发该招募 |
 | [装备](src/core/equipment/index.ts) | `WEAR` 穿戴，`CONSUME` 无槽使用，`CONSUME_SLOT` 指定槽位使用。替换需确认原物品。配方可取装备区和已穿的材料，先写成品、合成与进阶序号，再响应合成。直接升级不虚构合成 |
-| [溢出](src/core/chess/pending.ts) | 主动购买要求有空位。被动发放可暂存。新物品可以与可用材料合成，取得程序尚未结束的棋子暂缓成为晋升材料。补空不重复获得，锁阵清理剩余溢出 |
-| [布阵](src/core/formation/index.ts) | `previewMove` 和 `move` 共用落位与召唤回收判定。换上候补须给出目标身份与朝向。预览只给直接布局和连带回收，新落点编号为 `null`。提交后才补空、晋升或发奖，后续操作读取提交结果 |
+| [溢出](src/core/overflow.ts) | 主动购买要求有空位。被动发放可暂存。新物品可以与可用材料合成，取得程序尚未结束的棋子暂缓成为晋升材料。补空不重复获得，锁阵清理剩余溢出 |
+| [布阵](src/core/board/index.ts) | `previewMove` 和 `board.move` 共用落位与召唤回收判定。预览只给直接布局和连带回收，新落点编号为 `null`。提交后才补空、晋升或发奖，后续操作读取提交结果 |
 | [盟约](src/core/covenant/index.ts) | `listCovenants` 先算自然人数，再处理人数修正、档位和受益资格。`grantLayers` 显式指定层别、未激活资格与额度。固定层和临时层分别记账，转正与余额还原不重复发奖 |
 | [指令](src/core/command.ts) | `quoteCommand` 与 `useCommand` 检查指令实例、等级、目标、冷却、额度和费用。目标类别决定执行程序能读到的参数。先结算费用和额度，再执行。程序返回 `null` 时放弃整个候选版本。换指令保留策略，旧报价失效 |
 

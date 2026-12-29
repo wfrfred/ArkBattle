@@ -1,4 +1,4 @@
-import type { Ref } from "../ref.js";
+import type { Identified, Ref } from "../ref.js";
 import type { Chess, ChessId } from "../chess/chess.js";
 import type { ChoiceId } from "../decision/decision.js";
 import type { Covenant } from "../covenant/index.js";
@@ -39,10 +39,30 @@ export function upgradeInput({ definition, form }: Input): Input | null {
         : null;
 }
 
-export interface Equipment extends Input {
+export interface Equipment extends Identified<{
+    readonly player: Ref<PlayerState>;
     readonly id: EquipmentId;
+}> {
+    readonly definition: EquipmentDefinition;
+    readonly form: EquipmentForm;
     readonly poolExempt: boolean;
     readonly progress: number;
+}
+
+export interface State {
+    readonly roundGained: number;
+    readonly roundMerges: number;
+    readonly roundUpgrades: number;
+}
+
+export function initialize(): State {
+    return { roundGained: 0, roundMerges: 0, roundUpgrades: 0 };
+}
+
+export function resetRound(self: State): State {
+    return self.roundGained === 0 && self.roundMerges === 0 && self.roundUpgrades === 0
+        ? self
+        : initialize();
 }
 
 export interface EquipmentContext {

@@ -1,8 +1,8 @@
 import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
+import { removeEquipment } from "../board/operations.js";
+import { findPlacedChess } from "../board/query.js";
 import type { ChessId } from "../chess/chess.js";
-import { isPendingChess } from "../inventory.js";
-import { refill } from "../chess/pending.js";
 import {
     consumeDecision,
     currentDecision,
@@ -10,10 +10,17 @@ import {
     type ChoiceId,
 } from "../decision/decision.js";
 import type { MatchState } from "../match.js";
+import { refill } from "../overflow.js";
 import type { PlayerState } from "../player.js";
 import { releaseEquipment } from "../pool/operations.js";
 import type { EquipContext, EquipmentContext, EquipmentId } from "./equipment.js";
-import { invalidateReplacements, locateEquipment, setSlot } from "./inventory.js";
+import {
+    disableEquipment,
+    findActiveEquipment,
+    invalidateReplacements,
+    replaceSlot,
+    resolveEquipment,
+} from "./inventory.js";
 
 function wear(
     match: MatchState,
@@ -24,10 +31,10 @@ function wear(
     confirmed: EquipmentId | null,
 ): MatchState {
     const self = player.get(match)!;
-    const { inventory } = self;
-    const source = locateEquipment(match, { player, equipment, chess: null });
-    const carrier = inventory.chess.get(chess);
-    if (!source || !carrier || isPendingChess(inventory, chess)) {
+    const { board } = self;
+    const source = findActiveEquipment(board, equipment);
+    const carrier = findPlacedChess(board, chess)?.chess;
+    if (source?.location.type !== "BACKPACK" || !carrier) {
         return match;
     }
 
@@ -56,14 +63,24 @@ function wear(
         });
     }
 
-    const remaining = setSlot(self, null, source.slot, null);
-    const removed = previous ? [previous] : [];
+    const remaining =
+        usage === "WEAR"
+            ? replaceIn(board, ["backpack", source.location.index], null)
+            : removeEquipment(board, item.ref);
+    let updated = disableEquipment({ ...self, board: remaining }, item, null);
+    const removed = previous ? [board.equipment.get(previous)!] : [];
     if (usage !== "WEAR") {
         removed.push(item);
     }
 
-    const updated =
-        slot === null ? remaining : setSlot(remaining, chess, slot, usage === "WEAR" ? item : null);
+    if (slot !== null) {
+        updated = replaceSlot(
+            updated,
+            { type: "EQUIPPED", chess: carrier.ref, slot },
+            usage === "WEAR" ? item : null,
+        );
+    }
+
     const worn = replaceIn(releaseEquipment(match, removed), ["players", player.index], updated);
 
     return refill(onEquip ? onEquip(worn, context) : worn, player);
@@ -99,13 +116,13 @@ export function confirmReplacement(
 
 export function consumeEquipment(match: MatchState, context: EquipmentContext): MatchState {
     const self = context.player.get(match)!;
-    const source = locateEquipment(match, context);
+    const source = resolveEquipment(match, context);
     if (!source) {
         return match;
     }
 
-    const { player, equipment, chess } = context;
-    const updated = setSlot(invalidateReplacements(self, equipment), chess, source.slot, null);
+    const { player, equipment } = context;
+    const updated = replaceSlot(invalidateReplacements(self, equipment), source.location, null);
     const consumed = replaceIn(match, ["players", player.index], updated);
 
     return refill(releaseEquipment(consumed, [source.item]), player);

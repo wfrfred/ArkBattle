@@ -12,13 +12,14 @@ import {
     executeGain,
     getChessDetails,
     installPlayerEffect,
-    move,
+    board,
     quoteCommand,
     quoteSale,
     useCommand,
     sell,
     sellChess,
     setGainCountContribution,
+    setSellPrice,
     setGarrisonProgress,
     promoteChess,
 } from "arkbattle-stronghold/core";
@@ -36,10 +37,9 @@ import {
 } from "./helpers.js";
 
 function deploy(match, bench, tile = [1, 2]) {
-    const entry = match.players[0].formation.bench[bench];
-    return move(match, match.players[0].ref, {
-        from: { bench, entry },
-        to: { tile, direction: "LEFT" },
+    return board.move(match, match.players[0].ref, {
+        from: { type: "BENCH", index: bench },
+        to: { type: "FIELD", tile, direction: "LEFT" },
     });
 }
 
@@ -113,7 +113,7 @@ test("gain fixes the whole set of bindings before repetitions and a replay can a
     const binding = getChessDetails(acquired, acquired.players[0].ref, 1).garrisons.at(-1);
     const replay = executeGain(acquired, acquired.players[0].ref, binding.source, null);
     assert.equal(replay.players[0].economy.funds, 102);
-    assert.equal(replay.players[0].inventory.roundOperatorsGained, 2);
+    assert.equal(replay.players[0].chess.roundGained, 2);
 });
 
 test("promotion replaces the carrier in place and resolves its free recruit separately", () => {
@@ -141,17 +141,17 @@ test("promotion replaces the carrier in place and resolves its free recruit sepa
         });
     }
     const promoted = buy(match, 1);
-    const { formation, inventory, choices } = promoted.players[0];
-    const [placement] = formation.placements;
-    const item = getChessDetails(promoted, promoted.players[0].ref, placement.entry.chess);
+    const { board, choices } = promoted.players[0];
+    const [placement] = board.placements;
+    const item = getChessDetails(promoted, promoted.players[0].ref, placement.unit.chess.id);
     assert.equal(item.chess.form, unit.golden);
-    assert.deepEqual(item.location, { type: "BOARD", placement });
+    assert.deepEqual(item.location, { type: "FIELD", placement });
     assert.deepEqual([placement.tile, placement.direction], [[1, 2], "LEFT"]);
     assert.deepEqual(
         item.effects.map((effect) => effect.definition.inheritOnPromotion),
         [true],
     );
-    assert.equal(inventory.equipment[0].id, 0);
+    assert.equal(board.backpack[0].id, 0);
     assert.equal(getChessDetails(promoted, promoted.players[0].ref, 0), null);
     const resolved = confirmChoice(
         promoted,
@@ -159,8 +159,8 @@ test("promotion replaces the carrier in place and resolves its free recruit sepa
         choices[0].id,
         candidate.normal.id,
     );
-    assert.equal(resolved.players[0].inventory.chess.size, 2);
-    assert.equal(resolved.players[0].inventory.roundPromotions, 1);
+    assert.equal(resolved.players[0].board.chess.size, 2);
+    assert.equal(resolved.players[0].chess.roundPromotions, 1);
     assert.equal(resolved.players[0].shop.roundPurchases, 2);
 });
 
@@ -190,7 +190,10 @@ test("a promotion over deployment capacity waits for a bench vacancy", () => {
     });
     const other = operator("other");
     const start = makeMatch({
-        definition: { operatorPool: pool([unit, other]), initialDeploymentLimit: 1, benchSize: 1 },
+        definition: {
+            operatorPool: pool([unit, other]),
+            board: { initialDeploymentLimit: 1, benchSize: 1 },
+        },
     });
     const full = acquireChess(
         deploy(acquireChess(start, start.players[0].ref, normal(unit)), 0),
@@ -199,12 +202,15 @@ test("a promotion over deployment capacity waits for a bench vacancy", () => {
     );
     const promoted = promoteChess(full, full.players[0].ref, 0);
     assert.equal(getChessDetails(promoted, promoted.players[0].ref, 2), null);
-    assert.deepEqual(promoted.players[0].formation.placements, []);
+    assert.deepEqual(promoted.players[0].board.placements, []);
+    const [overflow] = board.overflowChess(promoted.players[0].board);
+    assert.equal(overflow.ref.id, 2);
     const refilled = sell(
         promoted,
         promoted.players[0].ref,
         quoteSale(promoted, promoted.players[0].ref, 1),
     );
+    assert.equal(refilled.players[0].board.bench[0].chess, overflow.ref);
     assert.equal(getChessDetails(refilled, refilled.players[0].ref, 2).chess.form, unit.golden);
 });
 
@@ -219,19 +225,31 @@ test("an overflow gift executes on receipt, then fills the next vacancy without 
         ],
     };
     const first = operator("first", { garrisons: [sold] });
-    const second = operator("second", { garrisons: [gain("gift", 2)] });
+    const second = operator("second", {
+        garrisons: [
+            gain("gift", 2),
+            garrison("price", {
+                gain: [
+                    notify("price", (state, { player, source }) =>
+                        setSellPrice(state, player, source.chess, 4),
+                    ),
+                ],
+            }),
+        ],
+    });
     const match = makeMatch({
         funds: 0,
-        definition: { benchSize: 1, operatorPool: pool([first, second]) },
+        definition: { board: { benchSize: 1 }, operatorPool: pool([first, second]) },
         shop: { operators: [slot(first)] },
     });
     const full = acquireChess(buy(match, 0), match.players[0].ref, normal(second));
     assert.equal(full.players[0].economy.funds, 2);
     assert.equal(quoteSale(full, full.players[0].ref, 1), null);
     const next = sell(full, full.players[0].ref, quoteSale(full, full.players[0].ref, 0));
+    assert.equal(quoteSale(next, next.players[0].ref, 1).price, 4);
     assert.deepEqual(getChessDetails(next, next.players[0].ref, 1).location, {
         type: "BENCH",
-        slot: 0,
+        index: 0,
     });
     assert.deepEqual(
         next.players.map((p) => p.economy.funds),
@@ -282,10 +300,10 @@ test("a copied carrier has independent equipment and a direct promotion grants n
     );
     const copy = copyChess(equipped, equipped.players[0].ref, 0);
     const next = promoteChess(copy, copy.players[0].ref, 1);
-    const { inventory, choices } = next.players[0];
-    assert.equal(inventory.chess.get(0).equipment[0].id, 0);
-    assert.notEqual(inventory.equipment[0].id, 0);
-    assert.equal(inventory.chess.get(2).form, unit.golden);
+    const { board: state, choices } = next.players[0];
+    assert.equal(board.findChess(state, 0).equipment[0].id, 0);
+    assert.notEqual(state.backpack[0].id, 0);
+    assert.equal(board.findChess(state, 2).form, unit.golden);
     assert.equal(choices.length, 0);
 });
 
@@ -296,8 +314,7 @@ test("an overflowing copy merges once both gain programs finish", () => {
             notify(
                 "duplicate",
                 (state, { player, source }) => copyChess(state, player, source.chess),
-                (state, { player }) =>
-                    state.players[player.index].inventory.roundOperatorsGained === 1,
+                (state, { player }) => state.players[player.index].chess.roundGained === 1,
             ),
         ],
     };
@@ -305,14 +322,16 @@ test("an overflowing copy merges once both gain programs finish", () => {
         golden: { id: "elite", requiredCopies: 2 },
         garrisons: [duplicate, gain("funds", 1)],
     });
-    const start = makeMatch({ funds: 0, definition: { benchSize: 1, operatorPool: pool([unit]) } });
+    const start = makeMatch({
+        funds: 0,
+        definition: { board: { benchSize: 1 }, operatorPool: pool([unit]) },
+    });
     const {
-        inventory,
-        formation,
+        board,
         economy: { funds },
     } = acquireChess(start, start.players[0].ref, normal(unit)).players[0];
     assert.equal(funds, 2);
-    assert.equal(inventory.chess.get(formation.bench[0].chess).form, unit.golden);
+    assert.equal(board.chess.get(board.bench[0].chess).form, unit.golden);
 });
 
 test("a copy released from overflow during gain can complete the promotion", () => {
@@ -344,14 +363,16 @@ test("a copy released from overflow during gain can complete the promotion", () 
         ],
     });
     const lineup = [seller, operator("other"), unit];
-    const start = makeMatch({ definition: { benchSize: 2, operatorPool: pool(lineup) } });
+    const start = makeMatch({
+        definition: { board: { benchSize: 2 }, operatorPool: pool(lineup) },
+    });
     const full = lineup.reduce(
         (state, item) => acquireChess(state, state.players[0].ref, normal(item)),
         start,
     );
     const sold = sellChess(full, full.players[0].ref, 0);
     assert.deepEqual(
-        [...sold.players[0].inventory.chess.values()].map((chess) => chess.form),
+        [...sold.players[0].board.chess.values()].map((chess) => chess.form),
         [unit.golden],
     );
 });

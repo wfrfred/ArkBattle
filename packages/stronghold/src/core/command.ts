@@ -6,11 +6,10 @@ import {
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { ChessId } from "./chess/chess.js";
-import { isPendingChess } from "./inventory.js";
 import { currentDecision } from "./decision/decision.js";
 import { spend } from "./economy.js";
 import type { EquipmentId } from "./equipment/index.js";
-import { boardTile } from "./formation/board.js";
+import { findPlacedChess, getTile } from "./board/query.js";
 import type { MatchState } from "./match.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
 import { canAffordChoices } from "./decision/eligibility.js";
@@ -147,25 +146,23 @@ export function resetRoundUses(command: CommandState | null): CommandState | nul
 }
 
 function hasTarget(match: MatchState, player: Ref<PlayerState>, target: CommandTarget): boolean {
-    const { inventory, shop } = player.get(match)!;
+    const { board, shop } = player.get(match)!;
 
     switch (target.type) {
         case "NONE":
             return true;
 
         case "CHESS":
-            return inventory.chess.has(target.chess) && !isPendingChess(inventory, target.chess);
+            return findPlacedChess(board, target.chess) !== undefined;
 
         case "EQUIPMENT":
-            return inventory.equipment.some(
-                (item) => item !== null && item.id === target.equipment,
-            );
+            return board.backpack.some((item) => item !== null && item.id === target.equipment);
 
         case "SLOT":
             return getSlot(shop.page, target.position) !== null;
 
         case "TILE":
-            return boardTile(match, player, target.tile) !== undefined;
+            return getTile(match, player, target.tile) !== undefined;
     }
 }
 

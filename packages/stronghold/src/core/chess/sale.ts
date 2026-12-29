@@ -1,17 +1,18 @@
 import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
+import { reconcileSummons } from "../board/summon.js";
+import { findPlacedChess } from "../board/query.js";
 import { memberships } from "../covenant/index.js";
 import { credit } from "../economy.js";
-import { reconcileFormation } from "../formation/summons.js";
 import { garrisonsOf } from "../garrison.js";
 import { dispatchLocal } from "../hook.js";
 import type { MatchState } from "../match.js";
+import { refill } from "../overflow.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
 import { releaseOperators } from "../pool/operations.js";
 import type { Chess, ChessId } from "./chess.js";
 import { mergeReturnedEquipment, removeCarriers } from "./inventory.js";
-import { refill } from "./pending.js";
-import { locateChess, type ChessLocation } from "./query.js";
+import type { ChessDetails } from "./query.js";
 
 export interface SaleQuote {
     readonly round: number;
@@ -25,7 +26,7 @@ export function quoteSale(
     player: Ref<PlayerState>,
     id: ChessId,
 ): SaleQuote | null {
-    const located = locateChess(player.get(match)!, id);
+    const located = findPlacedChess(player.get(match)!.board, id);
     if (!located) {
         return null;
     }
@@ -37,21 +38,21 @@ function commitSale(
     match: MatchState,
     player: Ref<PlayerState>,
     chess: Chess,
-    location: ChessLocation,
+    location: ChessDetails["location"],
 ): MatchState {
-    const { id } = chess;
+    const { id } = chess.ref;
     const covenants = memberships(match, player, id);
     const sold = garrisonsOf(match, player, id);
     match = releaseOperators(match, player, [chess]);
     match = replaceIn(
         match,
         ["players", player.index],
-        removeCarriers(player.get(match)!, new Set([id]), null),
+        removeCarriers(player.get(match)!, [chess], null),
     );
-    match = reconcileFormation(match, player);
+    match = reconcileSummons(match, player);
 
-    const ordinal = player.get(match)!.inventory.roundOperatorsSold + 1;
-    match = replaceIn(match, ["players", player.index, "inventory", "roundOperatorsSold"], ordinal);
+    const ordinal = player.get(match)!.chess.roundSold + 1;
+    match = replaceIn(match, ["players", player.index, "chess", "roundSold"], ordinal);
     match = mergeReturnedEquipment(match, player, [chess]);
     match = credit(match, player, chess.sellPrice);
 
@@ -71,7 +72,7 @@ function commitSale(
 }
 
 export function sellChess(match: MatchState, player: Ref<PlayerState>, id: ChessId): MatchState {
-    const located = locateChess(player.get(match)!, id);
+    const located = findPlacedChess(player.get(match)!.board, id);
 
     return located ? commitSale(match, player, located.chess, located.location) : match;
 }
@@ -81,7 +82,7 @@ export function sell(match: MatchState, player: Ref<PlayerState>, quote: SaleQuo
         return match;
     }
 
-    const located = locateChess(player.get(match)!, quote.chess);
+    const located = findPlacedChess(player.get(match)!.board, quote.chess);
     if (!located) {
         return match;
     }

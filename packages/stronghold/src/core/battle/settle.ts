@@ -1,6 +1,5 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { restoreCovenant } from "../covenant/index.js";
-import { allEquipment } from "../equipment/inventory.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { MatchOutcome } from "../phase.js";
@@ -125,10 +124,10 @@ function settleRound(match: MatchState, contexts: readonly BattleSettledContext[
     match = notifyAll(match, battleSettled, contexts);
 
     for (const player of activePlayers(match)) {
-        const { lifePoints, inventory } = player.get(match)!;
+        const { lifePoints, board } = player.get(match)!;
         if (lifePoints === 0) {
-            match = releaseOperators(match, player, inventory.chess.values());
-            match = releaseEquipment(match, allEquipment(inventory));
+            match = releaseOperators(match, player, board.chess.values());
+            match = releaseEquipment(match, board.equipment.values());
             match = replaceIn(match, ["players", player.index], {
                 ...player.get(match)!,
                 eliminatedRound: match.round,

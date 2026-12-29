@@ -1,6 +1,6 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { planBattles } from "../battle/plan.js";
-import { discardOverflow, refill } from "../chess/pending.js";
+import { discardOverflow, refill } from "../overflow.js";
 import { resetRoundUses } from "../command.js";
 import type { Ref } from "../ref.js";
 import { clearTemporaryLayers } from "../covenant/index.js";
@@ -10,8 +10,9 @@ import { resolvePending } from "../decision/operations.js";
 import { settleIncome } from "../economy.js";
 import { consumeBattleEffects, expireRoundEffects, withBattleEffects } from "../effects.js";
 import { createEncounter } from "../encounter.js";
-import { reconcileFormation } from "../formation/summons.js";
-import * as inventory from "../inventory.js";
+import { reconcileSummons } from "../board/summon.js";
+import * as chess from "../chess/chess.js";
+import * as equipment from "../equipment/equipment.js";
 import { activePlayers, type MatchState, type RoundDefinition } from "../match.js";
 import type { MatchPhase } from "../phase.js";
 import type { PlayerState } from "../player.js";
@@ -37,7 +38,8 @@ export function preparationPhase(
 
 function resetRound(self: PlayerState, round: number): PlayerState {
     self = expireRoundEffects(self, round);
-    self = replaceIn(self, ["inventory"], inventory.resetRound(self.inventory));
+    self = replaceIn(self, ["chess"], chess.resetRound(self.chess));
+    self = replaceIn(self, ["equipment"], equipment.resetRound(self.equipment));
     self = replaceIn(self, ["shop"], shop.resetRound(self.shop));
 
     return replaceIn(self, ["strategy", "command"], resetRoundUses(self.strategy.command));
@@ -74,7 +76,7 @@ export function enterPreparation(match: MatchState): MatchState {
     );
 
     for (const player of active) {
-        match = refill(reconcileFormation(match, player), player);
+        match = refill(reconcileSummons(match, player), player);
     }
 
     assertCompletable(match);

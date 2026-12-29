@@ -1,3 +1,4 @@
+import { normal as normalSite } from "arkbattle/content/terrain/condition.js";
 import {
     acquireEquipment,
     type ChessDefinition,
@@ -28,7 +29,12 @@ function grantDrums(count: number): Hook<GarrisonTriggerContext> {
     };
 }
 
-const placement = { position: "MELEE", slot: "OCCUPANT", deploymentCost: 1 } as const;
+const placement = {
+    position: "MELEE",
+    slot: "OCCUPANT",
+    deploymentCost: 1,
+    allowsSiteCondition: (condition: symbol) => condition === normalSite,
+} as const;
 
 const normal: ChessForm = {
     id: "chess_char_3_01_a",

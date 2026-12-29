@@ -1,18 +1,19 @@
 import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
+import { addEquipment } from "../board/operations.js";
+import { findPlacedChess } from "../board/query.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { createEquipment } from "../equipment/inventory.js";
 import { repeatGain } from "../garrison.js";
 import { notify, type Invocation } from "../hook.js";
-import { isPendingChess } from "../inventory.js";
 import type { MatchState, Result } from "../match.js";
+import { refill } from "../overflow.js";
 import { occupyOperators } from "../pool/operations.js";
 import type { PlayerState } from "../player.js";
 import type { Chess, ChessId, Input } from "./chess.js";
 import { operatorGained } from "./hook.js";
 import { beginAcquisition, createChess, endAcquisition, insert } from "./inventory.js";
 import { gainCount } from "./query.js";
-import { refill } from "./pending.js";
 import { preparePromotion, settlePromotion } from "./promotion.js";
 
 export interface OperatorGainedContext {
@@ -33,23 +34,19 @@ export function storeAcquiredChess(
 function storeChess(match: MatchState, player: Ref<PlayerState>, item: Chess): Result<Invocation> {
     const before = match;
     match = occupyOperators(match, player, [item]);
-    const self = beginAcquisition(insert(player.get(match)!, item, null), item.id);
-    const { inventory } = self;
-    const ordinal = inventory.roundOperatorsGained + 1;
-    match = replaceIn(match, ["players", player.index], {
-        ...self,
-        inventory: {
-            ...inventory,
-            roundOperatorsGained: ordinal,
-            roundItemsGained: inventory.roundItemsGained + 1,
-        },
-    });
+    const self = beginAcquisition(insert(player.get(match)!, item, null), item.ref.id);
+    const ordinal = self.chess.roundGained + 1;
+    match = replaceIn(
+        match,
+        ["players", player.index],
+        replaceIn(self, ["chess", "roundGained"], ordinal),
+    );
 
     const context: OperatorGainedContext = {
         player,
         chess: item,
         ordinal,
-        covenants: memberships(match, player, item.id),
+        covenants: memberships(match, player, item.ref.id),
     };
 
     return { state: match, value: (current) => finishGain(current, before, context) };
@@ -61,12 +58,13 @@ function finishGain(
     context: OperatorGainedContext,
 ): MatchState {
     const { player, chess: item } = context;
-    let promotion = preparePromotion(match, player, item.id, "GAIN");
+    const { id } = item.ref;
+    let promotion = preparePromotion(match, player, id, "GAIN");
     if (!promotion) {
-        const next = repeatGain(match, player, item.id, gainCount(before, player, item));
+        const next = repeatGain(match, player, id, gainCount(before, player, item));
         // 同步发放和补位都可能在获得特质执行期间凑齐材料。
         if (next !== match) {
-            promotion = preparePromotion(next, player, item.id, "GAIN");
+            promotion = preparePromotion(next, player, id, "GAIN");
         }
 
         match = next;
@@ -77,11 +75,11 @@ function finishGain(
         context = {
             ...context,
             chess: product,
-            covenants: memberships(promotion.state, player, product.id),
+            covenants: memberships(promotion.state, player, product.ref.id),
         };
         match = settlePromotion(promotion);
     } else {
-        const next = endAcquisition(player.get(match)!, item.id);
+        const next = endAcquisition(player.get(match)!, id);
         match = replaceIn(match, ["players", player.index], next);
     }
 
@@ -99,24 +97,26 @@ export function acquireChess(
 }
 
 export function copyChess(match: MatchState, player: Ref<PlayerState>, chess: ChessId): MatchState {
-    const self = player.get(match)!;
-    const original = self.inventory.chess.get(chess);
-    if (!original || isPendingChess(self.inventory, chess)) {
+    let self = player.get(match)!;
+    const original = findPlacedChess(self.board, chess)?.chess;
+    if (!original) {
         return match;
     }
 
-    let { inventory } = self;
-    const equipment = original.equipment.map((item) => {
+    const equipment = [];
+
+    for (const item of original.equipment) {
         if (!item) {
-            return null;
+            equipment.push(null);
+            continue;
         }
 
-        const copy = createEquipment(inventory, item, "GRANT");
-        inventory = copy.inventory;
+        const copy = createEquipment(self, self.board.equipment.get(item)!, "GRANT");
+        self = replaceIn(self, ["board"], addEquipment(self.board, copy));
+        equipment.push(copy.ref);
+    }
 
-        return copy.item;
-    });
-    const next = replaceIn(match, ["players", player.index, "inventory"], inventory);
+    const next = replaceIn(match, ["players", player.index], self);
 
     const { state, value: finish } = storeChess(next, player, {
         ...createChess(self, original),

@@ -1,3 +1,4 @@
+import type { FormationUnit } from "../board/board.js";
 import type { ChessForm } from "../chess/chess.js";
 import type { Ref } from "../ref.js";
 import { activeCovenants, memberships } from "../covenant/index.js";
@@ -13,6 +14,7 @@ import type {
     BattleResult,
     LockedChess,
     LockedPlayer,
+    LockedUnit,
     NormalSettlement,
     PlannedBattle,
     PlannedEnemy,
@@ -38,40 +40,58 @@ function lockConfiguration(self: PlayerState, form: ChessForm): LockedChess["con
     };
 }
 
+function lockUnit(unit: FormationUnit): LockedUnit {
+    return unit.type === "OPERATOR"
+        ? { type: "OPERATOR", chess: unit.chess.id }
+        : { type: "SUMMON", owner: unit.owner.id, summonId: unit.definition.id };
+}
+
 function lockPlayer(match: MatchState, player: Ref<PlayerState>, region: number): LockedPlayer {
     const self = player.get(match)!;
-    const { bench, placements, deploymentLimit } = self.formation;
-    const chess = [...self.inventory.chess.values()].map(({ id, definition, form, equipment }) => ({
-        id,
-        definitionId: form.id,
-        normalId: definition.normal.id,
-        operatorId: definition.operatorId,
-        configuration: lockConfiguration(self, form),
-        isGolden: form === definition.golden,
-        tier: definition.tier,
-        equipment: equipment.map((item) =>
-            item === null
-                ? null
-                : {
-                      id: item.id,
-                      definitionId: item.form.id,
-                      progress: item.progress,
-                  },
-        ),
-        covenants: memberships(match, player, id),
-        garrisons: garrisonsOf(match, player, id).map(({ source, definition, progress }) => ({
-            source,
-            definitionId: definition.id,
-            progress,
-        })),
-    }));
+    const { bench, placements, deploymentLimit } = self.board;
+    const chess = self.board.chess
+        .values()
+        .map(({ ref: { id }, definition, form, equipment }) => ({
+            id,
+            definitionId: form.id,
+            normalId: definition.normal.id,
+            operatorId: definition.operatorId,
+            configuration: lockConfiguration(self, form),
+            isGolden: form === definition.golden,
+            tier: definition.tier,
+            equipment: equipment.map((reference) => {
+                if (reference === null) {
+                    return null;
+                }
+
+                const item = reference.get(match)!;
+
+                return { id: reference.id, definitionId: item.form.id, progress: item.progress };
+            }),
+            covenants: memberships(match, player, id),
+            garrisons: garrisonsOf(match, player, id).map(({ source, definition, progress }) => ({
+                source,
+                definitionId: definition.id,
+                progress,
+            })),
+        }))
+        .toArray();
 
     return {
         player: player.index,
         region,
         lifePoints: self.lifePoints,
         strategyId: self.strategy.definition.id,
-        formation: { bench, placements, deploymentLimit },
+        formation: {
+            bench: bench.map((unit) => (unit === null ? null : lockUnit(unit))),
+            placements: placements.map(({ id, unit, tile, direction }) => ({
+                id,
+                unit: lockUnit(unit),
+                tile,
+                direction,
+            })),
+            deploymentLimit,
+        },
         chess,
         covenants: lockCovenants(match, player, chess, activeCovenants(match, player)),
         grants: battleGrants(match, player),

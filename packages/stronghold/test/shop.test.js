@@ -669,11 +669,11 @@ test("automatic promotion and upgraded delivery produce the same elite with dist
     const promoted = player.get(buy(two, 0));
     const upgraded = player.get(buy(grant(start, upgradeDelivery), 0));
     for (const self of [promoted, upgraded]) {
-        assert.equal(self.inventory.chess.size, 1);
-        assert.equal([...self.inventory.chess.values()][0].form, unit.golden);
+        assert.equal(self.board.chess.size, 1);
+        assert.equal([...self.board.chess.values()][0].form, unit.golden);
     }
-    assert.equal(promoted.inventory.roundPromotions, 1);
-    assert.equal(upgraded.inventory.roundPromotions, 0);
+    assert.equal(promoted.chess.roundPromotions, 1);
+    assert.equal(upgraded.chess.roundPromotions, 0);
     assert.equal(upgraded.effects.length, 0);
     assert.deepEqual(receipts, [
         [normal(unit), normal(unit)],
@@ -685,7 +685,7 @@ test("neither row can sell into a full inventory even when the pair would merge"
     const unit = operator("A", { golden: { id: "elite", requiredCopies: 2 } });
     const item = equipment("gear", { golden: { id: "advanced" } });
     const start = makeMatch({
-        definition: { benchSize: 1, equipmentSlots: 1 },
+        definition: { board: { benchSize: 1, backpackSize: 1 } },
         shop: { operators: [slot(unit), slot(unit)], equipment: [slot(item), slot(item)] },
     });
     const player = start.players[0].ref;
@@ -797,7 +797,7 @@ test("taking a batch clears both rows before a nested gain can replace later del
     const self = player.get(taken);
     assert.deepEqual(gains, [first.normal, bonus.normal]);
     assert.equal(shop.resolvePurchasePrice(taken, player, normal(replacement)), 0);
-    assert.equal(self.inventory.equipment[0].form, original.normal);
+    assert.equal(self.board.backpack[0].get(taken).form, original.normal);
     assert.deepEqual(shop.getSlot(self.shop.page, gear), slot(replacement));
     assert.equal(pool.remaining(taken.equipmentPool, original), 0);
     assert.equal(pool.remaining(taken.equipmentPool, replacement), 1);
@@ -842,7 +842,7 @@ test("a delivery upgrade waits for a normal product with a golden form", () => {
     assert.equal(player.get(first).effects.length, 1);
     const last = buy(first, 2);
     assert.deepEqual(
-        [...player.get(last).inventory.chess.values()].map(({ form }) => form),
+        [...player.get(last).board.chess.values()].map(({ form }) => form),
         [plain.normal, unit.golden, unit.golden],
     );
 });
@@ -856,9 +856,9 @@ test("upgraded equipment delivery leaves the ordinary pool copy available", () =
     const player = start.players[0].ref;
     const ready = grant(start, upgradeDelivery);
     const bought = shop.purchase(ready, player, gear);
-    assert.equal(player.get(bought).inventory.equipment[0].form, item.golden);
+    assert.equal(player.get(bought).board.backpack[0].get(bought).form, item.golden);
     assert.equal(pool.remaining(bought.equipmentPool, item), 1);
     const ordinary = shop.purchase(start, player, gear);
-    assert.equal(player.get(ordinary).inventory.equipment[0].form, item.normal);
+    assert.equal(player.get(ordinary).board.backpack[0].get(ordinary).form, item.normal);
     assert.equal(pool.remaining(ordinary.equipmentPool, item), 0);
 });

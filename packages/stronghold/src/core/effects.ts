@@ -2,9 +2,10 @@ import type { Ref } from "./ref.js";
 import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { create, type Query } from "arkbattle/core/common/query.js";
-import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { ChessId } from "./chess/chess.js";
-import { isPendingChess } from "./inventory.js";
+import { contains } from "arkbattle/core/battlefield/map/map.js";
+import { findChess, findPlacedChess } from "./board/query.js";
 import type { Covenant } from "./covenant/index.js";
 import {
     enableGrantedGarrison,
@@ -100,18 +101,8 @@ function validateEffect(match: MatchState, input: EffectInput): void {
     if (source !== null && !source.player.get(match)) {
         throw new RangeError("unknown effect source player");
     }
-    if (target.type === "TILE") {
-        const { tile } = target;
-        const { board } = match.definition;
-        if (
-            !Tile.is(tile) ||
-            tile[0] < 0 ||
-            tile[1] < 0 ||
-            tile[0] >= board.columns ||
-            tile[1] >= board.rows
-        ) {
-            throw new RangeError("invalid effect tile");
-        }
+    if (target.type === "TILE" && !contains(match.definition.board.map, target.tile)) {
+        throw new RangeError("invalid effect tile");
     }
     if (input.lifetime === "NEXT_BATTLE" && !definition.battle) {
         throw new RangeError("a next battle effect must declare its battle scope");
@@ -123,7 +114,7 @@ function active(self: PlayerState, { target }: PlayerEffect): boolean {
         return true;
     }
 
-    return self.inventory.chess.has(target.chess) && !isPendingChess(self.inventory, target.chess);
+    return findPlacedChess(self.board, target.chess) !== undefined;
 }
 
 export function enableTarget(self: PlayerState, chess: ChessId): PlayerState {
@@ -143,7 +134,7 @@ export function installPlayerEffect(
 ): MatchState {
     validateEffect(match, input);
     const self = player.get(match)!;
-    if (input.target.type === "CHESS" && !self.inventory.chess.has(input.target.chess)) {
+    if (input.target.type === "CHESS" && !findChess(self.board, input.target.chess)) {
         return match;
     }
 
@@ -294,8 +285,8 @@ export function withBattleEffects(self: PlayerState): PlayerState {
         return (
             target.type === "CHESS" &&
             definition.battle === "DEPLOYED" &&
-            !self.formation.placements.some(
-                ({ entry }) => entry.type === "OPERATOR" && entry.chess === target.chess,
+            !self.board.placements.some(
+                ({ unit }) => unit.type === "OPERATOR" && unit.chess.id === target.chess,
             )
         );
     });

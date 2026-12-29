@@ -1,3 +1,4 @@
+import { findChess } from "../board/query.js";
 import type { Ref } from "../ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { resolve } from "arkbattle/core/common/contribution.js";
@@ -19,14 +20,16 @@ export function memberships(
     player: Ref<PlayerState>,
     id: ChessId,
 ): readonly Covenant[] {
-    const chess = player.get(match)?.inventory.chess.get(id);
+    const self = player.get(match);
+    const chess = self && findChess(self.board, id);
     if (!chess) {
         return [];
     }
 
     const result = new Set(chess.definition.covenants);
 
-    for (const item of chess.equipment) {
+    for (const reference of chess.equipment) {
+        const item = reference?.get(match);
         if (item?.form.memberships) {
             for (const covenant of item.form.memberships(item, chess)) {
                 result.add(covenant);
@@ -41,16 +44,16 @@ export function memberships(
 }
 
 function candidates(match: MatchState, player: Ref<PlayerState>): CovenantCandidate[] {
-    const { formation, inventory } = player.get(match)!;
+    const { board } = player.get(match)!;
     const result: CovenantCandidate[] = [];
-    const board = formation.placements.map(({ entry }) => entry);
+    const deployed = board.placements.map(({ unit }) => unit);
 
-    for (const [index, entry] of [...board, ...formation.bench].entries()) {
-        if (entry?.type === "OPERATOR") {
+    for (const [index, unit] of [...deployed, ...board.bench].entries()) {
+        if (unit?.type === "OPERATOR") {
             result.push({
-                chess: inventory.chess.get(entry.chess)!,
-                memberships: memberships(match, player, entry.chess),
-                onBoard: index < board.length,
+                chess: board.chess.get(unit.chess)!,
+                memberships: memberships(match, player, unit.chess.id),
+                onBoard: index < deployed.length,
             });
         }
     }
@@ -77,7 +80,7 @@ function naturalMembers(
             ? definition.counts(match, context)
             : candidate.memberships.includes(definition.id);
         if (counts) {
-            members.push(candidate.chess.id);
+            members.push(candidate.chess.ref.id);
             keys.add(definition.countKey?.(match, context) ?? candidate.chess.definition);
         }
     }
@@ -188,7 +191,7 @@ export function benefitsFrom(
     }
 
     const roster = candidates(match, player);
-    const candidate = roster.find((item) => item.chess.id === id);
+    const candidate = roster.find((item) => item.chess.ref.id === id);
     if (!candidate) {
         return false;
     }

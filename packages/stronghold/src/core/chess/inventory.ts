@@ -1,18 +1,26 @@
-import type { Ref } from "../ref.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
+import type { Placement } from "../board/board.js";
+import { addChess, placeChess, placeOnField, removeChess } from "../board/operations.js";
+import { assertPlacementRules } from "../board/placement.js";
+import { findChess, findPlacedChess, locateChess } from "../board/query.js";
 import { enableTarget, releaseTargets } from "../effects.js";
-import { disableEquipment, enableEquipment, store, wornEquipment } from "../equipment/inventory.js";
+import type { Equipment } from "../equipment/equipment.js";
+import { disableEquipment, enableEquipment, returnEquipment } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
-import { assertPlacementRules } from "../formation/board.js";
-import type { FormationEntry, Placement } from "../formation/formation.js";
 import { enableGarrisons, disableGarrisons } from "../garrison.js";
-import { isPendingChess } from "../inventory.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
+import { createRef, type Ref } from "../ref.js";
 import type { Chess, ChessId, Input } from "./chess.js";
 
-export function createChess(state: PlayerState, { definition, form }: Input): Chess {
+function getChess(this: object, match: MatchState): Chess | undefined {
+    const reference = this as Ref<Chess>;
+
+    return reference.player.get(match)?.board.chess.get(reference);
+}
+
+export function createChess(self: PlayerState, { definition, form }: Input): Chess {
     if (form !== definition.normal && form !== definition.golden) {
         throw new RangeError("operator form does not belong to its definition");
     }
@@ -21,8 +29,10 @@ export function createChess(state: PlayerState, { definition, form }: Input): Ch
     assertNonnegativeSafeInteger(form.sellPrice, "sell price");
     assertPlacementRules(form.placement, form.summons);
 
+    const id = self.board.nextChessId as ChessId;
+
     return {
-        id: state.inventory.nextChessId as ChessId,
+        ref: createRef<Chess>({ player: self.ref, id }, getChess),
         definition,
         form,
         equipment: new Array<null>(form.equipmentSlots).fill(null),
@@ -31,136 +41,115 @@ export function createChess(state: PlayerState, { definition, form }: Input): Ch
     };
 }
 
-export function enterInventory(next: PlayerState, chess: ChessId): PlayerState {
-    next = enableTarget(next, chess);
-    next = enableGarrisons(next, chess);
-
-    for (const item of next.inventory.chess.get(chess)!.equipment) {
+function* wornEquipment(carrier: Chess): Iterable<Ref<Equipment>> {
+    for (const item of carrier.equipment) {
         if (item) {
-            next = enableEquipment(next, item, chess);
+            yield item;
         }
     }
-
-    return next;
 }
 
-export function insert(state: PlayerState, item: Chess, placement: Placement | null): PlayerState {
-    const { inventory, formation } = state;
-    const entry: FormationEntry = { type: "OPERATOR", chess: item.id };
-    const slot = formation.bench.lastIndexOf(null);
-    let next = formation;
-    let pending = inventory.pending;
-    if (placement) {
-        const id = formation.nextPlacementId as Placement["id"];
-        next = {
-            ...formation,
-            nextPlacementId: id + 1,
-            placements: [...formation.placements, { ...placement, id, entry }],
-        };
-    } else if (slot >= 0) {
-        const bench = formation.bench.slice();
-        bench[slot] = entry;
-        next = { ...formation, bench };
-    } else {
-        pending = [...pending, entry];
+export function enableChess(self: PlayerState, id: ChessId): PlayerState {
+    const placed = findPlacedChess(self.board, id);
+    if (!placed) {
+        return self;
     }
 
-    const inserted: PlayerState = {
-        ...state,
-        formation: next,
-        inventory: {
-            ...inventory,
-            pending,
-            chess: new Map(inventory.chess).set(item.id, item),
-            nextChessId: item.id + 1,
-        },
-    };
+    self = enableTarget(self, id);
+    self = enableGarrisons(self, id);
 
-    return pending === inventory.pending ? enterInventory(inserted, item.id) : inserted;
+    for (const item of wornEquipment(placed.chess)) {
+        self = enableEquipment(self, self.board.equipment.get(item)!, id);
+    }
+
+    return self;
 }
 
-export function beginAcquisition(state: PlayerState, id: ChessId): PlayerState {
-    const acquiring = new Set(state.inventory.acquiring).add(id);
+export function insert(
+    self: PlayerState,
+    item: Chess,
+    position: Pick<Placement, "tile" | "direction"> | null,
+): PlayerState {
+    const registered = addChess(self.board, item);
+    const board = position
+        ? placeOnField(registered, { type: "OPERATOR", chess: item.ref }, position).board
+        : placeChess(registered, item.ref);
 
-    return replaceIn(state, ["inventory", "acquiring"], acquiring);
+    return enableChess({ ...self, board }, item.ref.id);
 }
 
-export function endAcquisition(state: PlayerState, id: ChessId): PlayerState {
-    const acquiring = new Set(state.inventory.acquiring);
+export function beginAcquisition(self: PlayerState, id: ChessId): PlayerState {
+    const acquiring = new Set(self.chess.acquiring).add(id);
 
-    return acquiring.delete(id) ? replaceIn(state, ["inventory", "acquiring"], acquiring) : state;
+    return replaceIn(self, ["chess", "acquiring"], acquiring);
+}
+
+export function endAcquisition(self: PlayerState, id: ChessId): PlayerState {
+    const acquiring = new Set(self.chess.acquiring);
+
+    return acquiring.delete(id) ? replaceIn(self, ["chess", "acquiring"], acquiring) : self;
 }
 
 export function removeFromInventory(
-    state: PlayerState,
+    self: PlayerState,
     ids: ReadonlySet<ChessId>,
     product: ChessId | null,
 ): PlayerState {
-    const { formation, inventory } = state;
-    const chess = new Map(inventory.chess);
-    const acquiring = new Set(inventory.acquiring);
+    if (!ids.size) {
+        return self;
+    }
+
+    const removed: Ref<Chess>[] = [];
+    const acquiring = new Set(self.chess.acquiring);
 
     for (const id of ids) {
-        chess.delete(id);
+        const carrier = findChess(self.board, id)!;
+        removed.push(carrier.ref);
         acquiring.delete(id);
-    }
-    function removed(entry: FormationEntry): boolean {
-        return ids.has(entry.type === "OPERATOR" ? entry.chess : entry.owner);
-    }
+        const location = locateChess(self.board, carrier.ref);
+        if (!location || location.type === "OVERFLOW") {
+            continue;
+        }
 
-    let detached = state;
+        self = disableGarrisons(self, id);
 
-    for (const id of ids) {
-        if (!isPendingChess(inventory, id)) {
-            detached = disableGarrisons(detached, id);
-
-            for (const item of inventory.chess.get(id)!.equipment) {
-                if (item) {
-                    detached = disableEquipment(detached, item, id);
-                }
-            }
+        for (const item of wornEquipment(carrier)) {
+            self = disableEquipment(self, self.board.equipment.get(item)!, id);
         }
     }
 
-    detached = releaseTargets(detached, ids, product);
+    self = releaseTargets(self, ids, product);
+    let { board } = self;
+
+    for (const reference of removed) {
+        board = removeChess(board, reference);
+    }
 
     return {
-        ...detached,
-        inventory: {
-            ...detached.inventory,
-            chess,
-            acquiring,
-            pending: inventory.pending.filter(
-                (item) => item.type !== "OPERATOR" || !ids.has(item.chess),
-            ),
-        },
-        formation: {
-            ...formation,
-            bench: formation.bench.map((entry) => (entry && removed(entry) ? null : entry)),
-            placements: formation.placements.filter(({ entry }) => !removed(entry)),
-        },
-        choices: state.choices.filter(
+        ...self,
+        board,
+        chess: { ...self.chess, acquiring },
+        choices: self.choices.filter(
             (choice) => choice.type !== "REPLACEMENT" || !ids.has(choice.chess),
         ),
     };
 }
 
 export function removeCarriers(
-    state: PlayerState,
-    ids: ReadonlySet<ChessId>,
+    self: PlayerState,
+    materials: readonly Chess[],
     product: ChessId | null,
 ): PlayerState {
-    let next = removeFromInventory(state, ids, product);
+    const ids = new Set(materials.map((item) => item.ref.id));
+    self = removeFromInventory(self, ids, product);
 
-    for (const id of ids) {
-        for (const item of state.inventory.chess.get(id)!.equipment) {
-            if (item) {
-                next = store(next, item);
-            }
+    for (const carrier of materials) {
+        for (const item of wornEquipment(carrier)) {
+            self = returnEquipment(self, item);
         }
     }
 
-    return next;
+    return self;
 }
 
 export function mergeReturnedEquipment(
@@ -168,8 +157,10 @@ export function mergeReturnedEquipment(
     player: Ref<PlayerState>,
     materials: readonly Chess[],
 ): MatchState {
-    for (const item of wornEquipment(materials)) {
-        match = mergeEquipment(match, player, item.id);
+    for (const carrier of materials) {
+        for (const item of wornEquipment(carrier)) {
+            match = mergeEquipment(match, player, item.id);
+        }
     }
 
     return match;
@@ -183,14 +174,14 @@ export function setSellPrice(
 ): MatchState {
     assertNonnegativeSafeInteger(price, "sell price");
     const self = player.get(match);
-    const item = self?.inventory.chess.get(id);
+    const item = self && findChess(self.board, id);
     if (!self || !item || item.sellPrice === price) {
         return match;
     }
 
     return replaceIn(
         match,
-        ["players", player.index, "inventory", "chess"],
-        new Map(self.inventory.chess).set(id, { ...item, sellPrice: price }),
+        ["players", player.index, "board", "chess"],
+        self.board.chess.replace(item.ref, { ...item, sellPrice: price }),
     );
 }

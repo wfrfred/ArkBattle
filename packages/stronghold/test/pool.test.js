@@ -32,7 +32,7 @@ test("two shops can sell the last copy and new rolls wait until the excess is re
     const first = buy(start, 0);
     assert.equal(shop.refresh(first, first.players[0].ref).players[0].shop.page.operators[0], null);
     const second = buy(first, 0, 1);
-    assert.equal(second.players[1].inventory.chess.size, 1);
+    assert.equal(second.players[1].board.chess.size, 1);
 
     const oneReturned = sellChess(second, second.players[0].ref, 0);
     assert.equal(
@@ -53,8 +53,8 @@ test("a two-copy promotion occupies three personal copies until the elite is sol
     assert.deepEqual(pool.operators(merged, merged.players[0].ref).toArray(), []);
     assert.equal(pool.remaining(merged.players[1].personalPool, unit), 3);
 
-    const [elite] = merged.players[0].inventory.chess.values();
-    const sold = sellChess(merged, merged.players[0].ref, elite.id);
+    const [elite] = merged.players[0].board.chess.values();
+    const sold = sellChess(merged, merged.players[0].ref, elite.ref.id);
     assert.equal(pool.remaining(sold.players[0].personalPool, unit), 3);
 });
 
@@ -81,7 +81,7 @@ test("merging a gift with a drawn item releases only the drawn copy before the m
     const drawn = acquireEquipment(held, held.players[0].ref, normal(drum), "POOL");
     assert.equal(pool.remaining(drawn.equipmentPool, drum), 0);
     const merged = acquireEquipment(drawn, drawn.players[0].ref, normal(drum), "GRANT");
-    assert.equal(merged.players[0].inventory.equipment[0].form, drum.golden);
+    assert.equal(merged.players[0].board.backpack[0].get(merged).form, drum.golden);
 });
 
 test("operator queries retain the shared and personal counts of their input match", () => {

@@ -112,7 +112,7 @@ function validatePlayer(
     );
     const summons = ordered(
         continuation.summons,
-        locked.formation.placements.filter((p) => p.entry.type === "SUMMON").map((p) => p.id),
+        locked.formation.placements.filter((p) => p.unit.type === "SUMMON").map((p) => p.id),
         (s) => s.placement,
         true,
     );

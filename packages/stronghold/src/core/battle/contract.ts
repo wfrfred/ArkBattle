@@ -1,11 +1,13 @@
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
+import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import type { Direction } from "arkbattle/core/geometry/direction.js";
+import type { PlacementId } from "../board/board.js";
 import type { ChessDefinition, ChessId } from "../chess/chess.js";
 import type { Ref } from "../ref.js";
 import type { Covenant, LayerBalance, LayerRewards } from "../covenant/index.js";
 import type { BattleGrant } from "../effects.js";
 import type { EquipmentId } from "../equipment/index.js";
-import type { FormationState, Placement } from "../formation/index.js";
 import type { GarrisonSource } from "../garrison.js";
 import type { MatchState } from "../match.js";
 import type { Bounty, EncounterEnemy } from "../phase.js";
@@ -65,13 +67,30 @@ export interface LockedCovenant extends CovenantBalance {
     readonly claimedMilestones: readonly number[];
 }
 
+export type LockedUnit =
+    | { readonly type: "OPERATOR"; readonly chess: ChessId }
+    | { readonly type: "SUMMON"; readonly owner: ChessId; readonly summonId: string };
+
+export interface LockedPlacement {
+    readonly id: PlacementId;
+    readonly unit: LockedUnit;
+    readonly tile: TilePosition;
+    readonly direction: Direction;
+}
+
+export interface LockedFormation {
+    readonly bench: readonly (LockedUnit | null)[];
+    readonly placements: readonly LockedPlacement[];
+    readonly deploymentLimit: number;
+}
+
 export interface LockedPlayer {
     readonly player: PlayerIndex;
     readonly region: number;
     readonly lifePoints: number;
     readonly strategyId: string;
     readonly chess: readonly LockedChess[];
-    readonly formation: Pick<FormationState, "bench" | "placements" | "deploymentLimit">;
+    readonly formation: LockedFormation;
     readonly covenants: readonly LockedCovenant[];
     readonly grants: readonly BattleGrant[];
     readonly continuation: Continuation | null;
@@ -85,7 +104,7 @@ export interface OperatorSnapshot {
 }
 
 export interface SummonSnapshot {
-    readonly placement: Placement["id"];
+    readonly placement: PlacementId;
     readonly spRatio: number;
 }
 

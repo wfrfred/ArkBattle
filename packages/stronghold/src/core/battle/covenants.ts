@@ -1,3 +1,4 @@
+import { findChess } from "../board/query.js";
 import type { Ref } from "../ref.js";
 import { resolveLayerRewards } from "../covenant/balance.js";
 import type { CovenantStatus } from "../covenant/index.js";
@@ -18,17 +19,15 @@ export function lockCovenants(
     chess: readonly LockedChess[],
     active: readonly CovenantStatus[],
 ): readonly LockedCovenant[] {
-    const { inventory, formation } = player.get(match)!;
+    const { board } = player.get(match)!;
     const deployed = new Set(
-        formation.placements.flatMap(({ entry }) =>
-            entry.type === "OPERATOR" ? [entry.chess] : [],
-        ),
+        board.placements.flatMap(({ unit }) => (unit.type === "OPERATOR" ? [unit.chess] : [])),
     );
-    const roster = chess.map(({ id, covenants }) => ({
-        chess: inventory.chess.get(id)!,
-        memberships: covenants,
-        onBoard: deployed.has(id),
-    }));
+    const roster = chess.map(({ id, covenants }) => {
+        const item = findChess(board, id)!;
+
+        return { chess: item, memberships: covenants, onBoard: deployed.has(item.ref) };
+    });
 
     return active.map((item) => ({
         id: item.definition.id,
@@ -38,7 +37,7 @@ export function lockCovenants(
         members: item.members,
         beneficiaries: roster
             .filter((c) => receivesBenefit(player, c, item, active))
-            .map((c) => c.chess.id),
+            .map((c) => c.chess.ref.id),
         naturalCount: item.naturalCount,
         count: item.count,
         tier: item.tier,
