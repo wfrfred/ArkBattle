@@ -263,24 +263,12 @@ test("overflow grants start contributing after refill and cannot join a phase al
                 group: null,
                 value: { override: null, discount: 2 },
             });
-            return shop.setOperatorRestriction(
-                {
-                    ...discounted,
-                    hooks: discounted.hooks.set(preparationFinished, bonus),
-                },
-                { id, group: null, value: { allows: () => false } },
-            );
+            return { ...discounted, hooks: discounted.hooks.set(preparationFinished, bonus) };
         },
         onDisable(self, effect) {
             const id = `bonus:${effect.id}`;
             const restored = shop.removePurchasePriceContribution(self, id);
-            return shop.removeOperatorRestriction(
-                {
-                    ...restored,
-                    hooks: restored.hooks.remove(preparationFinished, id),
-                },
-                id,
-            );
+            return { ...restored, hooks: restored.hooks.remove(preparationFinished, id) };
         },
     };
     const recipient = operator("recipient", {
@@ -314,30 +302,19 @@ test("overflow grants start contributing after refill and cannot join a phase al
         definition: {
             benchSize: 1,
             operatorPool: pool([host, recipient]),
-            shop: {
-                prices: new Map([
-                    [item, 4],
-                    [host, 1],
-                    [recipient, 1],
-                ]),
-            },
+            shop: { prices: new Map([[item, 4]]) },
         },
-        shop: { operators: [null], equipment: [slot(item)] },
+        shop: { equipment: [slot(item)] },
     });
     const full = acquireChess(start, start.players[0].ref, normal(host));
     const first = full.players[0].formation.bench[0].chess;
     const pending = acquireChess(full, full.players[0].ref, normal(recipient));
     const { product } = pending.players[0].shop.page.equipment[0];
     assert.equal(shop.resolvePurchasePrice(pending, pending.players[0].ref, product), 4);
-    assert.ok(shop.refresh(pending, pending.players[0].ref).players[0].shop.page.operators[0]);
     assert.equal(lockFormation(pending, 1, "TIMEOUT").players[0].economy.funds, 21);
 
     const refilled = sellChess(pending, pending.players[0].ref, first);
     assert.equal(shop.resolvePurchasePrice(refilled, refilled.players[0].ref, product), 2);
-    assert.equal(
-        shop.refresh(refilled, refilled.players[0].ref).players[0].shop.page.operators[0],
-        null,
-    );
     assert.equal(lockFormation(refilled, 1, "TIMEOUT").players[0].economy.funds, 28);
 });
 

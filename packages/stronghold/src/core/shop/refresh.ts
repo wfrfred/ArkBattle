@@ -1,5 +1,4 @@
 import { assert } from "arkbattle/core/common/assert.js";
-import { resolve } from "arkbattle/core/common/contribution.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Ref } from "../ref.js";
 import { spend } from "../economy.js";
@@ -7,10 +6,22 @@ import { dispatch, notify } from "../hook.js";
 import { activePlayer, type MatchState, type Result } from "../match.js";
 import type { PlayerState } from "../player.js";
 import * as pool from "../pool/index.js";
-import { allowsResolved } from "../restriction.js";
-import { beforeStock, manuallyRefreshed, refreshed, type RefreshContext } from "./hook.js";
+import {
+    beforeDraw,
+    beforeStock,
+    manuallyRefreshed,
+    refreshed,
+    type RefreshContext,
+} from "./hook.js";
 import { manualRefreshTerms } from "./query.js";
-import { assertSlot, type Definition, type Page, type Product, type Slot } from "./shop.js";
+import {
+    assertSlot,
+    type Candidates,
+    type Definition,
+    type Page,
+    type Product,
+    type Slot,
+} from "./shop.js";
 
 function vacancies(slots: readonly Slot<Product>[]): number {
     return slots.filter((slot) => !slot?.frozen).length;
@@ -61,25 +72,26 @@ function assertStock(prices: Definition["prices"], pending: Page, updated: Page)
     }
 }
 
-function drawPage(match: MatchState, player: Ref<PlayerState>, slots: Page): Result<Page> {
+function candidates(match: MatchState, self: PlayerState): Candidates {
     const {
         level,
-        operatorRestrictions,
         definition: { prices },
-    } = player.get(match)!.shop;
-    const restrictions = resolve(operatorRestrictions);
-    const operators = pool
-        .operators(match, player)
-        .filter(
-            ({ definition }) =>
-                definition.tier <= level &&
-                prices.has(definition) &&
-                allowsResolved(match, { player, definition }, restrictions),
-        );
-    const equipment = pool
-        .equipment(match)
-        .filter(({ definition }) => definition.tier <= level && prices.has(definition));
+    } = self.shop;
+    const eligible = ({ definition }: pool.Entry<Product["definition"]>) =>
+        definition.tier <= level && prices.has(definition);
 
+    return {
+        operators: pool.operators(match, self.ref).filter(eligible),
+        equipment: pool.equipment(match).filter(eligible),
+    };
+}
+
+function drawPage(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    slots: Page,
+    { operators, equipment }: Candidates,
+): Result<Page> {
     const units = pool.draw(match, player, operators, vacancies(slots.operators));
     const items = pool.draw(units.state, player, equipment, vacancies(slots.equipment));
     const page: Page = {
@@ -120,7 +132,8 @@ function stock(match: MatchState, context: RefreshContext): MatchState {
         };
     }
 
-    const drawn = drawPage(match, player, slots);
+    const filtered = dispatch(match, beforeDraw, context, candidates(match, self));
+    const drawn = drawPage(filtered.state, player, slots, filtered.value);
     const { state, value } = dispatch(drawn.state, beforeStock, context, drawn.value);
 
     assertStock(self.shop.definition.prices, drawn.value, value);

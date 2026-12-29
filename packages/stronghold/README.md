@@ -40,9 +40,9 @@
 
 [派发](src/core/hook.ts)复用 Battle 的 [Hooks、Key 和 dispatch](../battle/src/core/common/hook.ts)。业务时点由类型化的键标识，`Hook<C, T>` 读取上下文及工作值，返回 `Result<T>`。通知的工作值为 `void`。按优先级降序执行，同级保持登记顺序。派发开始时固定候选 ID，全局阶段同时固定所有座次的候选。执行前按键和 ID 重读当前登记，再检查 `accepts`。撤销会跳过，原 ID 替换会执行新版，新 ID 等待下一次派发。换宿主后属于新绑定的监听应把宿主身份计入 ID。
 
-[Contribution](../battle/src/core/common/contribution.ts) 随被修正的状态保存。商店持有定价和干员候选限制，经济持有收入修正，库存持有获得次数和交易修正，各盟约持有人数与转化修正。按 ID 设置或撤销。查询时先按 ID 排序，同组保留优先级最高的一项，同优先级取排序靠前者，再按领域语义求值。贡献值可以是读取当前对局的函数，盟约档位变化无需反复装卸。
+[Contribution](../battle/src/core/common/contribution.ts) 随被修正的状态保存。商店持有购买价格修正，经济持有收入修正，库存持有获得次数和交易修正，各盟约持有人数与转化修正。按 ID 设置或撤销。查询时先按 ID 排序，同组保留优先级最高的一项，同优先级取排序靠前者，再按领域语义求值。贡献值可以是读取当前对局的函数，盟约档位变化无需反复装卸。
 
-[Restriction](src/core/restriction.ts) 通过 `allows(match, context)` 判断资格。组内竞争后，所有生效的限制都允许才通过，没有限制时直接通过。商店抽取干员时每页只做一次组内竞争，再逐个判断候选。
+[Restriction](src/core/restriction.ts) 通过 `allows(match, context)` 判断资格。组内竞争后，所有生效的限制都允许才通过，没有限制时直接通过。
 
 | 业务 | 规则位置 | 契约 |
 | --- | --- | --- |
@@ -110,17 +110,18 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 | `roundRefresh(match, player)` | `ROUND` | 只补未冻结格，不计刷新次数。全冻且没有空格时只解冻，不抽取也不派发刷新事件 |
 | `refresh(match, player)` | `RULE` | 指令或装备自行结算消耗，重抽整页，只累计刷新次数 |
 
-每次实际刷新只发布一页商品。
+每次实际刷新只发布一页商品。`beforeDraw` 和 `beforeStock` 都接收 `{ player, source }`。监听通过 `accepts` 判断资格，在各自阶段按优先级从高到低处理工作值，自行消费次数。
 
-1. 按等级、定价和余量筛选，干员还要通过 `operatorRestrictions`。两排依次批抽，保留的冻结商品不占本批抽取份数，抽不到的格子留空。
-2. `beforeStock` 接收 `{ player, source }`，按优先级从高到低改写同一份 `Page` 工作值。监听通过 `accepts` 判断资格，自行消费次数。补抽时一并返回更新后的对局和页面。改货只写工作值，保持栏位数和冻结商品。
-3. 校验最终商品、解除保留格的冻结并一次写入货架。`refreshed` 携带 `{ player, source, page }`，保留本次发布的页面。主动刷新随后派发 `manuallyRefreshed`，报告本轮主动序号与实付金额。
+1. 按余量、中心等级和定价构造 `Candidates`。`beforeDraw` 可继续筛选其中的干员和装备两份 `pool.View`。筛选本身不消耗随机数。
+2. 按未冻结的栏位数依次批抽干员和装备。保留的冻结商品不占本批抽取份数，抽不到的格子留空。
+3. `beforeStock` 改写待上架的 `Page`，保持栏位数和冻结商品。需要补抽时一并返回更新后的对局和页面。
+4. 校验最终商品、解除保留格的冻结并一次写入货架。`refreshed` 携带 `{ player, source, page }`，保留本次发布的页面。主动刷新随后派发 `manuallyRefreshed`，报告本轮主动序号与实付金额。
 
-只作用于本次刷新的规则由调用方在玩家上临时登记 `beforeStock`，调用 `refresh` 后从返回的对局中按 ID 撤销该监听。人事部记录的筛选优先级高于奇迹的保底，因此奇迹仍能覆盖最右干员格。
+人事部记录只筛选当次刷新的干员。调用方在玩家上临时登记 `beforeDraw`，调用 `refresh` 后从返回的对局中按 ID 撤销该监听。奇迹在 `beforeStock` 覆写最右干员格，两者的先后由阶段决定。
 
 [回合推进](src/core/round/operations.ts)从第二轮起在补货前按配置调用 `discountUpgrade`。即使全冻跳过抽取，升级费也会递减。
 
-[特殊刷新对照](../../docs/research/evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)记录来源差异。按项目约定，灵知接受回合和主动刷新，佩佩只接受主动刷新，奇迹排在两者之后改最右格。佩佩的特殊刷新只影响选货，有免费次数时照常使用。具体资格和优先级由 Content 登记，官服完整顺序待核。
+[特殊刷新对照](../../docs/research/evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)记录来源差异。按项目约定，佩佩只在主动刷新时通过 `beforeDraw` 筛选萨尔贡干员，照常使用免费次数。灵知在回合和主动刷新时通过 `beforeStock` 补足谢拉格干员，奇迹在同一阶段晚于灵知改最右格。具体资格和优先级由 Content 登记，官服完整顺序待核。
 
 ## 整备操作
 

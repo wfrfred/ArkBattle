@@ -44,6 +44,8 @@ function consumer(
         invoke: (state, _, value) => ({ state, value }),
     };
     self.hooks.set(rules.shop.beforeStock, keepPage);
+    // @ts-expect-error 抽取前只能修改候选池，不能传入商品页。
+    self.hooks.set(rules.shop.beforeDraw, keepPage);
     // @ts-expect-error 上架完成后的通知不携带可改写的页面。
     self.hooks.set(rules.shop.refreshed, keepPage);
     rules.shop.refresh(match, player);

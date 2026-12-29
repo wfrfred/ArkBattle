@@ -3,9 +3,8 @@ export {
     isOperator,
     setPurchasePriceContribution,
     removePurchasePriceContribution,
-    setOperatorRestriction,
-    removeOperatorRestriction,
     type Product,
+    type Candidates,
     type Slot,
     type Page,
     type Position,
@@ -16,11 +15,10 @@ export {
     type PriceContext,
     type PriceModifier,
     type PriceInput,
-    type OperatorContext,
-    type OperatorRestriction,
 } from "./shop.js";
 
 export {
+    beforeDraw,
     beforeStock,
     refreshed,
     manuallyRefreshed,

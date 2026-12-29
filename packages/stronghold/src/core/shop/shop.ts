@@ -7,9 +7,14 @@ import type { Ref } from "../ref.js";
 import type * as equipment from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import type { Restriction } from "../restriction.js";
+import type * as pool from "../pool/index.js";
 
 export type Product = chess.Input | equipment.Input;
+
+export interface Candidates {
+    readonly operators: pool.View<chess.ChessDefinition>;
+    readonly equipment: pool.View<equipment.EquipmentDefinition>;
+}
 
 export type Slot<P extends Product> = {
     readonly product: P;
@@ -46,7 +51,6 @@ export interface State {
     readonly freeRefreshes: number;
     readonly page: Page;
     readonly purchasePrice: readonly Contribution<PriceInput>[];
-    readonly operatorRestrictions: readonly Contribution<OperatorRestriction>[];
 }
 
 export interface Context {
@@ -64,12 +68,6 @@ export interface PriceModifier {
 
 export type PriceInput =
     PriceModifier | ((match: MatchState, context: PriceContext) => PriceModifier | null);
-
-export interface OperatorContext extends Context {
-    readonly definition: chess.ChessDefinition;
-}
-
-export type OperatorRestriction = Restriction<OperatorContext>;
 
 export { isOperator } from "../chess/chess.js";
 
@@ -122,7 +120,6 @@ export function initialize(definition: Definition): State {
         upgradePrice: first.upgradePrice,
         freeRefreshes: 0,
         purchasePrice: [],
-        operatorRestrictions: [],
         page: {
             operators: new Array<null>(first.operatorSlots).fill(null),
             equipment: new Array<null>(first.equipmentSlots).fill(null),
@@ -151,23 +148,4 @@ export function setPurchasePriceContribution(
 
 export function removePurchasePriceContribution(self: PlayerState, id: string): PlayerState {
     return replaceIn(self, ["shop", "purchasePrice"], entries.remove(self.shop.purchasePrice, id));
-}
-
-export function setOperatorRestriction(
-    self: PlayerState,
-    entry: Contribution<OperatorRestriction>,
-): PlayerState {
-    return replaceIn(
-        self,
-        ["shop", "operatorRestrictions"],
-        entries.set(self.shop.operatorRestrictions, entry),
-    );
-}
-
-export function removeOperatorRestriction(self: PlayerState, id: string): PlayerState {
-    return replaceIn(
-        self,
-        ["shop", "operatorRestrictions"],
-        entries.remove(self.shop.operatorRestrictions, id),
-    );
 }

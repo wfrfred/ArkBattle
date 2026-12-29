@@ -175,7 +175,7 @@ test("manual, command and round refresh each own their costs and retention rules
         funds: 5,
         shop: { operators: [slot(old, true)], freeRefreshes: 1 },
         definition: {
-            operatorPool: copies([old, fresh]),
+            operatorPool: copies([fresh]),
             shop: {
                 refreshPrice: 2,
                 prices: new Map([
@@ -195,11 +195,6 @@ test("manual, command and round refresh each own their costs and retention rules
                 execute: (match, { player }) => shop.refresh(match, player),
             },
             initialize(self) {
-                self = shop.setOperatorRestriction(self, {
-                    id: "reroll",
-                    group: null,
-                    value: { allows: (_, { definition }) => definition === fresh },
-                });
                 return {
                     ...self,
                     hooks: self.hooks
@@ -249,11 +244,16 @@ test("manual, command and round refresh each own their costs and retention rules
     assert.deepEqual(events, ["MANUAL", [1, 0], "MANUAL", [2, 2], "RULE"]);
 });
 
-test("a temporary selection runs before the rightmost guarantee for one refresh", () => {
+test("a temporary selection filters both pools before the draw and the rightmost guarantee", () => {
     const member = operator("member", { covenants: ["KJERAG"] });
     const other = operator("other");
-    // The three draws naturally yield [other, other], [member, member], [other, member].
-    const start = makeMatch({ seed: 6, shop: { operators: [slot(other), slot(member)] } });
+    const gear = equipment("gear");
+    const selected = equipment("selected");
+    const start = makeMatch({
+        // 该种子下，先抽整页再重抽会改变下一页的商品。
+        seed: 1,
+        shop: { operators: [slot(other), slot(member)], equipment: [slot(gear), slot(selected)] },
+    });
     const self = start.players[0];
     const player = self.ref;
     const published = [];
@@ -271,40 +271,40 @@ test("a temporary selection runs before the rightmost guarantee for one refresh"
         .set(
             shop.refreshed,
             notify("record", (state, { page }) => {
-                published.push(page.operators);
+                published.push(page);
                 return state;
             }),
         );
     const selection = {
         id: "selection",
-        priority: 1,
-        invoke(match, { player }, page) {
-            assert.equal(player.get(match).shop.page, self.shop.page);
-            const candidates = pool
-                .operators(match, player)
-                .filter(({ definition }) => definition.covenants.includes("KJERAG"));
-            const draw = pool.draw(match, player, candidates, page.operators.length);
+        priority: 0,
+        invoke(state, _, { operators, equipment }) {
             return {
-                state: draw.state,
-                value: { ...page, operators: draw.value.map((unit) => slot(unit)) },
+                state,
+                value: {
+                    operators: operators.filter(({ definition }) =>
+                        definition.covenants.includes("KJERAG"),
+                    ),
+                    equipment: equipment.filter(({ definition }) => definition === selected),
+                },
             };
         },
     };
 
     const path = ["players", player.index, "hooks"];
-    const ready = replaceIn(start, path, hooks.set(shop.beforeStock, selection));
+    const ready = replaceIn(start, path, hooks.set(shop.beforeDraw, selection));
     const result = shop.refresh(ready, player);
     const next = replaceIn(
         result,
         path,
-        player.get(result).hooks.remove(shop.beforeStock, selection.id),
+        player.get(result).hooks.remove(shop.beforeDraw, selection.id),
     );
-    assert.equal(player.get(next).shop.page.operators, published[0]);
+    assert.equal(player.get(next).shop.page, published[0]);
 
     shop.refresh(next, player);
     assert.deepEqual(published, [
-        [slot(member), slot(other)],
-        [slot(other), slot(other)],
+        { operators: [slot(member), slot(other)], equipment: [slot(selected), slot(selected)] },
+        { operators: [slot(other), slot(other)], equipment: [slot(gear), slot(gear)] },
     ]);
 });
 
@@ -315,6 +315,7 @@ test("a free manual refresh uses the pending operator filter for that page only"
     const start = makeMatch({
         shop: { operators: [null, null, null], equipment: [null], freeRefreshes: 1 },
         definition: {
+            rounds: [{}, { income: 1 }],
             operatorPool: copies([eligible, excluded], 2),
             equipmentPool: copies([item], 1),
             shop: {
@@ -332,32 +333,40 @@ test("a free manual refresh uses the pending operator filter for that page only"
         effect("restricted", {
             onEnable(self, { id }) {
                 const source = `restricted:${id}`;
-                self = shop.setOperatorRestriction(self, {
-                    id: source,
-                    group: null,
-                    value: { allows: (_, { definition }) => definition === eligible },
-                });
                 return {
                     ...self,
-                    hooks: self.hooks.set(shop.beforeStock, {
+                    hooks: self.hooks.set(shop.beforeDraw, {
                         id: source,
                         priority: 0,
                         accepts: (_, { source }) => source === "MANUAL",
-                        invoke(match, { player }, page) {
-                            return { state: removePlayerEffect(match, player, id), value: page };
+                        invoke(match, { player }, candidates) {
+                            const operators = candidates.operators.filter(
+                                ({ definition }) => definition === eligible,
+                            );
+                            return {
+                                state: removePlayerEffect(match, player, id),
+                                value: { ...candidates, operators },
+                            };
                         },
                     }),
                 };
             },
             onDisable(self, { id }) {
                 const source = `restricted:${id}`;
-                self = shop.removeOperatorRestriction(self, source);
-                return { ...self, hooks: self.hooks.remove(shop.beforeStock, source) };
+                return { ...self, hooks: self.hooks.remove(shop.beforeDraw, source) };
             },
         }),
     );
-    assert.equal(shop.resolveManualRefreshPrice(ready, player), 0);
-    const refreshed = shop.manualRefresh(ready, player);
+    const rule = shop.refresh(ready, player);
+    const round = nextRound(rule);
+    for (const match of [rule, round]) {
+        assert.ok(
+            player.get(match).shop.page.operators.some((s) => s?.product.definition === excluded),
+        );
+    }
+
+    assert.equal(shop.resolveManualRefreshPrice(round, player), 0);
+    const refreshed = shop.manualRefresh(round, player);
     const self = player.get(refreshed);
     assert.equal(self.roundStats.spent, 0);
     assert.equal(self.shop.freeRefreshes, 0);
