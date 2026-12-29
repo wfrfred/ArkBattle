@@ -298,6 +298,66 @@ test("a special filter expires on stocking even when the natural draw satisfies 
     assert.ok(ordinary.shop.page.operators.some((s) => s?.product.definition === excluded));
 });
 
+test("replenishment preserves changes to frozen slots made while stocking", () => {
+    const unit = operator("unit");
+    const other = operator("other");
+    const start = makeMatch({
+        shop: { operators: [slot(unit, true), slot(unit, true), slot(other)] },
+        strategy: {
+            id: "exchange",
+            initialCommand: null,
+            initialize(self) {
+                const hooks = self.hooks.set(shop.beforeStock, {
+                    id: "exchange",
+                    priority: 0,
+                    accepts: (_, __, page) => page.operators[0]?.frozen === true,
+                    invoke(match, { player }, page) {
+                        const taken = shop.take(match, player, [left]);
+                        return {
+                            state: shop.setOperatorSlot(taken, player, 1, slot(other, true)),
+                            value: page,
+                        };
+                    },
+                });
+                return { ...self, hooks };
+            },
+        },
+    });
+    const [self] = nextRound(start).players;
+    assert.equal(self.inventory.chess.size, 1);
+    assert.equal(shop.getSlot(self.shop.page, left), null);
+    assert.deepEqual(shop.getSlot(self.shop.page, right), slot(other, true));
+});
+
+test("both direct edits and stocking reject invalid products before they reach the shelf", () => {
+    const unit = operator("unit");
+    const other = operator("other");
+    const gear = equipment("gear");
+    const start = makeMatch({ shop: { operators: [slot(unit)], equipment: [slot(gear)] } });
+    const player = start.players[0].ref;
+    const mismatch = { product: { definition: unit, form: other.normal }, frozen: false };
+    assert.throws(() => shop.setOperatorSlot(start, player, 0, mismatch), /form/);
+    const unpriced = equipment("reward");
+    assert.throws(() => shop.setEquipmentSlot(start, player, 0, slot(unpriced)), /price/);
+    const invalid = grant(
+        start,
+        effect("replace", {
+            onEnable(self) {
+                const hooks = self.hooks.set(shop.beforeStock, {
+                    id: "replace",
+                    priority: 0,
+                    invoke: (state, _, page) => ({
+                        state,
+                        value: { ...page, equipment: [slot(unpriced)] },
+                    }),
+                });
+                return { ...self, hooks };
+            },
+        }),
+    );
+    assert.throws(() => shop.refresh(invalid, player), /price/);
+});
+
 test("beforeStock sees retained positions and refreshed keeps the published page after a listener edits stock", () => {
     const target = operator("target", { tier: 2 });
     const basic = operator("basic");

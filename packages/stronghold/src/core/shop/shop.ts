@@ -83,6 +83,20 @@ export type OperatorEligible = (
 
 export { isOperator } from "../chess/chess.js";
 
+export function assertSlot(prices: Definition["prices"], slot: Slot<Product>): void {
+    if (!slot) {
+        return;
+    }
+
+    const { definition, form } = slot.product;
+    if (form !== definition.normal && form !== definition.golden) {
+        throw new RangeError("product form does not belong to its definition");
+    }
+    if (!prices.has(definition)) {
+        throw new RangeError("missing shop price");
+    }
+}
+
 export function initialize(definition: Definition): State {
     const { levels, prices } = definition;
     const first = levels[0];

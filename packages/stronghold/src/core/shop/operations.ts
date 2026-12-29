@@ -9,7 +9,7 @@ import { activePlayer, editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { upgraded } from "./hook.js";
 import { canUpgrade } from "./query.js";
-import type { Position, Product, Slot } from "./shop.js";
+import { assertSlot, type Position, type Product, type Slot } from "./shop.js";
 
 export function setOperatorSlot(
     match: MatchState,
@@ -18,9 +18,11 @@ export function setOperatorSlot(
     slot: Slot<chess.Input>,
 ): MatchState {
     const self = activePlayer(match, player);
-    if (!self || (slot && !self.shop.definition.prices.has(slot.product.definition))) {
+    if (!self) {
         return match;
     }
+
+    assertSlot(self.shop.definition.prices, slot);
 
     return replaceIn(match, ["players", player.index, "shop", "page", "operators", index], slot);
 }
@@ -32,9 +34,11 @@ export function setEquipmentSlot(
     slot: Slot<equipment.Input>,
 ): MatchState {
     const self = activePlayer(match, player);
-    if (!self || (slot && !self.shop.definition.prices.has(slot.product.definition))) {
+    if (!self) {
         return match;
     }
+
+    assertSlot(self.shop.definition.prices, slot);
 
     return replaceIn(match, ["players", player.index, "shop", "page", "equipment", index], slot);
 }

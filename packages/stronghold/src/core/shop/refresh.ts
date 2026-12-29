@@ -8,7 +8,7 @@ import * as pool from "../pool/index.js";
 import { beforeStock, manuallyRefreshed, refreshed } from "./hook.js";
 import { discountUpgrade } from "./operations.js";
 import { manualRefreshCost, operatorFilters } from "./query.js";
-import type { Page, Product, Slot } from "./shop.js";
+import { assertSlot, type Definition, type Page, type Product, type Slot } from "./shop.js";
 
 function vacancies(slots: readonly Slot<Product>[]): number {
     return slots.filter((slot) => !slot?.frozen).length;
@@ -36,19 +36,25 @@ function unlock<P extends Product>(slot: Slot<P>): Slot<P> {
 }
 
 function publishRow<P extends Product>(
+    prices: Definition["prices"],
     retained: readonly Slot<P>[],
     stocked: readonly Slot<P>[],
     current: readonly Slot<P>[],
 ): readonly Slot<P>[] {
     return current.map((slot, i) => {
-        // 上架前的回调可能已经升本并写入新增栏位。
+        // 补货期间可以取走或替换冻结商品，也可以升本增加空位。
+        const kept = retained[i];
+        if (kept?.frozen) {
+            return slot === kept ? unlock(kept) : slot;
+        }
         if (i >= retained.length) {
             return slot;
         }
 
-        const kept = retained[i];
+        const next = stocked[i] ?? null;
+        assertSlot(prices, next);
 
-        return kept?.frozen ? unlock(kept) : (stocked[i] ?? null);
+        return next;
     });
 }
 
@@ -85,8 +91,8 @@ function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchS
     const result = dispatch(items.state, beforeStock, { player }, pending);
     const current = player.get(result.state)!.shop.page;
     const page: Page = {
-        operators: publishRow(slots.operators, result.value.operators, current.operators),
-        equipment: publishRow(slots.equipment, result.value.equipment, current.equipment),
+        operators: publishRow(prices, slots.operators, result.value.operators, current.operators),
+        equipment: publishRow(prices, slots.equipment, result.value.equipment, current.equipment),
     };
     match = replaceIn(result.state, ["players", player.index, "shop", "page"], page);
 
