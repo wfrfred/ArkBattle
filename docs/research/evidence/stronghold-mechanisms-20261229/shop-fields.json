@@ -1,0 +1,141 @@
+{
+  "client": {
+    "dll": {
+      "path": "GameAssembly.dll",
+      "bytes": 225162728,
+      "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+    },
+    "metadata": {
+      "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 47084612,
+      "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    },
+    "metadataVersion": 29,
+    "imageBase": "0x180000000"
+  },
+  "types": [
+    {
+      "fullname": "Torappu.UI.AutoChess.Server.AutoChessBattleProtocol/AutoChessBattleSceneShopRefreshUp",
+      "fields": [
+        {
+          "name": "ID",
+          "typeName": "int",
+          "static": true,
+          "offset": 0
+        },
+        {
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "fullname": "Torappu.UI.AutoChess.Server.AutoChessBattleProtocol/AutoChessBattleSceneShopBuyChessUp",
+      "fields": [
+        {
+          "name": "ID",
+          "typeName": "int",
+          "static": true,
+          "offset": 0
+        },
+        {
+          "name": "slotId",
+          "typeName": "int",
+          "static": false,
+          "offset": 24
+        },
+        {
+          "name": "isSpecial",
+          "typeName": "bool",
+          "static": false,
+          "offset": 28
+        },
+        {
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0
+        },
+        {
+          "name": "__Hotfix0_OnWrite",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8
+        }
+      ]
+    },
+    {
+      "fullname": "Torappu.UI.AutoChess.Server.AutoChessBattleStoreInfo",
+      "fields": [
+        {
+          "name": "level",
+          "typeName": "int",
+          "static": false,
+          "offset": 16
+        },
+        {
+          "name": "coin",
+          "typeName": "int",
+          "static": false,
+          "offset": 20
+        },
+        {
+          "name": "upgradePrice",
+          "typeName": "int",
+          "static": false,
+          "offset": 24
+        },
+        {
+          "name": "refreshPrice",
+          "typeName": "int",
+          "static": false,
+          "offset": 28
+        },
+        {
+          "name": "isSpecialGoods",
+          "typeName": "Torappu.AutoChessBattleShopGoodsType",
+          "static": false,
+          "offset": 32
+        },
+        {
+          "name": "freeRefreshCnt",
+          "typeName": "int",
+          "static": false,
+          "offset": 36
+        },
+        {
+          "name": "specialRefresh",
+          "typeName": "bool",
+          "static": false,
+          "offset": 40
+        },
+        {
+          "name": "goods",
+          "typeName": "type(kind=0x15, data=0x188fbe4a0)",
+          "static": false,
+          "offset": 48
+        },
+        {
+          "name": "refreshSeq",
+          "typeName": "int",
+          "static": false,
+          "offset": 56
+        },
+        {
+          "name": "__Hotfix0_Read",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 0
+        },
+        {
+          "name": "_c__Hotfix0_ctor",
+          "typeName": "XLua.DelegateBridge",
+          "static": true,
+          "offset": 8
+        }
+      ]
+    }
+  ]
+}

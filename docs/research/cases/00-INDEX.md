@@ -152,3 +152,5 @@
 - [117 · 卫戍协议的整备、占格与战斗交接](117-stronghold-preparation-and-battle.md)
 - [118 · 卫戍协议的牌库、商店刷新与装备合成](118-stronghold-pool-and-shop.md)
 - [119 · 卫戍协议终极模拟的敌人回合倍率](119-stronghold-enemy-round-scaling.md)
+- [120 · 卫戍协议玩法需求调查与全量目录](120-stronghold-mechanisms.md)
+- [121 · 卫戍协议盟约的成员、层数与逐项效果](121-stronghold-covenants.md)

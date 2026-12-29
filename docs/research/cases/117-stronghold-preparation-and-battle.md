@@ -233,3 +233,9 @@
 | [按出战配置解析](../../architecture/data.md) | 286 | 0 | 2 |
 
 新增通过的 17 份都是信赖 0、模组三级的精锐模板。剩余两份来自同一[隐藏条目](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L464124) `char_616_pithst` 的普通版和精锐版。实验只验证项目能否解析默认配置，未验证线上实际选配、替补干员、自编条目或整场作战。
+
+## 8. 整备专项复核
+
+[玩法调查总览](120-stronghold-mechanisms.md)按整备操作列出所有特质时点与跨领域案例。棋子定义与实例的区分见[棋子配置](../evidence/stronghold-mechanisms-20261229/chess.md)，预摆资格和战斗中的占位见[召唤物与地形对照](../evidence/stronghold-mechanisms-20261229/placement/README.md)。
+
+[盟约专项](121-stronghold-covenants.md)分开核对成员、激活、计层和受益者。尤其是[投资人取得与合成](../evidence/stronghold-mechanisms-20261229/investor.md)，训练表中的锡人没有正式表对应的获得特质，联机取样顺序仍依赖实战反馈。

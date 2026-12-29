@@ -2,7 +2,7 @@
 
 `arkbattle-stronghold` 实现卫戍协议的整备与回合规则。输入是入局资料、有序操作和整批战果，输出是新的不可变 `MatchState`。没有房间计时器或整备 Tick。当前可以用静态规则和给定战果重放到终局。实际战场的组装、跨场共血和战果采集留给后续运行器。
 
-[Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md)记录玩法证据与待核项。[盟约设计](COVENANTS.md)列出本季 26 个盟约的接入范围。当前迁移了车尔尼、莱塔尼亚小鼓、投资人和精巧设计的被动选奖。
+[玩法调查](../../docs/research/cases/120-stronghold-mechanisms.md)汇总本季全量目录、机制证据与待核项。[盟约设计](COVENANTS.md)列出本季 26 个盟约的接入范围。当前迁移了车尔尼、莱塔尼亚小鼓、投资人和精巧设计的被动选奖。
 
 ## 源码组织
 

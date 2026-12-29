@@ -1,0 +1,598 @@
+{
+  "checkedOn": "2026-12-27",
+  "client": {
+    "dll": {
+      "path": "GameAssembly.dll",
+      "bytes": 225162728,
+      "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+    },
+    "metadata": {
+      "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 47084612,
+      "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    },
+    "metadataVersion": 29,
+    "imageBase": "0x180000000"
+  },
+  "tool": {
+    "script": {
+      "path": ".agents/skills/arkbattle-native-research/scripts/native.py",
+      "bytes": 18723,
+      "sha256": "1c6c16dc97e0dd9af0af4033c81a7534384dd65ebb1e604df3f4a3289df158e6"
+    },
+    "capstoneVersion": "5.0.7"
+  },
+  "methods": [
+    {
+      "index": 82312,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqBuyChess",
+      "address": "0x180c052b0",
+      "parameters": [
+        "slotId",
+        "isSpecial"
+      ],
+      "end": "0x180c0531c",
+      "bytesSha256": "3541e37452550074f785b1cdc8d79022425ad52e02b0536a9cfce7a98d4fc0de",
+      "selectedInstructions": [
+        "0x180c05313 test rcx, rcx",
+        "0x180c05316 jne 0x180c053ae"
+      ],
+      "continuations": [
+        "0x180c0531c"
+      ],
+      "branches": [
+        {
+          "entry": "0x180c0531c",
+          "end": "0x180c053ae",
+          "bytesSha256": "61a92231a8120c4b7b725fa7df2b315f20c25de58697e72388c59146fe7c7e48",
+          "selectedInstructions": [
+            "0x180c05370 mov r9, rsi",
+            "0x180c05373 movzx r8d, bpl",
+            "0x180c05377 mov edx, r14d",
+            "0x180c0537d mov r10, qword ptr [rax + 0x1d0]",
+            "0x180c05390 call r10"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 82337,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.<ReqBuyChess>b__140_0",
+      "address": "0x180c07610",
+      "parameters": [],
+      "end": "0x180c076b3",
+      "bytesSha256": "756f7c437468f730c554d72e06586147dff4a25f1d55075209e7288174b4f284",
+      "selectedInstructions": [
+        "0x180c07676 mov ecx, 0xffffffff",
+        "0x180c0767b call 0x180c45ec0 → Torappu.Battle.AutoChess.AutoChessBattleShopSlot.op_Implicit",
+        "0x180c07692 jmp 0x180be9890 → Torappu.Battle.AutoChess.AutoChessGameStatus.ReqChangeShopSelectedSlot"
+      ]
+    },
+    {
+      "index": 81498,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer.GenerateLocalSave",
+      "address": "0x180bc6a30",
+      "parameters": [],
+      "slot": 37,
+      "end": "0x180bc6aa9",
+      "bytesSha256": "4298d7b88dbe22a842da4c0474f2b54eaa3ecc89811f5b1a7b942ee34b00eefa",
+      "selectedInstructions": [
+        "0x180bc6a6a jne 0x180bc6a93",
+        "0x180bc6a7b call 0x180bae7f0 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_actData",
+        "0x180bc6a8e jmp 0x180bcd9c0 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._GenerateTrainingData",
+        "0x180bc6a9e jmp 0x1833e7570 → XLua.DelegateBridge.__Gen_Delegate_Imp27"
+      ]
+    },
+    {
+      "index": 81500,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._GenerateTrainingData",
+      "address": "0x180bcd9c0",
+      "parameters": [
+        "actData"
+      ],
+      "end": "0x180bcda5b",
+      "bytesSha256": "8629c1ef45f1faa390e8ac257ad04a9a3be6da734fa096fe5698f5b073353f0f",
+      "selectedInstructions": [
+        "0x180bcda52 test rcx, rcx",
+        "0x180bcda55 jne 0x180bcdce6"
+      ]
+    },
+    {
+      "index": 81515,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer.ReqBuyChess",
+      "address": "0x180bc7b50",
+      "parameters": [
+        "slotId",
+        "isSpecial",
+        "sucAction"
+      ],
+      "slot": 9,
+      "end": "0x180bc7bff",
+      "bytesSha256": "7843344f26c1ae30480bd6b9e053e194e7a4f26cd45cfdaf39608c19adf0fe90",
+      "selectedInstructions": [
+        "0x180bc7bef jne 0x180bc7e07",
+        "0x180bc7bf5 cmp byte ptr [rbp + 0x58], r13b",
+        "0x180bc7bf9 jne 0x180bc7df9"
+      ],
+      "continuations": [
+        "0x180bc7bff"
+      ],
+      "branches": [
+        {
+          "entry": "0x180bc7bff",
+          "end": "0x180bc7df9",
+          "bytesSha256": "47e5b3f4063460cc64f314d682b0eb7729d932258f177fa4dff1ba5b788acc68",
+          "selectedInstructions": [
+            "0x180bc7d64 mov r8, qword ptr [rsi + 0x10]",
+            "0x180bc7d6b mov rdx, qword ptr [rdx + 0x28]",
+            "0x180bc7d72 call 0x180bc9c90 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._AddOwnedChess",
+            "0x180bc7da1 call 0x180badaa0 → Torappu.Battle.DataCenter.AutoChessDataCenter.UpdateData",
+            "0x180bc7dc5 call 0x180bad9f0 → Torappu.Battle.DataCenter.AutoChessDataCenter.UpdateData",
+            "0x180bc7dcf call 0x180bc7150 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer.OnMessage",
+            "0x180bc7de5 call rax"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 81559,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._AddOwnedChess",
+      "address": "0x180bc9c90",
+      "parameters": [
+        "data",
+        "chessId"
+      ],
+      "end": "0x180bca1ee",
+      "bytesSha256": "249d0e02101b9151b0da3484e2c9a143379be3c32c7c4647fdfdb3167c0814a5",
+      "selectedInstructions": [
+        "0x180bc9cb1 mov rsi, r8",
+        "0x180bc9cb4 mov r14, rdx",
+        "0x180bc9db9 jne 0x180bca1a6",
+        "0x180bc9de2 call 0x180c48a40 → Torappu.Battle.AutoChess.AutoChessBattleUtil.GetChessBasicInfo",
+        "0x180bc9df3 mov r13d, dword ptr [r15 + 0x10]",
+        "0x180bc9df7 lea eax, [r13 + 1]",
+        "0x180bc9dfb mov dword ptr [r15 + 0x10], eax",
+        "0x180bc9ff7 mov r12, qword ptr [r14 + 0x10]",
+        "0x180bca018 call 0x180bd8b50 → Torappu.Battle.AutoChess.CharChess..ctor",
+        "0x180bca01d mov dword ptr [rbx + 0x10], r13d",
+        "0x180bca021 mov qword ptr [rbx + 0x20], rsi",
+        "0x180bca048 mov rdx, rbx",
+        "0x180bca04b mov rcx, r12",
+        "0x180bca04e call 0x1805222d0",
+        "0x180bca053 cmp byte ptr [rsp + 0x38], dil",
+        "0x180bca058 jne 0x180bca14c",
+        "0x180bca05e mov rdx, qword ptr [r14 + 0x10]",
+        "0x180bca0cd mov rdx, rsi",
+        "0x180bca0d0 mov rcx, qword ptr [rcx + 0x20]",
+        "0x180bca0d4 call 0x186112890 → System.String.Equals / System.String.op_Equality",
+        "0x180bca0db je 0x180bca0a4",
+        "0x180bca0dd inc edi",
+        "0x180bca0e3 jmp 0x180bca0a4",
+        "0x180bca0f4 jmp 0x180bca136",
+        "0x180bca136 cmp edi, 3",
+        "0x180bca139 jl 0x180bca14c",
+        "0x180bca13e mov r8, rsi",
+        "0x180bca147 call 0x180bca1f0 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._BonusWhenOwnedCharChess",
+        "0x180bca14c mov rcx, qword ptr [r15 + 0x20]",
+        "0x180bca162 mov byte ptr [rsp + 0x20], 0",
+        "0x180bca167 mov r9d, r13d",
+        "0x180bca16a mov r8, rsi",
+        "0x180bca16d xor edx, edx",
+        "0x180bca16f call 0x180bda020 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonEffectManager.TriggerEffect",
+        "0x180bca174 mov eax, r13d",
+        "0x180bca1b8 call 0x1833af020 → XLua.DelegateBridge.__Gen_Delegate_Imp242"
+      ]
+    },
+    {
+      "index": 81560,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._BonusWhenOwnedCharChess",
+      "address": "0x180bca1f0",
+      "parameters": [
+        "data",
+        "chessId"
+      ],
+      "end": "0x180bca6cb",
+      "bytesSha256": "48627a4294d4548424f1fef9ee8a86328ba086b8f7ea6d4d124b20bc540c0a04",
+      "selectedInstructions": [
+        "0x180bca211 mov r15, r8",
+        "0x180bca214 mov r14, rdx",
+        "0x180bca217 mov r13, rcx",
+        "0x180bca302 jne 0x180bca693",
+        "0x180bca339 lea r8, [rsp + 0x38]",
+        "0x180bca33e mov rdx, r15",
+        "0x180bca341 call 0x184d8c740",
+        "0x180bca348 je 0x180bca65a",
+        "0x180bca3ca call 0x180c48e70 → Torappu.Battle.AutoChess.AutoChessBattleUtil.GetChessId",
+        "0x180bca3d2 mov rdx, r15",
+        "0x180bca3d8 call 0x186112890 → System.String.Equals / System.String.op_Equality",
+        "0x180bca3e9 cmp dword ptr [rdi + 0x14], eax",
+        "0x180bca3ec jge 0x180bca3a2",
+        "0x180bca3ee mov rdi, rsi",
+        "0x180bca492 sub ebx, 1",
+        "0x180bca4c7 mov rdx, r15",
+        "0x180bca4ca mov rcx, qword ptr [rax + 0x20]",
+        "0x180bca4ce call 0x186112890 → System.String.Equals / System.String.op_Equality",
+        "0x180bca4d5 je 0x180bca50d",
+        "0x180bca4fe mov r8d, dword ptr [rax + 0x10]",
+        "0x180bca508 call 0x180bd0270 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._RemoveOwnedChess",
+        "0x180bca50d sub ebx, 1",
+        "0x180bca510 jns 0x180bca4a0",
+        "0x180bca512 mov r15d, dword ptr [r13 + 0x10]",
+        "0x180bca516 lea eax, [r15 + 1]",
+        "0x180bca51a mov dword ptr [r13 + 0x10], eax",
+        "0x180bca51e mov r12, qword ptr [r14 + 0x10]",
+        "0x180bca5a3 mov dword ptr [rbx + 0x10], r15d",
+        "0x180bca5a7 mov rdx, qword ptr [rsp + 0x38]",
+        "0x180bca5b5 mov rdx, qword ptr [rdx + 0x18]",
+        "0x180bca5b9 mov qword ptr [rbx + 0x20], rdx",
+        "0x180bca5d6 mov rdx, rbx",
+        "0x180bca5d9 mov rcx, r12",
+        "0x180bca5dc call 0x1805222d0",
+        "0x180bca5e1 mov rsi, qword ptr [r14 + 0x28]",
+        "0x180bca61d mov dword ptr [rbx + 0x10], r15d",
+        "0x180bca63a mov rcx, rsi",
+        "0x180bca63d call 0x1805222d0",
+        "0x180bca647 call 0x180bcf200 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._RefreshBonusShop",
+        "0x180bca64e mov ecx, 0x515",
+        "0x180bca653 call 0x180f31220 → Torappu.Battle.Core.BattleEventCenter.EmitPluginEvent",
+        "0x180bca6a1 call 0x183475920 → XLua.DelegateBridge.__Gen_Delegate_Imp36"
+      ]
+    },
+    {
+      "index": 81563,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._RemoveOwnedChess",
+      "address": "0x180bd0270",
+      "parameters": [
+        "data",
+        "instId"
+      ],
+      "end": "0x180bd054e",
+      "bytesSha256": "c20377c1bcc925a91697a1356184a344031e4164b8c1754f208e01d21e0d62fc",
+      "selectedInstructions": [
+        "0x180bd0286 mov esi, r8d",
+        "0x180bd03c5 cmp dword ptr [rax + 0x10], esi",
+        "0x180bd03c8 jne 0x180bd03e5",
+        "0x180bd03ca mov rcx, qword ptr [rbx + 0x10]",
+        "0x180bd03e0 call 0x184eb51f0",
+        "0x180bd04f0 cmp dword ptr [rax + 0x10], esi",
+        "0x180bd04f3 jne 0x180bd050c",
+        "0x180bd04f5 mov rcx, qword ptr [rbx + 0x28]",
+        "0x180bd0507 call 0x184eb51f0",
+        "0x180bd050f jns 0x180bd04d4"
+      ]
+    },
+    {
+      "index": 81581,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonEffectManager.TriggerEffect",
+      "address": "0x180bda020",
+      "parameters": [
+        "triggerEvent",
+        "chessId",
+        "instId",
+        "checkActive"
+      ],
+      "end": "0x180bda0f1",
+      "bytesSha256": "c3452fcad64734bbb80d85680418f51badaa834d20c589264c0161bfa0b7741a",
+      "selectedInstructions": [
+        "0x180bda037 mov rdi, r8",
+        "0x180bda03a movsxd r12, r9d",
+        "0x180bda03d mov ebx, edx",
+        "0x180bda0cf jne 0x180bda317",
+        "0x180bda0ea mov rax, qword ptr [rcx + 0xb8]"
+      ],
+      "continuations": [
+        "0x180bda0f1",
+        "0x180bda307"
+      ],
+      "branches": [
+        {
+          "entry": "0x180bda0f1",
+          "end": "0x180bda307",
+          "bytesSha256": "0b66214d0f467d0603e9191f26a6a5b3badab23a4f1e951714ed61c98e935e23",
+          "selectedInstructions": [
+            "0x180bda11c lea r8, [rsp + 0x50]",
+            "0x180bda121 mov edx, ebx",
+            "0x180bda123 call 0x185b37a90",
+            "0x180bda12a je 0x180bda2ef",
+            "0x180bda145 call 0x180bae7f0 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_actData",
+            "0x180bda16a lea r8, [rsp + 0x40]",
+            "0x180bda16f mov rdx, rdi",
+            "0x180bda172 call 0x184d8c740",
+            "0x180bda179 je 0x180bda2ef",
+            "0x180bda1c0 movzx r14d, byte ptr [rsp + 0xf0]",
+            "0x180bda1d7 mov rcx, qword ptr [rax + 0x48]",
+            "0x180bda1e0 cmp edi, eax",
+            "0x180bda1e2 jge 0x180bda2a8",
+            "0x180bda20c call 0x184df0d80",
+            "0x180bda219 call 0x1861155e0 → System.String.IsNullOrEmpty",
+            "0x180bda220 jne 0x180bda291",
+            "0x180bda23d call 0x185c2bd60",
+            "0x180bda244 je 0x180bda291",
+            "0x180bda254 mov rdx, qword ptr [rsp + 0x50]",
+            "0x180bda25c mov rcx, qword ptr [rcx + 0x18]",
+            "0x180bda260 call 0x18611bfa0 → System.String.op_Inequality",
+            "0x180bda267 jne 0x180bda291",
+            "0x180bda277 mov rdx, qword ptr [rdx + 0x58]",
+            "0x180bda27e movzx r8d, r14b",
+            "0x180bda285 call 0x180bda360 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonEffectManager._AddBondStackCount",
+            "0x180bda28a or al, bpl",
+            "0x180bda28d setne bpl",
+            "0x180bda296 inc ebx",
+            "0x180bda2a3 jmp 0x180bda1d0",
+            "0x180bda2a8 test bpl, bpl",
+            "0x180bda2ab je 0x180bda2ef",
+            "0x180bda2d0 mov ecx, 0x4b4",
+            "0x180bda2ea call 0x180f31020 → Torappu.Battle.Core.BattleEventCenter.EmitPluginEvent"
+          ]
+        },
+        {
+          "entry": "0x180bda307",
+          "end": "0x180bda34e",
+          "bytesSha256": "64bdfa0a9e4289deb003a1ae057c7dbba2004c52a9e420645466da77a18fec41",
+          "selectedInstructions": [
+            "0x180bda307 add rsp, 0xa0",
+            "0x180bda316 ret",
+            "0x180bda317 movzx eax, byte ptr [rsp + 0xf0]",
+            "0x180bda339 call 0x1831c1eb0 → XLua.DelegateBridge.__Gen_Delegate_Imp11476"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 81582,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonEffectManager._AddBondStackCount",
+      "address": "0x180bda360",
+      "parameters": [
+        "blackboard",
+        "checkActive"
+      ],
+      "end": "0x180bda73a",
+      "bytesSha256": "9af3c58787cd18964607fb2c09f86416197a2ca2a25236f4475e1d164deef342",
+      "selectedInstructions": [
+        "0x180bda380 movzx r15d, r8b",
+        "0x180bda42f jne 0x180bda6e0",
+        "0x180bda450 call 0x18237ace0 → Torappu.Blackboard.TryGetString",
+        "0x180bda457 je 0x180bda6dc",
+        "0x180bda4e3 jne 0x180bda597",
+        "0x180bda4f8 call 0x18237aaa0 → Torappu.Blackboard.TryGetInt",
+        "0x180bda4ff jne 0x180bda590",
+        "0x180bda51f call 0x182379c60 → Torappu.Blackboard.GetFloatOrDefault",
+        "0x180bda539 call 0x18237ace0 → Torappu.Blackboard.TryGetString",
+        "0x180bda555 call 0x186112890 → System.String.Equals / System.String.op_Equality",
+        "0x180bda55c je 0x180bda6dc",
+        "0x180bda577 call 0x180baff20 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_shopLevel",
+        "0x180bda583 mulss xmm0, xmm6",
+        "0x180bda590 mov r14d, dword ptr [rsp + 0x30]",
+        "0x180bda595 jmp 0x180bda5a5",
+        "0x180bda59d call 0x183412850 → XLua.DelegateBridge.__Gen_Delegate_Imp306",
+        "0x180bda5a5 test r14d, r14d",
+        "0x180bda5a8 jle 0x180bda6dc",
+        "0x180bda5c7 call 0x18611a220 → System.String.Split",
+        "0x180bda5f3 call 0x180bafd40 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_selfPlayerBattleData",
+        "0x180bda601 mov rdx, qword ptr [rax + 0x30]",
+        "0x180bda650 call 0x185dbea50",
+        "0x180bda657 je 0x180bda6ac",
+        "0x180bda65e test r15b, r15b",
+        "0x180bda661 je 0x180bda672",
+        "0x180bda66c cmp byte ptr [rdi + 0x1c], 0",
+        "0x180bda670 je 0x180bda644",
+        "0x180bda68b mov rdx, qword ptr [rdi + 0x10]",
+        "0x180bda692 call 0x18500ff30",
+        "0x180bda699 je 0x180bda644",
+        "0x180bda69b mov ecx, dword ptr [rdi + 0x20]",
+        "0x180bda69e add ecx, r14d",
+        "0x180bda6a1 mov dword ptr [rdi + 0x20], ecx",
+        "0x180bda6a4 add ecx, dword ptr [rdi + 0x24]",
+        "0x180bda6a7 mov dword ptr [rdi + 0x28], ecx",
+        "0x180bda6aa jmp 0x180bda644",
+        "0x180bda6bb jmp 0x180bda6d8",
+        "0x180bda6d8 mov al, 1",
+        "0x180bda6dc xor al, al",
+        "0x180bda6ef call 0x1831a6360 → XLua.DelegateBridge.__Gen_Delegate_Imp112"
+      ]
+    },
+    {
+      "index": 81583,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonEffectManager._GetAddStackCount",
+      "address": "0x180bda740",
+      "parameters": [
+        "blackboard"
+      ],
+      "end": "0x180bda7e0",
+      "bytesSha256": "d3e5469c6ed029c37a0d7bb5eb07876b801ea4d9fb5a7ca529c4b0b7134c5fe8",
+      "selectedInstructions": [
+        "0x180bda7d7 test rcx, rcx",
+        "0x180bda7da jne 0x180bda8c7"
+      ],
+      "continuations": [
+        "0x180bda7e0"
+      ],
+      "branches": [
+        {
+          "entry": "0x180bda7e0",
+          "end": "0x180bda89e",
+          "bytesSha256": "851ca65e0efeb4e9735d0f628f473616029beadaf0180b318baa9d16cff439fb",
+          "selectedInstructions": [
+            "0x180bda800 call 0x18237aaa0 → Torappu.Blackboard.TryGetInt",
+            "0x180bda807 jne 0x180bda8b3",
+            "0x180bda82b call 0x182379c60 → Torappu.Blackboard.GetFloatOrDefault",
+            "0x180bda845 call 0x18237ace0 → Torappu.Blackboard.TryGetString",
+            "0x180bda85d call 0x186112890 → System.String.Equals / System.String.op_Equality",
+            "0x180bda877 call 0x180baff20 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_shopLevel",
+            "0x180bda889 call 0x180554320",
+            "0x180bda89d ret"
+          ]
+        }
+      ]
+    },
+    {
+      "index": 81586,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonManager.Refresh",
+      "address": "0x180bdaa60",
+      "parameters": [],
+      "end": "0x180bdade8",
+      "bytesSha256": "5f2daf4d558a932acc2b181fc07976cff178ac7decb8dcbfaa9d0694514ab21f",
+      "selectedInstructions": [
+        "0x180bdab4d call 0x180bafec0 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_selfPlayerIndex",
+        "0x180bdab69 call 0x180bafba0 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_playerViewIndex",
+        "0x180bdab6e cmp ebx, eax",
+        "0x180bdab70 jne 0x180bdada1",
+        "0x180bdab7b call 0x180bdadf0 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonManager._RefreshBondsInfo",
+        "0x180bdad22 call 0x180c5c940 → Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData.GetBondStackCount",
+        "0x180bdad33 call 0x180c5ca00 → Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData.GetBondStackPersistCount",
+        "0x180bdad44 call 0x180c5cac0 → Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData.GetBondStackTmpCount"
+      ]
+    },
+    {
+      "index": 81587,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonManager._RefreshBondsInfo",
+      "address": "0x180bdadf0",
+      "parameters": [],
+      "end": "0x180bdb50b",
+      "bytesSha256": "e7514c331e8bfae0605f6fb45d3a0fd79df53c3b61c24c682826a276204df8e3",
+      "selectedInstructions": [
+        "0x180bdaf8b call 0x180bdb510 → Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonManager._RefreshCurrentCharBondInfos",
+        "0x180bdb2cb call 0x180c47f20 → Torappu.Battle.AutoChess.AutoChessBattleUtil.GetBondInfo",
+        "0x180bdb36b call 0x180c58950 → Torappu.Battle.AutoChess.ChessInst.get_charInst",
+        "0x180bdb379 mov r14, qword ptr [rax + 0x10]",
+        "0x180bdb37d cmp dword ptr [rsi + 0x50], 1",
+        "0x180bdb381 je 0x180bdb397",
+        "0x180bdb383 cmp dword ptr [rsi + 0x50], 0",
+        "0x180bdb387 jne 0x180bdb343",
+        "0x180bdb38e call 0x180c58b20 → Torappu.Battle.AutoChess.ChessInst.get_isInBattle",
+        "0x180bdb395 je 0x180bdb343",
+        "0x180bdb39e mov rdx, r14",
+        "0x180bdb3a4 call 0x184c44030",
+        "0x180bdb3ff call 0x180c4b9f0 → Torappu.Battle.AutoChess.AutoChessBattleUtil.IsManiAffectedBond",
+        "0x180bdb43f cmp ebx, dword ptr [rsi + 0x30]",
+        "0x180bdb442 jl 0x180bdb290"
+      ]
+    },
+    {
+      "index": 81588,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonManager._RefreshCurrentCharBondInfos",
+      "address": "0x180bdb510",
+      "parameters": [],
+      "end": "0x180bdb924",
+      "bytesSha256": "145b2cbb09b6476ca42068f6df351bc7d35edd71122798e359564e1ee1a81a55",
+      "selectedInstructions": [
+        "0x180bdb70b call 0x180c58c40 → Torappu.Battle.AutoChess.ChessInst.get_isToken",
+        "0x180bdb712 jne 0x180bdb6d0",
+        "0x180bdb728 call 0x180c480f0 → Torappu.Battle.AutoChess.AutoChessBattleUtil.GetCharBondIds"
+      ]
+    },
+    {
+      "index": 81610,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer.ReqBuyChess",
+      "address": "0x180bd1f20",
+      "parameters": [
+        "slotId",
+        "isSpecial",
+        "sucAction"
+      ],
+      "slot": 9,
+      "end": "0x180bd210c",
+      "bytesSha256": "238cbb54ded656ac96c7abd94b182fdc0d617de82ad654b7f94b543af5012982",
+      "selectedInstructions": [
+        "0x180bd1f3b mov rbx, r9",
+        "0x180bd1f3e movzx esi, r8b",
+        "0x180bd1f42 mov ebp, edx",
+        "0x180bd1fdd jne 0x180bd20d4",
+        "0x180bd2009 mov dword ptr [rdi + 0x10], ebp",
+        "0x180bd200f mov byte ptr [rdi + 0x14], sil",
+        "0x180bd2013 mov qword ptr [rdi + 0x18], rbx",
+        "0x180bd202a je 0x180bd20f1",
+        "0x180bd204d call 0x1829e5840 → Torappu.UI.AutoChess.Server.AutoChessBattleShopBuyRequest..ctor",
+        "0x180bd20cd call 0x1829eb230 → Torappu.UI.AutoChess.Server.AutoChessService.SendRequest",
+        "0x180bd20ec call 0x1834418b0 → XLua.DelegateBridge.__Gen_Delegate_Imp3382"
+      ]
+    },
+    {
+      "index": 81664,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer/<>c__DisplayClass18_0.<ReqBuyChess>b__0",
+      "address": "0x180bf2fc0",
+      "parameters": [
+        "req"
+      ],
+      "end": "0x180bf2fe1",
+      "bytesSha256": "98ac21a8b5825daa49cdfcf8c08aa08ce14764f611755516f8d2078726fc7440",
+      "selectedInstructions": [
+        "0x180bf2fc9 mov eax, dword ptr [rcx + 0x10]",
+        "0x180bf2fcc mov dword ptr [rdx + 0x18], eax",
+        "0x180bf2fcf movzx eax, byte ptr [rcx + 0x14]",
+        "0x180bf2fd3 mov byte ptr [rdx + 0x1c], al"
+      ]
+    },
+    {
+      "index": 81665,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer/<>c__DisplayClass18_0.<ReqBuyChess>b__1",
+      "address": "0x180bf2ff0",
+      "parameters": [
+        "code",
+        "rsp"
+      ],
+      "end": "0x180bf3010",
+      "bytesSha256": "75e487f66188152eb7ab28dcf8ef8b98adf4b59d1b2867352b67e499e9d4965d",
+      "selectedInstructions": [
+        "0x180bf2ff0 test edx, edx",
+        "0x180bf2ff2 jne 0x180bf300c",
+        "0x180bf2ff4 mov rcx, qword ptr [rcx + 0x18]",
+        "0x180bf2ffb je 0x180bf300c",
+        "0x180bf3009 jmp rax",
+        "0x180bf300c ret"
+      ]
+    },
+    {
+      "index": 81605,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer._OnServerDataChanged",
+      "address": "0x180bd5090",
+      "parameters": [
+        "arg"
+      ],
+      "end": "0x180bd50ff",
+      "bytesSha256": "6390852c10cdab554de8cf5cd4d2f891ee88f46b5183a2ddd35246fae36d851e",
+      "selectedInstructions": [
+        "0x180bd50d1 jne 0x180bd50e7",
+        "0x180bd50e2 jmp 0x180bd67d0 → Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer._UpdateData",
+        "0x180bd50fa jmp 0x1833aa060 → XLua.DelegateBridge.__Gen_Delegate_Imp23"
+      ]
+    },
+    {
+      "index": 81607,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer._UpdateData",
+      "address": "0x180bd67d0",
+      "parameters": [],
+      "end": "0x180bd6854",
+      "bytesSha256": "4bfd2875f4f76921f508121d9899779bab86339e19a44fda4b63c76d8ce57f34",
+      "selectedInstructions": [
+        "0x180bd683a jne 0x180bd6ca5",
+        "0x180bd6847 call 0x1856734d0",
+        "0x180bd684e je 0x180bd6c9e"
+      ],
+      "continuations": [
+        "0x180bd6854"
+      ],
+      "branches": [
+        {
+          "entry": "0x180bd6854",
+          "end": "0x180bd6c9e",
+          "bytesSha256": "2bc7f8d48b963b67396f489f2a590904216b156bd866946fa7028973a3ecde9b",
+          "selectedInstructions": [
+            "0x180bd688c call 0x1829ebbd0 → Torappu.UI.AutoChess.Server.AutoChessService.get_battleInfo",
+            "0x180bd68a0 call 0x180baf370 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_instanceOrNull",
+            "0x180bd68fb call 0x1828f9f10 → Torappu.UI.AutoChess.AutoChessBattleSceneModuleDataBase.CheckAndRefresh",
+            "0x180bd6a21 call 0x180badde0 → Torappu.Battle.DataCenter.AutoChessDataCenter.UpdateStatus",
+            "0x180bd6a26 jmp 0x180bd6a44",
+            "0x180bd6a3f call 0x180badaa0 → Torappu.Battle.DataCenter.AutoChessDataCenter.UpdateData",
+            "0x180bd6a53 call 0x1828f9f10 → Torappu.UI.AutoChess.AutoChessBattleSceneModuleDataBase.CheckAndRefresh",
+            "0x180bd6a73 call 0x180badd50 → Torappu.Battle.DataCenter.AutoChessDataCenter.UpdateQuickViewData",
+            "0x180bd6af2 call 0x1828f9f10 → Torappu.UI.AutoChess.AutoChessBattleSceneModuleDataBase.CheckAndRefresh",
+            "0x180bd6b12 call 0x180bad9f0 → Torappu.Battle.DataCenter.AutoChessDataCenter.UpdateData",
+            "0x180bd6c67 call 0x180c076c0 → Torappu.Battle.AutoChess.AutoChessGameManager.UpdateGameState",
+            "0x180bd6c7b call 0x180bf1fc0 → Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer/ReqAutoResender.Refresh"
+          ]
+        }
+      ]
+    }
+  ]
+}

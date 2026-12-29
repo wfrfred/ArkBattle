@@ -1,0 +1,160 @@
+{
+  "sha256": {
+    "excel/activity_table.json": "354058e773ef2b88fea593b521bc3cbc0f03d2d19867a0545c128a015d7cc457",
+    "excel/range_table.json": "26839875de296c42e066aa9d3f511dfee648c86442e5a0ba4537b58b737b96e1",
+    "excel/uniequip_table.json": "337eefbd84208a7f1ec7391d5de047bd1015a37edc071e2e2870faa7e78915b0",
+    "battle/buff_template_data.json": "e5ba32f7e9953e352bd4f813ffa45de61674e18aae18f5e8e40a4d22583fcdf2",
+    "buff_table.json": "2a37e275c319d72f005f72a1ecf08cade852a3f3223db9d4030416bc53fbcb54",
+    "levels/enemydata/enemy_database.json": "0636e2c7b50826227868a6824cfef29947aba08cf7cb7d4ade1b646744aec3ce"
+  },
+  "act3autochess": "V3_1_1",
+  "tables": {
+    "bandDataListDict": 61,
+    "skillInfoDataDict": 73,
+    "bondInfoDict": 26,
+    "charShopChessDatas": 156,
+    "charChessDataDict": 312,
+    "diyChessDict": 12,
+    "garrisonDataDict": 345,
+    "trapShopChessDatas": 70,
+    "trapChessDataDict": 116,
+    "effectInfoDataDict": 467,
+    "effectBuffInfoDataDict": 467,
+    "effectChoiceInfoDict": 95
+  },
+  "linkedSkillCount": 73,
+  "formsByGarrisonCount": {
+    "0": 24,
+    "1": 245,
+    "2": 37,
+    "3": 4,
+    "4": 2
+  },
+  "directGarrisonsByEvent": {
+    "IN_BATTLE": 170,
+    "SERVER_REFRESH_SHOP": 2,
+    "SERVER_GAIN": 58,
+    "SERVER_PREP_FIN": 70,
+    "SERVER_CHESS_SOLD": 8,
+    "SERVER_PREP_START": 19,
+    "SERVER_BATTLE_FIN": 8,
+    "SERVER_PRICE": 4
+  },
+  "unboundGarrisonReferences": {
+    "garrison_143_a": [
+      "garrison_122_a"
+    ],
+    "garrison_143_b": [
+      "garrison_122_b"
+    ],
+    "garrison_145_a": [
+      "garrison_79_b"
+    ],
+    "garrison_193_b": [],
+    "garrison_235_a": [
+      "garrison_114_a"
+    ],
+    "garrison_235_b": [
+      "garrison_114_b"
+    ]
+  },
+  "effectsByType": {
+    "BAND_SKILL": 80,
+    "CHAR_MAP": 4,
+    "BOND": 34,
+    "EQUIP": 140,
+    "ENEMY_GAIN": 135,
+    "BUFF_GAIN": 31,
+    "ENEMY": 43
+  },
+  "unlinkedEquipmentEffects": [
+    "eff_acgarm069",
+    "eff_acgarm070",
+    "eff_acgarm073",
+    "eff_acgarm075",
+    "eff_acgarm109",
+    "eff_acgarm117",
+    "eff_acgarm118",
+    "eff_acgarm129",
+    "eff_acgarm139",
+    "eff_acgarm142",
+    "eff_acgarm143",
+    "eff_acgarm144",
+    "eff_acgarm145",
+    "eff_acgarm146",
+    "eff_acgarm147",
+    "eff_acgarm148",
+    "eff_acgarm149",
+    "eff_acgarm150",
+    "eff_acgarm151",
+    "eff_acgarm152",
+    "eff_acgarm153",
+    "eff_acgarm154",
+    "eff_acgarm155",
+    "eff_acgarm156"
+  ],
+  "choicesByType": {
+    "EQUIP_FREE": 18,
+    "BOUNTY_HUNT": 62,
+    "BUFF_SELECT": 12,
+    "PERSONAL_CHOOSE": 1,
+    "SKILL_CHANGE": 2
+  },
+  "mode_multi_abyss": {
+    "bonds": {
+      "yanShip": "bondeffect_yan_2",
+      "sargonShip": "bondeffect_sargon_2",
+      "victoriaShip": "bondeffect_victoria",
+      "kjeragShip": "bondeffect_kjerag",
+      "egirShip": "bondeffect_egir",
+      "siracusaShip": "bondeffect_siracusa",
+      "kazimierzShip": "bondeffect_kazimierz_2",
+      "ursusShip": "bondeffect_ursus",
+      "iberiaShip": "bondeffect_iberia",
+      "lethaniaShip": "bondeffect_lethania",
+      "preciShip": "bondeffect_preci",
+      "swiftShip": "bondeffect_swift",
+      "skillfulShip": "bondeffect_skillful",
+      "steadShip": "bondeffect_stead",
+      "deputShip": "bondeffect_deput",
+      "visiShip": "bondeffect_visi",
+      "miraShip": "bondeffect_mira",
+      "investShip": "bondeffect_invest",
+      "raidShip": "bondeffect_raid",
+      "indomShip": "bondeffect_indom",
+      "maniShip": "bondeffect_mani",
+      "emptyShip": "bondeffect_empty",
+      "soloShip": "bondeffect_solo",
+      "suntShip": "bondeffect_sunt",
+      "docShip": "bondeffect_doc",
+      "arcaneShip": "bondeffect_arcane"
+    },
+    "specialPreparation": [
+      "3",
+      "9",
+      "11"
+    ],
+    "bosses": {
+      "14": [
+        "boss_1",
+        "boss_2",
+        "boss_3",
+        "boss_4",
+        "boss_6",
+        "boss_7",
+        "boss_11",
+        "boss_12",
+        "boss_13",
+        "boss_17"
+      ],
+      "15": [
+        "boss_8",
+        "boss_9",
+        "boss_10",
+        "boss_14",
+        "boss_15",
+        "boss_16"
+      ]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+level_act3autochess_m02/level_act3autochess_m02_sub_01.json {('trap_1106_achplat', 'hidden', 'tile_road', 'ALL'): 4}
+level_act3autochess_m02/level_act3autochess_m02_sub_02.json {('trap_1106_achplat', 'hidden', 'tile_road', 'ALL'): 8}
+level_act3autochess_m02/level_act3autochess_m02_sub_03.json {('trap_1106_achplat', 'hidden', 'tile_road', 'ALL'): 8}
+level_act3autochess_m02.json {('trap_1106_achplat', 'hidden', 'tile_road', 'ALL'): 40}
+level_act3autochess_m03/level_act3autochess_m03_sub_01.json {('trap_1106_achplat', 'visible', 'tile_floor', 'NONE'): 2, ('trap_1106_achplat', 'visible', 'tile_fence_bound', 'ALL'): 2}
+level_act3autochess_m03/level_act3autochess_m03_sub_02.json {('trap_1106_achplat', 'visible', 'tile_floor', 'NONE'): 4, ('trap_1106_achplat', 'visible', 'tile_fence_bound', 'ALL'): 4}
+level_act3autochess_m03/level_act3autochess_m03_sub_03.json {('trap_1106_achplat', 'visible', 'tile_floor', 'NONE'): 4, ('trap_1106_achplat', 'visible', 'tile_fence_bound', 'ALL'): 4}
+level_act3autochess_m03.json {('trap_1106_achplat', 'visible', 'tile_floor', 'NONE'): 20, ('trap_1106_achplat', 'visible', 'tile_fence_bound', 'ALL'): 20}
+level_act3autochess_m04/level_act3autochess_m04_sub_01.json {('tile_infection', 'ALL'): 2}
+level_act3autochess_m04/level_act3autochess_m04_sub_02.json {('tile_infection', 'ALL'): 4}
+level_act3autochess_m04/level_act3autochess_m04_sub_03.json {('tile_infection', 'ALL'): 4}
+level_act3autochess_m04.json {('tile_infection', 'ALL'): 20}
+level_act3autochess_m06/level_act3autochess_m06_sub_01.json {('tile_mire', 'ALL'): 3}
+level_act3autochess_m06/level_act3autochess_m06_sub_02.json {('tile_mire', 'ALL'): 6}
+level_act3autochess_m06/level_act3autochess_m06_sub_03.json {('tile_mire', 'ALL'): 6}
+level_act3autochess_m06.json {('tile_mire', 'ALL'): 30}
+Maps 100 {'trap_1106_achplat': 8, 'tile_infection': 4, 'tile_mire': 4}

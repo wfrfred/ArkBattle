@@ -7,6 +7,7 @@
 | 入口 | 内容 |
 | --- | --- |
 | [案例索引](cases/00-INDEX.md) | 按机制查找结论、调用链、实际使用例与未闭合问题 |
+| [卫戍协议玩法调查](cases/120-stronghold-mechanisms.md) | 全量目录、整备与战斗时点、商店刷新、盟约和跨轮结算 |
 | [战斗流程](01-scope-and-battle-flow.md) | 时间、对象更新、Scheduler 与卫戍样本的来源范围 |
 | [属性与交战](02-combat-buffs-and-effects.md) | 早期属性公式、内容摘录及资源／Buff 专题入口 |
 | [空间与关卡](03-space-units-and-mechanisms.md) | 地图、设备、地形、几何及 Aura／GlobalBuff 的独有证据 |

@@ -1,0 +1,44 @@
+Nightingale {
+  owners: 2,
+  cages: [ 'token_10003_cgbird_bird', 'token_10003_cgbird_bird' ],
+  both: [ true, true ],
+  firstWithdrawn: [ false, true ],
+  ownerKeys: [
+    'ref',       'config',
+    'lifecycle', 'definition',
+    'hooks',     'position',
+    'occupancy', 'deployable',
+    'range',     'ownership'
+  ],
+  previewHistory: 2
+}
+Marker {
+  role: 'OTHER',
+  side: 'NEUTRAL',
+  present: true,
+  initial: [ 'UNIT_ENTERED' ],
+  afterPaidFailure: true,
+  afterFree: [ 'UNIT_REMOVED', 'UNIT_ENTERED' ]
+}
+Removed by [
+  [ [ 'trap_1106_achplat', 'SCRIPT' ], [ 'test/reserved', 'DEATH' ] ],
+  [ [ 'test/reserved', 'SCRIPT' ] ]
+]
+Presence off {
+  events: [ 'UNIT_ENTERED', 'UNIT_DISAPPEARED' ],
+  stillOccupied: true,
+  clearedByTreasure: true
+}
+Vigil RIGHT [ false, true ] wolf removed on owner departure
+Vigil LEFT [ true, false ] wolf removed on owner departure
+Terrain Symbol(infection) true [ 'terrain/infection' ]
+Terrain Symbol(infection) false []
+Terrain Symbol(mire) true [ 'terrain/mire' ]
+Terrain Symbol(mire) false []
+Reservation restored after platform or treasure exit
+Rosmontis, test caster with Presence {
+  stable: [ 807.84, 10.8, 10 ],
+  before: 807.84,
+  after: 748,
+  withoutMarkerNextTick: 748
+}

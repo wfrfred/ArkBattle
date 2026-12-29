@@ -1,0 +1,581 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-27"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-29",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "investor.json#/client/dll",
+          "membership.json#/client/dll",
+          "shop-fields.json#/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "investor.json#/client/metadata",
+          "membership.json#/client/metadata",
+          "shop-fields.json#/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "investor.json",
+      "membership.json",
+      "scope.json",
+      "shop-fields.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "bands.md",
+        "kind": "historical-report",
+        "bytes": 14127,
+        "sha256": "ec1bfe30b21a9e9c7cd80666393508783220d58ef96d7c70648d89539bb1e883"
+      },
+      {
+        "path": "catalog.md",
+        "kind": "historical-report",
+        "bytes": 205197,
+        "sha256": "7e67ac669e5b7399e296534733b2c2778ea72e61d2bda251e15ac5d2e58bba3b"
+      },
+      {
+        "path": "chess.md",
+        "kind": "historical-report",
+        "bytes": 18009,
+        "sha256": "9e22560bb5a491c4edb61d662ec32b14fe6c1acb843313e576a135330b020ab4"
+      },
+      {
+        "path": "covenants.md",
+        "kind": "historical-report",
+        "bytes": 31996,
+        "sha256": "4f1ca4214bbd87088c10fbf8830fb12d106c4a12500f2f8d5ab139b3debf261f"
+      },
+      {
+        "path": "garrisons.md",
+        "kind": "historical-report",
+        "bytes": 12236,
+        "sha256": "d4e6b993427f12ed7b76bbe0167e1ffea9184624d38f1b04f2f45814eba69a4d"
+      },
+      {
+        "path": "investor.json",
+        "kind": "record",
+        "bytes": 25904,
+        "sha256": "0ad8d7770d275b5a8aa24e006e6bb0c1723dcdc58934341fbc3f203d8a296e09"
+      },
+      {
+        "path": "investor.md",
+        "kind": "historical-report",
+        "bytes": 8339,
+        "sha256": "2e6f4c7f578ad57236a45d0b37bb3e095177ee1fdbb5360592f7a58b8fa0a67f"
+      },
+      {
+        "path": "items.md",
+        "kind": "historical-report",
+        "bytes": 9232,
+        "sha256": "3c3590dfd00ff6d1b967f74a763faa485a222d078c15ca6fff61ac912bbb7f33"
+      },
+      {
+        "path": "membership.json",
+        "kind": "record",
+        "bytes": 26615,
+        "sha256": "119c59477eb7ffc7746f81886768d16f23c6ce9a19811e09c04bc08fc38ff722"
+      },
+      {
+        "path": "membership.md",
+        "kind": "historical-report",
+        "bytes": 4693,
+        "sha256": "ae3220523cf1d186470d915b52ace82316b3c4af65b582f61983e6f68f0a00df"
+      },
+      {
+        "path": "operations.md",
+        "kind": "historical-report",
+        "bytes": 9613,
+        "sha256": "8e94499d5405a65d7038139656c4045043007d4c4512ff092f5bab82412443cd"
+      },
+      {
+        "path": "placement/check.mjs",
+        "kind": "artifact",
+        "bytes": 10758,
+        "sha256": "76a10a91cb2bd6c0211c1b22bb5f341ea80a89ef1971f9f6db36ea3be2d7c788"
+      },
+      {
+        "path": "placement/maps.py",
+        "kind": "historical-script",
+        "bytes": 1178,
+        "sha256": "42aa7f76d540d2434c44828dcd8063367dd053fc0af65859c3a517388673d827"
+      },
+      {
+        "path": "placement/maps.txt",
+        "kind": "historical-report",
+        "bytes": 1864,
+        "sha256": "f70b9489629ef86f071f91b5233da5f8e89db9f2e8a00ac137e7ee6bb7dfb309"
+      },
+      {
+        "path": "placement/results.txt",
+        "kind": "historical-report",
+        "bytes": 1220,
+        "sha256": "e1e40142d6b9482ddaf774831605fa3cd920aade77f91633ee1bb5d584fb7a64"
+      },
+      {
+        "path": "refresh.md",
+        "kind": "historical-report",
+        "bytes": 9016,
+        "sha256": "f3c9ecd489d76e0f146e75b22f9078f5140881fdd9c6386283b83f4752fcf465"
+      },
+      {
+        "path": "scope.json",
+        "kind": "record",
+        "bytes": 4090,
+        "sha256": "a16be122e1d6a90a2919d361734b4037e5afe2a417c8abae787f82d513a7e429"
+      },
+      {
+        "path": "scope.py",
+        "kind": "historical-script",
+        "bytes": 2926,
+        "sha256": "148a6687b182bfc7d2f7e7c223041c321499998843ff85ce45dfb6f88cf434b3"
+      },
+      {
+        "path": "shop-fields.json",
+        "kind": "record",
+        "bytes": 3384,
+        "sha256": "9ee63fd368d5837bea3f401795d5e1d438c803d6f4d1ef5b42809164ff4a7ba7"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 81371,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/4"
+          ],
+          "fullname": "Torappu.Battle.DataCenter.AutoChessDataIndexer/CharBondIndexer.GetCharBondIdsByInstId",
+          "address": "0x180bd7230"
+        },
+        {
+          "index": 81498,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/2"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer.GenerateLocalSave",
+          "address": "0x180bc6a30"
+        },
+        {
+          "index": 81500,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/3"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._GenerateTrainingData",
+          "address": "0x180bcd9c0"
+        },
+        {
+          "index": 81515,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/4"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer.ReqBuyChess",
+          "address": "0x180bc7b50"
+        },
+        {
+          "index": 81559,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/5"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._AddOwnedChess",
+          "address": "0x180bc9c90"
+        },
+        {
+          "index": 81560,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/6"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._BonusWhenOwnedCharChess",
+          "address": "0x180bca1f0"
+        },
+        {
+          "index": 81563,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/7"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer._RemoveOwnedChess",
+          "address": "0x180bd0270"
+        },
+        {
+          "index": 81581,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/8"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonEffectManager.TriggerEffect",
+          "address": "0x180bda020"
+        },
+        {
+          "index": 81582,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/9"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonEffectManager._AddBondStackCount",
+          "address": "0x180bda360"
+        },
+        {
+          "index": 81583,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/10"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonEffectManager._GetAddStackCount",
+          "address": "0x180bda740"
+        },
+        {
+          "index": 81586,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/11"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonManager.Refresh",
+          "address": "0x180bdaa60"
+        },
+        {
+          "index": 81587,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/12"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonManager._RefreshBondsInfo",
+          "address": "0x180bdadf0"
+        },
+        {
+          "index": 81588,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/13"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeLocalPlayer/MockGarrisonManager._RefreshCurrentCharBondInfos",
+          "address": "0x180bdb510"
+        },
+        {
+          "index": 81605,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/17"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer._OnServerDataChanged",
+          "address": "0x180bd5090"
+        },
+        {
+          "index": 81607,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/18"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer._UpdateData",
+          "address": "0x180bd67d0"
+        },
+        {
+          "index": 81610,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/14"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer.ReqBuyChess",
+          "address": "0x180bd1f20"
+        },
+        {
+          "index": 81664,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/15"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer/<>c__DisplayClass18_0.<ReqBuyChess>b__0",
+          "address": "0x180bf2fc0"
+        },
+        {
+          "index": 81665,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/16"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDataBridgeMultiPlayer/<>c__DisplayClass18_0.<ReqBuyChess>b__1",
+          "address": "0x180bf2ff0"
+        },
+        {
+          "index": 81862,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/16"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager._OnPredefinedCharacterDead",
+          "address": "0x180bdf720"
+        },
+        {
+          "index": 81863,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/13"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager._TrySwitchWithHand",
+          "address": "0x180be0530"
+        },
+        {
+          "index": 81864,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/14"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager._TrySwitchWithHand",
+          "address": "0x180be06a0"
+        },
+        {
+          "index": 81865,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/15"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager._TryGetSwitchTarget",
+          "address": "0x180be01a0"
+        },
+        {
+          "index": 82041,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/17"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDummyManager.CreatePredefinedDeadDummy",
+          "address": "0x180bf6e90"
+        },
+        {
+          "index": 82312,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/0"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.ReqBuyChess",
+          "address": "0x180c052b0"
+        },
+        {
+          "index": 82337,
+          "mode": "disasm",
+          "records": [
+            "investor.json#/methods/1"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGameManager.<ReqBuyChess>b__140_0",
+          "address": "0x180c07610"
+        },
+        {
+          "index": 82407,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/8"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager._GetBondIdsActivedMaxStack",
+          "address": "0x180c18290"
+        },
+        {
+          "index": 82422,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/9"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessGarrisonManager._GetBondAddCountByBondStackCount",
+          "address": "0x180c177b0"
+        },
+        {
+          "index": 82854,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/5"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData.GetBondStackCount",
+          "address": "0x180c5c940"
+        },
+        {
+          "index": 82855,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/6"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData.GetBondStackPersistCount",
+          "address": "0x180c5ca00"
+        },
+        {
+          "index": 82856,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/7"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData.GetBondStackTmpCount",
+          "address": "0x180c5cac0"
+        },
+        {
+          "index": 82859,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/0"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerDataModel/ScenePlayerData.RefreshBonds",
+          "address": "0x180c5cb80"
+        },
+        {
+          "index": 82961,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/3"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleUtil.GetCharBondIds",
+          "address": "0x180c481c0"
+        },
+        {
+          "index": 82963,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/1"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessBattleUtil.CheckIfCharBondActive",
+          "address": "0x180c46140"
+        },
+        {
+          "index": 99036,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/2"
+          ],
+          "fullname": "Torappu.Battle.Action.Nodes/AutoChessAddBondStackCount.Execute",
+          "address": "0x1810c9890"
+        },
+        {
+          "index": 187322,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/12"
+          ],
+          "fullname": "Torappu.UI.AutoChess.Battle.AutoChessBondPermStackChangeAnimChecker.UpdateChecker",
+          "address": "0x182a32320"
+        },
+        {
+          "index": 187387,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/10"
+          ],
+          "fullname": "Torappu.UI.AutoChess.Battle.AutoChessBondItemModel.LoadData",
+          "address": "0x182a31680"
+        },
+        {
+          "index": 187388,
+          "mode": "disasm",
+          "records": [
+            "membership.json#/methods/11"
+          ],
+          "fullname": "Torappu.UI.AutoChess.Battle.AutoChessBondItemModel.UpdateData",
+          "address": "0x182a31810"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.ActAutoChessData/ActAutoChessBondInfo",
+          "records": [
+            "membership.json#/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.Action.Nodes/AutoChessAddBondStackCount",
+          "records": [
+            "membership.json#/types/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager",
+          "records": [
+            "membership.json#/types/6"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessBattleEntityManager/SwitchOption",
+          "records": [
+            "membership.json#/types/7"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessGarrisonManager/TriggerSnapShot",
+          "records": [
+            "membership.json#/types/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.DataCenter.AutoChessDataIndexer/CharBondIndexer",
+          "records": [
+            "membership.json#/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.UI.AutoChess.Battle.AutoChessBondItemModel",
+          "records": [
+            "membership.json#/types/4"
+          ]
+        },
+        {
+          "name": "Torappu.UI.AutoChess.Battle.AutoChessBondPermStackChangeAnimChecker",
+          "records": [
+            "membership.json#/types/5"
+          ]
+        },
+        {
+          "name": "Torappu.UI.AutoChess.Server.AutoChessBattleProtocol/AutoChessBattleSceneShopBuyChessUp",
+          "records": [
+            "shop-fields.json#/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.UI.AutoChess.Server.AutoChessBattleProtocol/AutoChessBattleSceneShopRefreshUp",
+          "records": [
+            "shop-fields.json#/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.UI.AutoChess.Server.AutoChessBattleStoreInfo",
+          "records": [
+            "shop-fields.json#/types/2"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
