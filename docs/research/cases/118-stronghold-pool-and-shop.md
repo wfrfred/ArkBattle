@@ -83,3 +83,5 @@
 [刷新专项](../evidence/stronghold-mechanisms-20261229/refresh.md)逐项核对改变整页候选的七种来源，并对照单格替换、免费取得、临时选奖和成交返款。灵知明确规定下次至少出现的谢拉格人数，博学多通只写萨尔贡优先。能否和免费次数、冻结、其他保底叠加需要分别验证。
 
 [刷新请求](../evidence/stronghold-mechanisms-20261229/shop-fields.json#L18)没有选择刷新种类的实例字段。上行的 `isSpecial` 在[购买请求](../evidence/stronghold-mechanisms-20261229/shop-fields.json#L35)中。[商店下行](../evidence/stronghold-mechanisms-20261229/shop-fields.json#L70)同时提供价格、免费次数、特殊刷新、商品标记和刷新序号。字段能说明客户端能观察到哪些信息，不能确定服务端如何合并和消耗这些效果。
+
+[三种刷新效果同场](../evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)区分消费机会和最终出货。据 PRTS，使用「人事部记录」时，装备先筛选干员，奇迹再替换最右格。第三方模拟器的手动刷新依次处理灵知、佩佩、奇迹，后续覆盖不退还次数。官服尚未确认这一完整顺序。

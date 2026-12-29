@@ -233,8 +233,8 @@ arcaneShip → bondeffect_arcane → 两条独立 env_gbuff_new。count_threshol
 
 `miraShip → bondeffect_mira`。ALL、BOARD_AND_DECK、2 人、noStack=false，STACK_COUNT [0,100]。
 
-- `bond_refresh_shop_next_free` 在刷新调度中心时决定下次刷新免费。显示公式为 `min(1, baseprob + prob × L) = min(1, 0.18 + 0.0025L)`，L 为奇迹层数。另有 `probk=0.25` 未列入显示公式。实际抽样及已有免费次数时的触发条件未知。
-- `bond_layer_shop_same_tier(layer=100)` 文案为首次达到 100 层后刷新至少出现一名与调度中心同级的干员。替换位置及池内无货时的行为未证。
+- `bond_refresh_shop_next_free` 在刷新调度中心时决定下次刷新免费。显示公式为 `min(1, baseprob + prob × L) = min(1, 0.18 + 0.0025L)`，L 为奇迹层数。另有 `probk=0.25` 未列入显示公式。[PRTS 的观察](refresh.md#客户端与第三方证据)是刷新后免费次数为零才抽取，服务端抽样过程未核实。
+- `bond_layer_shop_same_tier(layer=100)` 文案为首次达到 100 层后刷新至少出现一名与调度中心同级的干员。[格位与顺序对照](refresh.md#三种刷新效果同场)中，PRTS 记录为最右格，第三方模拟器假定为首个未售干员格。池内无货时的行为未证。
 
 ### 投资人
 

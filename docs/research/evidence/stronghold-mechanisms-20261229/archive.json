@@ -71,8 +71,8 @@
       {
         "path": "covenants.md",
         "kind": "historical-report",
-        "bytes": 31996,
-        "sha256": "4f1ca4214bbd87088c10fbf8830fb12d106c4a12500f2f8d5ab139b3debf261f"
+        "bytes": 32195,
+        "sha256": "fde8bf64ab52dadec1e1e3c7029d2f3dcaaa6e290880a03a74db2db5b8efbd1a"
       },
       {
         "path": "garrisons.md",
@@ -143,8 +143,8 @@
       {
         "path": "refresh.md",
         "kind": "historical-report",
-        "bytes": 9016,
-        "sha256": "f3c9ecd489d76e0f146e75b22f9078f5140881fdd9c6386283b83f4752fcf465"
+        "bytes": 11601,
+        "sha256": "16ff093c0e3c421894c723fac696a2b56a52a3f283ae39a04cf0b7182f354c34"
       },
       {
         "path": "scope.json",

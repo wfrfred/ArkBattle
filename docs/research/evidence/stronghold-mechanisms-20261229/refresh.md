@@ -31,8 +31,27 @@
 1. [刷新请求](../stronghold-board-20261226/selectors.json#L381)没有参数。[上行协议](shop-fields.json#L18)没有选择刷新种类的实例字段。相邻的 `isSpecial` 属于[购买](shop-fields.json#L35)。[商店下行](shop-fields.json#L70)同时有 `refreshPrice: int`、`freeRefreshCnt: int`、`specialRefresh: bool`、`isSpecialGoods`、`refreshSeq: int`。不能据此还原服务端保存待用效果的数据结构。
 2. [Stronghold-Protocol 3af8a386](https://github.com/sganggs/Stronghold-Protocol/tree/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa) 使用 V3_1。对照 V3_1_1，上表两种待用效果的配置一致。原表中复奏和量体裁衣的相关配置有版本差异。
 3. [佩佩付费](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/docs/history/0.2.0.md#L1817)来自社区反馈。[人事部记录同时换干员与装备](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/docs/history/0.4.0.md#L4087)来自维护者对官服录像的记录。未独立复播。
-4. 模拟器将[灵知](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/match/player/economy.js#L144)按获得次序逐次消费，回合和手动刷新都可触发，保留的冻结格计入保底。[佩佩](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/sim/content/bands/meta.js#L214)单独累计，仅手动刷新消费。二者可能同刷消费，后改写的萨尔贡可能盖掉谢拉格。[指令跳过待用效果](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/docs/history/0.4.0.md#L7113)有明确的假设标注。这些属于复现实现。
-5. 奇迹的具体格位存在分歧。[PRTS](https://prts.wiki/w/卫戍协议/帮助v2)记为最右格，[模拟器](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/sim/content/bonds/addon/meta.js#L118)假定首个未售干员格。原表只保证数量。即使结果都含同阶，强制替换一个格子与已有同阶即可满足也会产生不同分布。
+4. [PRTS 帮助](https://prts.wiki/w/卫戍协议/帮助v2)与[规程盟约报告，修订 460320](https://prts.wiki/index.php?title=卫戍协议·规程/PRTS盟约记录/盟约报告&oldid=460320)都记载，奇迹达到 100 层后会在刷新完成时重抽最右干员格，即使别格已有同阶。报告举出人事部记录的例子，末格因此可能落在指定盟约之外。该记录支持奇迹晚于这件装备的候选筛选，不能单独确定它与其他刷新效果的先后。报告还记载，仅在本次刷新结算后免费次数为零时才抽取下一次免费资格。未独立复播官服录像。
+
+## 三种刷新效果同场
+
+下表仅描述 [Stronghold-Protocol 固定提交](https://github.com/sganggs/Stronghold-Protocol/tree/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa) 的代码路径。表中假定灵知和佩佩各有待用次数，奇迹已激活且达到 100 层。
+
+| 入口 | 灵知 | 佩佩 | 奇迹同阶 |
+| --- | --- | --- | --- |
+| [入轮补货](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/match/player/round.js#L34) | 消耗队首一次，冻结格计入人数且保留 | 保留 | 未执行 |
+| [手动刷新](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/match/player/economy.js#L282-L296) | 消耗队首一次 | 消耗一次 | 重抽首个未售干员格 |
+| [人才锁定、广交豪杰、专享情报](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/match/bandCommandEffects.js#L97-L110) | 跳过，作者标明是假设 | 保留 | 未执行 |
+| [人事部记录](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/match/builtinMeta.js#L441-L462) | 保留 | 保留 | 直接逐格改写，未执行。与上文 PRTS 记录有差异 |
+
+手动刷新的先后由调用链决定。
+
+1. [刷新费用与抽取](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/match/player/economy.js#L282-L296)先消耗已有免费次数，否则付费。佩佩没有额外赠送免费次数，也没有在这条路径屏蔽已有免费次数。
+2. [灵知](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/match/player/economy.js#L144-L177)在初抽后先出队，再统计谢拉格人数。缺几名就从右向左找新刷出的非谢拉格格补齐。自然满足或候选不足也会消耗本次机会。
+3. [手动刷新事件先派发策略、再派发盟约](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/match/effectsMeta.js#L251-L264)。[佩佩](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/sim/content/bands/meta.js#L218-L245)扣一次后，尝试将非萨尔贡干员逐格换成萨尔贡，候选不足时停止。
+4. [奇迹](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/sim/content/bonds/addon/meta.js#L192-L204)再[重抽首个未售干员格](https://github.com/sganggs/Stronghold-Protocol/blob/3af8a386d5d6c1a2d7c74d7e288ac575b69b7ffa/server/sim/content/bonds/addon/meta.js#L118-L136)，位置是模拟器的假设。后写的商品可能覆盖先前结果，已扣的灵知和佩佩次数均不返还。
+
+官服同场时是否一次消费两种特殊刷新、按什么次序兑现、奇迹在冻结格及指令刷新时如何处理，尚无足够证据。仅凭最终货架缺少谢拉格，无法区分灵知未消费和已消费后被覆盖。应同时观察下一次刷新。
 
 ## 保底次数、内容与价格
 
