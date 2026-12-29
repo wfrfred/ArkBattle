@@ -56,6 +56,6 @@ export {
     upgrade,
 } from "./operations.js";
 
-export { refresh, manualRefresh, roundRefresh, type Adjustment } from "./refresh.js";
+export { refresh, manualRefresh, roundRefresh } from "./refresh.js";
 
 export { purchase, take } from "./purchase.js";

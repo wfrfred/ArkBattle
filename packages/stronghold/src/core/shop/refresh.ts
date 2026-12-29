@@ -11,8 +11,6 @@ import { beforeStock, manuallyRefreshed, refreshed, type RefreshContext } from "
 import { manualRefreshTerms } from "./query.js";
 import { assertSlot, type Definition, type Page, type Product, type Slot } from "./shop.js";
 
-export type Adjustment = (match: MatchState, player: Ref<PlayerState>, page: Page) => Result<Page>;
-
 function vacancies(slots: readonly Slot<Product>[]): number {
     return slots.filter((slot) => !slot?.frozen).length;
 }
@@ -97,7 +95,7 @@ function drawPage(match: MatchState, player: Ref<PlayerState>, slots: Page): Res
     return { state: items.state, value: page };
 }
 
-function stock(match: MatchState, context: RefreshContext, adjust?: Adjustment): MatchState {
+function stock(match: MatchState, context: RefreshContext): MatchState {
     const { player, source } = context;
     const self = activePlayer(match, player);
     if (!self) {
@@ -122,8 +120,7 @@ function stock(match: MatchState, context: RefreshContext, adjust?: Adjustment):
     }
 
     const drawn = drawPage(match, player, slots);
-    const pending = adjust ? adjust(drawn.state, player, drawn.value) : drawn;
-    const { state, value } = dispatch(pending.state, beforeStock, context, pending.value);
+    const { state, value } = dispatch(drawn.state, beforeStock, context, drawn.value);
 
     assertStock(self.shop.definition.prices, drawn.value, value);
 
@@ -133,12 +130,8 @@ function stock(match: MatchState, context: RefreshContext, adjust?: Adjustment):
     return notify(match, refreshed, { ...context, page });
 }
 
-export function refresh(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    adjust?: Adjustment,
-): MatchState {
-    return stock(match, { player, source: "RULE" }, adjust);
+export function refresh(match: MatchState, player: Ref<PlayerState>): MatchState {
+    return stock(match, { player, source: "RULE" });
 }
 
 export function roundRefresh(match: MatchState, player: Ref<PlayerState>): MatchState {

@@ -104,18 +104,19 @@
 | --- | --- | --- |
 | `manualRefresh(match, player)` | `MANUAL` | 通过全部免费限制时优先使用免费次数，否则付费。重抽整页，累计刷新次数和主动刷新序号 |
 | `roundRefresh(match, player)` | `ROUND` | 只补未冻结格，不计刷新次数。全冻且没有空格时只解冻，不抽取也不派发刷新事件 |
-| `refresh(match, player, adjust?)` | `RULE` | 指令或装备自行结算消耗，重抽整页，只累计刷新次数 |
+| `refresh(match, player)` | `RULE` | 指令或装备自行结算消耗，重抽整页，只累计刷新次数 |
 
 每次实际刷新只发布一页商品。
 
 1. 按等级、定价和余量筛选，干员还要通过 `operatorRestrictions`。两排依次批抽，保留的冻结商品不占本批抽取份数，抽不到的格子留空。
-2. 规则刷新可以传入当次 `Adjustment`。它接收对局、玩家引用和草稿页，返回 `Result<Page>`，补抽推进的随机状态与改好的页面一起交给下一步。
-3. `beforeStock` 接收 `{ player, source }`，按优先级改写同一份 `Page` 工作值。监听通过 `accepts` 判断资格，自行消费次数。改货只写工作值，保持栏位数和冻结商品。
-4. 校验最终商品、解除保留格的冻结并一次写入货架。`refreshed` 携带 `{ player, source, page }`，保留本次发布的页面。主动刷新随后派发 `manuallyRefreshed`，报告本轮主动序号与实付金额。
+2. `beforeStock` 接收 `{ player, source }`，按优先级从高到低改写同一份 `Page` 工作值。监听通过 `accepts` 判断资格，自行消费次数。补抽时一并返回更新后的对局和页面。改货只写工作值，保持栏位数和冻结商品。
+3. 校验最终商品、解除保留格的冻结并一次写入货架。`refreshed` 携带 `{ player, source, page }`，保留本次发布的页面。主动刷新随后派发 `manuallyRefreshed`，报告本轮主动序号与实付金额。
+
+只作用于本次刷新的规则由调用方在玩家上临时登记 `beforeStock`，调用 `refresh` 后从返回的对局中按 ID 撤销该监听。人事部记录的筛选优先级高于奇迹的保底，因此奇迹仍能覆盖最右干员格。
 
 [回合推进](src/core/round/operations.ts)从第二轮起在补货前按配置调用 `discountUpgrade`。即使全冻跳过抽取，升级费也会递减。
 
-[特殊刷新对照](../../docs/research/evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)记录来源差异。按项目约定，灵知接受回合和主动刷新，佩佩只接受主动刷新，奇迹排在两者之后改最右格。人事部记录通过当次调整筛选干员，奇迹仍能覆盖末格。具体资格和优先级由 Content 登记，官服完整顺序待核。
+[特殊刷新对照](../../docs/research/evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)记录来源差异。按项目约定，灵知接受回合和主动刷新，佩佩只接受主动刷新，奇迹排在两者之后改最右格。具体资格和优先级由 Content 登记，官服完整顺序待核。
 
 ## 整备操作
 
