@@ -2,6 +2,8 @@
 
 本文维护登记式 Hook 的共同契约。领域定义键、载荷、工作值、资格和执行时点；Definition 自身的 onInstall、onTick、onEnd 等单一程序由所属实例直接调用。
 
+[共享实现](../../packages/battle/src/core/common/hook.ts)提供类型化的键、不可变的 `Hooks` 集合及按状态类型参数化的派发函数。[战斗入口](../../packages/battle/src/core/hook.ts)绑定 `BattleState`，[卫戍整备入口](../../packages/stronghold/src/core/hook.ts)绑定 `MatchState`。各领域决定从哪份状态读取候选和当前登记。
+
 ## 存储与领域职责
 
 所有登记使用类型化 Key。Unit 的生命周期、资源、Action、Skill、Blocking、Elemental 等本地登记统一存于 `Unit.hooks`；全局 Unit 观察存于 Battle 的 Hooks 集合，Deck、Card 与 Life Points 的 Hook 各自存于所属领域的 Hooks 集合。Effect 的 `started` 登记存于 Effect 宿主索引。存储一致不合并业务阶段或宿主所有权。
