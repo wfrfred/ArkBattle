@@ -261,20 +261,20 @@ test("overflow grants start contributing after refill and cannot join a phase al
             const discounted = shop.setPurchasePriceContribution(self, {
                 id,
                 group: null,
-                value: () => ({ type: "DISCOUNT", amount: 2, consume: null }),
+                value: { applies: () => true, override: null, discount: 2, once: false },
             });
-            return shop.setOperatorEligibleContribution(
+            return shop.setOperatorRestriction(
                 {
                     ...discounted,
                     hooks: discounted.hooks.set(preparationFinished, bonus),
                 },
-                { id, group: null, value: () => false },
+                { id, group: null, value: { allows: () => false } },
             );
         },
         onDisable(self, effect) {
             const id = `bonus:${effect.id}`;
             const restored = shop.removePurchasePriceContribution(self, id);
-            return shop.removeOperatorEligibleContribution(
+            return shop.removeOperatorRestriction(
                 {
                     ...restored,
                     hooks: restored.hooks.remove(preparationFinished, id),

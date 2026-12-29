@@ -1,5 +1,5 @@
 import { key, type Hook } from "../hook.js";
-import type { Context, Page, Position, Product, PurchaseContext } from "./shop.js";
+import type { Context, Page, Position, PriceContext, Product } from "./shop.js";
 
 export interface RefreshedContext extends Context {
     readonly page: Page;
@@ -10,9 +10,12 @@ export interface ManuallyRefreshedContext extends Context {
     readonly price: number;
 }
 
-export interface PurchasedContext extends PurchaseContext {
+export interface PurchaseContext extends PriceContext {
     readonly position: Position;
     readonly price: number;
+}
+
+export interface PurchasedContext extends PurchaseContext {
     readonly delivery: Product;
 }
 
@@ -27,6 +30,8 @@ export const beforeStock = key<Hook<Context, Page>>("shop.beforeStock");
 export const refreshed = key<Hook<RefreshedContext>>("shop.refreshed");
 
 export const manuallyRefreshed = key<Hook<ManuallyRefreshedContext>>("shop.manuallyRefreshed");
+
+export const beforeDelivery = key<Hook<PurchaseContext, Product>>("shop.beforeDelivery");
 
 export const purchased = key<Hook<PurchasedContext>>("shop.purchased");
 

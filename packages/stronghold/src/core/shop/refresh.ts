@@ -1,13 +1,14 @@
+import { resolve } from "arkbattle/core/common/contribution.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Ref } from "../common/ref.js";
 import { spend } from "../economy.js";
 import { dispatch, notify } from "../hook.js";
-import { editablePlayer, type MatchState } from "../match.js";
+import { activePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import * as pool from "../pool/index.js";
 import { beforeStock, manuallyRefreshed, refreshed } from "./hook.js";
 import { discountUpgrade } from "./operations.js";
-import { manualRefreshCost, operatorFilters } from "./query.js";
+import { manualRefreshTerms } from "./query.js";
 import { assertSlot, type Definition, type Page, type Product, type Slot } from "./shop.js";
 
 function vacancies(slots: readonly Slot<Product>[]): number {
@@ -61,16 +62,17 @@ function publishRow<P extends Product>(
 function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchState {
     const {
         level,
+        operatorRestrictions,
         definition: { prices },
     } = player.get(match)!.shop;
-    const filters = operatorFilters(match, player);
+    const filters = resolve(operatorRestrictions);
     const operators = pool
         .operators(match, player)
         .filter(
             ({ definition }) =>
                 definition.tier <= level &&
                 prices.has(definition) &&
-                filters.every((accepts) => accepts(definition)),
+                filters.every((restriction) => restriction.allows(match, { player, definition })),
         );
     const equipment = pool
         .equipment(match)
@@ -100,8 +102,8 @@ function stock(match: MatchState, player: Ref<PlayerState>, slots: Page): MatchS
 }
 
 export function refresh(match: MatchState, player: Ref<PlayerState>): MatchState {
-    const self = player.get(match);
-    if (self?.eliminatedRound !== null) {
+    const self = activePlayer(match, player);
+    if (!self) {
         return match;
     }
 
@@ -119,16 +121,13 @@ export function refresh(match: MatchState, player: Ref<PlayerState>): MatchState
 }
 
 export function manualRefresh(match: MatchState, player: Ref<PlayerState>): MatchState {
-    const self = editablePlayer(match, player);
-    if (!self) {
+    const terms = manualRefreshTerms(match, player);
+    if (!terms) {
         return match;
     }
 
-    const { free, price } = manualRefreshCost(match, player);
-    if (price > self.economy.funds) {
-        return match;
-    }
-
+    const { free, price } = terms;
+    const self = player.get(match)!;
     const manualNumber = self.roundStats.manualRefreshes + 1;
     if (free) {
         match = replaceIn(

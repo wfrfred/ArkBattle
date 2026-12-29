@@ -2,27 +2,18 @@ import { replaceIn } from "arkbattle/core/common/object.js";
 import { acquireChess } from "../chess/acquire.js";
 import type { Ref } from "../common/ref.js";
 import { spend } from "../economy.js";
-import { removePlayerEffect } from "../effects.js";
 import { acquireEquipment } from "../equipment/acquire.js";
-import { upgradeInput } from "../equipment/equipment.js";
-import { notify } from "../hook.js";
-import type { MatchState } from "../match.js";
+import { dispatch, notify } from "../hook.js";
+import { activePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { purchased } from "./hook.js";
-import { getSlot, purchaseTerms, purchaseUpgrade } from "./query.js";
-import { isOperator, type Position, type Product } from "./shop.js";
-
-function upgraded(product: Product): Product | null {
-    if (!isOperator(product)) {
-        return upgradeInput(product);
-    }
-
-    const { definition, form } = product;
-
-    return form === definition.normal && definition.golden
-        ? { definition, form: definition.golden }
-        : null;
-}
+import { beforeDelivery, purchased } from "./hook.js";
+import { getSlot, purchaseTerms } from "./query.js";
+import {
+    isOperator,
+    removePurchasePriceContribution,
+    type Position,
+    type Product,
+} from "./shop.js";
 
 function deliver(match: MatchState, player: Ref<PlayerState>, product: Product): MatchState {
     return isOperator(product)
@@ -35,8 +26,8 @@ export function take(
     player: Ref<PlayerState>,
     positions: readonly Position[],
 ): MatchState {
-    const self = player.get(match);
-    if (self?.eliminatedRound !== null) {
+    const self = activePlayer(match, player);
+    if (!self) {
         return match;
     }
 
@@ -70,26 +61,27 @@ export function purchase(
         return match;
     }
 
-    const { product, price, consume } = terms;
-    const upgrade = purchaseUpgrade(match, { player, product });
-    const delivery = upgrade !== undefined ? upgraded(product) : null;
+    const { product, price, consumed } = terms;
     match = spend(match, player, price);
-    const self = player.get(match)!;
+    let self = player.get(match)!;
+
+    for (const id of consumed) {
+        self = removePurchasePriceContribution(self, id);
+    }
+
     match = replaceIn(match, ["players", player.index], {
         ...self,
         shop: replaceIn(self.shop, ["page", position.row, position.index], null),
         roundStats: { ...self.roundStats, purchases: self.roundStats.purchases + 1 },
     });
 
-    for (const id of consume) {
-        match = removePlayerEffect(match, player, id);
-    }
-    if (delivery && upgrade !== undefined) {
-        match = removePlayerEffect(match, player, upgrade);
+    const context = { player, position, product, price };
+    const { state, value: delivery } = dispatch(match, beforeDelivery, context, product);
+    if (delivery.definition !== product.definition) {
+        throw new RangeError("delivery must retain the purchased definition");
     }
 
-    const context = { player, position, product, price, delivery: delivery ?? product };
-    match = deliver(match, player, context.delivery);
+    match = deliver(state, player, delivery);
 
-    return notify(match, purchased, context);
+    return notify(match, purchased, { ...context, delivery });
 }

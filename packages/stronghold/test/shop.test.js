@@ -30,29 +30,31 @@ const left = { row: "operators", index: 0 };
 const right = { row: "operators", index: 1 };
 const gear = { row: "equipment", index: 0 };
 
-const coupon = effect("coupon", {
-    onEnable(self, { id }) {
-        return shop.setPurchasePriceContribution(self, {
-            id: `coupon:${id}`,
-            group: { id: "coupon", priority: id },
-            value: () => ({ type: "DISCOUNT", amount: 1, consume: id }),
-        });
-    },
-    onDisable(self, { id }) {
-        return shop.removePurchasePriceContribution(self, `coupon:${id}`);
-    },
-});
+const discount = { applies: () => true, override: null, discount: 1, once: true };
+const coupon = { id: "coupon", group: null, value: discount };
 
 const upgradeDelivery = effect("upgrade", {
     onEnable(self, { id }) {
-        return shop.setPurchaseUpgradeContribution(self, {
-            id: `upgrade:${id}`,
-            group: null,
-            value: () => id,
-        });
+        return {
+            ...self,
+            hooks: self.hooks.set(shop.beforeDelivery, {
+                id: `upgrade:${id}`,
+                priority: 0,
+                invoke(match, { player }, value) {
+                    const { definition, form } = value;
+                    if (form !== definition.normal || !definition.golden) {
+                        return { state: match, value };
+                    }
+                    return {
+                        state: removePlayerEffect(match, player, id),
+                        value: golden(definition),
+                    };
+                },
+            }),
+        };
     },
     onDisable(self, { id }) {
-        return shop.removePurchaseUpgradeContribution(self, `upgrade:${id}`);
+        return { ...self, hooks: self.hooks.remove(shop.beforeDelivery, `upgrade:${id}`) };
     },
 });
 
@@ -94,10 +96,12 @@ test("a frozen duplicate keeps its position through expansion and refill but tra
                 self = shop.setPurchasePriceContribution(self, {
                     id: "loyalty",
                     group: null,
-                    value: (match, { player }) =>
-                        player.get(match).economy.totalSpent >= 3
-                            ? { type: "DISCOUNT", amount: 1, consume: null }
-                            : null,
+                    value: {
+                        applies: (match, { player }) => player.get(match).economy.totalSpent >= 3,
+                        override: null,
+                        discount: 1,
+                        once: false,
+                    },
                 });
                 return {
                     ...self,
@@ -173,10 +177,10 @@ test("manual, command and round refresh each own their costs and retention rules
                 execute: (match, { player }) => shop.refresh(match, player),
             },
             initialize(self) {
-                self = shop.setOperatorEligibleContribution(self, {
+                self = shop.setOperatorRestriction(self, {
                     id: "reroll",
                     group: null,
-                    value: (_, { definition }) => definition === fresh,
+                    value: { allows: (_, { definition }) => definition === fresh },
                 });
                 return {
                     ...self,
@@ -251,15 +255,15 @@ test("a special filter expires on stocking even when the natural draw satisfies 
         effect("restricted", {
             onEnable(self, { id }) {
                 const source = `restricted:${id}`;
-                self = shop.setSpecialRefreshContribution(self, {
+                self = shop.setFreeRefreshRestriction(self, {
                     id: source,
                     group: null,
-                    value: () => true,
+                    value: { allows: () => false },
                 });
-                self = shop.setOperatorEligibleContribution(self, {
+                self = shop.setOperatorRestriction(self, {
                     id: source,
                     group: null,
-                    value: (_, { definition }) => definition === eligible,
+                    value: { allows: (_, { definition }) => definition === eligible },
                 });
                 return {
                     ...self,
@@ -274,15 +278,15 @@ test("a special filter expires on stocking even when the natural draw satisfies 
             },
             onDisable(self, { id }) {
                 const source = `restricted:${id}`;
-                self = shop.removeSpecialRefreshContribution(self, source);
-                self = shop.removeOperatorEligibleContribution(self, source);
+                self = shop.removeFreeRefreshRestriction(self, source);
+                self = shop.removeOperatorRestriction(self, source);
                 return { ...self, hooks: self.hooks.remove(shop.beforeStock, source) };
             },
         }),
     );
     const price = shop.resolveManualRefreshPrice(ready, player);
     assert.equal(shop.canManualRefresh(ready, player), true);
-    assert.equal(shop.resolveManualRefreshPrice(ready, player), price);
+    assert.ok(price > 0);
     const refreshed = shop.manualRefresh(ready, player);
     const self = player.get(refreshed);
     assert.equal(self.roundStats.spent, price);
@@ -385,7 +389,7 @@ test("beforeStock sees retained positions and refreshed keeps the published page
                         assert.deepEqual(page.operators, [slot(target, true), slot(basic)]);
                         return {
                             state,
-                            value: { ...page, operators: [page.operators[0], slot(target)] },
+                            value: { ...page, operators: [slot(basic), slot(target)] },
                         };
                     },
                 })
@@ -537,16 +541,32 @@ test("a purchase rereads the slot and consumes its discount before gain, never o
             id: "receipt",
             initialCommand: null,
             initialize(self) {
+                self = shop.setPurchasePriceContribution(self, coupon);
                 return {
                     ...self,
                     hooks: self.hooks
+                        .set(shop.beforeDelivery, {
+                            id: "delivery",
+                            priority: 0,
+                            invoke(match, { player, position, product, price }, value) {
+                                const self = player.get(match);
+                                assert.equal(self.economy.funds, 0);
+                                assert.equal(self.shop.page.operators[0], null);
+                                assert.deepEqual(position, left);
+                                assert.deepEqual(product, normal(cheap));
+                                assert.equal(price, 2);
+                                events.push("delivery");
+                                return { state: match, value };
+                            },
+                        })
                         .set(
                             operatorGained,
                             notify("gain", (match, { player, chess }) => {
                                 const self = player.get(match);
-                                assert.equal(self.economy.funds, 0);
-                                assert.equal(self.effects.length, 0);
-                                assert.equal(self.shop.page.operators[0], null);
+                                assert.equal(
+                                    shop.resolvePurchasePrice(match, player, normal(cheap)),
+                                    3,
+                                );
                                 assert.equal(self.roundStats.purchases, 1);
                                 events.push(chess.form);
                                 return match;
@@ -566,38 +586,143 @@ test("a purchase rereads the slot and consumes its discount before gain, never o
         },
     });
     const player = start.players[0].ref;
-    const ready = grant(start, coupon);
-    const product = shop.getSlot(player.get(ready).shop.page, left).product;
-    assert.equal(shop.resolvePurchasePrice(ready, player, product), 2);
-    assert.equal(shop.canPurchase(ready, player, left), true);
-    const changed = shop.setOperatorSlot(ready, player, 0, slot(costly));
+    const product = shop.getSlot(player.get(start).shop.page, left).product;
+    assert.equal(shop.resolvePurchasePrice(start, player, product), 2);
+    assert.equal(shop.canPurchase(start, player, left), true);
+    const changed = shop.setOperatorSlot(start, player, 0, slot(costly));
     assert.equal(shop.resolvePurchasePrice(changed, player, normal(costly)), 4);
     assert.equal(shop.canPurchase(changed, player, left), false);
     assert.equal(shop.purchase(changed, player, left), changed);
-    assert.equal(player.get(changed).effects.length, 1);
-    const bought = shop.purchase(ready, player, left);
-    assert.deepEqual(events, [cheap.normal, 2]);
+    assert.equal(shop.resolvePurchasePrice(changed, player, normal(cheap)), 2);
+    const bought = shop.purchase(start, player, left);
+    assert.deepEqual(events, ["delivery", cheap.normal, 2]);
     assert.equal(shop.canPurchase(bought, player, left), false);
     assert.equal(shop.purchase(bought, player, left), bought);
 });
 
-test("only the newest coupon discounts the intrinsic price until it is consumed", () => {
-    const unit = operator("A", {
-        purchasePrice: () => ({ type: "PRICE", price: 3, consume: null }),
+test("a purchase from beforeDelivery cannot spend the same coupon twice", () => {
+    const unit = operator("A");
+    const start = makeMatch({
+        funds: 6,
+        shop: { operators: [slot(unit), slot(unit)] },
+        definition: { shop: { prices: new Map([[unit, 3]]) } },
+        strategy: {
+            id: "buy-both",
+            initialCommand: null,
+            initialize(self) {
+                self = shop.setPurchasePriceContribution(self, coupon);
+                const hooks = self.hooks.set(shop.beforeDelivery, {
+                    id: "buy-second",
+                    priority: 1,
+                    accepts: (_, { position }) => position.index === 0,
+                    invoke: (match, { player }, value) => ({
+                        state: shop.purchase(match, player, right),
+                        value,
+                    }),
+                });
+                return { ...self, hooks };
+            },
+        },
     });
-    const start = makeMatch({ shop: { operators: [slot(unit), slot(unit)] } });
-    const player = start.players[0].ref;
-    const first = grant(start, coupon);
-    const both = grant(first, coupon);
-    assert.equal(shop.resolvePurchasePrice(both, player, normal(unit)), 2);
+    const [buyer] = buy(start, 0).players;
+    assert.equal(buyer.economy.funds, 1);
+});
+
+test("only coupons applicable to the product compete within their group", () => {
+    const a = operator("A");
+    const b = operator("B");
+    const both = makeMatch({
+        shop: { operators: [slot(a), slot(b)] },
+        definition: {
+            shop: {
+                prices: new Map([
+                    [a, 3],
+                    [b, 3],
+                ]),
+            },
+        },
+        strategy: {
+            id: "sale",
+            initialCommand: null,
+            initialize(self) {
+                self = shop.setPurchasePriceContribution(self, {
+                    ...coupon,
+                    group: { id: "sale", priority: 1 },
+                });
+                return shop.setPurchasePriceContribution(self, {
+                    id: "exclusive",
+                    group: { id: "sale", priority: 2 },
+                    value: {
+                        ...discount,
+                        applies: (_, { product }) => product.definition === a,
+                        discount: 2,
+                    },
+                });
+            },
+        },
+    });
+    const player = both.players[0].ref;
+    assert.equal(shop.resolvePurchasePrice(both, player, normal(a)), 1);
+    assert.equal(shop.resolvePurchasePrice(both, player, normal(b)), 2);
 
     const bought = buy(both, 0);
-    assert.deepEqual(player.get(bought).effects, player.get(first).effects);
-    assert.equal(shop.resolvePurchasePrice(bought, player, normal(unit)), 2);
+    assert.equal(shop.resolvePurchasePrice(bought, player, normal(a)), 2);
+    assert.equal(shop.resolvePurchasePrice(buy(bought, 1), player, normal(b)), 3);
+});
 
-    const last = buy(bought, 1);
-    assert.equal(player.get(last).effects.length, 0);
-    assert.equal(shop.resolvePurchasePrice(last, player, normal(unit)), 3);
+test("the first override precedes discounts and unused modifiers carry over", () => {
+    const unit = operator("A");
+    const fixed = { applies: () => true, override: 2, discount: 0, once: true };
+    const start = makeMatch({
+        shop: { operators: [slot(unit), slot(unit)] },
+        definition: { shop: { prices: new Map([[unit, 8]]) } },
+        strategy: {
+            id: "sale",
+            initialCommand: null,
+            initialize(self) {
+                self = shop.setPurchasePriceContribution(self, {
+                    id: "later",
+                    group: null,
+                    value: { ...fixed, override: 5 },
+                });
+                self = shop.setPurchasePriceContribution(self, {
+                    id: "fixed",
+                    group: null,
+                    value: fixed,
+                });
+                self = shop.setPurchasePriceContribution(self, { ...coupon, id: "spare" });
+                return shop.setPurchasePriceContribution(self, {
+                    ...coupon,
+                    value: { ...discount, discount: 3 },
+                });
+            },
+        },
+    });
+    const player = start.players[0].ref;
+    const bought = buy(start, 0);
+    assert.equal(player.get(bought).roundStats.spent, 0);
+    assert.equal(shop.resolvePurchasePrice(bought, player, normal(unit)), 4);
+});
+
+test("beforeDelivery cannot substitute a different product definition after payment", () => {
+    const unit = operator("A");
+    const other = operator("B");
+    const start = makeMatch({
+        shop: { operators: [slot(unit), slot(other)] },
+        strategy: {
+            id: "substitute",
+            initialCommand: null,
+            initialize(self) {
+                const hooks = self.hooks.set(shop.beforeDelivery, {
+                    id: "substitute",
+                    priority: 0,
+                    invoke: (state) => ({ state, value: normal(other) }),
+                });
+                return { ...self, hooks };
+            },
+        },
+    });
+    assert.throws(() => buy(start, 0), /purchased definition/);
 });
 
 test("automatic promotion and upgraded delivery produce the same elite with distinct receipts", () => {
@@ -732,6 +857,7 @@ test("taking a batch clears both rows before a nested gain can replace later del
             id: "nested",
             initialCommand: null,
             initialize(self) {
+                self = shop.setPurchasePriceContribution(self, coupon);
                 return {
                     ...self,
                     hooks: self.hooks.set(
@@ -757,25 +883,10 @@ test("taking a batch clears both rows before a nested gain can replace later del
         },
     });
     const player = start.players[0].ref;
-    const ready = grant(
-        start,
-        effect("voucher", {
-            onEnable(self, { id }) {
-                return shop.setPurchasePriceContribution(self, {
-                    id: `voucher:${id}`,
-                    group: null,
-                    value: () => ({ type: "PRICE", price: 0, consume: id }),
-                });
-            },
-            onDisable(self, { id }) {
-                return shop.removePurchasePriceContribution(self, `voucher:${id}`);
-            },
-        }),
-    );
-    const taken = shop.take(ready, player, [left, gear]);
+    const taken = shop.take(start, player, [left, gear]);
     const self = player.get(taken);
     assert.deepEqual(gains, [first.normal, bonus.normal]);
-    assert.equal(self.effects.length, 1);
+    assert.equal(shop.resolvePurchasePrice(taken, player, normal(first)), 2);
     assert.equal(self.inventory.equipment[0].form, original.normal);
     assert.deepEqual(shop.getSlot(self.shop.page, gear), slot(replacement));
     assert.equal(pool.remaining(taken.equipmentPool, original), 0);
@@ -807,6 +918,23 @@ test("level sizes apply to both rows and upgrading only adds empty slots", () =>
         operators: [slot(unit, true), null],
         equipment: [null, null],
     });
+});
+
+test("a delivery upgrade waits for a normal product with a golden form", () => {
+    const plain = operator("plain");
+    const unit = operator("A", { golden: { id: "elite", requiredCopies: 3 } });
+    const start = makeMatch({ shop: { operators: [slot(plain), slot(unit), slot(unit)] } });
+    const player = start.players[0].ref;
+    const ready = grant(grant(start, upgradeDelivery), upgradeDelivery);
+    const skipped = buy(ready, 0);
+    assert.equal(player.get(skipped).effects.length, 2);
+    const first = buy(skipped, 1);
+    assert.equal(player.get(first).effects.length, 1);
+    const last = buy(first, 2);
+    assert.deepEqual(
+        [...player.get(last).inventory.chess.values()].map(({ form }) => form),
+        [plain.normal, unit.golden, unit.golden],
+    );
 });
 
 test("upgraded equipment delivery leaves the ordinary pool copy available", () => {

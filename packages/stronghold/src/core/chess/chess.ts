@@ -9,7 +9,6 @@ import type { Covenant } from "../covenant/index.js";
 import type { Equipment, Input as EquipmentInput } from "../equipment/index.js";
 import type { PlacementDefinition, SummonDefinition } from "../formation/index.js";
 import type { GarrisonDefinition } from "../garrison.js";
-import type * as shop from "../shop/index.js";
 
 export type ChessId = number & { readonly chess: unique symbol };
 
@@ -35,7 +34,6 @@ export interface ChessDefinition {
     readonly covenants: readonly Covenant[];
     readonly normal: ChessForm;
     readonly golden: GoldenChessForm | null;
-    readonly purchasePrice?: shop.PurchasePrice;
 }
 
 export interface Input {

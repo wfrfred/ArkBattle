@@ -4,7 +4,6 @@ import type { Contribution } from "arkbattle/core/common/contribution.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type * as chess from "../chess/chess.js";
 import type { Ref } from "../common/ref.js";
-import type { PlayerEffectId } from "../effects.js";
 import type * as equipment from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
@@ -45,41 +44,37 @@ export interface State {
     readonly upgradePrice: number | null;
     readonly freeRefreshes: number;
     readonly page: Page;
-    readonly purchasePrice: readonly Contribution<PurchasePrice>[];
-    readonly purchaseUpgrade: readonly Contribution<PurchaseUpgrade>[];
-    readonly specialRefresh: readonly Contribution<SpecialRefresh>[];
-    readonly operatorEligible: readonly Contribution<OperatorEligible>[];
+    readonly purchasePrice: readonly Contribution<PriceModifier>[];
+    readonly freeRefreshRestrictions: readonly Contribution<FreeRefreshRestriction>[];
+    readonly operatorRestrictions: readonly Contribution<OperatorRestriction>[];
 }
 
 export interface Context {
     readonly player: Ref<PlayerState>;
 }
 
-export interface PurchaseContext extends Context {
+export interface PriceContext extends Context {
     readonly product: Product;
 }
 
-export type PurchasePriceAdjustment = { readonly consume: PlayerEffectId | null } & (
-    | { readonly type: "PRICE"; readonly price: number }
-    | { readonly type: "DISCOUNT"; readonly amount: number }
-);
+export interface PriceModifier {
+    readonly applies: (match: MatchState, context: PriceContext) => boolean;
+    readonly override: number | null;
+    readonly discount: number;
+    readonly once: boolean;
+}
 
-export type PurchasePrice = (
-    match: MatchState,
-    context: PurchaseContext,
-) => PurchasePriceAdjustment | null;
+export interface FreeRefreshRestriction {
+    readonly allows: (match: MatchState, context: Context) => boolean;
+}
 
-export type PurchaseUpgrade = (
-    match: MatchState,
-    context: PurchaseContext,
-) => PlayerEffectId | null;
+export interface OperatorContext extends Context {
+    readonly definition: chess.ChessDefinition;
+}
 
-export type SpecialRefresh = (match: MatchState, context: Context) => boolean;
-
-export type OperatorEligible = (
-    match: MatchState,
-    context: Context & { readonly definition: chess.ChessDefinition },
-) => boolean;
+export interface OperatorRestriction {
+    readonly allows: (match: MatchState, context: OperatorContext) => boolean;
+}
 
 export { isOperator } from "../chess/chess.js";
 
@@ -132,9 +127,8 @@ export function initialize(definition: Definition): State {
         upgradePrice: first.upgradePrice,
         freeRefreshes: 0,
         purchasePrice: [],
-        purchaseUpgrade: [],
-        specialRefresh: [],
-        operatorEligible: [],
+        freeRefreshRestrictions: [],
+        operatorRestrictions: [],
         page: {
             operators: new Array<null>(first.operatorSlots).fill(null),
             equipment: new Array<null>(first.equipmentSlots).fill(null),
@@ -144,8 +138,15 @@ export function initialize(definition: Definition): State {
 
 export function setPurchasePriceContribution(
     self: PlayerState,
-    entry: Contribution<PurchasePrice>,
+    entry: Contribution<PriceModifier>,
 ): PlayerState {
+    const { override, discount } = entry.value;
+    if (override !== null) {
+        assertNonnegativeSafeInteger(override, "purchase price override");
+    }
+
+    assertNonnegativeSafeInteger(discount, "purchase discount");
+
     return replaceIn(self, ["shop", "purchasePrice"], entries.set(self.shop.purchasePrice, entry));
 }
 
@@ -153,59 +154,40 @@ export function removePurchasePriceContribution(self: PlayerState, id: string): 
     return replaceIn(self, ["shop", "purchasePrice"], entries.remove(self.shop.purchasePrice, id));
 }
 
-export function setPurchaseUpgradeContribution(
+export function setFreeRefreshRestriction(
     self: PlayerState,
-    entry: Contribution<PurchaseUpgrade>,
+    entry: Contribution<FreeRefreshRestriction>,
 ): PlayerState {
     return replaceIn(
         self,
-        ["shop", "purchaseUpgrade"],
-        entries.set(self.shop.purchaseUpgrade, entry),
+        ["shop", "freeRefreshRestrictions"],
+        entries.set(self.shop.freeRefreshRestrictions, entry),
     );
 }
 
-export function removePurchaseUpgradeContribution(self: PlayerState, id: string): PlayerState {
+export function removeFreeRefreshRestriction(self: PlayerState, id: string): PlayerState {
     return replaceIn(
         self,
-        ["shop", "purchaseUpgrade"],
-        entries.remove(self.shop.purchaseUpgrade, id),
+        ["shop", "freeRefreshRestrictions"],
+        entries.remove(self.shop.freeRefreshRestrictions, id),
     );
 }
 
-export function setSpecialRefreshContribution(
+export function setOperatorRestriction(
     self: PlayerState,
-    entry: Contribution<SpecialRefresh>,
+    entry: Contribution<OperatorRestriction>,
 ): PlayerState {
     return replaceIn(
         self,
-        ["shop", "specialRefresh"],
-        entries.set(self.shop.specialRefresh, entry),
+        ["shop", "operatorRestrictions"],
+        entries.set(self.shop.operatorRestrictions, entry),
     );
 }
 
-export function removeSpecialRefreshContribution(self: PlayerState, id: string): PlayerState {
+export function removeOperatorRestriction(self: PlayerState, id: string): PlayerState {
     return replaceIn(
         self,
-        ["shop", "specialRefresh"],
-        entries.remove(self.shop.specialRefresh, id),
-    );
-}
-
-export function setOperatorEligibleContribution(
-    self: PlayerState,
-    entry: Contribution<OperatorEligible>,
-): PlayerState {
-    return replaceIn(
-        self,
-        ["shop", "operatorEligible"],
-        entries.set(self.shop.operatorEligible, entry),
-    );
-}
-
-export function removeOperatorEligibleContribution(self: PlayerState, id: string): PlayerState {
-    return replaceIn(
-        self,
-        ["shop", "operatorEligible"],
-        entries.remove(self.shop.operatorEligible, id),
+        ["shop", "operatorRestrictions"],
+        entries.remove(self.shop.operatorRestrictions, id),
     );
 }

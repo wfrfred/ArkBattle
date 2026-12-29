@@ -49,13 +49,12 @@ function form(id, overrides) {
 }
 
 export function operator(id, overrides = {}) {
-    const { tier = 1, operatorId = id, covenants = [], golden, purchasePrice } = overrides;
+    const { tier = 1, operatorId = id, covenants = [], golden } = overrides;
     return {
         type: "OPERATOR",
         operatorId,
         tier,
         covenants,
-        purchasePrice,
         normal: form(id, overrides),
         golden: golden
             ? { ...form(golden.id, golden), requiredCopies: golden.requiredCopies }

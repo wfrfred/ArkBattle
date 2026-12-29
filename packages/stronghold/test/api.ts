@@ -41,6 +41,25 @@ function consumer(
     self.hooks.set(rules.shop.beforeStock, keepPage);
     // @ts-expect-error 上架完成后的通知不携带可改写的页面。
     self.hooks.set(rules.shop.refreshed, keepPage);
+    const sale: rules.Contribution<rules.shop.PriceModifier> = {
+        id: "sale",
+        group: null,
+        value: {
+            applies: (_, { product }) => rules.shop.isOperator(product),
+            override: null,
+            discount: 1,
+            once: true,
+        },
+    };
+    rules.shop.setPurchasePriceContribution(self, sale);
+    const delivery: rules.Hook<rules.shop.PurchaseContext, rules.shop.Product> = {
+        id: sale.id,
+        priority: 0,
+        invoke: (state, _, value) => ({ state, value }),
+    };
+    self.hooks.set(rules.shop.beforeDelivery, delivery);
+    // @ts-expect-error 成交通知不能改写交付物。
+    self.hooks.set(rules.shop.purchased, delivery);
     // @ts-expect-error 获得次数贡献必须返回数字。
     rules.setGainCountContribution(self, { id: "extra", group: null, value: () => true });
 
