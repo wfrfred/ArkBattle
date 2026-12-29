@@ -3,8 +3,6 @@ export {
     isOperator,
     setPurchasePriceContribution,
     removePurchasePriceContribution,
-    setFreeRefreshRestriction,
-    removeFreeRefreshRestriction,
     setOperatorRestriction,
     removeOperatorRestriction,
     type Product,
@@ -18,7 +16,6 @@ export {
     type PriceContext,
     type PriceModifier,
     type PriceInput,
-    type FreeRefreshRestriction,
     type OperatorContext,
     type OperatorRestriction,
 } from "./shop.js";

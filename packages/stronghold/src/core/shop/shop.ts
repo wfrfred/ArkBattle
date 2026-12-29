@@ -46,7 +46,6 @@ export interface State {
     readonly freeRefreshes: number;
     readonly page: Page;
     readonly purchasePrice: readonly Contribution<PriceInput>[];
-    readonly freeRefreshRestrictions: readonly Contribution<FreeRefreshRestriction>[];
     readonly operatorRestrictions: readonly Contribution<OperatorRestriction>[];
 }
 
@@ -65,8 +64,6 @@ export interface PriceModifier {
 
 export type PriceInput =
     PriceModifier | ((match: MatchState, context: PriceContext) => PriceModifier | null);
-
-export type FreeRefreshRestriction = Restriction<Context>;
 
 export interface OperatorContext extends Context {
     readonly definition: chess.ChessDefinition;
@@ -125,7 +122,6 @@ export function initialize(definition: Definition): State {
         upgradePrice: first.upgradePrice,
         freeRefreshes: 0,
         purchasePrice: [],
-        freeRefreshRestrictions: [],
         operatorRestrictions: [],
         page: {
             operators: new Array<null>(first.operatorSlots).fill(null),
@@ -155,25 +151,6 @@ export function setPurchasePriceContribution(
 
 export function removePurchasePriceContribution(self: PlayerState, id: string): PlayerState {
     return replaceIn(self, ["shop", "purchasePrice"], entries.remove(self.shop.purchasePrice, id));
-}
-
-export function setFreeRefreshRestriction(
-    self: PlayerState,
-    entry: Contribution<FreeRefreshRestriction>,
-): PlayerState {
-    return replaceIn(
-        self,
-        ["shop", "freeRefreshRestrictions"],
-        entries.set(self.shop.freeRefreshRestrictions, entry),
-    );
-}
-
-export function removeFreeRefreshRestriction(self: PlayerState, id: string): PlayerState {
-    return replaceIn(
-        self,
-        ["shop", "freeRefreshRestrictions"],
-        entries.remove(self.shop.freeRefreshRestrictions, id),
-    );
 }
 
 export function setOperatorRestriction(

@@ -40,7 +40,7 @@
 
 [派发](src/core/hook.ts)复用 Battle 的 [Hooks、Key 和 dispatch](../battle/src/core/common/hook.ts)。业务时点由类型化的键标识，`Hook<C, T>` 读取上下文及工作值，返回 `Result<T>`。通知的工作值为 `void`。按优先级降序执行，同级保持登记顺序。派发开始时固定候选 ID，全局阶段同时固定所有座次的候选。执行前按键和 ID 重读当前登记，再检查 `accepts`。撤销会跳过，原 ID 替换会执行新版，新 ID 等待下一次派发。换宿主后属于新绑定的监听应把宿主身份计入 ID。
 
-[Contribution](../battle/src/core/common/contribution.ts) 随被修正的状态保存。商店持有定价、干员候选限制和免费刷新限制，经济持有收入修正，库存持有获得次数和交易修正，各盟约持有人数与转化修正。按 ID 设置或撤销。查询时先按 ID 排序，同组保留优先级最高的一项，同优先级取排序靠前者，再按领域语义求值。贡献值可以是读取当前对局的函数，盟约档位变化无需反复装卸。
+[Contribution](../battle/src/core/common/contribution.ts) 随被修正的状态保存。商店持有定价和干员候选限制，经济持有收入修正，库存持有获得次数和交易修正，各盟约持有人数与转化修正。按 ID 设置或撤销。查询时先按 ID 排序，同组保留优先级最高的一项，同优先级取排序靠前者，再按领域语义求值。贡献值可以是读取当前对局的函数，盟约档位变化无需反复装卸。
 
 [Restriction](src/core/restriction.ts) 通过 `allows(match, context)` 判断资格。组内竞争后，所有生效的限制都允许才通过，没有限制时直接通过。商店抽取干员时每页只做一次组内竞争，再逐个判断候选。
 
@@ -106,7 +106,7 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 
 | 入口 | 来源 | 费用、统计与冻结 |
 | --- | --- | --- |
-| `manualRefresh(match, player)` | `MANUAL` | 通过全部免费限制时优先使用免费次数，否则付费。重抽整页，累计刷新次数和主动刷新序号 |
+| `manualRefresh(match, player)` | `MANUAL` | 优先消耗一次免费刷新，次数用尽后按基础价付费。重抽整页，累计刷新次数和主动刷新序号 |
 | `roundRefresh(match, player)` | `ROUND` | 只补未冻结格，不计刷新次数。全冻且没有空格时只解冻，不抽取也不派发刷新事件 |
 | `refresh(match, player)` | `RULE` | 指令或装备自行结算消耗，重抽整页，只累计刷新次数 |
 
@@ -120,7 +120,7 @@ UI 和成交共用 [`resolvePurchasePrice`](src/core/shop/query.ts)。即使余�
 
 [回合推进](src/core/round/operations.ts)从第二轮起在补货前按配置调用 `discountUpgrade`。即使全冻跳过抽取，升级费也会递减。
 
-[特殊刷新对照](../../docs/research/evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)记录来源差异。按项目约定，灵知接受回合和主动刷新，佩佩只接受主动刷新，奇迹排在两者之后改最右格。具体资格和优先级由 Content 登记，官服完整顺序待核。
+[特殊刷新对照](../../docs/research/evidence/stronghold-mechanisms-20261229/refresh.md#三种刷新效果同场)记录来源差异。按项目约定，灵知接受回合和主动刷新，佩佩只接受主动刷新，奇迹排在两者之后改最右格。佩佩的特殊刷新只影响选货，有免费次数时照常使用。具体资格和优先级由 Content 登记，官服完整顺序待核。
 
 ## 整备操作
 

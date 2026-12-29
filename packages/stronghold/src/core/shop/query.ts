@@ -2,7 +2,6 @@ import { resolve } from "arkbattle/core/common/contribution.js";
 import type { Ref } from "../ref.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { allows } from "../restriction.js";
 import {
     assertPriceModifier,
     isOperator,
@@ -10,6 +9,7 @@ import {
     type Position,
     type Product,
     type Slot,
+    type State,
 } from "./shop.js";
 
 export function getSlot(page: Page, { row, index }: Position): Slot<Product> {
@@ -79,16 +79,14 @@ export function canPurchase(
     return purchaseTerms(match, player, position) !== null;
 }
 
-function manualRefreshCost(match: MatchState, self: PlayerState) {
-    const { shop } = self;
-    const free =
-        shop.freeRefreshes > 0 && allows(match, { player: self.ref }, shop.freeRefreshRestrictions);
+function manualRefreshCost(shop: State) {
+    const free = shop.freeRefreshes > 0;
 
     return { free, price: free ? 0 : shop.definition.refreshPrice };
 }
 
 export function resolveManualRefreshPrice(match: MatchState, player: Ref<PlayerState>): number {
-    return manualRefreshCost(match, player.get(match)!).price;
+    return manualRefreshCost(player.get(match)!.shop).price;
 }
 
 export function manualRefreshTerms(match: MatchState, player: Ref<PlayerState>) {
@@ -97,7 +95,7 @@ export function manualRefreshTerms(match: MatchState, player: Ref<PlayerState>) 
         return null;
     }
 
-    const cost = manualRefreshCost(match, self);
+    const cost = manualRefreshCost(self.shop);
 
     return cost.price <= self.economy.funds ? cost : null;
 }

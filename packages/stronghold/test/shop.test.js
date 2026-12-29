@@ -308,7 +308,7 @@ test("a temporary selection runs before the rightmost guarantee for one refresh"
     ]);
 });
 
-test("a special filter expires on stocking even when the natural draw satisfies it", () => {
+test("a free manual refresh uses the pending operator filter for that page only", () => {
     const eligible = operator("eligible");
     const excluded = operator("excluded");
     const item = equipment("gear");
@@ -332,11 +332,6 @@ test("a special filter expires on stocking even when the natural draw satisfies 
         effect("restricted", {
             onEnable(self, { id }) {
                 const source = `restricted:${id}`;
-                self = shop.setFreeRefreshRestriction(self, {
-                    id: source,
-                    group: null,
-                    value: { allows: () => false },
-                });
                 self = shop.setOperatorRestriction(self, {
                     id: source,
                     group: null,
@@ -356,27 +351,22 @@ test("a special filter expires on stocking even when the natural draw satisfies 
             },
             onDisable(self, { id }) {
                 const source = `restricted:${id}`;
-                self = shop.removeFreeRefreshRestriction(self, source);
                 self = shop.removeOperatorRestriction(self, source);
                 return { ...self, hooks: self.hooks.remove(shop.beforeStock, source) };
             },
         }),
     );
-    const price = shop.resolveManualRefreshPrice(ready, player);
-    assert.equal(shop.canManualRefresh(ready, player), true);
-    assert.ok(price > 0);
+    assert.equal(shop.resolveManualRefreshPrice(ready, player), 0);
     const refreshed = shop.manualRefresh(ready, player);
     const self = player.get(refreshed);
-    assert.equal(self.roundStats.spent, price);
-    assert.equal(self.shop.freeRefreshes, 1);
-    assert.equal(self.effects.length, 0);
-    assert.deepEqual(self.shop.page.operators.filter(Boolean), [slot(eligible), slot(eligible)]);
-    assert.equal(self.shop.page.operators.length, 3);
+    assert.equal(self.roundStats.spent, 0);
+    assert.equal(self.shop.freeRefreshes, 0);
+    assert.deepEqual(self.shop.page.operators, [slot(eligible), slot(eligible), null]);
     assert.deepEqual(self.shop.page.equipment, [slot(item)]);
     assert.equal(pool.remaining(refreshed.operatorPool, eligible), 2);
     assert.equal(pool.remaining(refreshed.equipmentPool, item), 1);
     const ordinary = player.get(shop.manualRefresh(refreshed, player));
-    assert.equal(ordinary.shop.freeRefreshes, 0);
+    assert.equal(ordinary.roundStats.spent, self.shop.definition.refreshPrice);
     assert.ok(ordinary.shop.page.operators.some((s) => s?.product.definition === excluded));
 });
 
