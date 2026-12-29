@@ -19,7 +19,7 @@ import {
     type SelectedPlayer,
 } from "./player.js";
 import { initialize as initializePool } from "./pool/pool.js";
-import { enterPreparation, preparationPhase } from "./round.js";
+import { enterPreparation, preparationPhase } from "./round/operations.js";
 import { initialize as initializeShop } from "./shop/shop.js";
 
 export interface StartInput {

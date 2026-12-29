@@ -6,8 +6,8 @@ import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerIndex } from "../player.js";
 import type { MatchOutcome } from "../phase.js";
 import { releaseEquipment, releaseOperators } from "../pool/operations.js";
-import { advanceRound } from "../round.js";
-import { notifyBattleSettled } from "../rules/round.js";
+import { advanceRound } from "../round/operations.js";
+import { notifyBattleSettled } from "../round/hook.js";
 import type {
     BatchResult,
     BattlePlan,

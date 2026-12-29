@@ -5,8 +5,9 @@ import type { ExchangeContext, ExchangeTerms } from "./chess/sale.js";
 import type { CommandDefinition, CommandState } from "./command.js";
 import type { IncomeContext } from "./economy.js";
 import type { EquipmentMergedContext } from "./equipment/index.js";
-import type { Contribution, Hook } from "./hook.js";
-import type { PreparationContext } from "./rules/round.js";
+import type { Contribution } from "./common/contribution.js";
+import type { Hook } from "./hook.js";
+import type { PreparationContext } from "./round/hook.js";
 import type * as shop from "./shop/index.js";
 
 export interface StrategyHooks extends shop.Hooks<shop.Context> {

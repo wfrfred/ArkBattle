@@ -7,8 +7,8 @@ import { acquireEquipment } from "../equipment/acquire.js";
 import { upgradeInput } from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { notify, purchaseUpgrade } from "../rules/shop.js";
-import { getSlot, purchaseTerms } from "./query.js";
+import { notify } from "./hook.js";
+import { getSlot, purchaseTerms, purchaseUpgrade } from "./query.js";
 import { isOperator, type Position, type Product } from "./shop.js";
 
 function upgraded(product: Product): Product | null {

@@ -4,9 +4,9 @@ import { spend } from "../economy.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import * as pool from "../pool/index.js";
-import { dispatch, notify, operatorFilters } from "../rules/shop.js";
+import { dispatch, notify } from "./hook.js";
 import { discountUpgrade } from "./operations.js";
-import { manualRefreshCost } from "./query.js";
+import { manualRefreshCost, operatorFilters } from "./query.js";
 import type { Page, Product, Slot } from "./shop.js";
 
 function vacancies(slots: readonly Slot<Product>[]): number {

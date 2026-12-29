@@ -8,19 +8,19 @@ export {
     type Level,
     type Definition,
     type State,
+    type Context,
+    type PurchaseContext,
+    type PurchasePriceAdjustment,
+    type Contributions,
 } from "./shop.js";
 
 export type {
-    Context,
-    PurchaseContext,
-    PurchasePriceAdjustment,
     RefreshedContext,
     ManuallyRefreshedContext,
     PurchasedContext,
     UpgradedContext,
     Hooks,
-    Contributions,
-} from "./rules.js";
+} from "./hook.js";
 
 export {
     getSlot,

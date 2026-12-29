@@ -7,8 +7,6 @@ export interface Hook<C, T = void> {
     readonly invoke: (match: MatchState, context: C, current: T) => Result<T>;
 }
 
-export type Contribution<C, V> = (match: MatchState, context: C) => V;
-
 export function invokeHook<C, T>(
     match: MatchState,
     hook: Hook<C, T>,

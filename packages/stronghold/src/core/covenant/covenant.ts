@@ -6,9 +6,10 @@ import {
 } from "arkbattle/core/common/assert.js";
 import type { BattleSettledContext, CovenantResult } from "../battle/index.js";
 import type { Chess, ChessId } from "../chess/chess.js";
-import type { Contribution, Hook } from "../hook.js";
+import type { Contribution } from "../common/contribution.js";
+import type { Hook } from "../hook.js";
 import type { PlayerState } from "../player.js";
-import type { PreparationContext } from "../rules/round.js";
+import type { PreparationContext } from "../round/hook.js";
 import type * as shop from "../shop/index.js";
 import { layerLimit } from "./balance.js";
 

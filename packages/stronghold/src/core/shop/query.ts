@@ -1,13 +1,60 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
+import type { ChessDefinition } from "../chess/chess.js";
 import type { Ref } from "../common/ref.js";
 import type { PlayerEffectId } from "../effects.js";
 import { editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { purchaseAdjustments, specialRefresh } from "../rules/shop.js";
-import { isOperator, type Page, type Position, type Product, type Slot } from "./shop.js";
+import {
+    isOperator,
+    type Page,
+    type Position,
+    type Product,
+    type PurchaseContext,
+    type Slot,
+} from "./shop.js";
+import { collect } from "./source.js";
 
 export function getSlot(page: Page, { row, index }: Position): Slot<Product> {
     return page[row][index] ?? null;
+}
+
+function purchaseAdjustments(match: MatchState, { player, product }: PurchaseContext) {
+    const changes = collect(match, player, ({ contributions }, context) =>
+        (contributions?.purchasePrice ?? []).map((resolve) =>
+            resolve(match, { ...context, product }),
+        ),
+    );
+    const definition = product.definition;
+    if (definition.type === "OPERATOR") {
+        for (const resolve of definition.contributions?.purchasePrice ?? []) {
+            changes.push(resolve(match, { player, product }));
+        }
+    }
+
+    return changes.filter((change) => change !== null);
+}
+
+export function purchaseUpgrade(match: MatchState, { player, product }: PurchaseContext) {
+    return collect(match, player, ({ contributions }, context) =>
+        (contributions?.purchaseUpgrade ?? []).map((resolve) =>
+            resolve(match, { ...context, product }),
+        ),
+    ).find((id) => id !== null);
+}
+
+function specialRefresh(match: MatchState, player: Ref<PlayerState>) {
+    return collect(match, player, ({ contributions }, context) =>
+        (contributions?.specialRefresh ?? []).map((resolve) => resolve(match, context)),
+    ).includes(true);
+}
+
+export function operatorFilters(match: MatchState, player: Ref<PlayerState>) {
+    return collect(match, player, ({ contributions }, context) =>
+        (contributions?.operatorEligible ?? []).map(
+            (resolve) => (definition: ChessDefinition) =>
+                resolve(match, { ...context, definition }),
+        ),
+    );
 }
 
 function purchasePrice(match: MatchState, player: Ref<PlayerState>, product: Product) {

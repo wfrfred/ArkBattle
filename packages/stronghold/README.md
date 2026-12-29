@@ -20,7 +20,7 @@
 
 [建局](src/core/initialize.ts)将本局身份 `matchId` 与可复用的 `MatchDefinition` 分开。定义声明模式、规则和战斗版本、轮表、容量、棋盘与启用内容。每种干员共用一份 [ChessDefinition](src/core/chess/chess.ts)，包含普通形态 `normal` 和精锐形态 `golden`。不可晋升时 `golden` 为 `null`。棋子实例引用定义和当前形态，装备槽、售价初值、驻守与布阵规则由形态提供。各席位的 `loadouts` 以形态引用为键保存技能、模组和练度，[锁阵](src/core/battle/plan.ts)时读取所属玩家的配置。车尔尼的两份示例配置见 [czernyLoadouts](src/content/garrison/czerny.ts)。
 
-`startMatch` 按 `StartInput.players` 的顺序分配连续座次。每席的 `SelectedPlayer` 提供自选池、练度、生命值与策略。建局时资金为零，首轮与后续回合共用[休整流程](src/core/round.ts)，依次结算收入、补货并派发休整开始通知。测试样本通过首轮收入设置资金，指定货品用商店操作上架。
+`startMatch` 按 `StartInput.players` 的顺序分配连续座次。每席的 `SelectedPlayer` 提供自选池、练度、生命值与策略。建局时资金为零，首轮与后续回合共用[休整流程](src/core/round/operations.ts)，依次结算收入、补货并派发休整开始通知。测试样本通过首轮收入设置资金，指定货品用商店操作上架。
 
 `RoundDefinition.specialPreparation` 为 `null` 时直接进入普通休整。特殊整备中 `selection` 可为 `null`，此时仍能处理个人选择。`boss` 为 `null` 表示普通轮，`FINAL` 指定最终首领，`HIDDEN` 另外提供该轮的解锁判定，只能接在最终首领之后。每条来敌记录直接带本次出场的悬赏或 `null`。
 
@@ -40,10 +40,11 @@
 
 | 业务 | 规则位置 | 契约 |
 | --- | --- | --- |
-| 修正查询 | [价格与刷新](src/core/rules/shop.ts)、[盟约](src/core/covenant/index.ts) | `Contribution<C, V>` 只读。价格、保底、人数、受益与获得次数各有合并规则 |
+| 修正查询 | [价格与刷新](src/core/shop/query.ts)、[盟约](src/core/covenant/index.ts) | [Contribution](src/core/common/contribution.ts) 只读。价格、保底、人数、受益与获得次数各有合并规则 |
+| 商店事件 | [商店派发](src/core/shop/hook.ts) | 上架前可修改待发布的货架。刷新、手动刷新、购买和升级在操作完成后分别通知 |
 | 定向执行 | [驻守](src/core/garrison.ts) | 一枚棋子可绑定多条特质。固有特质按棋子和绑定位定位，外授按棋子和授予号定位。晋升继承后，旧宿主不能再读写该进度。重触发只执行选中绑定，复制时传递当前调用路径，遇循环跳过该绑定 |
 | 跨阶段授予 | [玩家效果](src/core/effects.ts) | 玩家与地块使用 `PlayerEffectDefinition`。`ChessEffectDefinition` 另外声明驻守、追加盟约和晋升继承。持有对象移除时解绑，暂存期间不提供持续贡献 |
-| 休整与战后 | [阶段派发](src/core/rules/round.ts) | 进入休整、休整结束和本轮战果归并分别派发。联防期间不重复进入休整或结算普通战 |
+| 休整与战后 | [阶段派发](src/core/round/hook.ts) | 进入休整、休整结束和本轮战果归并分别派发。联防期间不重复进入休整或结算普通战 |
 
 授予的期限和随战范围分别声明。`battle: null` 不随战，仍可响应对局层业务，`HELD` 随持有入战，`DEPLOYED` 要求目标棋子上场。锁阵用同一组有效授予计算成员、驻守、受益和随战资料，随后只消费计划实际采用的 `NEXT_BATTLE`。这种一次性授予必须有随战范围，不能登记战后监听。未被采用的授予保留到符合条件的下一场。
 
@@ -120,7 +121,7 @@
 
 ## 回合与战果
 
-[阶段推进](src/core/round.ts)由显式输入驱动。以下同刻顺序、补货优先、超时选法及联防席位是当前项目约定，仍需更多实机证据。
+[阶段推进](src/core/round/operations.ts)由显式输入驱动。以下同刻顺序、补货优先、超时选法及联防席位是当前项目约定，仍需更多实机证据。
 
 1. 新轮先用剩余临时层处理转正，再清余量。普通余额清零，按轮表基础收入、策略结转和上轮已记账的款项发放。一次性款项从待发账取走，持续收益由独立效果响应休整开始。
 2. 有特殊整备时先解决该阶段的共享轮选和个人待决。`finishSpecialPreparation` 只切换阶段，不重复发钱或补货。

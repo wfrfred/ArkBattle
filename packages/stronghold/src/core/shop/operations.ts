@@ -6,7 +6,7 @@ import { spend } from "../economy.js";
 import type * as equipment from "../equipment/equipment.js";
 import { activePlayer, editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
-import { notify } from "../rules/shop.js";
+import { notify } from "./hook.js";
 import { canUpgrade } from "./query.js";
 import type { Position, Product, Slot } from "./shop.js";
 

@@ -1,6 +1,10 @@
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import type * as chess from "../chess/chess.js";
+import type { Contribution } from "../common/contribution.js";
+import type { Ref } from "../common/ref.js";
+import type { PlayerEffectId } from "../effects.js";
 import type * as equipment from "../equipment/equipment.js";
+import type { PlayerState } from "../player.js";
 
 export type Product = chess.Input | equipment.Input;
 
@@ -38,6 +42,32 @@ export interface State {
     readonly upgradePrice: number | null;
     readonly freeRefreshes: number;
     readonly page: Page;
+}
+
+export interface Context {
+    readonly player: Ref<PlayerState>;
+}
+
+export interface PurchaseContext extends Context {
+    readonly product: Product;
+}
+
+export type PurchasePriceAdjustment = { readonly consume: PlayerEffectId | null } & (
+    | { readonly type: "PRICE"; readonly price: number }
+    | { readonly type: "DISCOUNT"; readonly amount: number }
+);
+
+export interface Contributions<C extends Context> {
+    readonly purchasePrice?: readonly Contribution<
+        C & PurchaseContext,
+        PurchasePriceAdjustment | null
+    >[];
+    readonly purchaseUpgrade?: readonly Contribution<C & PurchaseContext, PlayerEffectId | null>[];
+    readonly specialRefresh?: readonly Contribution<C, boolean>[];
+    readonly operatorEligible?: readonly Contribution<
+        C & { readonly definition: chess.ChessDefinition },
+        boolean
+    >[];
 }
 
 export { isOperator } from "../chess/chess.js";
