@@ -190,7 +190,7 @@ function input(
     },
     income,
 ) {
-    const { level = 1, operators = [], equipment = [], ...initial } = shop;
+    const { operators = [], equipment = [] } = shop;
     const rules = matchDefinition({
         rounds: Array.from({ length: rounds }, () => ({ income })),
         operatorPool: pool(
@@ -223,13 +223,6 @@ function input(
         lifePoints: 10,
         funds,
         strategy,
-        shop: {
-            level,
-            upgradePrice: rules.shop.levels[level - 1]?.upgradePrice ?? null,
-            freeRefreshes: 0,
-            page: { operators, equipment },
-            ...initial,
-        },
     };
     return {
         matchId,
@@ -240,7 +233,26 @@ function input(
 }
 
 export function makeMatch(options = {}) {
-    return createMatchState(input(options, 0));
+    let match = createMatchState(input(options, 0));
+    if (!options.shop) {
+        return match;
+    }
+
+    const { level = 1, operators = [], equipment = [], freeRefreshes = 0 } = options.shop;
+    for (const { ref } of match.players) {
+        for (let i = 1; i < level; i++) {
+            match = shop.upgrade(match, ref);
+        }
+        for (const [index, slot] of operators.entries()) {
+            match = shop.setOperatorSlot(match, ref, index, slot);
+        }
+        for (const [index, slot] of equipment.entries()) {
+            match = shop.setEquipmentSlot(match, ref, index, slot);
+        }
+        match = shop.grantFreeRefreshes(match, ref, freeRefreshes);
+    }
+
+    return match;
 }
 
 export function opening(options = {}) {

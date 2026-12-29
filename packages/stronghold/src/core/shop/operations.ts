@@ -8,7 +8,7 @@ import { activePlayer, editablePlayer, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { notify } from "../rules/shop.js";
 import { canUpgrade } from "./query.js";
-import { expand, type Position, type Product, type Slot } from "./shop.js";
+import type { Position, Product, Slot } from "./shop.js";
 
 export function setOperatorSlot(
     match: MatchState,
@@ -115,12 +115,22 @@ export function upgrade(match: MatchState, player: Ref<PlayerState>): MatchState
     const price = shop.upgradePrice!;
     const level = shop.level + 1;
     const next = shop.definition.levels[level - 1]!;
+    const operators = shop.page.operators.slice();
+    const equipment = shop.page.equipment.slice();
+
+    while (operators.length < next.operatorSlots) {
+        operators.push(null);
+    }
+    while (equipment.length < next.equipmentSlots) {
+        equipment.push(null);
+    }
+
     match = spend(match, player, price);
     match = replaceIn(match, ["players", player.index, "shop"], {
         ...shop,
         level,
         upgradePrice: next.upgradePrice,
-        page: expand(shop.page, next),
+        page: { operators, equipment },
     });
 
     return notify(

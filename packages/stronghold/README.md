@@ -21,7 +21,7 @@
 [建局](src/core/initialize.ts)将本局身份 `matchId` 与可复用的 `MatchDefinition` 分开。定义声明模式、规则和战斗版本、轮表、容量、棋盘与启用内容。两种入口都要求连续、完整的座次。每种干员共用一份 [ChessDefinition](src/core/chess/chess.ts)，包含普通形态 `normal` 和精锐形态 `golden`。不可晋升时 `golden` 为 `null`。棋子实例引用定义和当前形态，装备槽、售价初值、驻守与布阵规则由形态提供。各席位的 `loadouts` 以形态引用为键保存技能、模组和练度，[锁阵](src/core/battle/plan.ts)时读取所属玩家的配置。车尔尼的两份示例配置见 [czernyLoadouts](src/content/garrison/czerny.ts)。
 
 - 房间用 `startMatch`，传入 `StartInput.players` 的选配。首轮执行收入、补货与休整开始程序。
-- 规则样本可以从 `arkbattle-stronghold/core` 调用 `createMatchState`，以 `MatchInput.initialPlayers` 指定首轮资金、商店等级与商品，跳过首轮发放。两种建局方式都从轮表读取来敌与轮选。
+- 规则样本可以从 `arkbattle-stronghold/core` 调用 `createMatchState`，以 `MatchInput.initialPlayers` 指定首轮资金，跳过首轮发放和补货。两种建局方式都从轮表读取来敌与轮选。
 
 `RoundDefinition.specialPreparation` 为 `null` 时直接进入普通休整。特殊整备中 `selection` 可为 `null`，此时仍能处理个人选择。`boss` 为 `null` 表示普通轮，`FINAL` 指定最终首领，`HIDDEN` 另外提供该轮的解锁判定，只能接在最终首领之后。每条来敌记录直接带本次出场的悬赏或 `null`。
 
@@ -81,7 +81,7 @@
 
 [`pool.draw(match, player, candidates, count)`](src/core/pool/operations.ts) 按余量加权。同批每抽一份只从本批余量中扣除。某定义还剩两份就最多出现两次，候选总份数不足时只返回可抽出的份数。抽取只推进本席随机序列，抽取零份或候选为空时保留原对局。选奖若按不同模板等概率抽取，先将视图投影为定义序列，再交给 [`sample`](src/core/random.ts)。同批不放回是项目采用的抽样规则，证据边界见[案例 118](../../docs/research/cases/118-stronghold-pool-and-shop.md#刷新和占用)。
 
-[商店](src/core/shop/shop.ts)按 `Position { row, index }` 指向 `page.operators` 或 `page.equipment` 的一格。空格为 `null`，有货时保存 `{ product, frozen }`。`Product` 直接使用棋子或装备的构造输入 `{ definition, form }`，形态引用定义上的 `normal` 或 `golden`。普通抽取上架 `normal`。取得途径在发放装备时指定，延迟选择随奖励保存途径。商店等级决定两排容量，初始页缺位补空。
+[商店](src/core/shop/shop.ts)按 `Position { row, index }` 指向 `page.operators` 或 `page.equipment` 的一格。空格为 `null`，有货时保存 `{ product, frozen }`。`Product` 直接使用棋子或装备的构造输入 `{ definition, form }`，形态引用定义上的 `normal` 或 `golden`。普通抽取上架 `normal`。取得途径在发放装备时指定，延迟选择随奖励保存途径。`shop.initialize(definition)` 按一级配置创建两排空格，读取本级升级费，免费刷新次数从零开始。
 
 `shop.Definition.prices` 以定义引用为键，未定价模板仍可用于招募和奖励。UI 用 [`resolvePurchasePrice`](src/core/shop/query.ts) 查询当下售价，指定价先于减价，最低为零。冻结只保留货品，优惠变化立即反映在售价中。查询即使在资金或容量不足时也能使用，不消耗权益。
 

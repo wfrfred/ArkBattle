@@ -201,7 +201,6 @@ export type {
     Position as ShopPosition,
     Slot as ShopSlot,
     State as ShopState,
-    Initial as InitialShop,
     Definition as ShopDefinition,
     Level as ShopLevel,
 } from "./shop/index.js";

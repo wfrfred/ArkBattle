@@ -22,7 +22,7 @@ import {
 import { initialize as initializePool } from "./pool/pool.js";
 import { enterPreparation, preparationPhase } from "./round.js";
 import { assertCompletable } from "./decision/eligibility.js";
-import { initialize as initializeShop, opening as openingShop } from "./shop/shop.js";
+import { initialize as initializeShop } from "./shop/shop.js";
 
 export interface StartInput {
     readonly matchId: string;
@@ -110,7 +110,7 @@ function createPlayerState(
         lifePoints: initial.lifePoints,
         eliminatedRound: null,
         economy: economy.initialize(initial.funds),
-        shop: initializeShop(definition.shop, initial.shop),
+        shop: initializeShop(definition.shop),
         inventory: {
             chess: new Map(),
             equipment: new Array<null>(definition.equipmentSlots).fill(null),
@@ -222,13 +222,10 @@ export function createMatchState(input: MatchInput): MatchState {
 }
 
 export function startMatch(input: StartInput): MatchState {
-    const { shop } = input.definition;
-    const opening = openingShop(shop);
-
     return enterPreparation(
         initialize({
             ...input,
-            initialPlayers: input.players.map((player) => ({ ...player, funds: 0, shop: opening })),
+            initialPlayers: input.players.map((player) => ({ ...player, funds: 0 })),
         }),
     );
 }

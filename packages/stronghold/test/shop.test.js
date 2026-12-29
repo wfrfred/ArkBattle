@@ -623,27 +623,29 @@ test("taking a batch clears both rows before a nested gain can replace later del
     assert.equal(pool.remaining(taken.equipmentPool, replacement), 1);
 });
 
-test("initial rows are padded to capacity and freezing skips empty slots", () => {
+test("level sizes apply to both rows and upgrading only adds empty slots", () => {
     const unit = operator("unit");
-    const definition = {
-        shop: {
-            levels: [{ operatorSlots: 2, equipmentSlots: 1, upgradePrice: null }],
-            prices: new Map([[unit, 1]]),
+    const start = makeMatch({
+        definition: {
+            operatorPool: copies([unit]),
+            shop: {
+                levels: [
+                    { operatorSlots: 2, equipmentSlots: 1, upgradePrice: 0 },
+                    { operatorSlots: 2, equipmentSlots: 2, upgradePrice: null },
+                ],
+                prices: new Map([[unit, 1]]),
+            },
         },
-    };
-    const start = makeMatch({ definition, shop: { operators: [slot(unit)] } });
-    const player = start.players[0].ref;
-    const frozen = shop.setFrozen(start, player, [left, right, gear], true);
-    assert.deepEqual(player.get(frozen).shop.page, {
-        operators: [slot(unit, true), null],
-        equipment: [null],
     });
-    assert.throws(
-        () => makeMatch({ definition, shop: { operators: [null, null, slot(unit)] } }),
-        RangeError,
-    );
-    assert.throws(() => makeMatch({ definition, shop: { equipment: [slot(unit)] } }), RangeError);
-    assert.throws(() => makeMatch({ definition, shop: { upgradePrice: 0 } }), RangeError);
+    const player = start.players[0].ref;
+    assert.deepEqual(player.get(start).shop.page, { operators: [null, null], equipment: [null] });
+    const stocked = shop.setOperatorSlot(start, player, 0, slot(unit));
+    const frozen = shop.setFrozen(stocked, player, [left, right, gear], true);
+    const upgraded = shop.upgrade(frozen, player);
+    assert.deepEqual(player.get(upgraded).shop.page, {
+        operators: [slot(unit, true), null],
+        equipment: [null, null],
+    });
 });
 
 test("upgraded equipment delivery leaves the ordinary pool copy available", () => {

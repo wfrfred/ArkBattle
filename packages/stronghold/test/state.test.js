@@ -9,12 +9,6 @@ const player = {
     loadouts: new Map(),
     lifePoints: 10,
     funds: 4,
-    shop: {
-        level: 1,
-        upgradePrice: null,
-        freeRefreshes: 0,
-        page: { operators: [], equipment: [] },
-    },
     strategy: { id: "standard", initialCommand: null },
 };
 

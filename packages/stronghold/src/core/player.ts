@@ -77,7 +77,6 @@ export interface SelectedPlayer {
 
 export interface InitialPlayer extends SelectedPlayer {
     readonly funds: number;
-    readonly shop: shop.Initial;
 }
 
 export function getPlayer(this: object, match: MatchState): PlayerState | undefined {

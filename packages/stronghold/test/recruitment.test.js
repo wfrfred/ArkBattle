@@ -97,7 +97,7 @@ function beforeCzerny(strategy) {
         levels: [1, 2, 3, 4].map((level) => ({
             operatorSlots: level === 1 ? 1 : 5,
             equipmentSlots: 1,
-            upgradePrice: level === 4 ? null : 5,
+            upgradePrice: level === 4 ? null : 0,
         })),
         prices: new Map([
             [czerny, 3],

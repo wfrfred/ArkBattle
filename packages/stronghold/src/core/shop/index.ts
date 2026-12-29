@@ -1,5 +1,4 @@
 export {
-    opening,
     initialize,
     isOperator,
     type Product,
@@ -8,7 +7,6 @@ export {
     type Position,
     type Level,
     type Definition,
-    type Initial,
     type State,
 } from "./shop.js";
 
