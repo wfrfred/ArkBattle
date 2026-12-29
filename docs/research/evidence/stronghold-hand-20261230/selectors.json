@@ -1,0 +1,316 @@
+{
+  "checkedOn": "2026-12-30",
+  "client": {
+    "dll": {
+      "path": "GameAssembly.dll",
+      "bytes": 225162728,
+      "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81"
+    },
+    "metadata": {
+      "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+      "bytes": 47084612,
+      "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084"
+    },
+    "metadataVersion": 29,
+    "imageBase": "0x180000000"
+  },
+  "types": [
+    {
+      "fullname": "Torappu.Battle.AutoChess.PlayerBattleData",
+      "fields": [
+        "0x10 charChesses",
+        "0x18 equipChesses",
+        "0x28 chessPositionInfos"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.AutoChess.CharChess",
+      "fields": [
+        "0x10 instId",
+        "0x18 equipSlots",
+        "0x20 chessId"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.AutoChess.EquipChess",
+      "fields": [
+        "0x10 instId",
+        "0x18 chessId"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.DataCenter.AutoChessDataCenter",
+      "fields": [
+        "0x128 indexer"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.DataCenter.AutoChessDataIndexer",
+      "fields": [
+        "0x60 instIdsHasValidPosition",
+        "0x88 equipId2Equiper"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.AutoChess.ChessMapInfo",
+      "fields": [
+        "0x18 chessInstMap"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.AutoChess.ChessInst",
+      "fields": [
+        "0x20 dir"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager",
+      "fields": [
+        "0x14 m_snapshot",
+        "0x30 m_startInst",
+        "0x38 m_endInst"
+      ]
+    },
+    {
+      "fullname": "Torappu.Battle.AutoChess.AutoChessOperationSnapshot",
+      "fields": [
+        "0x24 direction unboxed=20"
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "index": 82782,
+      "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.UpdateData",
+      "address": "0x180c5a420",
+      "parameters": [
+        "data",
+        "playerIndex"
+      ],
+      "continuations": [
+        "0x180c5a536",
+        "0x180c5a5aa"
+      ],
+      "selectedInstructions": [
+        "0x180c5a436 mov edi, r8d",
+        "0x180c5a439 mov rsi, rdx",
+        "0x180c5a53b mov r14, qword ptr [rsi + 0x28]",
+        "0x180c5a571 mov rdx, r14",
+        "0x180c5a577 call 0x180c5ae60 → Torappu.Battle.AutoChess.ChessMapInfo._FromPositionInfos",
+        "0x180c5a5af call 0x180bafec0 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_selfPlayerIndex",
+        "0x180c5a5b4 cmp edi, eax",
+        "0x180c5a5b6 jne 0x180c5a5fd",
+        "0x180c5a5be mov rdx, rsi",
+        "0x180c5a5c4 call 0x180c5a9b0 → Torappu.Battle.AutoChess.ChessMapInfo._CheckNoPositionChess",
+        "0x180c5a5c9 test al, al",
+        "0x180c5a5cb je 0x180c5a5fd",
+        "0x180c5a5f8 call 0x180c05b50 → Torappu.Battle.AutoChess.AutoChessGameManager.ReqMoveChess"
+      ]
+    },
+    {
+      "index": 82786,
+      "fullname": "Torappu.Battle.AutoChess.ChessMapInfo._CheckNoPositionChess",
+      "address": "0x180c5a9b0",
+      "parameters": [
+        "data",
+        "playerIndex"
+      ],
+      "selectedInstructions": [
+        "0x180c5a9d4 mov r15, rdx",
+        "0x180c5aaa0 call 0x180baf370 → Torappu.Battle.DataCenter.AutoChessDataCenter.get_instanceOrNull",
+        "0x180c5aaae mov rdi, qword ptr [rax + 0x128]",
+        "0x180c5aac3 mov rdx, qword ptr [r15 + 0x10]",
+        "0x180c5ab36 mov rcx, qword ptr [rdi + 0x60]",
+        "0x180c5ab53 mov edx, dword ptr [rsi + 0x10]",
+        "0x180c5ab56 call 0x184c46b00",
+        "0x180c5ab5b test al, al",
+        "0x180c5ab5d jne 0x180c5ab10",
+        "0x180c5ab67 xor r8d, r8d",
+        "0x180c5ab6a mov edx, dword ptr [rsi + 0x10]",
+        "0x180c5ab70 call 0x180c5a710 → Torappu.Battle.AutoChess.ChessMapInfo._AddNoPositionChess",
+        "0x180c5ab75 test al, al",
+        "0x180c5ab77 je 0x180c5ab10",
+        "0x180c5ab79 mov byte ptr [rsp + 0x30], 1",
+        "0x180c5abbb mov r15, qword ptr [rsp + 0xe8]",
+        "0x180c5abd0 mov rdx, qword ptr [r15 + 0x18]",
+        "0x180c5ac3a mov rcx, qword ptr [rdi + 0x60]",
+        "0x180c5ac57 mov edx, dword ptr [rsi + 0x10]",
+        "0x180c5ac5a call 0x184c46b00",
+        "0x180c5ac5f test al, al",
+        "0x180c5ac61 jne 0x180c5ac13",
+        "0x180c5ac63 mov rcx, qword ptr [rdi + 0x88]",
+        "0x180c5ac7a mov edx, dword ptr [rsi + 0x10]",
+        "0x180c5ac7d call 0x184d753c0",
+        "0x180c5ac82 test al, al",
+        "0x180c5ac84 jne 0x180c5ac13",
+        "0x180c5ac8e mov r8d, 1",
+        "0x180c5ac94 mov edx, dword ptr [rsi + 0x10]",
+        "0x180c5ac9a call 0x180c5a710 → Torappu.Battle.AutoChess.ChessMapInfo._AddNoPositionChess"
+      ]
+    },
+    {
+      "index": 82787,
+      "fullname": "Torappu.Battle.AutoChess.ChessMapInfo._AddNoPositionChess",
+      "address": "0x180c5a710",
+      "parameters": [
+        "instId",
+        "itemType",
+        "playerIndex"
+      ],
+      "selectedInstructions": [
+        "0x180c5a72e mov ebx, r8d",
+        "0x180c5a731 mov ebp, edx",
+        "0x180c5a76e lea r8, [rsp + 0x40]",
+        "0x180c5a773 mov edx, ebx",
+        "0x180c5a778 call 0x180c5a1d0 → Torappu.Battle.AutoChess.ChessMapInfo.TryGetFirstEmptyHand",
+        "0x180c5a77d test al, al",
+        "0x180c5a77f jne 0x180c5a783",
+        "0x180c5a781 jmp 0x180c5a7c7",
+        "0x180c5a783 mov rdx, qword ptr [rsp + 0x40]",
+        "0x180c5a788 mov r9d, 1",
+        "0x180c5a797 mov r8d, ebp",
+        "0x180c5a7a1 mov dword ptr [rsp + 0x20], ebx",
+        "0x180c5a7a5 call 0x180c58d50 → Torappu.Battle.AutoChess.ChessMapInfo.AddChessInst"
+      ]
+    },
+    {
+      "index": 82792,
+      "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.TryGetFirstEmptyHand",
+      "address": "0x180c5a1d0",
+      "parameters": [
+        "chessType",
+        "pos"
+      ],
+      "selectedInstructions": [
+        "0x180c5a1eb mov ebx, edx",
+        "0x180c5a28a test ebx, ebx",
+        "0x180c5a28c je 0x180c5a29a",
+        "0x180c5a28e cmp ebx, 3",
+        "0x180c5a291 je 0x180c5a29a",
+        "0x180c5a293 call 0x180c4d910 → Torappu.Battle.AutoChess.AutoChessBattleUtil.get_equipHandGrids",
+        "0x180c5a298 jmp 0x180c5a2a1",
+        "0x180c5a29c call 0x180c4d800 → Torappu.Battle.AutoChess.AutoChessBattleUtil.get_charHandGrids",
+        "0x180c5a30d call 0x185daec90",
+        "0x180c5a312 test al, al",
+        "0x180c5a314 je 0x180c5a375",
+        "0x180c5a316 mov rbx, qword ptr [rsp + 0x60]",
+        "0x180c5a31b mov rsi, qword ptr [r15 + 0x18]",
+        "0x180c5a339 call 0x18214e3b0 → Torappu.GridPosition.Encode",
+        "0x180c5a353 call 0x184d75270",
+        "0x180c5a358 test al, al",
+        "0x180c5a35a jne 0x180c5a301",
+        "0x180c5a35c mov qword ptr [r14], rbx",
+        "0x180c5a3d6 xor al, al"
+      ]
+    },
+    {
+      "index": 82369,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._DoWithdraw",
+      "address": "0x180c295e0",
+      "parameters": [],
+      "selectedInstructions": [
+        "0x180c296c7 call 0x180c5a1d0 → Torappu.Battle.AutoChess.ChessMapInfo.TryGetFirstEmptyHand",
+        "0x180c2971c mov r9d, dword ptr [rbx + 0x28]",
+        "0x180c29727 mov rdx, qword ptr [rsp + 0x50]",
+        "0x180c29735 call 0x180c28080 → Torappu.Battle.AutoChess.AutoChessPlayerOpManager._AddInst",
+        "0x180c29745 call 0x180c29c20 → Torappu.Battle.AutoChess.AutoChessPlayerOpManager.get_endPos",
+        "0x180c2974a mov r9d, dword ptr [rbx + 0x28]",
+        "0x180c29761 call 0x180c28080 → Torappu.Battle.AutoChess.AutoChessPlayerOpManager._AddInst"
+      ]
+    },
+    {
+      "index": 82367,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._DoMoveChar",
+      "address": "0x180c28c20",
+      "parameters": [],
+      "continuations": [
+        "0x180c28d8d",
+        "0x180c28d92",
+        "0x180c28e48"
+      ],
+      "selectedInstructions": [
+        "0x180c28d64 mov r9d, dword ptr [rsi + 0x28]",
+        "0x180c28d6b mov r8, qword ptr [rsi + 0x30]",
+        "0x180c28d77 call 0x180c28080 → Torappu.Battle.AutoChess.AutoChessPlayerOpManager._AddInst",
+        "0x180c28e72 mov r9, qword ptr [rsi + 0x38]",
+        "0x180c28e7b mov r9d, dword ptr [r9 + 0x20]",
+        "0x180c28e90 call 0x180c28080 → Torappu.Battle.AutoChess.AutoChessPlayerOpManager._AddInst"
+      ]
+    },
+    {
+      "index": 82374,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._AddInst",
+      "address": "0x180c28080",
+      "parameters": [
+        "pos",
+        "chessInst",
+        "direction"
+      ],
+      "selectedInstructions": [
+        "0x180c2809b mov ebp, r9d",
+        "0x180c280a1 mov rbx, rdx",
+        "0x180c280a4 mov rsi, rcx",
+        "0x180c281b8 mov rcx, rbx",
+        "0x180c281bb call 0x180c4b7a0 → Torappu.Battle.AutoChess.AutoChessBattleUtil.IsHand",
+        "0x180c281c0 test al, al",
+        "0x180c281c2 jne 0x180c281e4",
+        "0x180c281c4 cmp ebp, 4",
+        "0x180c281c7 jne 0x180c281cc",
+        "0x180c281c9 mov ebp, dword ptr [rsi + 0x28]",
+        "0x180c281e2 jmp 0x180c2821b",
+        "0x180c281f2 call 0x180c58c40 → Torappu.Battle.AutoChess.ChessInst.get_isToken",
+        "0x180c281f9 je 0x180c28209",
+        "0x180c28200 call 0x180c4af40 → Torappu.Battle.AutoChess.AutoChessBattleUtil.HasOtherPosTokenInHand",
+        "0x180c28207 jne 0x180c28265",
+        "0x180c2820e mov ebp, 1",
+        "0x180c28223 mov r9d, ebp",
+        "0x180c28243 call 0x180c58d50 → Torappu.Battle.AutoChess.ChessMapInfo.AddChessInst"
+      ]
+    },
+    {
+      "index": 82793,
+      "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.AddChessInst",
+      "address": "0x180c58d50",
+      "parameters": [
+        "pos",
+        "instId",
+        "direction",
+        "chessType",
+        "playerIndex"
+      ],
+      "continuations": [
+        "0x180c58dd1"
+      ],
+      "selectedInstructions": [
+        "0x180c58d65 mov r12d, r9d",
+        "0x180c58e9f mov qword ptr [rax + 0x24], rbx",
+        "0x180c58ebf mov dword ptr [rdi + 0x20], r12d"
+      ]
+    },
+    {
+      "index": 82036,
+      "fullname": "Torappu.Battle.AutoChess.AutoChessDummyManager.SetCharacterDirection",
+      "address": "0x180bf92a0",
+      "parameters": [
+        "isBattleField",
+        "direction",
+        "character"
+      ],
+      "continuations": [
+        "0x180bf9344"
+      ],
+      "selectedInstructions": [
+        "0x180bf92c4 movzx esi, dl",
+        "0x180bf93e9 call 0x180acafd0 → Torappu.Battle.Character.get_directionIndicator",
+        "0x180bf93fc call 0x186ecdc40 → UnityEngine.Component.get_gameObject",
+        "0x180bf9404 test sil, sil",
+        "0x180bf9407 jne 0x180bf940d",
+        "0x180bf9409 xor ecx, ecx",
+        "0x180bf940b jmp 0x180bf942a",
+        "0x180bf942a test ecx, ecx",
+        "0x180bf942f setne dl",
+        "0x180bf9435 call 0x186a79970 → Torappu.GameObjectUtil.SetActiveIfNecessary"
+      ]
+    }
+  ]
+}

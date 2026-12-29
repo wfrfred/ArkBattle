@@ -1,0 +1,202 @@
+{
+  "provenance": {
+    "scope": "Organization of historical evidence; not a new client extraction or gameplay observation.",
+    "collectedOn": [
+      "2026-12-30"
+    ],
+    "collectionDateSource": "record fields",
+    "organizedOn": "2026-12-30",
+    "client": {
+      "dll": {
+        "kind": "dll",
+        "path": "GameAssembly.dll",
+        "gameRelativePath": "GameAssembly.dll",
+        "sha256": "814b3bc4344cc46df5d1e0b5817acb41510f46d22e611c509688e9829e660c81",
+        "records": [
+          "selectors.json#/client/dll"
+        ],
+        "bytes": 225162728
+      },
+      "metadata": {
+        "kind": "metadata",
+        "path": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "gameRelativePath": "Arknights_Data/il2cpp_data/Metadata/global-metadata.dat",
+        "sha256": "b441c2bcee7b8fd309894239156ebff019d36cf76180901f45a8a231e99b0084",
+        "records": [
+          "selectors.json#/client/metadata"
+        ],
+        "bytes": 47084612
+      }
+    },
+    "sourceRecords": [
+      "selectors.json"
+    ],
+    "tool": {
+      "script": {
+        "path": "/home/wfrfred/workspace/ArkBattle/.agents/skills/arkbattle-native-research/scripts/archive.py",
+        "bytes": 12895,
+        "sha256": "9c5b246859318caaec4aab5275ef0d2d49fce5d612c6b4e569973a9941ba621a"
+      },
+      "python": "3.15.3 (3.15.3-1.fc45.x86_64, Dec  9 2026, 00:00:00) [GCC 16.2.1 20261029 (Red Hat 16.2.1-3)]",
+      "role": "archive inventory; historical tool versions remain in the source records"
+    }
+  },
+  "result": {
+    "artifacts": [
+      {
+        "path": "selectors.json",
+        "kind": "record",
+        "bytes": 11000,
+        "sha256": "31d0e6b38c2b89b3d28a48dda58dd7540297eac2fb5f7d1c318afad5bf44b63d"
+      }
+    ],
+    "replay": {
+      "methods": [
+        {
+          "index": 82036,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/8"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessDummyManager.SetCharacterDirection",
+          "address": "0x180bf92a0"
+        },
+        {
+          "index": 82367,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/5"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._DoMoveChar",
+          "address": "0x180c28c20"
+        },
+        {
+          "index": 82369,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/4"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._DoWithdraw",
+          "address": "0x180c295e0"
+        },
+        {
+          "index": 82374,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/6"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager._AddInst",
+          "address": "0x180c28080"
+        },
+        {
+          "index": 82782,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/0"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.UpdateData",
+          "address": "0x180c5a420"
+        },
+        {
+          "index": 82786,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/1"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo._CheckNoPositionChess",
+          "address": "0x180c5a9b0"
+        },
+        {
+          "index": 82787,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/2"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo._AddNoPositionChess",
+          "address": "0x180c5a710"
+        },
+        {
+          "index": 82792,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/3"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.TryGetFirstEmptyHand",
+          "address": "0x180c5a1d0"
+        },
+        {
+          "index": 82793,
+          "mode": "disasm",
+          "records": [
+            "selectors.json#/methods/7"
+          ],
+          "fullname": "Torappu.Battle.AutoChess.ChessMapInfo.AddChessInst",
+          "address": "0x180c58d50"
+        }
+      ],
+      "blocks": [],
+      "types": [
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessOperationSnapshot",
+          "records": [
+            "selectors.json#/types/8"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.AutoChessPlayerOpManager",
+          "records": [
+            "selectors.json#/types/7"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.CharChess",
+          "records": [
+            "selectors.json#/types/1"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.ChessInst",
+          "records": [
+            "selectors.json#/types/6"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.ChessMapInfo",
+          "records": [
+            "selectors.json#/types/5"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.EquipChess",
+          "records": [
+            "selectors.json#/types/2"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.AutoChess.PlayerBattleData",
+          "records": [
+            "selectors.json#/types/0"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.DataCenter.AutoChessDataCenter",
+          "records": [
+            "selectors.json#/types/3"
+          ]
+        },
+        {
+          "name": "Torappu.Battle.DataCenter.AutoChessDataIndexer",
+          "records": [
+            "selectors.json#/types/4"
+          ]
+        }
+      ],
+      "constants": [],
+      "bundles": []
+    },
+    "limits": [
+      "Original extracts and reports retain their original payload and evidence strength.",
+      "Replay writes fresh skill output; it does not recreate missing historical decoders, mirrors, hotfixes or emulation stubs."
+    ]
+  }
+}
