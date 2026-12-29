@@ -42,6 +42,8 @@ export type { Contribution } from "arkbattle/core/common/contribution.js";
 
 export { key, type Hook } from "./hook.js";
 
+export type { Restriction } from "./restriction.js";
+
 export type { StrategyDefinition, StrategyState } from "./strategy.js";
 
 export { ref, createRef, type Ref, type Identified, type Identity, type Phantom } from "./ref.js";

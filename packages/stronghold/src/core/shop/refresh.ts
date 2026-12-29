@@ -7,6 +7,7 @@ import { dispatch, notify } from "../hook.js";
 import { activePlayer, type MatchState, type Result } from "../match.js";
 import type { PlayerState } from "../player.js";
 import * as pool from "../pool/index.js";
+import { allowsResolved } from "../restriction.js";
 import { beforeStock, manuallyRefreshed, refreshed, type RefreshContext } from "./hook.js";
 import { manualRefreshTerms } from "./query.js";
 import { assertSlot, type Definition, type Page, type Product, type Slot } from "./shop.js";
@@ -66,14 +67,14 @@ function drawPage(match: MatchState, player: Ref<PlayerState>, slots: Page): Res
         operatorRestrictions,
         definition: { prices },
     } = player.get(match)!.shop;
-    const filters = resolve(operatorRestrictions);
+    const restrictions = resolve(operatorRestrictions);
     const operators = pool
         .operators(match, player)
         .filter(
             ({ definition }) =>
                 definition.tier <= level &&
                 prices.has(definition) &&
-                filters.every((restriction) => restriction.allows(match, { player, definition })),
+                allowsResolved(match, { player, definition }, restrictions),
         );
     const equipment = pool
         .equipment(match)

@@ -1,29 +1,15 @@
 import type { State as BattleState } from "./battle/state.js";
-import { resolve, type Contribution } from "./common/contribution.js";
+import type { Contribution } from "./common/contribution.js";
+import * as common from "./common/restriction.js";
 
-export interface Restriction<C> {
-    readonly allows: (battle: BattleState, context: C) => boolean;
-}
+export type Restriction<C> = common.Restriction<BattleState, C>;
 
-export function validateRestrictions<C>(entries: readonly Contribution<Restriction<C>>[]): void {
-    const ids = new Set<string>();
+export const validateRestrictions: <C>(entries: readonly Contribution<Restriction<C>>[]) => void =
+    common.validateRestrictions;
 
-    for (const { id } of entries) {
-        if (ids.has(id)) {
-            throw new TypeError(`duplicate restriction identity: ${id}`);
-        }
-
-        ids.add(id);
-    }
-}
-
-export function allows<C>(
+export const allows: <C>(
     battle: BattleState,
     context: C,
     entries: readonly Contribution<Restriction<C>>[],
     ignore?: (restriction: Restriction<C>) => boolean,
-): boolean {
-    return resolve(entries).every(
-        (restriction) => (ignore?.(restriction) ?? false) || restriction.allows(battle, context),
-    );
-}
+) => boolean = common.allows;

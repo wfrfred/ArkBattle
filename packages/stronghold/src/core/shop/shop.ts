@@ -7,6 +7,7 @@ import type { Ref } from "../ref.js";
 import type * as equipment from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
+import type { Restriction } from "../restriction.js";
 
 export type Product = chess.Input | equipment.Input;
 
@@ -63,17 +64,13 @@ export interface PriceModifier {
     readonly discount: number;
 }
 
-export interface FreeRefreshRestriction {
-    readonly allows: (match: MatchState, context: Context) => boolean;
-}
+export type FreeRefreshRestriction = Restriction<Context>;
 
 export interface OperatorContext extends Context {
     readonly definition: chess.ChessDefinition;
 }
 
-export interface OperatorRestriction {
-    readonly allows: (match: MatchState, context: OperatorContext) => boolean;
-}
+export type OperatorRestriction = Restriction<OperatorContext>;
 
 export { isOperator } from "../chess/chess.js";
 
