@@ -90,8 +90,8 @@ export function create(parameters: Parameters): Vulpisfoglia["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position, module }: Parameters) {
-    const base = createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime }, module }: Parameters) {
+    const base = createOperatorCard({ cost, redeployTime });
 
     return module?.type === "Y"
         ? firstDeploymentAdjustment(base, "vulpisfoglia/first-deployment", module.firstCost)

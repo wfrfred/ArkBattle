@@ -20,7 +20,7 @@ test("A stunned merchant pays down to the DP floor and is forced off without par
     const locked = update(
         state,
         ref,
-        setRestriction({ id: "test/lock", group: null, value: { allows: () => false } }),
+        setRestriction("retreatRestrictions", { id: "test/lock", group: null, value: { allows: () => false } }),
     );
     let current = install(locked, ref, stun, effectInitial).state;
     current = dp.setMinContribution(current, player(current), {

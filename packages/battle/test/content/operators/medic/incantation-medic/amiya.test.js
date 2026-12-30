@@ -8,13 +8,13 @@ import {
     advanceTo,
     advanceUntil,
     chargeAndRequest,
+    deployAfterCooldown,
     deployOperator,
     near,
     target,
 } from "../../../../helpers/scenario.js";
 import { tables } from "../../../../helpers/tables.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
-import { redeployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import { install } from "../../../../../dist/core/effect/index.js";
 import { damageBlockOnce, healFree } from "../../../../../dist/core/effects/protection/index.js";
@@ -129,12 +129,7 @@ test("Vision spends its only use even when an empty cast is cancelled during pay
         }),
     );
     const cast = chargeAndRequest(interrupted, host.ref, 20);
-    const next = redeployUnit(retreat(cast, host.ref), {
-        card: host.card,
-        tilePosition: [2, 1],
-        direction: "RIGHT",
-        quote: null,
-    });
+    const next = deployAfterCooldown(retreat(cast, host.ref), host.card, [2, 1]);
     const state = skills.modify(next.state, next.value, 20, true).state;
     assert.equal(skills.request(state, next.value.get(state).skill.ref).value, false);
 });

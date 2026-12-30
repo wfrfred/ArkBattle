@@ -1,6 +1,9 @@
 import { blockerOf, calculateOffset } from "../../../../../../core/battle/blocking/index.js";
 import * as damage from "../../../../../../core/battle/resource/hp/damage/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
+import { at } from "../../../../../../core/battlefield/occupancy.js";
+import type { Contribution } from "../../../../../../core/common/contribution.js";
+import type { PlacementRestriction } from "../../../../../../core/unit/capability/deployable/index.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
 import { ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
@@ -29,7 +32,14 @@ import { allyBursts } from "../../../../../../core/effects/elemental/index.js";
 import type { Sided } from "../../../../../../core/unit/capability/classification/index.js";
 import type { Occupancy } from "../../../../../../core/unit/capability/occupancy/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import { normalSite, matchingPlacement, lowland } from "../../../../common/summon-placement.js";
 import { tokenId, type Equipment } from "../parameters.js";
+
+const emptySupport: Contribution<PlacementRestriction> = {
+    id: "rosmontis/empty-support",
+    group: null,
+    value: { allows: (field, { destination }) => at(field, destination.tile)?.support == null },
+};
 
 const deployment: effects.Definition<object, Unit> = {
     id: "rosmontis/s3-equipment",
@@ -258,7 +268,17 @@ export function create(token: Equipment) {
             damageResistance: 0,
             bursts: allyBursts,
         }),
-        deployable: { placement: token.position, retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: token.position,
+            placementRestrictions: [
+                normalSite,
+                matchingPlacement(token.position),
+                lowland,
+                emptySupport,
+            ],
+            retreatRestrictions: [],
+            refund: null,
+        },
         hooks,
         skill: { definition: appearance(token) },
     } as const;

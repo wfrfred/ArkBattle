@@ -35,11 +35,6 @@ export type Owner =
     | { readonly type: "CARD"; readonly reference: Ref<Card> }
     | { readonly type: "UNIT"; readonly reference: Ref<Unit> };
 
-type RuntimeDefinition<D extends Pick<Definition, "acceptsUnitPlacement">> = EraseCallbacks<
-    Omit<D, "acceptsUnitPlacement">
-> &
-    Pick<D, "acceptsUnitPlacement">;
-
 export type Card<S extends object = object, P extends Policy = Policy> = {
     readonly deployment: Ref<Deployment>;
     readonly owner: Owner | null;
@@ -51,7 +46,7 @@ export type Card<S extends object = object, P extends Policy = Policy> = {
 } & {
     [K in Policy]: Lifetime & {
         readonly policy: K;
-        readonly definition: RuntimeDefinition<Definition<S, K>>;
+        readonly definition: EraseCallbacks<Definition<S, K>>;
         readonly dp: dp.State<K>;
         readonly supply: supply.State<K>;
         readonly unitDefinition: UnitDefinition;

@@ -1,3 +1,4 @@
+import { operatorPlacement } from "../../common/unit.js";
 import { targetKilled } from "../../../../core/battle/resource/hp/decrease.js";
 import { Hooks } from "../../../../core/hook.js";
 import { side } from "../../../../core/unit/capability/classification/index.js";
@@ -44,6 +45,9 @@ export function deployable(
 ): Deployable["definition"]["deployable"] {
     return {
         placement,
+        placementRestrictions: [
+            { id: "operator/placement", group: null, value: operatorPlacement(placement) },
+        ],
         retreatRestrictions: [],
         refund: { rate: 1, limit },
     };

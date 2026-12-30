@@ -28,6 +28,7 @@ import {
 import { contactAura } from "../../../../../common/aura.js";
 import * as capabilities from "../../../../../common/capabilities.js";
 import { summoner } from "../../../../common/summon-owner.js";
+import { normalSite } from "../../../../common/summon-placement.js";
 import { recharge } from "../../device-supply.js";
 import type { Device } from "../parameters.js";
 
@@ -219,7 +220,12 @@ export function deviceBase(device: Device, entry: Entry) {
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
         occupancy: { slot: "OCCUPANT" },
-        deployable: { placement: device.position, retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: device.position,
+            placementRestrictions: [normalSite],
+            retreatRestrictions: [],
+            refund: null,
+        },
         hooks,
     } as const;
 }

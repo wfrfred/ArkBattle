@@ -1,10 +1,18 @@
 import { calculateOffset } from "../../../../core/battle/blocking/index.js";
+import { get as getTile } from "../../../../core/battlefield/map/map.js";
+import { at } from "../../../../core/battlefield/occupancy.js";
+import type { State as BattlefieldState } from "../../../../core/battlefield/state.js";
 import type { TilePosition } from "../../../../core/geometry/coordinate.js";
+import { containsTile } from "../../../../core/geometry/range.js";
 import type { Placement } from "../../../../core/placement.js";
 import { blocker, sides } from "../../../../core/unit/capability/blocking/index.js";
+import type { PlacementRestriction } from "../../../../core/unit/capability/deployable/index.js";
+import { hasOccupancy } from "../../../../core/unit/capability/occupancy/index.js";
+import { hasRange, resolveRangeTiles } from "../../../../core/unit/capability/range/index.js";
 import { denseArray, nonemptyString, record } from "../../../../data/json.js";
 import type { Tables } from "../../../../data/tables.js";
 import * as capabilities from "../../../common/capabilities.js";
+import { normal as normalSite } from "../../../terrain/condition.js";
 import { resolveAttributes, type Attributes } from "../../common/parameters/attributes.js";
 import type { Configuration, SkillSelection } from "../../common/parameters/configuration.js";
 import type { ModuleStage } from "../../common/parameters/module.js";
@@ -60,8 +68,53 @@ export function resolveToken(
     };
 }
 
-export function baseToken(tokenId: string, parameters: TokenParameters) {
+export function lowlandSite(field: BattlefieldState, position: TilePosition): boolean {
+    const tile = getTile(field.map, position);
+
+    return (
+        tile?.state.elevation === "LOWLAND" &&
+        (tile.state.placement === "MELEE" || tile.state.placement === "ALL") &&
+        (tile.state.siteCondition === null || tile.state.siteCondition === normalSite)
+    );
+}
+
+export function allSite(field: BattlefieldState, position: TilePosition): boolean {
+    const tile = getTile(field.map, position);
+
+    return (
+        tile !== undefined &&
+        tile.state.placement !== "NONE" &&
+        (tile.state.siteCondition === null || tile.state.siteCondition === normalSite)
+    );
+}
+
+const rallyPoint: PlacementRestriction = {
+    allows(_field, { destination, owner }) {
+        return (
+            owner?.lifecycle === "ACTIVE" &&
+            hasRange(owner) &&
+            hasOccupancy(owner) &&
+            destination.direction === null &&
+            containsTile(
+                owner.occupancy.tile,
+                resolveRangeTiles(owner),
+                owner.occupancy.direction,
+            )(destination.tile)
+        );
+    },
+};
+
+export function baseToken(
+    tokenId: string,
+    parameters: TokenParameters,
+    site: typeof lowlandSite,
+    kind: "RALLY" | "DERIVED",
+) {
     const { attributes } = parameters;
+    const terrain: PlacementRestriction = {
+        allows: (field, { destination }) =>
+            site(field, destination.tile) && at(field, destination.tile)?.support == null,
+    };
 
     return {
         id: tokenId,
@@ -81,7 +134,17 @@ export function baseToken(tokenId: string, parameters: TokenParameters) {
             rule: blocker.ground,
             restrictions: [{ id: "blocking/sides", group: null, value: sides("ENEMY") }],
         },
-        deployable: { placement: parameters.position, retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: parameters.position,
+            placementRestrictions: [
+                { id: "tactician/site", group: null, value: terrain },
+                ...(kind === "RALLY"
+                    ? [{ id: "tactician/rally-point", group: null, value: rallyPoint }]
+                    : []),
+            ],
+            retreatRestrictions: [],
+            refund: null,
+        },
         vitality: capabilities.vitality(attributes),
         offense: capabilities.offense(attributes.attack),
     } as const;

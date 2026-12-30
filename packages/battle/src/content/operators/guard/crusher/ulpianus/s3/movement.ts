@@ -1,10 +1,5 @@
 import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
-import { redeploy, slot } from "../../../../../../core/battle/deployment/index.js";
-import {
-    supply,
-    type DeployRequest,
-} from "../../../../../../core/battle/deployment/deck/card/index.js";
-import { applyAdjustment } from "../../../../../../core/battle/resource/hp/adjustment/index.js";
+import { canRedeploy, redeploy } from "../../../../../../core/battle/deployment/index.js";
 import {
     receiving,
     type ReceivingHook,
@@ -15,10 +10,15 @@ import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import type { TilePosition } from "../../../../../../core/geometry/coordinate.js";
 import { Direction } from "../../../../../../core/geometry/direction.js";
-import { allows } from "../../../../../../core/restriction.js";
+import type {
+    BeforeRedeployHook,
+    PlacementRestriction,
+} from "../../../../../../core/unit/capability/deployable/index.js";
 import {
     add,
     compose,
+    entered,
+    type Unit,
     remove,
     removing,
     removeHook,
@@ -27,15 +27,22 @@ import {
 } from "../../../../../../core/unit/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
-import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
+import type { Occupancy } from "../../../../../../core/unit/capability/occupancy/index.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
-import { inheritOwnership } from "../../../../common/summon-owner.js";
+import { inheritOwnership, ownerOf } from "../../../../common/summon-owner.js";
 import type { S3 } from "../parameters.js";
 import { initialize as initializeMarker } from "../summons/direction/unit.js";
-import type { Bloodline } from "../talent.js";
 import type { Ulpianus } from "../unit.js";
 import { returnedHome, voyageResumed } from "./event.js";
-import { journeyCard, pending, record, type Journey, type Voyage } from "./card.js";
+
+export interface Journey {
+    readonly origin: TilePosition;
+    readonly marker: Ref<Unit & Occupancy> | null;
+}
+
+export interface Voyage {
+    readonly journey: Journey | null;
+}
 
 export type Transit =
     | { readonly type: "RETURN"; readonly journey: Journey; readonly at: number }
@@ -44,6 +51,12 @@ export type Transit =
 
 export interface Mode {
     readonly transit: Transit;
+}
+
+type Voyager = Ulpianus & { readonly skill: skills.Skill<Mode, Voyage> };
+
+function voyageUnit(unit: Unit) {
+    return unit as Voyager;
 }
 
 export function isBackHome(skill: skills.Skill) {
@@ -64,31 +77,33 @@ export const hold = actions.setRestriction({
     value: { allows: () => false },
 });
 
-function permits(battle: State, unit: Ulpianus, destination: TilePosition, home: boolean) {
-    const card = unit.deployable.card!;
-    const self = card.get(battle)!;
-    const request: DeployRequest = {
-        card,
-        tilePosition: destination,
-        direction: unit.occupancy.direction,
-        quote: { dp: null, stock: 0, slots: self.definition.slot },
-    };
-    const state = get(battle.battlefield.map, destination)?.state;
-    const occupant = at(battle.battlefield, destination)?.occupant;
-    const limit = slot.resolveLimit(battle, self.deployment);
-    const { used } = self.deployment.get(battle)!.slot;
-    const activeLimit = supply.resolveActiveLimit(self);
+export function voyagePlacement(normal: PlacementRestriction): PlacementRestriction {
+    return {
+        allows(field, context) {
+            const {
+                destination: { tile },
+                redeployment,
+            } = context;
+            if (redeployment?.kind !== "SELF") {
+                return normal.allows(field, context);
+            }
 
-    return (
-        state?.elevation === "LOWLAND" &&
-        (state.placement === "MELEE" || state.placement === "ALL") &&
-        (occupant == null || occupant === ref(unit)) &&
-        (home || self.definition.acceptsUnitPlacement(battle, request)) &&
-        (limit === null || used - unit.deployable.slots + self.definition.slot <= limit) &&
-        (activeLimit === null || self.units.length <= activeLimit) &&
-        allows(battle, { self, purpose: "IN_HAND" as const }, self.selectionRestrictions) &&
-        allows(battle, { request }, self.deploymentRestrictions)
-    );
+            const state = get(field.map, tile)?.state;
+            if (
+                state?.elevation !== "LOWLAND" ||
+                (state.placement !== "MELEE" && state.placement !== "ALL")
+            ) {
+                return false;
+            }
+
+            const { previous } = redeployment;
+            const { transit } = voyageUnit(previous).skill.state;
+
+            return transit?.type === "RETURN"
+                ? Vec2.equal(tile, transit.journey.origin)
+                : Vec2.equal(tile, previous.occupancy.tile) || normal.allows(field, context);
+        },
+    };
 }
 
 function dismiss(battle: State, marker: Journey["marker"]) {
@@ -111,7 +126,7 @@ export function mark(
 
     const created = initializeMarker(
         battle,
-        unit.deployable.card!,
+        ownerOf(battle, host).reference,
         ref(active),
         origin,
         skill.marker,
@@ -135,30 +150,12 @@ export function mark(
     return add(battle, inheritOwnership(created.value, unit));
 }
 
-function move(
-    battle: State,
-    unit: Ulpianus,
-    destination: TilePosition,
-    resume: skills.ActivationResume<Voyage> | null,
-    bloodline: Bloodline,
-) {
-    const host = ref(unit);
-    const card = journeyCard(battle, unit.deployable.card!);
-    const transfer = {
-        destination,
-        ratio: vitality.hpRatio(unit),
-        count: bloodline.count(battle, host),
-        resume,
-    };
-    battle = record(battle, card, transfer);
-    battle = keepPlatform(
+function move(battle: State, host: Ref<Ulpianus>, destination: TilePosition) {
+    return keepPlatform(
         battle,
         host,
         (battle) => redeploy(battle, host, destination, null, "SELF").state,
     );
-    const current = ref(card).get(battle)!;
-
-    return pending(current) === transfer ? record(battle, current, null) : battle;
 }
 
 export function outbound(
@@ -166,7 +163,6 @@ export function outbound(
     host: Ref<Ulpianus>,
     activation: skills.ActivationRef,
     landing: TilePosition,
-    bloodline: Bloodline,
 ) {
     const active = activation.get(battle);
     const unit = host.get(battle);
@@ -184,32 +180,15 @@ export function outbound(
         direction === null || Vec2.equal(origin, landing)
             ? [origin]
             : [landing, Vec2.sub(landing, Direction.vector(direction)), origin];
-    const destination = candidates.find((tile) =>
-        permits(battle, unit, tile, Vec2.equal(tile, origin)),
-    );
+    const destination = candidates.find((tile) => canRedeploy(battle, host, tile, null, "SELF"));
     if (!destination) {
         return skills.cancel(battle, activation, "REDEPLOY_FAILED");
     }
 
-    return move(
-        battle,
-        unit,
-        destination,
-        {
-            elapsedTicks: battle.tick - active.startedAtTick,
-            remainingTicks: active.duration.endsAtTick - battle.tick,
-            state: { journey: { origin, marker: null } },
-        },
-        bloodline,
-    );
+    return move(battle, host, destination);
 }
 
-export function returnHome(
-    battle: State,
-    host: Ref<Ulpianus>,
-    { origin, marker }: Journey,
-    bloodline: Bloodline,
-) {
+export function returnHome(battle: State, host: Ref<Ulpianus>, { origin, marker }: Journey) {
     const home = Vec2.equal(host.get(battle)!.occupancy.tile, origin);
     const valid =
         home ||
@@ -221,62 +200,79 @@ export function returnHome(
         return battle;
     }
 
-    return valid && permits(battle, unit, origin, true)
-        ? move(battle, unit, origin, null, bloodline)
+    return valid && canRedeploy(battle, host, origin, null, "SELF")
+        ? move(battle, host, origin)
         : remove(battle, host, { reason: "DEATH", killer: null });
 }
 
-export function restore(
+export const arrival = "ulpianus/voyage-arrival";
+
+export function transferVoyage(healing: ReceivingHook): BeforeRedeployHook {
+    return {
+        id: arrival,
+        priority: 0,
+        accepts: (_battle, { kind }) => kind === "SELF",
+        invoke(battle, { self }, hooks) {
+            const { activation, state } = voyageUnit(self).skill;
+            let resume: skills.ActivationResume<Voyage> | null = null;
+            if (state.transit?.type !== "RETURN") {
+                if (
+                    activation?.lifecycle !== "ACTIVE" ||
+                    activation.duration.type !== "TIME" ||
+                    activation.duration.endsAtTick <= battle.tick ||
+                    activation.state.journey
+                ) {
+                    return { state: battle, value: hooks };
+                }
+
+                resume = {
+                    elapsedTicks: battle.tick - activation.startedAtTick,
+                    remainingTicks: activation.duration.endsAtTick - battle.tick,
+                    state: { journey: { origin: self.occupancy.tile, marker: null } },
+                };
+            }
+
+            return {
+                state: battle,
+                value: hooks.set(entered, {
+                    id: arrival,
+                    priority: -1,
+                    invoke(battle, unit) {
+                        return {
+                            state: restore(battle, voyageUnit(unit), resume, healing),
+                            value: undefined,
+                        };
+                    },
+                }),
+            };
+        },
+    };
+}
+
+function restore(
     battle: State,
-    host: Ref<Ulpianus>,
-    self: skills.Skill<Mode, Voyage>,
-    bloodline: Bloodline,
+    unit: Voyager,
+    resume: skills.ActivationResume<Voyage> | null,
     healing: ReceivingHook,
 ) {
-    const reference = host.get(battle)!.deployable.card;
-    if (!reference) {
-        return battle;
-    }
-
-    const card = journeyCard(battle, reference);
-    const saved = pending(card);
-    if (!saved) {
-        return battle;
-    }
-
-    battle = record(battle, card, null);
-    battle = skills.setState(battle, ref(self), {
-        transit: saved.resume
+    const host = ref(unit);
+    const skill = ref(unit.skill);
+    battle = skills.setState(battle, skill, {
+        transit: resume
             ? { type: "BORN", at: battle.tick + 3 }
             : { type: "BACK", at: battle.tick + 25 },
     });
     battle = update(
         battle,
         host,
-        saved.resume ? hold : compose(hold, removeHook(receiving, healing.id)),
+        compose(
+            removeHook(entered, arrival),
+            resume ? hold : compose(hold, removeHook(receiving, healing.id)),
+        ),
     );
-    battle = bloodline.restore(battle, host, saved.count);
-    const unit = host.get(battle);
-    if (unit?.lifecycle !== "ACTIVE") {
-        return battle;
-    }
 
-    battle = skills.modify(battle, host, -unit.skill.sp!.value, true).state;
-
-    const current = host.get(battle);
-    if (current?.lifecycle === "ACTIVE" && saved.ratio > 0) {
-        const hp =
-            saved.ratio * vitality.resolveMaxHp(current.definition.vitality, current.vitality);
-        battle = applyAdjustment(battle, {
-            source: host,
-            target: host,
-            killer: null,
-            delta: hp - current.vitality.health.hp,
-        }).state;
-    }
-
-    if (saved.resume) {
-        battle = skills.resume(battle, ref(self), saved.resume).state;
+    if (resume) {
+        battle = skills.resume(battle, skill, resume).state;
     }
 
     const restored = host.get(battle);
@@ -287,5 +283,13 @@ export function restore(
         return emitContentEvent(battle, returnedHome, { host });
     }
 
-    return isOnVoyage(restored.skill) ? emitContentEvent(battle, voyageResumed, { host }) : battle;
+    const active = restored.skill.activation;
+    const journey = active?.state.journey;
+    if (active?.lifecycle !== "ACTIVE" || !journey) {
+        return battle;
+    }
+
+    const inPlace = Vec2.equal(journey.origin, restored.occupancy.tile);
+
+    return emitContentEvent(battle, voyageResumed, { host, inPlace });
 }

@@ -27,13 +27,13 @@ function build(overrides) {
 
 function otherCard(id, base = "GUARD") {
     return {
-        definition: standardCard({ cost: 10, redeployTime: 70, placement: "MELEE" }),
+        definition: standardCard({ cost: 10, redeployTime: 70 }),
         unitDefinition: {
             id, hooks: Hooks.empty(), side: { value: "ALLY" },
             profession: { base, sub: base === "GUARD" ? "DREADNOUGHT" : null, extra: [] },
             vitality: vitality(100), occupancy: { slot: "OCCUPANT" },
             ownership: {},
-            deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+            deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
         },
     };
 }

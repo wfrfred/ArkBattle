@@ -23,7 +23,7 @@ import * as bellone from "../../../../../dist/content/operators/guard/fighter/be
 import { excludesDeparture } from "../../../../../dist/content/common/effects/platform.js";
 import { deepsea } from "../../../../../dist/content/terrain/condition.js";
 import { updateTile } from "../../../../../dist/core/battle/battlefield.js";
-import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
+import { redeploy, retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import { targetApplied } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
 import { get } from "../../../../../dist/core/battlefield/map/map.js";
 import { at } from "../../../../../dist/core/battlefield/occupancy.js";
@@ -31,7 +31,7 @@ import { create as modifier } from "../../../../../dist/core/common/modifier.js"
 import { isIsolated, isSluggish } from "../../../../../dist/core/effects/abnormal/index.js";
 import { Hooks } from "../../../../../dist/core/hook.js";
 import * as projectiles from "../../../../../dist/core/projectile/index.js";
-import { update, remove, setPosition } from "../../../../../dist/core/unit/index.js";
+import { update, remove, removing, setHook, setPosition } from "../../../../../dist/core/unit/index.js";
 import {
     resolveAttack,
     setAttackContribution,
@@ -264,6 +264,53 @@ test("an ally's elite kill resumes S3 around the original tile with one payment 
     const rebuilt = at(pursued.battlefield, origin).occupant;
     assert.equal(rebuilt.get(pursued).definition.id, tokenId);
     assert.notEqual(rebuilt, bond);
+});
+
+test("cardless S3 keeps Bond through pursuit and releases it on return or external movement", () => {
+    const p = resolve({ ...profile, skillIndex: 2 }, tables);
+    const { state, ref } = placeOperator(battle([], { rows: 5 }), bellone.create(p), origin);
+    const enemy = target(state, [4, 2], armored);
+    const moved = advanceUntil(chargeAndRequest(enemy.state, ref, 35), (s) => !ref.get(s), 20);
+    const owner = at(moved.battlefield, [4, 2]).occupant;
+    const bond = at(moved.battlefield, origin).occupant;
+    assert.equal(owner.get(moved).deployable.card, null);
+    assert.equal(owner.get(moved).skill.activation.state.bond, bond);
+    assert.equal(bond.get(moved).ownership.deployment, ref.get(state).ownership.deployment);
+
+    const external = redeploy(moved, owner, [3, 2], null, "EXTERNAL");
+    assert.equal(external.value.get(external.state).skill.activation, null);
+    assert.equal(bond.get(external.state), undefined);
+
+    const ending = skills.finish(moved, owner.get(moved).skill.activation.ref);
+    const returned = advanceUntil(ending, (s) => !owner.get(s), 10);
+    assert.equal(bond.get(returned), undefined);
+    const home = at(returned.battlefield, origin).occupant.get(returned);
+    assert.equal(home.skill.activation, null);
+    assert.equal(home.skill.sp.value, 0);
+});
+
+test("S3 clears Bond if the next landing closes during departure", () => {
+    const { state, ref, card } = setup(2);
+    const enemy = target(state, [4, 2], armored);
+    const first = nextDeployment(chargeAndRequest(enemy.state, ref, 35), card, ref);
+    const owner = card.get(first).units[0];
+    const bond = at(first.battlefield, origin).occupant;
+    const destination = [0, 2];
+    const moved = update(first, enemy.ref, setPosition(destination));
+    const armed = update(moved, owner, setHook(removing, {
+        id: "test/close-landing",
+        priority: 0,
+        invoke(state) {
+            const tile = get(state.battlefield.map, destination);
+            return {
+                state: updateTile(state, destination, { ...tile.state, placement: "NONE" }),
+                value: undefined,
+            };
+        },
+    }));
+    const failed = advanceUntil(armed, (s) => !owner.get(s), 50);
+    assert.equal(card.get(failed).units.length, 0);
+    assert.equal(bond.get(failed), undefined);
 });
 
 test("a lethal commit leaves one HP before Bellone returns without resuming", () => {

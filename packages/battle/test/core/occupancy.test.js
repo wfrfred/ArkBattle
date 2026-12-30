@@ -17,7 +17,7 @@ const operator = {
     hooks: Hooks.empty(),
     occupancy: { slot: "OCCUPANT" },
     ownership: {},
-    deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+    deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
 };
 const operatorCard = createCardDefinition({ policy: "DEFAULT", slots: 1 });
 const account = {

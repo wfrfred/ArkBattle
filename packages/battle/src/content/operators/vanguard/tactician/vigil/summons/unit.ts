@@ -5,7 +5,7 @@ import type { Occupancy } from "../../../../../../core/unit/capability/occupancy
 import type { Offense } from "../../../../../../core/unit/capability/offense/index.js";
 import { actionAttributes } from "../../../../../common/capabilities.js";
 import { healFreeHooks, type RallyPoint } from "../../rally-point.js";
-import { baseToken } from "../../token.js";
+import { baseToken, lowlandSite } from "../../token.js";
 import { blockedTaunt, protectionHooks } from "../../trait.js";
 import { tokenId, type Parameters } from "../parameters.js";
 import { instinctHooks } from "../talent.js";
@@ -25,7 +25,7 @@ export function createWolf(
     skill: WolfAttack,
 ): Wolf["definition"] {
     const { attributes } = parameters;
-    const definition = baseToken(tokenId, parameters);
+    const definition = baseToken(tokenId, parameters, lowlandSite, "RALLY");
     const attack = createNormal(pack, skill);
 
     return {

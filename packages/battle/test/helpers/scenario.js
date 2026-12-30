@@ -1,3 +1,4 @@
+import { replace as replaceCard } from "../../dist/core/battle/deployment/deck/index.js";
 import assert from "node:assert/strict";
 import { Hooks } from "../../dist/core/hook.js";
 import { step } from "../../dist/core/battle/index.js";
@@ -30,6 +31,11 @@ export function deployOperator(unit, parameters, tilePosition, options = {}) {
     });
     assert.ok(deployed.value);
     return { initial, card: card.ref, state: deployed.state, ref: deployed.value };
+}
+
+export function deployAfterCooldown(state, card, tilePosition) {
+    const ready = replaceCard(state, cards.supply.setCooldown(card.get(state), 0));
+    return deployUnit(ready, { card, tilePosition, direction: "RIGHT", quote: null });
 }
 
 export function target(state, position, overrides = {}, initial = {}) {

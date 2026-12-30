@@ -14,6 +14,11 @@ import type { Vitality } from "../../../../../../core/unit/capability/vitality/i
 import type { Deployable } from "../../../../../../core/unit/capability/deployable/index.js";
 import { entered, remove, ref, type Unit } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import {
+    normalSite,
+    matchingPlacement,
+    requireDirection,
+} from "../../../../common/summon-placement.js";
 import { summoner } from "../../../../common/summon-owner.js";
 import { launcher } from "../../attack.js";
 import { createAttack, typewriterTiming, type Gunner } from "../attack.js";
@@ -103,7 +108,12 @@ export function create(
             damageResistance: 0,
             bursts: allyBursts,
         }),
-        deployable: { placement: "RANGED", retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: "RANGED",
+            placementRestrictions: [normalSite, matchingPlacement("RANGED"), requireDirection],
+            retreatRestrictions: [],
+            refund: null,
+        },
         action: {
             ...capabilities.actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             engagementAttack: null,

@@ -54,6 +54,6 @@ export function create(parameters: Parameters): Haruka["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return operatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return operatorCard({ cost, redeployTime });
 }

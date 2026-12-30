@@ -15,37 +15,40 @@ import {
     frozenAnti,
 } from "../../../../../../core/effects/abnormal/index.js";
 import { invincible } from "../../../../../../core/effects/protection/index.js";
-import { compose, removeHook, setHook, update } from "../../../../../../core/unit/index.js";
+import {
+    compose,
+    entered,
+    removeHook,
+    setHook,
+    update,
+} from "../../../../../../core/unit/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import * as paidCast from "../../../../../common/actions/paid-cast.js";
 import { createNormal, createAttack } from "../../attack.js";
 import { timing, enhance, clear } from "../combat.js";
 import type { S3 } from "../parameters.js";
-import type { Bloodline } from "../talent.js";
 import type { Ulpianus } from "../unit.js";
 import { createAnchor } from "./anchor.js";
-import { journeyCard, pending, type Voyage } from "./card.js";
 import { returnStarted } from "./event.js";
-import { hold, lock, mark, restore, returnHome, type Mode } from "./movement.js";
+import { hold, lock, mark, arrival, returnHome, type Mode, type Voyage } from "./movement.js";
 
-export function createS3(skill: S3, bloodline: Bloodline, healing: ReceivingHook) {
+export function createS3(skill: S3, healing: ReceivingHook) {
     const normal = createNormal(timing(16));
     const mode = createAttack("ulpianus/s3-attack", timing(19));
-    const anchor = createAnchor(skill, bloodline);
+    const anchor = createAnchor(skill);
     const bonus = enhance(skill);
     const definition: skills.Definition<Mode, Voyage, Ulpianus> = {
         id: skill.id,
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: { transit: null } }),
-        onEnter: (battle, host, self) => restore(battle, host, self, bloodline, healing),
         onTick(battle, host, self) {
             const { transit } = self.state;
             if (!transit || battle.tick < transit.at) {
                 return battle;
             }
             if (transit.type === "RETURN") {
-                return returnHome(battle, host, transit.journey, bloodline);
+                return returnHome(battle, host, transit.journey);
             }
 
             battle = skills.setState(battle, ref(self), { transit: null });
@@ -62,13 +65,7 @@ export function createS3(skill: S3, bloodline: Bloodline, healing: ReceivingHook
             startup: null,
             ignoreRestrictions: [],
             accepts(battle, host, self) {
-                const { card } = host.get(battle)!.deployable;
-
-                return (
-                    card !== null &&
-                    !self.state.transit &&
-                    pending(journeyCard(battle, card)) === null
-                );
+                return !self.state.transit && !host.get(battle)!.hooks.find(entered, arrival);
             },
             initialize: () => ({
                 state: { journey: null },

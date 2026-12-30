@@ -124,11 +124,14 @@
 | ---: | --- | --- |
 | 2 | [凛御银灰给受益者的开局加成](../../packages/battle/src/content/operators/vanguard/strategist/silverash-the-reignfrost/opening.ts) | 通过投放输入注入，先交付攻击、技力，再执行受益者的技能入场程序。本人走下方 0 级程序。 |
 | 2 | [荒芜拉普兰德的叙拉古编队加成](../../packages/battle/src/content/operators/caster/mech-accord-caster/lappland-the-decadenza/talent.ts) | [每次部署的初始技力](../content/operators/caster/mech-accord-caster/lappland-the-decadenza.md)在技能入场前交付，沿用编队初始技力的 2 级。同级按登记顺序。 |
+| 2 | [乌尔比安天赋](../../packages/battle/src/content/operators/guard/crusher/ulpianus/talent.ts) | 先建计数器，[S3 入场](../../packages/battle/src/content/operators/guard/crusher/ulpianus/s3/movement.ts)才能恢复层数。 |
 | 1 | [策士首次部署优惠](../../packages/battle/src/content/operators/vanguard/strategist/module.ts) | [凛御银灰](../content/operators/vanguard/strategist/silverash-the-reignfrost.md)首次重排前按原牌序取最左卡牌。 |
-| 1 | [乌尔比安天赋](../../packages/battle/src/content/operators/guard/crusher/ulpianus/talent.ts) | 先建计数器，[S3 入场](../../packages/battle/src/content/operators/guard/crusher/ulpianus/s3/movement.ts)才能恢复层数。 |
+| 1 | 乌尔比安恢复天赋层数、[Mon3tr 落地](../../packages/battle/src/content/operators/medic/chain-medic/mon3tr/s3/movement.ts) | 先应用影响生命上限的层数和落地形态，再结算资源接续。 |
 | 1 | [耀骑士临光穿透](../../packages/battle/src/content/operators/guard/dreadnought/nearl-the-radiant-knight/talent.ts) | 先提供物理穿透。落地真伤本身不依赖穿透，单凭该伤害无法说明提前的必要性。 |
+| 0 | [重部署的生命、技力](../../packages/battle/src/core/battle/deployment/redeploy.ts) | 通过输入 Hooks 登记，在同级技能入场前执行。 |
 | 0 | [无卡主人登记关联牌](../../packages/battle/src/content/operators/common/loadout.ts) | 只在有账户的无卡主人入场时建牌。先合并该监听，再合并干员自身同级的入场补货与联动程序。普通编队已在开场登记。 |
 | 0 | [Occupancy 配对](../../packages/battle/src/core/unit/capability/occupancy/capability.ts)、[技能入场](../../packages/battle/src/core/unit/capability/skill/operations.ts)、凛御银灰本人重排与加成 | 配对在此轮执行。此前 Unit 已登记并经历 Battle 入场通知。 |
+| −1 | [重部署后接续技能](skill.md#接续-time-激活) | 乌尔比安、贝洛内、Mon3tr 先完成技能入场，再恢复仍在持续的激活。 |
 | −1 | [耀骑士临光落地攻击](../../packages/battle/src/content/operators/guard/dreadnought/nearl-the-radiant-knight/talent.ts)、[机械师 S3 落地](../../packages/battle/src/content/operators/defender/sentry-protector/mechanist/s3/rush.ts) | 临光先取得 S2 被动加攻。机械师先完成设备初始化，再执行落地弱化。 |
 | −1 | [凯瑟琳盾牌](../../packages/battle/src/content/operators/supporter/artificer/catherine/summons/shield/effect.ts)、[罗比菈塔造型机](../../packages/battle/src/content/operators/supporter/artificer/roberta/summons/machine/effect.ts)、[迷迭香战术装备](../../packages/battle/src/content/operators/sniper/flinger/rosmontis/summons/unit.ts) | 各自的装置入场程序。三者没有彼此依赖，相对 0 的必要性待核。 |
 | −2 | [迷迭香装备绑定技能](../../packages/battle/src/content/operators/sniper/flinger/rosmontis/summons/unit.ts) | 现顺序为先设置装备自身效果，再绑定 Activation。是否必须与 −1 分档待核。 |

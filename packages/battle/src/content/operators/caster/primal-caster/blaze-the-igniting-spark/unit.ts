@@ -61,6 +61,6 @@ export function create(parameters: Parameters): Blaze["definition"] {
             .merge(rekindle(parameters.rekindle)),
     };
 }
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime });
 }

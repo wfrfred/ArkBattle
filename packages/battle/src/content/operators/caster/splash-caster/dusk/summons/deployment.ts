@@ -1,6 +1,5 @@
 import * as card from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { initialCard, type State as BattleState } from "../../../../../../core/battle/index.js";
-import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
 import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
@@ -9,7 +8,6 @@ import { Tile, type TilePosition } from "../../../../../../core/geometry/coordin
 import { Hooks } from "../../../../../../core/hook.js";
 import { hasVitality, isAlive } from "../../../../../../core/unit/capability/vitality/index.js";
 import { entered, remove, removing, type Unit } from "../../../../../../core/unit/index.js";
-import { normal } from "../../../../../terrain/condition.js";
 import { associatedCard, ownerOf, requireActiveOwner } from "../../../../common/summon-owner.js";
 import { tokenId, type Parameters, type Freeling } from "../parameters.js";
 import type { Dusk } from "../unit.js";
@@ -25,16 +23,13 @@ function supply(token: Freeling): card.Definition<object, "DEFAULT"> {
         supply: { stock: 0, stockLimit: 0, consumption: 1, activeLimit: null, cooldown: 0 },
         selectionRestrictions: [requireActiveOwner],
         deployment: card.standardDeployment,
-        acceptsUnitPlacement(battle, request) {
-            const tile = getTile(battle.battlefield.map, request.tilePosition)?.state;
-
-            return (
-                request.quote === quote &&
-                tile !== undefined &&
-                (tile.placement === token.position || tile.placement === "ALL") &&
-                (tile.siteCondition === null || tile.siteCondition === normal)
-            );
-        },
+        deploymentRestrictions: [
+            {
+                id: "dusk/skill-quote",
+                group: null,
+                value: { allows: (_, { request }) => request.quote === quote },
+            },
+        ],
         hooks: Hooks.empty(),
         initialize: (state) => ({ state, value: {} }),
     };

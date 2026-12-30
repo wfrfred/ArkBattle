@@ -60,14 +60,9 @@ export function create(parameters: Parameters): Skadi["definition"] {
     };
 }
 
-export function createCard({
-    attributes: { cost, redeployTime },
-    position,
-    redeployAdjustment,
-}: Parameters) {
+export function createCard({ attributes: { cost, redeployTime }, redeployAdjustment }: Parameters) {
     return createOperatorCard({
         cost,
         redeployTime: redeployTime + redeployAdjustment,
-        placement: position,
     });
 }

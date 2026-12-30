@@ -23,7 +23,7 @@ const cardDefinition = {
     supply: {
         consumption: 1, stock: 1, stockLimit: 1, activeLimit: 1, cooldown: 0,
     },
-    deployment: cards.standardDeployment, acceptsUnitPlacement: () => true,
+    deployment: cards.standardDeployment, deploymentRestrictions: [],
     selectionRestrictions: [], hooks: Hooks.empty(),
     initialize: (current) => ({ state: current, value: {} }),
 };
@@ -98,7 +98,7 @@ test("initial and scheduled entry see registered battle facts and preserve their
             id: "reserve", hooks: Hooks.empty(),
             occupancy: { slot: "OCCUPANT" },
             ownership: {},
-            deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+            deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
         },
     };
     let state = battle([
@@ -134,7 +134,7 @@ test("Tick phases publish their resource operations and failures preserve the in
         id: "operator",
         occupancy: { slot: "OCCUPANT" },
         ownership: {},
-        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
         hooks: Hooks.empty().set(units.tick, {
             priority: 0,
             id: "tick-resource",

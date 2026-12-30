@@ -2,8 +2,6 @@ import * as card from "../../../../../../core/battle/deployment/deck/card/index.
 import { initialCard, type State as BattleState } from "../../../../../../core/battle/index.js";
 import * as rng from "../../../../../../core/battle/rng.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
-import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
-import { at } from "../../../../../../core/battlefield/occupancy.js";
 import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
 import { Tile, World } from "../../../../../../core/geometry/coordinate.js";
@@ -15,7 +13,6 @@ import {
 import type { ActivationRef } from "../../../../../../core/unit/capability/skill/index.js";
 import { all, entered } from "../../../../../../core/unit/index.js";
 import { hatred } from "../../../../../common/targeting.js";
-import { normal } from "../../../../../terrain/condition.js";
 import { associatedCard, ownerOf, requireActiveOwner } from "../../../../common/summon-owner.js";
 import type { Operator } from "../../../../common/unit.js";
 import { tokenId, type Equipment } from "../parameters.js";
@@ -32,17 +29,13 @@ function supply(token: Equipment): card.Definition<object, "DEFAULT"> {
         supply: { stock: 0, stockLimit: 0, consumption: 1, activeLimit: 2, cooldown: 0 },
         selectionRestrictions: [requireActiveOwner],
         deployment: card.standardDeployment,
-        acceptsUnitPlacement(battle, request) {
-            const tile = getTile(battle.battlefield.map, request.tilePosition)?.state;
-
-            return (
-                request.quote === quote &&
-                tile?.elevation === "LOWLAND" &&
-                (tile.placement === token.position || tile.placement === "ALL") &&
-                (tile.siteCondition === null || tile.siteCondition === normal) &&
-                at(battle.battlefield, request.tilePosition)?.support == null
-            );
-        },
+        deploymentRestrictions: [
+            {
+                id: "rosmontis/skill-quote",
+                group: null,
+                value: { allows: (_, { request }) => request.quote === quote },
+            },
+        ],
         hooks: Hooks.empty(),
         initialize: (battle) => ({ state: battle, value: {} }),
     };

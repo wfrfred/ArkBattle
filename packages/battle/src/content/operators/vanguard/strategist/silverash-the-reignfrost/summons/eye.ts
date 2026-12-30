@@ -49,7 +49,7 @@ export function eyeCard(eye: Parameters["eye"]) {
         },
         selectionRestrictions: [requireActiveOwner],
         deployment: locked,
-        acceptsUnitPlacement: () => false,
+        deploymentRestrictions: [],
         hooks: Hooks.empty(),
         initialize: (battle: BattleState) => ({
             state: battle,
@@ -62,7 +62,18 @@ export function eyeCard(eye: Parameters["eye"]) {
         side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] },
         occupancy: { slot: "OCCUPANT" },
-        deployable: { placement: eye.position, refund: null, retreatRestrictions: [] },
+        deployable: {
+            placement: eye.position,
+            placementRestrictions: [
+                {
+                    id: "silverash-the-reignfrost/no-eye-unit",
+                    group: null,
+                    value: { allows: () => false },
+                },
+            ],
+            refund: null,
+            retreatRestrictions: [],
+        },
         hooks: Hooks.empty(),
     } as const;
 

@@ -7,6 +7,7 @@ import {
     advanceTo,
     advanceUntil,
     chargeAndRequest,
+    deployAfterCooldown,
     deployOperator,
     placeOperator,
     near,
@@ -20,7 +21,6 @@ import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as cards from "../../../../../dist/core/battle/deployment/deck/card/index.js";
 import {
     deployUnit,
-    redeployUnit,
 } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { forHost } from "../../../../../dist/core/effect/index.js";
 import { isBarrier, isUndead } from "../../../../../dist/core/effects/protection/index.js";
@@ -69,12 +69,7 @@ test("Y projects strict half HP before receiving and retains its mark across a r
         forHost(saved, friend.ref).find(isBarrier).state.amount,
         host.ref.get(saved).definition.vitality.maxHp.default - 101,
     );
-    const again = redeployUnit(retreat(saved, friend.ref), {
-        card: friend.card,
-        tilePosition: [3, 1],
-        direction: "RIGHT",
-        quote: null,
-    });
+    const again = deployAfterCooldown(retreat(saved, friend.ref), friend.card, [3, 1]);
     const state = hit(advanceTo(again.state, 5), again.value, capacity / 2 + 1);
     near(hp(state, again.value), capacity / 2 - 1);
 });
@@ -163,12 +158,7 @@ test("Protocol counts a stopped activation with no rescue and carries its two us
         );
         return step(active, [{ type: "SKILL", operation: "STOP", ref }]);
     }
-    const next = redeployUnit(retreat(use(host.state, host.ref), host.ref), {
-        card: host.card,
-        tilePosition: [2, 1],
-        direction: "RIGHT",
-        quote: null,
-    });
+    const next = deployAfterCooldown(retreat(use(host.state, host.ref), host.ref), host.card, [2, 1]);
     const spent = use(next.state, next.value);
     assert.equal(skills.modify(spent, next.value, 30, false).value.type, "REJECTED");
     const state = skills.modify(spent, next.value, 30, true).state;

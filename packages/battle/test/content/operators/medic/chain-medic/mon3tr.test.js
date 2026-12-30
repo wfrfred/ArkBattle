@@ -1,10 +1,10 @@
 // Contract: [Mon3tr](../../../../../../../docs/content/operators/medic/chain-medic/mon3tr.md).
-import { account, player } from "../../../../helpers/battle.js";
+import { account, battle, emptyDeployment, player } from "../../../../helpers/battle.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { updateTile } from "../../../../../dist/core/battle/battlefield.js";
 import { get } from "../../../../../dist/core/battlefield/map/map.js";
-import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
+import { canRedeploy, redeploy, retreat } from "../../../../../dist/core/battle/deployment/index.js";
 import * as healing from "../../../../../dist/core/battle/resource/hp/healing/index.js";
 import * as skills from "../../../../../dist/core/unit/capability/skill/index.js";
 import { blocker } from "../../../../../dist/core/unit/capability/blocking/index.js";
@@ -29,6 +29,7 @@ import {
 import * as mod from "../../../../../dist/content/operators/medic/chain-medic/mon3tr/unit.js";
 import {
     deployOperator,
+    placeOperator,
     target,
     chargeAndRequest,
     advanceTo,
@@ -83,6 +84,8 @@ test("Reconstruction uses the owner's range and a paused zero-slot card, loses H
     const { state, tokenCard, ref, p } = setup(0);
     assert.equal(summon(state, tokenCard, [4, 1]).value, null);
     const token = summon(state, tokenCard, [2, 1]);
+    assert.equal(canRedeploy(token.state, token.value, landing, null, "EXTERNAL"), true);
+    assert.equal(canRedeploy(token.state, token.value, [4, 1], null, "EXTERNAL"), false);
     const next = advanceTo(token.state, 34);
     assert.equal(account(state).dp.balance - account(next).dp.balance, 3);
     assert.equal(account(state).slot.used, account(next).slot.used);
@@ -209,6 +212,50 @@ test("A blocked outbound tile refunds the paid cast without creating a marker", 
     assert.equal(ref.get(rejected).skill.sp.value, 15);
     assert.equal(tokenCard.get(rejected).supply.stock, 1);
     assert.equal(at(rejected.battlefield, origin).occupant, ref);
+});
+
+test("A cardless Mon3tr can use her own reconstruction and return from a melee tile", () => {
+    const initial = battle([], {
+        deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } },
+    });
+    const p = resolve({ ...config, skillIndex: 2 }, tables);
+    const { state, ref } = placeOperator(initial, mod.create(p), origin);
+    const [card] = cards.all(state, player(state));
+    const melee = updateTile(state, landing, {
+        ...get(state.battlefield.map, landing).state,
+        placement: "MELEE",
+    });
+    const token = summon(melee, card.ref);
+    const cast = chargeAndRequest(token.state, ref, 15);
+    const away = advanceUntil(cast, (s) => !ref.get(s), 22);
+    const active = at(away.battlefield, landing).occupant;
+    assert.equal(active.get(away).deployable.card, null);
+    assert.equal(active.get(away).deployable.additionalPlacement, "ALL");
+    assert.equal(active.get(away).definition.deployable.placement, "RANGED");
+    const home = hit(away, active, 100000);
+    const returned = at(home.battlefield, origin).occupant;
+    assert.equal(returned.get(home).deployable.card, null);
+    assert.deepEqual([...cards.all(home, player(home))].map((entry) => entry.ref), [card.ref]);
+    assert.equal(card.ref.get(home).owner.reference, returned);
+    assert.equal(resolvePlacement(returned.get(home)), "RANGED");
+    assert.equal(isUndead(home, returned), true);
+});
+
+test("External movement uses normal placement, ends the assault and removes the marker", () => {
+    const { away, active, marker } = assault();
+    const tile = [4, 1];
+    const melee = updateTile(away, tile, {
+        ...get(away.battlefield.map, tile).state,
+        placement: "MELEE",
+    });
+    assert.equal(canRedeploy(melee, active, tile, null, "EXTERNAL"), false);
+    assert.equal(canRedeploy(away, marker, tile, null, "EXTERNAL"), false);
+    const moved = redeploy(away, active, tile, null, "EXTERNAL");
+    assert.equal(marker.get(moved.state), undefined);
+    const unit = moved.value.get(moved.state);
+    assert.equal(unit.skill.activation, null);
+    assert.equal(resolvePlacement(unit), "RANGED");
+    assert.equal(isUndead(moved.state, moved.value), false);
 });
 
 test("Meltdown resumes the paid deadline on a new unit, strikes at capacity and heals once per release", () => {

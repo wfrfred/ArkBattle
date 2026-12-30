@@ -1,9 +1,9 @@
 import { create as standard, firstDeploymentAdjustment } from "../../../common/card.js";
 import type { Parameters } from "./parameters.js";
 
-export function createCard({ attributes: { cost, redeployTime }, position, talent }: Parameters) {
+export function createCard({ attributes: { cost, redeployTime }, talent }: Parameters) {
     return firstDeploymentAdjustment(
-        standard({ cost, redeployTime, placement: position }),
+        standard({ cost, redeployTime }),
         "jieyun/first-deployment",
         talent?.costAdjustment ?? 0,
     );

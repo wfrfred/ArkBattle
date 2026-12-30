@@ -101,7 +101,7 @@ function dummy(id, groupTags) {
         side: { value: "ALLY" }, tags: { groups: groupTags, filters: [] },
         vitality: vitality(100, { defense: attribute(100) }),
         targetable: { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attribute(0), restrictions: [] },
-        occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
     };
 }
 function findCard(state, id) {
@@ -119,9 +119,9 @@ test("Gravel X3 cuts only existing Kazimierz redeployment timers once", () => {
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 4 } },
         initialCards: [
             { definition: createCard(config), unitDefinition: create(config) },
-            { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("kazimierz", ["kazimierz"]) },
-            { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("other", ["columbia"]) },
-            { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 20 }), unitDefinition: dummy("ready", ["kazimierz"]) },
+            { definition: createOperatorCard({ cost: 9, redeployTime: 20 }), unitDefinition: dummy("kazimierz", ["kazimierz"]) },
+            { definition: createOperatorCard({ cost: 9, redeployTime: 20 }), unitDefinition: dummy("other", ["columbia"]) },
+            { definition: createOperatorCard({ cost: 9, redeployTime: 20 }), unitDefinition: dummy("ready", ["kazimierz"]) },
         ],
     });
     const gravel = findCard(state, "char_237_gravel");
@@ -148,8 +148,8 @@ test("Gravel aura samples the Card's static origin cost, rejecting cardless unit
         deployment: { costCeiling: 99, dp: { initial: 99, min: 0, max: 99, recoveryInterval: null }, slot: { limit: 4 } },
         initialCards: [
             { definition: createCard(config), unitDefinition: create(config) },
-            { definition: createOperatorCard({ placement: "MELEE", cost: 9, redeployTime: 1 }), unitDefinition: dummy("cheap", []) },
-            { definition: createOperatorCard({ placement: "MELEE", cost: 0, redeployTime: 1 }), unitDefinition: dummy("free", []) },
+            { definition: createOperatorCard({ cost: 9, redeployTime: 1 }), unitDefinition: dummy("cheap", []) },
+            { definition: createOperatorCard({ cost: 0, redeployTime: 1 }), unitDefinition: dummy("free", []) },
         ],
     });
     const gravel = findCard(state, "char_237_gravel");

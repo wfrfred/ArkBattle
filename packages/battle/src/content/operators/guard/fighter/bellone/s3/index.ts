@@ -21,16 +21,11 @@ import { createPrepared } from "../../../../../common/actions/attack.js";
 import * as startup from "../../../../../common/actions/startup.js";
 import { normalMeleeSlot } from "../../../../common/attack.js";
 import { createNormal, normalTiming, strike } from "../attack.js";
-import type { Journey, Pursuit } from "../card.js";
 import type { Parameters, S3 } from "../parameters.js";
 import type { Bellone } from "../unit.js";
 import { returnStarted } from "./event.js";
-import { anchor, move, restore } from "./movement.js";
+import { anchor, move, type Journey, type Pursuit, type ReturnTrip } from "./movement.js";
 import { advance, beginFlight, flightTicks, watch } from "./pursuit.js";
-
-interface ReturnTrip {
-    readonly returning: { readonly journey: Journey; readonly at: number } | null;
-}
 
 const permanent = {
     expiration: { type: "INFINITE" },
@@ -168,7 +163,6 @@ export function createS3(talent: Parameters["tactics"], skill: S3) {
         id: skill.id,
         sp: skill.sp,
         initialize: (battle) => ({ state: battle, value: { returning: null } }),
-        onEnter: restore,
         onTick(battle, host, self) {
             const trip = self.state.returning;
 
@@ -178,8 +172,7 @@ export function createS3(talent: Parameters["tactics"], skill: S3) {
             trigger: "MANUAL",
             startup: begin.id,
             ignoreRestrictions: [],
-            accepts: (battle, host, self) =>
-                host.get(battle)!.deployable.card !== null && !self.state.returning,
+            accepts: (_battle, _host, self) => !self.state.returning,
             initialize: (battle, host) => ({
                 state: {
                     first: host,

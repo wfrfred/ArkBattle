@@ -50,6 +50,6 @@ export function create(p: Parameters): Earthspirit["definition"] {
     } satisfies Earthspirit["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime });
 }

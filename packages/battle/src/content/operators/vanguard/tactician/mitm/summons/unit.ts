@@ -4,7 +4,7 @@ import type { Facing } from "../../../../../../core/unit/capability/facing/index
 import type { Offense } from "../../../../../../core/unit/capability/offense/index.js";
 import { actionAttributes } from "../../../../../common/capabilities.js";
 import { createRallyPoint, healFreeHooks, type RallyPoint } from "../../rally-point.js";
-import { baseToken } from "../../token.js";
+import { baseToken, lowlandSite } from "../../token.js";
 import { blockedTaunt } from "../../trait.js";
 import { tokenId, type CarParameters } from "../parameters.js";
 import { createNormal } from "./attack.js";
@@ -25,7 +25,7 @@ export function createCarUnit(parameters: CarParameters): Car["definition"] {
         spawn(clearDefense(battle, host), host),
     );
 
-    const definition = baseToken(tokenId, parameters);
+    const definition = baseToken(tokenId, parameters, lowlandSite, "RALLY");
 
     return {
         ...definition,

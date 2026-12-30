@@ -10,4 +10,6 @@ export const returnStarted = defineContentEvent<Movement>("ulpianus.returnStarte
 
 export const returnedHome = defineContentEvent<Movement>("ulpianus.returnedHome");
 
-export const voyageResumed = defineContentEvent<Movement>("ulpianus.voyageResumed");
+export const voyageResumed = defineContentEvent<Movement & { readonly inPlace: boolean }>(
+    "ulpianus.voyageResumed",
+);

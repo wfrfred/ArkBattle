@@ -106,7 +106,7 @@ test("existing undead preserves Remnant, which later forces a refunded retreat e
     const rescued = lethal(guard.state).state;
     const unguarded = effects.remove(rescued, guard.value);
     assert.equal(isUndead(unguarded, ref), false);
-    const ready = units.update(unguarded, ref, setRestriction({id: "lock", group: null, value: {allows: () => false}}));
+    const ready = units.update(unguarded, ref, setRestriction("retreatRestrictions", {id: "lock", group: null, value: {allows: () => false}}));
     const {state: dying, value} = lethal(ready);
     assert.equal(value.application.after.hp, 1);
     assert.equal(isUndead(dying, ref), true);

@@ -49,7 +49,7 @@ function ally(overrides = {}, options = {}) {
             hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.1 } },
             occupancy: { slot: "OCCUPANT" },
             ownership: {},
-            deployable: { placement: "ALL", refund: null, retreatRestrictions: [] },
+            deployable: { placement: "ALL", refund: null, placementRestrictions: [], retreatRestrictions: [] },
             ...overrides,
         },
     };

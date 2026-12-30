@@ -15,11 +15,10 @@ import type { Parameters, S3 } from "../parameters.js";
 import { current } from "../summons/card.js";
 import type { Mon3tr } from "../unit.js";
 import { createAssault, resume } from "./assault.js";
-import { journeyCard, pending, type Meltdown } from "./card.js";
-import { outbound, restore, returnHome } from "./movement.js";
+import { meltdown, outbound, returnHome, type Meltdown, type Mode } from "./movement.js";
 
 interface Cast {
-    readonly activation: skills.ActivationRef;
+    readonly activation: Ref<skills.Activation<Meltdown>>;
     readonly landing: TilePosition;
     readonly token: Ref<Unit & Deployable>;
 }
@@ -33,7 +32,7 @@ function createCast(): actions.Definition<object, Cast, Mon3tr> {
         initialize: (battle) => ({ state: battle, value: {} }),
         prepare(battle, host) {
             const token = current(battle, host);
-            const active = host.get(battle)?.skill.activation;
+            const active = meltdown(host.get(battle)!.skill).activation;
             if (!token || active?.lifecycle !== "ACTIVE") {
                 return { state: battle, value: null };
             }
@@ -67,26 +66,18 @@ export function createS3(parameters: Parameters, skill: S3) {
     const normal = createNormal(parameters);
     const cast = createCast();
     const assault = createAssault(parameters, skill);
-    const definition: skills.Definition<object, Meltdown, Mon3tr> = {
+    const definition: skills.Definition<Mode, Meltdown, Mon3tr> = {
         id: skill.id,
         sp: skill.sp,
-        initialize: (battle) => ({ state: battle, value: {} }),
-        onEnter: restore,
+        initialize: (battle) => ({ state: battle, value: { returning: null } }),
         activation: {
             trigger: "MANUAL",
             startup: null,
             ignoreRestrictions: [],
-            accepts(battle, host) {
-                const card = host.get(battle)!.deployable.card;
-
-                return (
-                    card !== null &&
-                    !pending(journeyCard(battle, card)) &&
-                    current(battle, host) !== undefined
-                );
-            },
+            accepts: (battle, host, self) =>
+                self.state.returning === null && current(battle, host) !== undefined,
             initialize: () => ({
-                state: { journey: null, lethalRatio: null },
+                state: { landing: null, journey: null, lethalRatio: null },
                 duration: { type: "TIME", durationTicks: skill.durationTicks },
             }),
             onStart(battle, host, self) {
@@ -96,7 +87,7 @@ export function createS3(parameters: Parameters, skill: S3) {
             },
             onResume: (battle, host, self) =>
                 resume(battle, host, self, parameters.reconstruction, skill),
-            onEnd(battle, host, self, _skill, end) {
+            onEnd(battle, host, self, skill, end) {
                 const unit = host.get(battle);
                 if (unit?.lifecycle !== "ACTIVE") {
                     return battle;
@@ -106,7 +97,9 @@ export function createS3(parameters: Parameters, skill: S3) {
                 if (journey) {
                     const ratio = lethalRatio ?? hpRatio(unit);
 
-                    return defer(battle, (battle) => returnHome(battle, host, journey, ratio));
+                    battle = skills.setState(battle, skill, { returning: { journey, ratio } });
+
+                    return defer(battle, (battle) => returnHome(battle, host));
                 }
 
                 battle = paidCast.cancel(

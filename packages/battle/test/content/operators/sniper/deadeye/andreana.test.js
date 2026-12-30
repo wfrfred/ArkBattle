@@ -28,7 +28,7 @@ test("Abyssal Intuition reaches later hunter cards before deployment and leaves 
     const token = {
         id: "abyssal-token", hooks: Hooks.empty(), side: { value: "ALLY" },
         profession: { base: "TOKEN", sub: null, extra: [] }, tags: { groups: ["abyssal"], filters: [] },
-        occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
         action: { speed: attribute(100, 20), interval: attribute(30), engagementAttack: null, definitions: [] },
     };
     const initial = battle([], {

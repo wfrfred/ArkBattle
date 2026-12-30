@@ -9,6 +9,12 @@ import { hasVitality } from "../../../../../../core/unit/capability/vitality/ind
 import { entered, ref } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
 import { periodicMaxHpLoss } from "../../../../../common/effects/hp-loss.js";
+import {
+    normalSite,
+    matchingPlacement,
+    lowland,
+    noDirection,
+} from "../../../../common/summon-placement.js";
 import { tokenId, type Parameters } from "../parameters.js";
 
 type Cage = NonNullable<Parameters["cage"]>;
@@ -68,6 +74,16 @@ export function create(cage: Cage) {
             bursts: allyBursts,
         }),
         offense: capabilities.offense(attributes.attack),
-        deployable: { placement: cage.position, retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: cage.position,
+            placementRestrictions: [
+                normalSite,
+                matchingPlacement(cage.position),
+                lowland,
+                noDirection,
+            ],
+            retreatRestrictions: [],
+            refund: null,
+        },
     } as const;
 }

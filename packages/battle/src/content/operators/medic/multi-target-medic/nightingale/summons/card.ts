@@ -1,11 +1,9 @@
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
 import { initialCard } from "../../../../../../core/battle/index.js";
-import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
 import { entered, ref } from "../../../../../../core/unit/index.js";
-import { normal } from "../../../../../terrain/condition.js";
 import { associatedCard, ownerOf, requireActiveOwner } from "../../../../common/summon-owner.js";
 import { tokenId, type Parameters } from "../parameters.js";
 import { create } from "./unit.js";
@@ -28,16 +26,7 @@ export function phantomCard(cage: Cage) {
             },
             selectionRestrictions: [requireActiveOwner],
             deployment: cards.standardDeployment,
-            acceptsUnitPlacement(battle, request) {
-                const tile = getTile(battle.battlefield.map, request.tilePosition)?.state;
-
-                return (
-                    request.direction === null &&
-                    tile?.elevation === "LOWLAND" &&
-                    (tile.placement === cage.position || tile.placement === "ALL") &&
-                    (tile.siteCondition === null || tile.siteCondition === normal)
-                );
-            },
+            deploymentRestrictions: [],
             hooks: Hooks.empty(),
             initialize: (battle) => ({ state: battle, value: {} }),
         },

@@ -3,6 +3,7 @@ import type { Contribution } from "../../../core/common/contribution.js";
 import type { Ref } from "../../../core/ref.js";
 import { cardForUnit } from "../../../core/battle/deployment/index.js";
 import {
+    activeOwner,
     all,
     type Card,
     type Owner,
@@ -57,18 +58,7 @@ export function associatedCard(
           );
 }
 
-export function activeOwner(battle: BattleState, owner: Owner | null): Ref<Unit> | undefined {
-    if (owner === null) {
-        return undefined;
-    }
-    if (owner.type === "UNIT") {
-        return owner.reference.get(battle)?.lifecycle === "ACTIVE" ? owner.reference : undefined;
-    }
-
-    return owner.reference
-        .get(battle)
-        ?.units.find((unit) => unit.get(battle)?.lifecycle === "ACTIVE");
-}
+export { activeOwner };
 
 export function summonOwner(battle: BattleState, unit: Unit): Owner | null {
     return hasDeployable(unit) ? (unit.deployable.card?.get(battle)?.owner ?? null) : null;

@@ -1,13 +1,11 @@
 import { initialCard } from "../../../../../../core/battle/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
-import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
 import { create as modifier } from "../../../../../../core/common/modifier.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
 import { hasDeployable } from "../../../../../../core/unit/capability/deployable/index.js";
 import { removing } from "../../../../../../core/unit/index.js";
-import { normal } from "../../../../../terrain/condition.js";
 import { requireActiveOwner } from "../../../../common/summon-owner.js";
 import type { Parameters } from "../parameters.js";
 import type { TypewriterProgram } from "../unit.js";
@@ -50,15 +48,7 @@ function card({
         },
         selectionRestrictions: [requireActiveOwner],
         deployment: cards.standardDeployment,
-        acceptsUnitPlacement(battle, { tilePosition, direction }) {
-            const tile = getTile(battle.battlefield.map, tilePosition)?.state;
-
-            return (
-                direction !== null &&
-                (tile?.placement === "RANGED" || tile?.placement === "ALL") &&
-                (tile.siteCondition === null || tile.siteCondition === normal)
-            );
-        },
+        deploymentRestrictions: [],
         initialize: (battle) => ({ state: battle, value: {} }),
         hooks,
     };

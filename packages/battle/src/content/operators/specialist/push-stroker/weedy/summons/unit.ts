@@ -19,6 +19,7 @@ import type { Targetable } from "../../../../../../core/unit/capability/targetab
 import type { Vitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import { entered, remove, ref, type Unit } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import { normalSite, requireDirection } from "../../../../common/summon-placement.js";
 import { summoner } from "../../../../common/summon-owner.js";
 import { tokenId, type Cannon, type Skill } from "../parameters.js";
 import type { Launcher } from "../projectile.js";
@@ -134,6 +135,7 @@ export function create(
         }),
         deployable: {
             placement: "ALL",
+            placementRestrictions: [normalSite, requireDirection],
             retreatRestrictions: [],
             refund: { rate: 0.5, limit: "BASE_COST" },
         },

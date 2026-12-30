@@ -5,7 +5,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createRallyCard, allSite, supplyHooks } from "../card.js";
+import { createRallyCard, supplyHooks } from "../card.js";
 import { blockedDamage } from "../trait.js";
 import { createNormal } from "./attack.js";
 import { erosionHooks } from "./erosion.js";
@@ -60,7 +60,7 @@ export function createLoadout(parameters: Parameters): Loadout<Muelsyse["definit
         },
         associatedCards: [
             initialCard({
-                definition: createRallyCard(flow.attributes.redeployTime, allSite),
+                definition: createRallyCard(flow.attributes.redeployTime),
                 unitDefinition: createFlow(parameters, program.support),
             }),
         ],
@@ -71,6 +71,6 @@ export function create(parameters: Parameters): Muelsyse["definition"] {
     return withStandaloneSupply(createLoadout(parameters));
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime });
 }

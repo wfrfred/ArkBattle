@@ -13,7 +13,7 @@ import { Hooks } from "../../../../../dist/core/hook.js";
 
 export function ally(id, cost, groups = [], profession = { base: "GUARD", sub: "FIGHTER" }) {
     return {
-        definition: createCard({ cost, placement: "MELEE", redeployTime: 4 }),
+        definition: createCard({ cost, redeployTime: 4 }),
         unitDefinition: {
             id,
             hooks: Hooks.empty(),
@@ -24,7 +24,7 @@ export function ally(id, cost, groups = [], profession = { base: "GUARD", sub: "
             offense: { attack: attribute(100) },
             occupancy: { slot: "OCCUPANT" },
             ownership: {},
-            deployable: { placement: "MELEE", refund: null, retreatRestrictions: [] },
+            deployable: { placement: "MELEE", refund: null, placementRestrictions: [], retreatRestrictions: [] },
             skill: {
                 definition: {
                     id: "test/skill",

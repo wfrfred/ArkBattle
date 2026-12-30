@@ -29,7 +29,7 @@ function ally(state, x) {
         side: { value: "ALLY" },
         action: { ...actionAttributes(100, 1), engagementAttack: null, definitions: [] },
         occupancy: { slot: "OCCUPANT" },
-        deployable: { placement: "ALL", refund: null, retreatRestrictions: [] },
+        deployable: { placement: "ALL", refund: null, placementRestrictions: [], retreatRestrictions: [] },
     }, { occupancy: { tile, direction: "RIGHT" } });
 }
 

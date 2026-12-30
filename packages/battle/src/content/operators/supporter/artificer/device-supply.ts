@@ -4,9 +4,7 @@ import { replace } from "../../../../core/battle/deployment/deck/index.js";
 import type { Ref } from "../../../../core/ref.js";
 import { Hooks } from "../../../../core/hook.js";
 import { entered, ref, type Unit } from "../../../../core/unit/index.js";
-import { get as getTile } from "../../../../core/battlefield/map/map.js";
 import { secondsToTicks } from "../../../../core/tick.js";
-import { normal as normalSite } from "../../../terrain/condition.js";
 import { associatedCard, ownerOf, requireActiveOwner } from "../../common/summon-owner.js";
 
 export interface SupplyParameters {
@@ -72,14 +70,7 @@ function createCard(parameters: SupplyParameters): card.Definition<object, "DEFA
         },
         selectionRestrictions: [requireActiveOwner],
         deployment: card.standardDeployment,
-        acceptsUnitPlacement(current, request) {
-            const tile = getTile(current.battlefield.map, request.tilePosition);
-
-            return (
-                tile !== undefined &&
-                (tile.state.siteCondition === null || tile.state.siteCondition === normalSite)
-            );
-        },
+        deploymentRestrictions: [],
         hooks: Hooks.empty(),
         initialize: (current) => ({ state: current, value: {} }),
     };

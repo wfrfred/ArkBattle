@@ -201,7 +201,7 @@ function prison(source: Ref<Zaaro>, link: effects.Definition<object, Zaaro>, p: 
                 self.ref.host,
                 optional(
                     deployable.hasDeployable,
-                    deployable.setRestriction({
+                    deployable.setRestriction("retreatRestrictions", {
                         id: `@effect/${self.id}/retreat`,
                         group: null,
                         value: { allows: () => false },
@@ -214,7 +214,10 @@ function prison(source: Ref<Zaaro>, link: effects.Definition<object, Zaaro>, p: 
                 self.ref.host,
                 optional(
                     deployable.hasDeployable,
-                    deployable.removeRestriction(`@effect/${self.id}/retreat`),
+                    deployable.removeRestriction(
+                        "retreatRestrictions",
+                        `@effect/${self.id}/retreat`,
+                    ),
                 ),
             ),
         onTick(battle, self) {

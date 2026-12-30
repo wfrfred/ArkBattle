@@ -58,6 +58,7 @@ export function initialize<
         throw new RangeError("card stock exceeds the limit");
     }
 
+    validateRestrictions(definition.deploymentRestrictions);
     validateRestrictions(definition.selectionRestrictions);
 
     const initialized = definition.initialize(battle);
@@ -87,7 +88,7 @@ export function initialize<
         units: [],
         hooks: definition.hooks,
         deploymentContributions: [],
-        deploymentRestrictions: [],
+        deploymentRestrictions: definition.deploymentRestrictions,
         selectionRestrictions: definition.selectionRestrictions,
         state: initialized.value,
     };

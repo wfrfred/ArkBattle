@@ -47,7 +47,7 @@ const holderDefinition = {
 
 function extraCard(id, profession, groups) {
     return {
-        definition: createCard({ cost: 1, redeployTime: 1, placement: "MELEE" }),
+        definition: createCard({ cost: 1, redeployTime: 1 }),
         unitDefinition: {
             id,
             hooks: Hooks.empty(),
@@ -55,7 +55,7 @@ function extraCard(id, profession, groups) {
             tags: { groups, filters: [] },
             occupancy: { slot: "OCCUPANT" },
             ownership: {},
-            deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+            deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
         },
     };
 }

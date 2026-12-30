@@ -11,6 +11,7 @@ import { Tile, World, type TilePosition } from "../../../../../../core/geometry/
 import { Direction } from "../../../../../../core/geometry/direction.js";
 import * as projectile from "../../../../../../core/projectile/index.js";
 import { perSecondToPerTick, secondsToTicks } from "../../../../../../core/tick.js";
+import * as deployable from "../../../../../../core/unit/capability/deployable/index.js";
 import { hasSide } from "../../../../../../core/unit/capability/classification/index.js";
 import {
     hasFacing,
@@ -73,9 +74,12 @@ function destination(
 
 function landing(
     battle: BattleState,
-    { member, direction, destination, origin }: Rush,
+    { member, direction, destination, origin, source }: Rush,
 ): card.DeployRequest | null {
     const step = Direction.vector(direction);
+
+    const definition = member.get(battle)!.unitDefinition;
+    const owner = source.get(battle) ?? null;
 
     for (let tile = destination; ; tile = Vec2.sub(tile, step)) {
         const request = {
@@ -88,9 +92,8 @@ function landing(
         const occupant = at(battle.battlefield, tile);
         if (
             (state?.passability === "ALL" || state?.passability === "WALK_ONLY") &&
-            occupant?.occupant == null &&
             occupant?.support == null &&
-            member.get(battle)!.definition.acceptsUnitPlacement(battle, request)
+            deployable.canPlace(battle.battlefield, definition, { tile, direction }, owner)
         ) {
             return request;
         }

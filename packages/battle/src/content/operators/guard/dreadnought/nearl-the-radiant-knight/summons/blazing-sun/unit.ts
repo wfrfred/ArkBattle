@@ -133,7 +133,12 @@ export function create(parameters: Parameters, owner: Ref<Unit & Offense>, combo
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
         occupancy: { slot: "OCCUPANT" },
-        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: "MELEE",
+            placementRestrictions: [],
+            retreatRestrictions: [],
+            refund: null,
+        },
         blocker: {
             calculateOffset,
             capacity: attributes.blockCapacity,

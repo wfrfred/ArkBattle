@@ -101,7 +101,7 @@ test("unhosted and Card effects keep host groups independent and end dependents 
                 ...operator,
                 occupancy: { slot: "OCCUPANT" },
                 ownership: {},
-                deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+                deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
             },
         }],
     });

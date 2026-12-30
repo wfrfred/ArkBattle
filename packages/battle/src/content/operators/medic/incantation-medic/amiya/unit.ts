@@ -39,7 +39,7 @@ export function create(parameters: Parameters): Amiya["definition"] {
 
 export function createCard(parameters: Parameters) {
     const { cost, redeployTime } = parameters.attributes;
-    const base = operatorCard({ cost, redeployTime, placement: parameters.position });
+    const base = operatorCard({ cost, redeployTime });
 
     return parameters.skill.type === "S2" ? uses.limited(base) : base;
 }

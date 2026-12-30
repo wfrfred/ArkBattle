@@ -12,11 +12,10 @@ import * as actions from "../../../../../../core/unit/capability/action/index.js
 import { rank } from "../../../../../../core/unit/capability/classification/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { hasVitality } from "../../../../../../core/unit/capability/vitality/index.js";
-import type { Pursuit } from "../card.js";
 import type { S3 } from "../parameters.js";
 import type { Bellone } from "../unit.js";
 import { flightStarted } from "./event.js";
-import { move, select } from "./movement.js";
+import { move, select, type Pursuit } from "./movement.js";
 
 export const flightTicks = 6;
 

@@ -32,6 +32,7 @@ import {
 import { create as attack, faceTarget, roundHit } from "../../../../../common/actions/attack.js";
 import * as capabilities from "../../../../../common/capabilities.js";
 import { melee } from "../../../../../common/targeting.js";
+import { normalSite, matchingPlacement } from "../../../../common/summon-placement.js";
 import { summoner } from "../../../../common/summon-owner.js";
 import { artsHit } from "../../attack.js";
 import { tokenId, type Parameters, type Freeling } from "../parameters.js";
@@ -188,6 +189,11 @@ export function create(token: Freeling, talent: Parameters["mastery"]) {
             ...capabilities.actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             definitions: [createNormal()],
         },
-        deployable: { placement: position, retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: position,
+            placementRestrictions: [normalSite, matchingPlacement(position)],
+            retreatRestrictions: [],
+            refund: null,
+        },
     } as const;
 }

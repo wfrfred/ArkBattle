@@ -1,5 +1,6 @@
 import { sourceOutput } from "../../../../../core/battle/resource/hp/healing/index.js";
 import type { ActionCapability } from "../../../../../core/unit/capability/action/index.js";
+import { beforeRedeploy } from "../../../../../core/unit/capability/deployable/index.js";
 import type { SkillCapability } from "../../../../../core/unit/capability/skill/index.js";
 import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
@@ -9,7 +10,7 @@ import { operatorId, type Parameters } from "./parameters.js";
 import { createS1 } from "./s1.js";
 import { createS2 } from "./s2.js";
 import { createS3 } from "./s3/index.js";
-import { withReturn } from "./s3/card.js";
+import { placement, transfer } from "./s3/movement.js";
 import { reconstructionCard, supply } from "./summons/card.js";
 import { tacticalCoordination } from "./talent.js";
 
@@ -33,12 +34,29 @@ function combat(parameters: Parameters) {
 export function createLoadout(parameters: Parameters): Loadout<Mon3tr["definition"]> {
     const { attributes, skill, speed, reconstruction } = parameters;
     const selected = combat(parameters);
-    const hooks = supply(reconstruction);
+    const base = baseUnit(operatorId, { base: "MEDIC", sub: "CHAIN_MEDIC" }, parameters);
+    let hooks = supply(reconstruction);
+    if (skill.type === "S3") {
+        hooks = hooks.set(beforeRedeploy, transfer);
+    }
 
     return {
         associatedCards: [reconstructionCard(reconstruction)],
         unitDefinition: {
-            ...baseUnit(operatorId, { base: "MEDIC", sub: "CHAIN_MEDIC" }, parameters),
+            ...base,
+            deployable:
+                skill.type === "S3"
+                    ? {
+                          ...base.deployable,
+                          placementRestrictions: [
+                              {
+                                  id: "mon3tr/meltdown",
+                                  group: null,
+                                  value: placement(parameters.position),
+                              },
+                          ],
+                      }
+                    : base.deployable,
             hooks: speed
                 ? hooks.set(
                       sourceOutput,
@@ -59,8 +77,6 @@ export function create(parameters: Parameters): Mon3tr["definition"] {
     return withStandaloneSupply(createLoadout(parameters));
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position, skill }: Parameters) {
-    const base = createOperatorCard({ cost, redeployTime, placement: position });
-
-    return skill.type === "S3" ? withReturn(base) : base;
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime });
 }

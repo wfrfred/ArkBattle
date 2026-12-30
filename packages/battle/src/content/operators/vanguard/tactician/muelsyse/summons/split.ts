@@ -8,7 +8,7 @@ import { Direction } from "../../../../../../core/geometry/direction.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { entered, initialize, remove } from "../../../../../../core/unit/index.js";
-import { allSite } from "../../card.js";
+import { allSite } from "../../token.js";
 import { addDerived } from "../../owner.js";
 import { isLive } from "../../rally-point.js";
 import { isMain, isFlow, restore, type Flow, type Imprint, type Main } from "./flow.js";
@@ -51,7 +51,7 @@ function cloneTimer(battle: BattleState, host: Ref<Flow>) {
 }
 
 function site(battle: BattleState, tile: TilePosition) {
-    if (!allSite(battle, tile)) {
+    if (!allSite(battle.battlefield, tile)) {
         return undefined;
     }
 

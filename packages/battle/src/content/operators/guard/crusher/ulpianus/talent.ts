@@ -21,6 +21,7 @@ import {
 } from "../../../../../core/unit/index.js";
 import { blocker, type Blocker } from "../../../../../core/unit/capability/blocking/index.js";
 import { side, groupTag } from "../../../../../core/unit/capability/classification/index.js";
+import { beforeRedeploy } from "../../../../../core/unit/capability/deployable/index.js";
 import * as offense from "../../../../../core/unit/capability/offense/index.js";
 import { isPresent } from "../../../../../core/unit/capability/presence/index.js";
 import { hasSkill } from "../../../../../core/unit/capability/skill/index.js";
@@ -243,10 +244,10 @@ export function createBloodline(talent: Blood) {
         return effect && effects.get(battle, ref(effect), definition);
     }
 
-    return {
-        hooks: Hooks.empty().set(entered, {
+    return Hooks.empty()
+        .set(entered, {
             id: definition.id,
-            priority: 1,
+            priority: 2,
             invoke(battle, self) {
                 if (
                     blocker.hasBlocker(self) &&
@@ -266,14 +267,34 @@ export function createBloodline(talent: Blood) {
 
                 return { state: battle, value: undefined };
             },
-        }),
-        count: (battle: State, host: Ref<Unit>) => current(battle, host)?.state.count ?? 0,
-        restore(battle: State, host: Ref<Unit>, count: number) {
-            const self = current(battle, host);
+        })
+        .set(beforeRedeploy, {
+            id: definition.id,
+            priority: 0,
+            accepts: (_battle, { kind }) => kind === "SELF",
+            invoke(battle, { self }, hooks) {
+                const count = current(battle, ref(self))?.state.count ?? 0;
+                if (count === 0) {
+                    return { state: battle, value: hooks };
+                }
 
-            return self && count > 0 ? setCount(battle, ref(self), talent, count) : battle;
-        },
-    };
+                return {
+                    state: battle,
+                    value: hooks.set(entered, {
+                        id: "ulpianus/restore-bloodline",
+                        priority: 1,
+                        invoke(battle, unit) {
+                            const counter = current(battle, ref(unit));
+
+                            return {
+                                state: counter
+                                    ? setCount(battle, ref(counter), talent, count)
+                                    : battle,
+                                value: undefined,
+                            };
+                        },
+                    }),
+                };
+            },
+        });
 }
-
-export type Bloodline = ReturnType<typeof createBloodline>;

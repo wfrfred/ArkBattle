@@ -47,8 +47,8 @@ export function create(parameters: Parameters): Nearl["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position, skill }: Parameters) {
-    const card = createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime }, skill }: Parameters) {
+    const card = createOperatorCard({ cost, redeployTime });
 
     return skill.type === "S2" ? { ...card, slot: 0 } : card;
 }

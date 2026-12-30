@@ -62,6 +62,6 @@ export function create(parameters: Parameters): Bard["definition"] {
         hooks: Hooks.empty(),
     };
 }
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return card({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return card({ cost, redeployTime });
 }

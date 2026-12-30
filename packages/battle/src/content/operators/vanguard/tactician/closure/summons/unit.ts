@@ -19,7 +19,7 @@ import {
     isRallyPoint,
     type RallyPoint,
 } from "../../rally-point.js";
-import { baseToken } from "../../token.js";
+import { baseToken, allSite } from "../../token.js";
 import { blockedProtection } from "../../trait.js";
 import { tokenId, type Parameters } from "../parameters.js";
 
@@ -115,7 +115,7 @@ export function createCenter(
             ),
         activate,
     );
-    const base = baseToken(tokenId, parameters);
+    const base = baseToken(tokenId, parameters, allSite, "RALLY");
 
     return {
         ...base,

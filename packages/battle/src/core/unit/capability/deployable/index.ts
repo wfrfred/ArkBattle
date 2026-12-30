@@ -4,10 +4,15 @@ export type {
     Definition,
     State,
     Deployable,
-    RestrictionContext,
-    Restriction,
+    PlacementContext,
+    PlacementRestriction,
+    RetreatContext,
+    RetreatRestriction,
+    Restrictions,
 } from "./capability.js";
 
-export { canRetreat, resolveRefund, resolvePlacement, placement } from "./query.js";
+export { canPlace, canRetreat, resolveRefund, resolvePlacement, placement } from "./query.js";
+
+export { beforeRedeploy, type BeforeRedeployHook, type BeforeRedeployContext } from "./hook.js";
 
 export { setDeployment } from "./operations.js";

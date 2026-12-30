@@ -16,6 +16,7 @@ import { hasSide } from "../../../../../../core/unit/capability/classification/i
 import {
     hasDeployable,
     type Deployable,
+    type PlacementRestriction,
 } from "../../../../../../core/unit/capability/deployable/index.js";
 import {
     hasFacing,
@@ -45,6 +46,12 @@ import {
     update,
     type Unit,
 } from "../../../../../../core/unit/index.js";
+import {
+    normalSite,
+    matchingPlacement,
+    lowland,
+    noDirection,
+} from "../../../../common/summon-placement.js";
 import * as capabilities from "../../../../../common/capabilities.js";
 import { forceRetreat } from "../../../../common/forced-retreat.js";
 import { summoner } from "../../../../common/summon-owner.js";
@@ -185,6 +192,16 @@ function hooks(parameters: Parameters["shield"], bonus: ShieldBonus | null) {
     });
 }
 
+const adjacentToOwner: PlacementRestriction = {
+    allows(_field, { destination, owner }) {
+        return (
+            owner?.lifecycle === "ACTIVE" &&
+            hasDirection(owner) &&
+            Vec2.distanceSquared(owner.occupancy.tile, destination.tile) === 1
+        );
+    },
+};
+
 export function create(parameters: Parameters["shield"], bonus: ShieldBonus | null) {
     const { attributes, taunt, groupTags } = parameters;
 
@@ -200,6 +217,17 @@ export function create(parameters: Parameters["shield"], bonus: ShieldBonus | nu
         occupancy: { slot: "OCCUPANT" },
         deployable: {
             placement: "MELEE",
+            placementRestrictions: [
+                normalSite,
+                matchingPlacement("MELEE"),
+                lowland,
+                noDirection,
+                {
+                    id: "jessica-the-liberated/adjacent-to-owner",
+                    group: null,
+                    value: adjacentToOwner,
+                },
+            ],
             retreatRestrictions: [],
             refund: { rate: 0.5, limit: "BASE_COST" },
         },

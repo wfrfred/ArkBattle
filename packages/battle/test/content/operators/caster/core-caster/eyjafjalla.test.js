@@ -59,7 +59,7 @@ const targetable = { category: "DEFAULT", hatred: "CREATION_ORDER", taunt: attri
 const allyCaster = {
     id: "allyCaster", hooks: Hooks.empty(), side: { value: "ALLY" }, profession: { base: "CASTER", sub: "CORE_CASTER", extra: [] }, tags: { groups: [], filters: [] },
     offense: { attack: attribute(100) }, targetable, vitality: vitality(1000), presence: {},
-    occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "RANGED", retreatRestrictions: [], refund: null },
+    occupancy: { slot: "OCCUPANT" }, ownership: {}, deployable: { placement: "RANGED", placementRestrictions: [], retreatRestrictions: [], refund: null },
 };
 const groundCaster = { ...allyCaster, layer: { type: "GROUND" } };
 

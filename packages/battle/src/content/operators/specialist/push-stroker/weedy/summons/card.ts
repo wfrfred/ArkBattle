@@ -1,9 +1,7 @@
 import { initialCard } from "../../../../../../core/battle/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
-import { get } from "../../../../../../core/battlefield/map/map.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
-import { normal } from "../../../../../terrain/condition.js";
 import { requireActiveOwner } from "../../../../common/summon-owner.js";
 import type { Cannon, Skill } from "../parameters.js";
 import { create } from "./unit.js";
@@ -22,16 +20,7 @@ function card({ attributes, stock }: Cannon): cards.Definition<object, "UNIQUE">
         },
         deployment: cards.standardDeployment,
         selectionRestrictions: [requireActiveOwner],
-        acceptsUnitPlacement(battle, { tilePosition, direction }) {
-            const tile = get(battle.battlefield.map, tilePosition)?.state;
-
-            return (
-                direction !== null &&
-                tile !== undefined &&
-                tile.placement !== "NONE" &&
-                (tile.siteCondition === null || tile.siteCondition === normal)
-            );
-        },
+        deploymentRestrictions: [],
         initialize: (state) => ({ state, value: {} }),
         hooks: Hooks.empty(),
     };

@@ -14,7 +14,7 @@ import { deploymentOf, sameDeployment } from "../../dist/core/unit/capability/cl
 
 const operator = {
     id: "operator", hooks: Hooks.empty(), ownership: {}, occupancy: { slot: "OCCUPANT" },
-    deployable: { placement: "MELEE", retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
+    deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
 };
 const card = { definition: createCardDefinition({ cost: 10, slots: 1 }), unitDefinition: operator };
 

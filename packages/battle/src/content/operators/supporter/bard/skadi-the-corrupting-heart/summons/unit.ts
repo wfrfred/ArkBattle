@@ -5,6 +5,7 @@ import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
 import { entered, ref, remove, type Unit } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import { normalSite, noDirection } from "../../../../common/summon-placement.js";
 import { summoner } from "../../../../common/summon-owner.js";
 import { initial } from "../../trait.js";
 import { tokenId, type Parameters } from "../parameters.js";
@@ -84,7 +85,12 @@ export function create({ attributes, range, durationTicks, skill }: Seaborn) {
         range: { tiles: range },
         offense: capabilities.offense(attributes.attack),
         vitality: capabilities.vitality(attributes),
-        deployable: { placement: "ALL", retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: "ALL",
+            placementRestrictions: [normalSite, noDirection],
+            retreatRestrictions: [],
+            refund: null,
+        },
         skill: { definition: resonance },
     } as const;
 }

@@ -1,5 +1,6 @@
 import type { InitialCard } from "../../../core/battle/index.js";
 import * as cards from "../../../core/battle/deployment/deck/card/index.js";
+import { associatedCard } from "./summon-owner.js";
 import { Hooks } from "../../../core/hook.js";
 import { deploymentOf } from "../../../core/unit/capability/classification/index.js";
 import { hasDeployable } from "../../../core/unit/capability/deployable/index.js";
@@ -32,6 +33,10 @@ export function withStandaloneSupply<D extends cards.UnitDefinition>({
             for (const input of associatedCards) {
                 if (owner.reference.get(battle)?.lifecycle !== "ACTIVE") {
                     break;
+                }
+
+                if (associatedCard(battle, owner, input.unitDefinition.id) !== undefined) {
+                    continue;
                 }
 
                 const created = cards.initialize(battle, deployment, input, owner);

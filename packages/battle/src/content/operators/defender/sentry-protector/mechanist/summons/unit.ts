@@ -1,7 +1,6 @@
 import { calculateOffset } from "../../../../../../core/battle/blocking/index.js";
 import * as card from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { initialCard, type State as BattleState } from "../../../../../../core/battle/index.js";
-import { get as getTile } from "../../../../../../core/battlefield/map/map.js";
 import type { Ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
 import { allyBursts } from "../../../../../../core/effects/elemental/index.js";
@@ -14,6 +13,7 @@ import { hasSide } from "../../../../../../core/unit/capability/classification/i
 import {
     hasDeployable,
     type Deployable,
+    type PlacementRestriction,
 } from "../../../../../../core/unit/capability/deployable/index.js";
 import { hasOffense } from "../../../../../../core/unit/capability/offense/index.js";
 import {
@@ -25,8 +25,13 @@ import {
     type Vitality,
 } from "../../../../../../core/unit/capability/vitality/index.js";
 import { entered, ref, type Unit } from "../../../../../../core/unit/index.js";
+import {
+    normalSite,
+    matchingPlacement,
+    lowland,
+    requireDirection,
+} from "../../../../common/summon-placement.js";
 import * as capabilities from "../../../../../common/capabilities.js";
-import { normal } from "../../../../../terrain/condition.js";
 import { forceRetreat } from "../../../../common/forced-retreat.js";
 import { createMeleeAttack } from "../../../../common/attack.js";
 import {
@@ -40,6 +45,10 @@ import { grantBarrier } from "../barrier.js";
 import { tokenId, type Parameters } from "../parameters.js";
 
 type Token = NonNullable<Parameters["token"]>;
+
+const activeOwner: PlacementRestriction = {
+    allows: (_field, { owner }) => owner?.lifecycle === "ACTIVE",
+};
 
 export type Source = Shooter & SkillCapability;
 
@@ -161,7 +170,18 @@ function createToken(token: Token, onManual?: Entry) {
             bursts: allyBursts,
         }),
         offense: capabilities.offense(attributes.attack),
-        deployable: { placement: token.position, retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: token.position,
+            placementRestrictions: [
+                normalSite,
+                matchingPlacement(token.position),
+                lowland,
+                requireDirection,
+                { id: "mechanist/active-owner", group: null, value: activeOwner },
+            ],
+            retreatRestrictions: [],
+            refund: null,
+        },
         action: {
             ...capabilities.actionAttributes(attributes.attackSpeed, attributes.baseAttackTime),
             engagementAttack: null,
@@ -184,16 +204,7 @@ function supply(token: Token): card.Definition<object, "UNIQUE"> {
         },
         selectionRestrictions: [requireActiveOwner],
         deployment: card.standardDeployment,
-        acceptsUnitPlacement(battle, request) {
-            const tile = getTile(battle.battlefield.map, request.tilePosition)?.state;
-
-            return (
-                request.direction !== null &&
-                tile?.elevation === "LOWLAND" &&
-                (tile.placement === token.position || tile.placement === "ALL") &&
-                (tile.siteCondition === null || tile.siteCondition === normal)
-            );
-        },
+        deploymentRestrictions: [],
         initialize: (battle) => ({ state: battle, value: {} }),
         hooks: Hooks.empty(),
     };

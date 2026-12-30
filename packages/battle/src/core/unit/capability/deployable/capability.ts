@@ -1,12 +1,18 @@
 import { deploymentOf } from "../classification/ownership.js";
 import type * as contribution from "../../../common/contribution.js";
 import type { State as BattleState, Result } from "../../../battle/state.js";
+import type { State as BattlefieldState } from "../../../battlefield/state.js";
+import { validateRestrictions, type Restriction } from "../../../common/restriction.js";
 import type { Unit } from "../../unit.js";
 import type { Ref } from "../../../ref.js";
 import { assertNonnegativeNumber } from "../../../common/assert.js";
 import type { Card } from "../../../battle/deployment/deck/card/card.js";
-import { validateRestrictions, type Restriction as BaseRestriction } from "../../../restriction.js";
-import { hasOccupancy, type Occupancy } from "../occupancy/capability.js";
+import type { Restriction as BaseRestriction } from "../../../restriction.js";
+import {
+    hasOccupancy,
+    type Occupancy,
+    type Initial as Destination,
+} from "../occupancy/capability.js";
 import { removed } from "../../hook.js";
 import { release } from "../../../battle/deployment/slot/operations.js";
 import { TICKS_PER_SECOND } from "../../../tick.js";
@@ -23,7 +29,8 @@ export interface Definition extends Restrictions {
 }
 
 export interface Restrictions {
-    readonly retreatRestrictions: readonly contribution.Contribution<Restriction>[];
+    readonly placementRestrictions: readonly contribution.Contribution<PlacementRestriction>[];
+    readonly retreatRestrictions: readonly contribution.Contribution<RetreatRestriction>[];
 }
 
 export interface State extends Restrictions {
@@ -37,11 +44,22 @@ export interface State extends Restrictions {
     } | null;
 }
 
-export interface RestrictionContext {
+export interface PlacementContext {
+    readonly destination: Destination;
+    readonly owner: Unit | null;
+    readonly redeployment: {
+        readonly previous: Unit & Deployable;
+        readonly kind: "SELF" | "EXTERNAL";
+    } | null;
+}
+
+export interface RetreatContext {
     readonly self: Unit & Deployable;
 }
 
-export type Restriction = BaseRestriction<RestrictionContext>;
+export type PlacementRestriction = Restriction<BattlefieldState, PlacementContext>;
+
+export type RetreatRestriction = BaseRestriction<RetreatContext>;
 
 export type Deployable = Occupancy & {
     readonly definition: { readonly deployable: Definition };
@@ -55,7 +73,8 @@ export function initialize<
         throw new TypeError("deployable requires occupancy");
     }
 
-    const { refund, retreatRestrictions } = unit.definition.deployable;
+    const { refund, placementRestrictions, retreatRestrictions } = unit.definition.deployable;
+    validateRestrictions(placementRestrictions);
     validateRestrictions(retreatRestrictions);
 
     if (refund !== null) {
@@ -87,6 +106,7 @@ export function initialize<
                 cost: 0,
                 slots: 0,
                 refund: null,
+                placementRestrictions,
                 retreatRestrictions,
             },
         },
@@ -99,4 +119,4 @@ export function hasDeployable<U extends Unit>(unit: U): unit is U & Deployable {
 
 export const { set: setRestriction, remove: removeRestriction } = createRegistrationOperations<
     Unit & Deployable
->()("deployable", "retreatRestrictions");
+>()<"deployable", keyof Restrictions>("deployable");

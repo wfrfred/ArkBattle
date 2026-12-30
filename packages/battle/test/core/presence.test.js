@@ -42,7 +42,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
         }),
         occupancy: { slot: "OCCUPANT" },
         ownership: {},
-        deployable: { placement: "MELEE", retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
+        deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
         blocker: { calculateOffset: blocking.calculateOffset, capacity: 2, rule: blocker.ground, restrictions: [] },
         action: { speed: defineAttribute(100, 20), interval: defineAttribute(10), engagementAttack: null, definitions: [program, idle] },
     };
@@ -56,7 +56,7 @@ test("disappearance preserves deployment and lifetimes, releases blocking before
         supply: {
             consumption: 1, stock: 1, stockLimit: 1, activeLimit: 1, cooldown: 10,
         },
-        deployment: cards.standardDeployment, acceptsUnitPlacement: () => true,
+        deployment: cards.standardDeployment, deploymentRestrictions: [],
         selectionRestrictions: [], hooks: Hooks.empty(),
         initialize: (state) => ({ state, value: {} }),
     };

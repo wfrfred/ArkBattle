@@ -8,28 +8,19 @@ import {
     type UnitInitHook,
 } from "../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../core/battle/deployment/deck/index.js";
-import { get as getTile } from "../../../core/battlefield/map/map.js";
 import { Hooks } from "../../../core/hook.js";
 import { secondsToTicks } from "../../../core/tick.js";
-import { normal as normalSite } from "../../terrain/condition.js";
 
 import type { State as BattleState } from "../../../core/battle/index.js";
 import { cardForUnit } from "../../../core/battle/deployment/index.js";
 import { ref, update, type Change, type Unit } from "../../../core/unit/index.js";
 
-import type { Placement } from "../../../core/placement.js";
-
 export interface Parameters {
-    readonly placement: Exclude<Placement, "NONE">;
     readonly cost: number;
     readonly redeployTime: number;
 }
 
-export function create({
-    cost,
-    redeployTime,
-    placement,
-}: Parameters): CardDefinition<object, "UNIQUE"> {
+export function create({ cost, redeployTime }: Parameters): CardDefinition<object, "UNIQUE"> {
     return {
         dp: {
             parameters: dp.create({ cost, step: 0.5, maxMultiplier: 2 }),
@@ -46,17 +37,7 @@ export function create({
         },
         selectionRestrictions: [],
         deployment: standardDeployment,
-        acceptsUnitPlacement(battle, request) {
-            const tile = getTile(battle.battlefield.map, request.tilePosition);
-
-            return (
-                tile !== undefined &&
-                (placement === "ALL" ||
-                    tile.state.placement === placement ||
-                    tile.state.placement === "ALL") &&
-                (tile.state.siteCondition === null || tile.state.siteCondition === normalSite)
-            );
-        },
+        deploymentRestrictions: [],
         hooks: Hooks.empty(),
         initialize: (battle) => ({ state: battle, value: {} }),
     };
@@ -64,13 +45,11 @@ export function create({
 
 export function createWithTalent(
     parameters: {
-        readonly attributes: Pick<Parameters, "cost" | "redeployTime">;
-        readonly position: Parameters["placement"];
+        readonly attributes: Parameters;
     },
     talent: UnitInitHook | null,
 ): CardDefinition<object, "UNIQUE"> {
-    const { cost, redeployTime } = parameters.attributes;
-    const base = create({ cost, redeployTime, placement: parameters.position });
+    const base = create(parameters.attributes);
 
     return talent === null ? base : { ...base, hooks: base.hooks.set(unitInitHooks, talent) };
 }

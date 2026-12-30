@@ -17,6 +17,8 @@ import { deployUnit } from "../../dist/core/battle/deployment/deck/card/operatio
 import { available } from "../../dist/core/lifetime/index.js";
 import * as units from "../../dist/core/unit/index.js";
 import * as deployable from "../../dist/core/unit/capability/deployable/index.js";
+import { definition as skillDefinition } from "../helpers/skill.js";
+import * as skills from "../../dist/core/unit/capability/skill/index.js";
 import * as vitality from "../../dist/core/unit/capability/vitality/index.js";
 import { hasOffense, resolveAttack } from "../../dist/core/unit/capability/offense/index.js";
 import * as damage from "../../dist/core/battle/resource/hp/damage/index.js";
@@ -29,7 +31,7 @@ const operator = {
     hooks: Hooks.empty(),
     occupancy: { slot: "OCCUPANT" },
     ownership: {},
-    deployable: { placement: "MELEE", retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
+    deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: { rate: 0.5, limit: "BASE_COST" } },
     vitality: defineVitality(100),
 };
 
@@ -46,7 +48,7 @@ const commonCard = {
         cooldown: 10,
     },
     deployment: cards.standardDeployment,
-    acceptsUnitPlacement: () => true,
+    deploymentRestrictions: [],
     selectionRestrictions: [],
     hooks: Hooks.empty(),
     initialize: (state) => ({ state, value: {} }),
@@ -406,7 +408,13 @@ test("evaluation and deployment share a request, rejection spends nothing, and C
     let state = battle([], {
         deployment: account, initialCards: [
             {
-                definition: { ...operatorCard, acceptsUnitPlacement: (_, request) => request.tilePosition[1] === 0 },
+                definition: {
+                    ...operatorCard,
+                    deploymentRestrictions: [{
+                        id: "first-row", group: null,
+                        value: { allows: (_, { request }) => request.tilePosition[1] === 0 },
+                    }],
+                },
                 unitDefinition: definition,
             },
             { definition: operatorCard, unitDefinition: definition },
@@ -547,7 +555,6 @@ test("a target action can change its card before Draw without creating a Unit or
     const definition = {
         ...commonCard, policy: "DEFAULT", slot: 0,
         supply: { ...commonCard.supply, consumption: 0, stock: 0 },
-        acceptsUnitPlacement: () => false,
         hooks: Hooks.empty().set(cards.beforeDeploy, { id: "unexpected", priority: 0, invoke: () => assert.fail("unit preparation") }),
         deployment: {
             canDeploy(current, { card, direction, tilePosition }) {
@@ -671,6 +678,7 @@ test("placement selects preplaced Deployable units independently of retreat and 
         ...operator,
         deployable: {
             placement,
+            placementRestrictions: [],
             retreatRestrictions: [{ id: "preplaced", group: null, value: { allows: () => false } }],
             refund: null,
         },
@@ -693,7 +701,7 @@ test("a qualified custom retreat replaces both the default refund and terminal r
             ...operator.deployable,
             retreat(state, host) {
                 retreats++;
-                return units.update(state, host, deployable.setRestriction({
+                return units.update(state, host, deployable.setRestriction("retreatRestrictions", {
                     id: "retreat-handled", group: null, value: { allows: () => false },
                 }));
             },
@@ -928,6 +936,10 @@ test("special movement replaces the Unit on the same Card using current deployme
     state = deck.replace(placed.state, cards.dp.setCostContribution(card.get(placed.state), {
         group: null, id: "new-cost", value: cards.dp.create({ baseAddition: 8 }),
     }));
+    const lock = { id: "locked", group: null, value: { allows: () => false } };
+    state = cards.setSelectionRestriction(state, card, lock);
+    state = cards.setDeploymentRestriction(state, card, lock);
+    assert.equal(deployment.canRedeploy(state, original, [3, 1], null, "SELF"), true);
     const moved = deployment.redeploy(state, original, [3, 1], null, "SELF");
     assert.notEqual(moved.value, null);
     assert.notEqual(moved.value, original);
@@ -938,20 +950,22 @@ test("special movement replaces the Unit on the same Card using current deployme
     assert.equal(moved.value.get(state).occupancy.direction, "LEFT");
     assert.equal(moved.value.get(state).deployable.cost, 18);
     assert.equal(moved.value.get(state).deployable.refund.limit, 18);
-    assert.equal(moved.value.get(state).deployable.slots, 1);
+    assert.equal(moved.value.get(state).deployable.slots, 2);
     assert.deepEqual([card.get(state).dp.stage, card.get(state).supply.stock, card.get(state).supply.cooldown], [0, 0, 0]);
 
+    assert.equal(deployment.canRedeploy(state, moved.value, [4, 1], "RIGHT", "EXTERNAL"), true);
     const movedAgain = deployment.redeploy(state, moved.value, [4, 1], "RIGHT", "EXTERNAL");
     assert.notEqual(movedAgain.value, null);
     assert.notEqual(movedAgain.value, moved.value);
-    state = movedAgain.state;
+    state = cards.removeSelectionRestriction(movedAgain.state, card, lock.id);
+    state = cards.removeDeploymentRestriction(state, card, lock.id);
     assert.equal(moved.value.get(state), undefined);
     assert.equal(at(state.battlefield, [3, 1])?.occupant ?? null, null);
     assert.deepEqual(movedAgain.value.get(state).occupancy.tile, [4, 1]);
     assert.equal(movedAgain.value.get(state).occupancy.direction, "RIGHT");
     assert.equal(movedAgain.value.get(state).deployable.cost, 27);
     assert.equal(singleAccount(state).dp.balance, 42);
-    assert.equal(singleAccount(state).slot.used, 1);
+    assert.equal(singleAccount(state).slot.used, 2);
     assert.deepEqual(singleAccount(state).slot.pending, []);
     assert.deepEqual([card.get(state).dp.stage, card.get(state).supply.stock, card.get(state).supply.cooldown], [1, 1, 10]);
     assertSelection(state, card, false);
@@ -963,6 +977,37 @@ test("special movement replaces the Unit on the same Card using current deployme
     assert.deepEqual(deployment.redeploy(state, original, [2, 1], null, "SELF"), { state, value: null });
 });
 
+test("cardless EXTERNAL movement preserves HP and SP ratios across capacity changes while SELF clears SP", () => {
+    const tile = [1, 1];
+    const { state: initial, ref } = spawn(battle(), {
+        ...operator, skill: { definition: skillDefinition() },
+    }, tile, { occupancy: { tile, direction: "LEFT" } });
+    let state = units.update(initial, ref, increaseHp("double", 1));
+    state = units.update(state, ref, skills.setSpContribution("cost", {
+        id: "extra", group: null, value: [modifier.create({ addition: 1 })],
+    }));
+    state = damage.deal(state, {
+        source: null, target: ref, attackType: "NORMAL", applyWay: "NONE", nature: "DAMAGE",
+        attackHit: null, hitRecovery: false, killer: null,
+        parameters: { type: "TRUE", attack: { power: 50, multiplier: 1, addition: 0 } },
+    }).state;
+    assert.equal(ref.get(state).vitality.health.hp, 150);
+    assert.equal(skills.resolveSpCapacity(state, ref.get(state)), 3);
+    assert.equal(ref.get(state).skill.sp.value, 2);
+    for (const kind of ["EXTERNAL", "SELF"]) {
+        assert.equal(deployment.canRedeploy(state, ref, [2, 1], null, kind), true);
+        const moved = deployment.redeploy(state, ref, [2, 1], null, kind);
+        assert.equal(ref.get(moved.state), undefined);
+        const unit = moved.value.get(moved.state);
+        assert.equal(unit.deployable.card, null);
+        assert.equal(at(moved.state.battlefield, [2, 1]).occupant, moved.value);
+        assert.equal(unit.occupancy.direction, "LEFT");
+        assert.equal(unit.vitality.health.hp, 75);
+        assert.equal(unit.skill.sp.value, kind === "EXTERNAL" ? 1 : 0);
+        assert.deepEqual(singleAccount(moved.state).history, []);
+    }
+});
+
 test("rejected movement ends the old Unit and recycles its Card exactly once without refund", () => {
     for (const [kind, tilePosition] of [["SELF", [3, 1]], ["EXTERNAL", [4, 1]]]) {
         const initial = battle([
@@ -972,19 +1017,19 @@ test("rejected movement ends the old Unit and recycles its Card exactly once wit
             initialCards: [{ definition: operatorCard, unitDefinition: operator }],
         });
         const blocker = get(initial, 0).ref;
-        assert.deepEqual(deployment.redeploy(initial, blocker, [4, 1], null, kind), { state: initial, value: null });
         const card = cards.ref([...cards.all(initial, player(initial))][0]);
         const placed = deployUnit(initial, { card, tilePosition: [2, 1], direction: null, quote: null });
-        const lockedOnExit = unitObservers.setHook(placed.state, unitObservers.removed, {
-            id: "test/lock-on-exit", priority: 0,
-            invoke: current => ({
-                state: cards.setDeploymentRestriction(current, card, {
-                    id: "test/lock", group: null, value: { allows: () => false },
-                }),
-                value: undefined,
-            }),
-        });
-        const moved = deployment.redeploy(kind === "EXTERNAL" ? lockedOnExit : placed.state, placed.value, tilePosition, null, kind);
+        const restricted = units.update(placed.state, placed.value, deployable.setRestriction("placementRestrictions", {
+            id: "no-external", group: null,
+            value: { allows: (_, { redeployment }) => redeployment.kind !== "EXTERNAL" },
+        }));
+        assert.equal(deployment.canRedeploy(restricted, placed.value, [2, 1], null, "SELF"), true);
+        assert.equal(deployment.canRedeploy(restricted, placed.value, tilePosition, null, kind), false);
+        if (kind === "EXTERNAL") {
+            const unlocked = units.update(restricted, placed.value, deployable.removeRestriction("placementRestrictions", "no-external"));
+            assert.equal(deployment.canRedeploy(unlocked, placed.value, tilePosition, null, kind), true);
+        }
+        const moved = deployment.redeploy(restricted, placed.value, tilePosition, null, kind);
         assert.equal(moved.value, null);
         const state = moved.state;
         assert.equal(placed.value.get(state), undefined);

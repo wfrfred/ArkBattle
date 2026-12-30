@@ -3,10 +3,11 @@ import { allows } from "../../../../restriction.js";
 import type { Ref } from "../../../../ref.js";
 import type { TilePosition } from "../../../../geometry/coordinate.js";
 import { DIRECTIONS, type Direction } from "../../../../geometry/direction.js";
-import { at } from "../../../../battlefield/occupancy.js";
+import { canPlace } from "../../../../unit/capability/deployable/query.js";
+import type { Unit } from "../../../../unit/unit.js";
 import { get as getTile } from "../../../../battlefield/map/map.js";
 import type { State as BattleState } from "../../../state.js";
-import type { Card } from "./card.js";
+import type { Card, Owner } from "./card.js";
 import type { DeploymentBehavior } from "./definition.js";
 import { resolveCost } from "./dp/query.js";
 import { allowsSelection, type SelectionContext } from "./restriction.js";
@@ -136,18 +137,25 @@ export function canPlaceUnit(battle: BattleState, request: DeployRequest): boole
         return false;
     }
 
-    if (
-        getTile(battle.battlefield.map, request.tilePosition)!.state.placement === "NONE" ||
-        !self.definition.acceptsUnitPlacement(battle, request)
-    ) {
-        return false;
+    const owner = activeOwner(battle, self.owner);
+
+    return canPlace(
+        battle.battlefield,
+        self.unitDefinition,
+        { tile: request.tilePosition, direction: request.direction },
+        owner?.get(battle) ?? null,
+    );
+}
+
+export function activeOwner(battle: BattleState, owner: Owner | null): Ref<Unit> | undefined {
+    if (owner === null) {
+        return undefined;
+    }
+    if (owner.type === "UNIT") {
+        return owner.reference.get(battle)?.lifecycle === "ACTIVE" ? owner.reference : undefined;
     }
 
-    const occupancy = at(battle.battlefield, request.tilePosition);
-
-    return (
-        (self.unitDefinition.occupancy.slot === "SUPPORT"
-            ? occupancy?.support
-            : occupancy?.occupant) == null
-    );
+    return owner.reference
+        .get(battle)
+        ?.units.find((unit) => unit.get(battle)?.lifecycle === "ACTIVE");
 }

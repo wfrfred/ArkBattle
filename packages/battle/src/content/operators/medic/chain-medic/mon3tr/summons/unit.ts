@@ -2,6 +2,7 @@ import { calculateOffset } from "../../../../../../core/battle/blocking/index.js
 import { supply } from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
 import type { State } from "../../../../../../core/battle/index.js";
+import { get } from "../../../../../../core/battlefield/map/map.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
 import { ref } from "../../../../../../core/ref.js";
 import * as effects from "../../../../../../core/effect/index.js";
@@ -10,15 +11,22 @@ import { allyBursts } from "../../../../../../core/effects/elemental/index.js";
 import { healFree, invincible } from "../../../../../../core/effects/protection/index.js";
 import { allyUntargetable } from "../../../../../../core/effects/visibility.js";
 import type { TilePosition } from "../../../../../../core/geometry/coordinate.js";
+import { containsTile } from "../../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { TICKS_PER_SECOND } from "../../../../../../core/tick.js";
 import { blocker, sides } from "../../../../../../core/unit/capability/blocking/index.js";
 import { hasSide } from "../../../../../../core/unit/capability/classification/index.js";
-import { hasDeployable } from "../../../../../../core/unit/capability/deployable/index.js";
+import {
+    hasDeployable,
+    type PlacementRestriction,
+} from "../../../../../../core/unit/capability/deployable/index.js";
+import { hasOccupancy } from "../../../../../../core/unit/capability/occupancy/index.js";
+import { hasRange, resolveRangeTiles } from "../../../../../../core/unit/capability/range/index.js";
 import { hasTargetable } from "../../../../../../core/unit/capability/targetable/capability.js";
 import { hasVitality } from "../../../../../../core/unit/capability/vitality/index.js";
 import * as units from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
+import { normal } from "../../../../../terrain/condition.js";
 import { degeneration } from "../loss.js";
 import { tokenId, type Parameters } from "../parameters.js";
 import { aura } from "../talent.js";
@@ -83,6 +91,33 @@ function base({ attributes, groupTags }: Reconstruction) {
     } as const;
 }
 
+export function covers(source: units.Unit, tile: TilePosition) {
+    return (
+        hasOccupancy(source) &&
+        hasRange(source) &&
+        containsTile(
+            source.occupancy.tile,
+            resolveRangeTiles(source),
+            source.occupancy.direction,
+        )(tile)
+    );
+}
+
+const reconstructionPlacement: PlacementRestriction = {
+    allows(field, { owner, destination: { tile, direction } }) {
+        const state = get(field.map, tile)?.state;
+
+        return (
+            direction === null &&
+            owner?.lifecycle === "ACTIVE" &&
+            covers(owner, tile) &&
+            state?.elevation === "LOWLAND" &&
+            (state.placement === "MELEE" || state.placement === "ALL") &&
+            (state.siteCondition === null || state.siteCondition === normal)
+        );
+    },
+};
+
 export function create(token: Reconstruction) {
     const bonus = aura(token);
     const loss = degeneration(token.loss, TICKS_PER_SECOND);
@@ -137,6 +172,9 @@ export function create(token: Reconstruction) {
         },
         deployable: {
             placement: "MELEE",
+            placementRestrictions: [
+                { id: "mon3tr/reconstruction", group: null, value: reconstructionPlacement },
+            ],
             retreatRestrictions: [],
             refund: null,
         },
@@ -171,6 +209,9 @@ export function initializeMarker(battle: State, tile: TilePosition, token: Recon
         ...base(token),
         deployable: {
             placement: "ALL",
+            placementRestrictions: [
+                { id: "mon3tr/marker", group: null, value: { allows: () => false } },
+            ],
             refund: null,
             retreatRestrictions: [
                 { id: "mon3tr/marker", group: null, value: { allows: () => false } },

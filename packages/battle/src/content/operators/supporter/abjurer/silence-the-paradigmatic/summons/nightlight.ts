@@ -1,14 +1,13 @@
 import { initialCard, type State } from "../../../../../../core/battle/index.js";
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { replace } from "../../../../../../core/battle/deployment/deck/index.js";
-import { get } from "../../../../../../core/battlefield/map/map.js";
 import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Hooks } from "../../../../../../core/hook.js";
 import { secondsToTicks } from "../../../../../../core/tick.js";
 import type { Definition } from "../../../../../../core/unit/capability/skill/index.js";
 import { remove, type Unit } from "../../../../../../core/unit/index.js";
 import { targetable, vitality } from "../../../../../common/capabilities.js";
-import { normal } from "../../../../../terrain/condition.js";
+import { normalSite, noDirection } from "../../../../common/summon-placement.js";
 import { associatedCard, ownerOf, requireActiveOwner } from "../../../../common/summon-owner.js";
 import { sanctuary, type Host } from "../aura.js";
 import { tokenId, type Nightlight } from "../parameters.js";
@@ -38,7 +37,12 @@ function create(p: Nightlight) {
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
         occupancy: { slot: "OCCUPANT" },
         range: { tiles: p.range },
-        deployable: { placement: p.position, retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: p.position,
+            placementRestrictions: [normalSite, noDirection],
+            retreatRestrictions: [],
+            refund: null,
+        },
         skill: { definition: passive },
         hooks: Hooks.empty(),
     } as const;
@@ -60,16 +64,7 @@ export function nightlightCard(p: Nightlight) {
             },
             deployment: cards.standardDeployment,
             selectionRestrictions: [requireActiveOwner],
-            acceptsUnitPlacement(battle, { tilePosition, direction }) {
-                const tile = get(battle.battlefield.map, tilePosition)?.state;
-
-                return (
-                    direction === null &&
-                    tile !== undefined &&
-                    tile.placement !== "NONE" &&
-                    (tile.siteCondition === null || tile.siteCondition === normal)
-                );
-            },
+            deploymentRestrictions: [],
             hooks: Hooks.empty(),
             initialize: (state) => ({ state, value: {} }),
         },

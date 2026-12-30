@@ -40,6 +40,7 @@ export function spawn(
         deployable: {
             placement: "MELEE",
             refund: null,
+            placementRestrictions: [],
             retreatRestrictions: [
                 {
                     id: "pramanix-the-prerita/protection",

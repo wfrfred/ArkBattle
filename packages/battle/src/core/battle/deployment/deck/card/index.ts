@@ -29,6 +29,7 @@ export { all } from "../deck.js";
 export { add } from "../operations.js";
 
 export {
+    activeOwner,
     isEligible,
     isListed,
     isInHand,

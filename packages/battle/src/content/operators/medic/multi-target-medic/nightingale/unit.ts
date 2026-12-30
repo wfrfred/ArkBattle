@@ -72,6 +72,6 @@ export function create(parameters: Parameters): Nightingale["definition"] {
     return withStandaloneSupply(createLoadout(parameters));
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime });
 }

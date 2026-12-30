@@ -17,6 +17,7 @@ function ally(state, position, placement) {
         occupancy: { slot: "OCCUPANT" },
         deployable: {
             placement,
+            placementRestrictions: [],
             retreatRestrictions: [{ id: "preplaced", group: null, value: { allows: () => false } }],
             refund: null,
         },

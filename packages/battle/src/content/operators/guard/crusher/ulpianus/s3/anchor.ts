@@ -18,7 +18,6 @@ import * as projectileEvents from "../../../../../common/projectiles/event.js";
 import { createRelease, roundHit } from "../../../../../common/actions/attack.js";
 import { towards } from "../../../../../common/projectiles/motion.js";
 import type { S3 } from "../parameters.js";
-import type { Bloodline } from "../talent.js";
 import type { Ulpianus } from "../unit.js";
 import { outbound } from "./movement.js";
 
@@ -61,7 +60,7 @@ function choose(battle: State, source: Ulpianus, skill: S3) {
     );
 }
 
-function impact(battle: State, shot: Anchor, skill: S3, bloodline: Bloodline) {
+function impact(battle: State, shot: Anchor, skill: S3) {
     const { source, activation, landing, attackHit } = shot;
     const owner = source.get(battle);
     if (owner?.lifecycle !== "ACTIVE") {
@@ -114,7 +113,7 @@ function impact(battle: State, shot: Anchor, skill: S3, bloodline: Bloodline) {
         ).state;
     }
 
-    return defer(battle, (battle) => outbound(battle, source, activation, landing, bloodline));
+    return defer(battle, (battle) => outbound(battle, source, activation, landing));
 }
 
 type Capabilities = projectiles.Slowable & projectiles.Eliminatable;
@@ -122,7 +121,7 @@ type Capabilities = projectiles.Slowable & projectiles.Eliminatable;
 type Definition = projectiles.Definition<Anchor, Capabilities> &
     projectiles.Eliminatable["definition"];
 
-export function createAnchor(skill: S3, bloodline: Bloodline) {
+export function createAnchor(skill: S3) {
     const definition: Definition = {
         id: "projectile_chr_ulpia_s3",
         eliminatable: true,
@@ -159,7 +158,7 @@ export function createAnchor(skill: S3, bloodline: Bloodline) {
             return projectiles.remove(battle, identity, "ARRIVED");
         },
         onEnd: (battle, self, reason) =>
-            reason === "ARRIVED" ? impact(battle, self.state, skill, bloodline) : battle,
+            reason === "ARRIVED" ? impact(battle, self.state, skill) : battle,
     };
 
     return createRelease<object, Cast, Ulpianus>({

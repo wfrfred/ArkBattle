@@ -31,7 +31,12 @@ export function create(parameters: Parameters): Definition {
         tags: { groups: groupTags, filters: [] },
         targetable: targetable("OBSTACLE", "CREATION_ORDER", taunt),
         vitality: vitality({ maxHp, defense: 0, resistance: 0, recoverySpeed }),
-        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: "MELEE",
+            placementRestrictions: [],
+            retreatRestrictions: [],
+            refund: null,
+        },
         occupancy: { slot: "OCCUPANT" },
         hooks: Hooks.empty()
             .set(unitHooks.entered, {

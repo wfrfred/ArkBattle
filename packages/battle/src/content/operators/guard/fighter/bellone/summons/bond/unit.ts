@@ -1,7 +1,6 @@
 import type { State } from "../../../../../../../core/battle/index.js";
-import type { Card } from "../../../../../../../core/battle/deployment/deck/card/index.js";
 import { at } from "../../../../../../../core/battlefield/occupancy.js";
-import { ref, type Ref } from "../../../../../../../core/ref.js";
+import { ref } from "../../../../../../../core/ref.js";
 import { install } from "../../../../../../../core/effect/index.js";
 import {
     isolate,
@@ -16,10 +15,11 @@ import { setOwnership } from "../../../../../../../core/unit/capability/classifi
 import * as units from "../../../../../../../core/unit/index.js";
 import { hasTargetable } from "../../../../../../../core/unit/capability/targetable/capability.js";
 import * as capabilities from "../../../../../../common/capabilities.js";
-import type { Journey } from "../../card.js";
+import type { Journey } from "../../s3/movement.js";
+import type { Bellone } from "../../unit.js";
 import { tokenId, type S3 } from "../../parameters.js";
 
-export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attributes: S3["bond"]) {
+export function spawn(battle: State, owner: Bellone, journey: Journey, attributes: S3["bond"]) {
     const tile = journey.origin;
     if (at(battle.battlefield, tile)?.occupant) {
         return { state: battle, value: null };
@@ -27,7 +27,6 @@ export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attribu
 
     const definition = {
         id: tokenId,
-        owner,
         first: journey.first,
         ownership: {},
         side: { value: "ALLY" },
@@ -38,6 +37,9 @@ export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attribu
         occupancy: { slot: "OCCUPANT" },
         deployable: {
             placement: "MELEE",
+            placementRestrictions: [
+                { id: "bellone/bond", group: null, value: { allows: () => false } },
+            ],
             refund: null,
             retreatRestrictions: [
                 { id: "bellone/bond", group: null, value: { allows: () => false } },
@@ -82,7 +84,8 @@ export function spawn(battle: State, owner: Ref<Card>, journey: Journey, attribu
         hooks: Hooks.empty(),
     });
 
-    const bond = setOwnership(created.value, owner.get(created.state)!.deployment);
+    const { deployment } = owner.ownership;
+    const bond = deployment ? setOwnership(created.value, deployment) : created.value;
 
     return { state: units.add(created.state, bond), value: ref(bond) };
 }

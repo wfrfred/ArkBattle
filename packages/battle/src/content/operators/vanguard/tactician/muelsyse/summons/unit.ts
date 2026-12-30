@@ -11,7 +11,7 @@ import { actionAttributes } from "../../../../../common/capabilities.js";
 import { activeOwner, summoner } from "../../../../common/summon-owner.js";
 import { reinforcementOwner } from "../../owner.js";
 import { createRallyPoint, healFreeHooks, type RallyPoint } from "../../rally-point.js";
-import { baseToken } from "../../token.js";
+import { baseToken, allSite } from "../../token.js";
 import { blockedTaunt, protectionHooks } from "../../trait.js";
 import { injuryHooks } from "../erosion.js";
 import { tokenId, type Parameters } from "../parameters.js";
@@ -126,11 +126,16 @@ export function createFlow(
         };
 
         return {
-            ...baseToken(tokenId, {
-                position: flow.position,
-                attributes,
-                range: flow.range,
-            }),
+            ...baseToken(
+                tokenId,
+                {
+                    position: flow.position,
+                    attributes,
+                    range: flow.range,
+                },
+                allSite,
+                "DERIVED",
+            ),
             ...combat(attributes.baseAttackTime),
             flowKind: "CLONE",
             imprint: copy,
@@ -180,7 +185,7 @@ export function createFlow(
     }
 
     const rally = createRallyPoint(flow.refresh, 0, onPoint, onRevive);
-    const base = baseToken(tokenId, flow);
+    const base = baseToken(tokenId, flow, allSite, "RALLY");
 
     return {
         ...base,

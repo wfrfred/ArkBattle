@@ -3,7 +3,6 @@ import { replace } from "../../../../../../core/battle/deployment/deck/index.js"
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import type { State } from "../../../../../../core/battle/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
-import { get } from "../../../../../../core/battlefield/map/map.js";
 import { HIGH_COST_THRESHOLD } from "../../../../../../core/battlefield/navigation/map.js";
 import * as navigation from "../../../../../../core/battlefield/navigation/query.js";
 import type { Ref } from "../../../../../../core/ref.js";
@@ -37,7 +36,12 @@ import {
 } from "../../../../../../core/unit/index.js";
 import * as capabilities from "../../../../../common/capabilities.js";
 import { hatred } from "../../../../../common/targeting.js";
-import { normal } from "../../../../../terrain/condition.js";
+import {
+    normalSite,
+    matchingPlacement,
+    lowland,
+    noDirection,
+} from "../../../../common/summon-placement.js";
 import { requireActiveOwner, summoner } from "../../../../common/summon-owner.js";
 import type { S2 } from "../parameters.js";
 import type { Tragodia } from "../unit.js";
@@ -225,7 +229,12 @@ function create(skill: S2) {
         occupancy: { slot: "OCCUPANT" },
         hitbox: { shape: { type: "CIRCLE", radius: 0.25, offset: [0, 0] } },
         range: { tiles: skill.token.range },
-        deployable: { placement: position, refund: null, retreatRestrictions: [] },
+        deployable: {
+            placement: position,
+            placementRestrictions: [normalSite, matchingPlacement(position), lowland, noDirection],
+            refund: null,
+            retreatRestrictions: [],
+        },
         vitality: capabilities.vitality(attributes),
         offense: capabilities.offense(attributes.attack),
     } as const;
@@ -237,7 +246,7 @@ export function supply(
     owner: Ref<Tragodia>,
     skill: S2,
 ) {
-    const { attributes, position } = skill.token;
+    const { attributes } = skill.token;
     const definition: cards.Definition<object, "DEFAULT"> = {
         policy: "DEFAULT",
         slot: 0,
@@ -251,16 +260,7 @@ export function supply(
         },
         selectionRestrictions: [requireActiveOwner],
         deployment: cards.standardDeployment,
-        acceptsUnitPlacement(state, request) {
-            const tile = get(state.battlefield.map, request.tilePosition)?.state;
-
-            return (
-                request.direction === null &&
-                tile?.elevation === "LOWLAND" &&
-                (tile.placement === position || tile.placement === "ALL") &&
-                (tile.siteCondition === null || tile.siteCondition === normal)
-            );
-        },
+        deploymentRestrictions: [],
         hooks: Hooks.empty(),
         initialize: (state) => ({ state, value: {} }),
     };

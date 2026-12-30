@@ -1,7 +1,7 @@
 import type { State } from "../../../../../../../core/battle/index.js";
-import type { Card } from "../../../../../../../core/battle/deployment/deck/card/index.js";
+import type { Owner } from "../../../../../common/summon-owner.js";
 import { at } from "../../../../../../../core/battlefield/occupancy.js";
-import { ref, type Ref } from "../../../../../../../core/ref.js";
+import { ref } from "../../../../../../../core/ref.js";
 import { install } from "../../../../../../../core/effect/index.js";
 import {
     stunImmunity,
@@ -21,7 +21,7 @@ import { tokenId, type S3 } from "../../parameters.js";
 
 export function initialize(
     battle: State,
-    owner: Ref<Card>,
+    owner: Owner["reference"],
     activation: ActivationRef,
     tile: TilePosition,
     attributes: S3["marker"],
@@ -43,6 +43,9 @@ export function initialize(
         occupancy: { slot: "OCCUPANT" },
         deployable: {
             placement: "MELEE",
+            placementRestrictions: [
+                { id: "ulpianus/direction", group: null, value: { allows: () => false } },
+            ],
             refund: null,
             retreatRestrictions: [
                 { id: "ulpianus/direction", group: null, value: { allows: () => false } },

@@ -57,6 +57,6 @@ export function create(parameters: Parameters): Astgenne["definition"] {
     } satisfies Astgenne["definition"];
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime });
 }

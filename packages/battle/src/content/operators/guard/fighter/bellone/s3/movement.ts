@@ -1,65 +1,100 @@
 import { emitContentEvent, type State } from "../../../../../../core/battle/index.js";
-import { redeploy, slot } from "../../../../../../core/battle/deployment/index.js";
-import {
-    supply,
-    type DeployRequest,
-} from "../../../../../../core/battle/deployment/deck/card/index.js";
-import { applyAdjustment } from "../../../../../../core/battle/resource/hp/adjustment/index.js";
+import { canRedeploy, redeploy } from "../../../../../../core/battle/deployment/index.js";
 import * as targeting from "../../../../../../core/battle/targeting/index.js";
 import { get } from "../../../../../../core/battlefield/map/map.js";
 import { at } from "../../../../../../core/battlefield/occupancy.js";
+import { remove as vacate } from "../../../../../../core/battlefield/unit.js";
 import { topK } from "../../../../../../core/common/collection/order.js";
 import { ref, type Ref } from "../../../../../../core/ref.js";
 import { Vec2 } from "../../../../../../core/common/vector.js";
-import * as effects from "../../../../../../core/effect/index.js";
 import { World, type TilePosition } from "../../../../../../core/geometry/coordinate.js";
-import { allows } from "../../../../../../core/restriction.js";
-import { all, remove, removing, setHook, update } from "../../../../../../core/unit/index.js";
+import {
+    all,
+    entered,
+    remove,
+    removing,
+    removeHook,
+    setHook,
+    update,
+    type Unit,
+} from "../../../../../../core/unit/index.js";
+import type {
+    BeforeRedeployHook,
+    PlacementRestriction,
+} from "../../../../../../core/unit/capability/deployable/index.js";
+import type { Occupancy } from "../../../../../../core/unit/capability/occupancy/index.js";
 import * as actions from "../../../../../../core/unit/capability/action/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
-import * as vitality from "../../../../../../core/unit/capability/vitality/index.js";
 import { hatred } from "../../../../../common/targeting.js";
 import { keepPlatform } from "../../../../../common/effects/platform.js";
-import { pending, record, type Journey, type Pursuit } from "../card.js";
-import type { S3 } from "../parameters.js";
+import { operatorPlacement } from "../../../../common/unit.js";
+import { operatorId, type Parameters, type S3 } from "../parameters.js";
 import { spawn } from "../summons/bond/unit.js";
 import type { Bellone } from "../unit.js";
 import { pursuitResumed, returnedHome } from "./event.js";
 
+export interface Journey {
+    readonly first: Ref<Unit>;
+    readonly origin: TilePosition;
+    readonly bond: Ref<Unit & Occupancy> | null;
+}
+
+export interface Pursuit extends Journey {
+    readonly flight: { readonly first: boolean; readonly tick: number } | null;
+    readonly checkAt: number;
+    readonly idle: number;
+}
+
+export interface ReturnTrip {
+    readonly returning: { readonly journey: Journey; readonly at: number } | null;
+}
+
+function hasSettlement(
+    unit: Unit,
+): unit is Bellone & { readonly skill: skills.Skill<ReturnTrip, Pursuit> } {
+    return (
+        unit.definition.id === operatorId &&
+        skills.hasSkill(unit) &&
+        unit.skill.definition.id === "skchr_demetr_3"
+    );
+}
+
 export function isPursuing(self: Bellone) {
-    const { activation } = self.skill as skills.Skill<object, Pursuit>;
+    if (!hasSettlement(self)) {
+        return false;
+    }
+
+    const { activation } = self.skill;
 
     return (
-        self.skill.definition.id === "skchr_demetr_3" &&
         activation?.lifecycle === "ACTIVE" &&
         activation.state.first !== self.ref &&
         !activation.state.flight
     );
 }
 
-function permits(battle: State, unit: Bellone, tile: TilePosition, returning: boolean) {
-    const card = unit.deployable.card!;
-    const self = card.get(battle)!;
-    const request: DeployRequest = {
-        card,
-        tilePosition: tile,
-        direction: unit.occupancy.direction,
-        quote: { dp: null, stock: 0, slots: self.definition.slot },
-    };
-    const state = get(battle.battlefield.map, tile)?.state;
-    const limit = slot.resolveLimit(battle, self.deployment);
-    const { used } = self.deployment.get(battle)!.slot;
-    const activeLimit = supply.resolveActiveLimit(self);
+export function settlementPlacement(position: Parameters["position"]): PlacementRestriction {
+    const ordinary = operatorPlacement(position);
 
-    return (
-        state?.elevation === "LOWLAND" &&
-        (state.placement === "MELEE" || state.placement === "ALL") &&
-        (returning || self.definition.acceptsUnitPlacement(battle, request)) &&
-        (limit === null || used - unit.deployable.slots + self.definition.slot <= limit) &&
-        (activeLimit === null || self.units.length <= activeLimit) &&
-        allows(battle, { self, purpose: "IN_HAND" as const }, self.selectionRestrictions) &&
-        allows(battle, { request }, self.deploymentRestrictions)
-    );
+    return {
+        allows(field, context) {
+            const { redeployment, destination } = context;
+            if (redeployment?.kind !== "SELF") {
+                return ordinary.allows(field, context);
+            }
+
+            const tile = get(field.map, destination.tile)?.state;
+            const { previous } = redeployment;
+            const returning = hasSettlement(previous) ? previous.skill.state.returning : null;
+
+            return (
+                tile?.elevation === "LOWLAND" &&
+                (tile.placement === "MELEE" || tile.placement === "ALL") &&
+                ((returning !== null && Vec2.equal(returning.journey.origin, destination.tile)) ||
+                    ordinary.allows(field, context))
+            );
+        },
+    };
 }
 
 function validBond(battle: State, origin: TilePosition, bond: Journey["bond"]) {
@@ -83,12 +118,12 @@ export function select(battle: State, unit: Bellone, journey: Journey) {
                 return false;
             }
 
-            const occupant = at(battle.battlefield, tile)?.occupant;
+            const preview =
+                bond && Vec2.equal(tile, origin)
+                    ? { ...battle, battlefield: vacate(battle.battlefield, bond) }
+                    : battle;
 
-            return (
-                (occupant == null || occupant === ref(unit) || occupant === bond) &&
-                permits(battle, unit, tile, false)
-            );
+            return canRedeploy(preview, ref(unit), tile, null, "SELF");
         });
     const target = topK(candidates, 1, hatred(battle))[0];
 
@@ -96,7 +131,7 @@ export function select(battle: State, unit: Bellone, journey: Journey) {
 }
 
 function dismiss(battle: State, bond: Journey["bond"]) {
-    return bond
+    return bond?.get(battle)?.lifecycle === "ACTIVE"
         ? keepPlatform(battle, bond, (battle) => remove(battle, bond, { reason: "SCRIPT" }))
         : battle;
 }
@@ -135,11 +170,7 @@ export function move(
         return battle;
     }
 
-    const occupied = at(battle.battlefield, destination)?.occupant;
-    if (
-        (occupied != null && occupied !== host) ||
-        !permits(battle, current, destination, returning)
-    ) {
+    if (!canRedeploy(battle, host, destination, null, "SELF")) {
         if (!latest) {
             return defeat(battle, host, journey);
         }
@@ -154,92 +185,93 @@ export function move(
         );
     }
 
-    const card = current.deployable.card!;
-    const resume =
-        latest?.duration.type === "TIME"
-            ? {
-                  elapsedTicks: battle.tick - latest.startedAtTick,
-                  remainingTicks: latest.duration.endsAtTick - battle.tick,
-                  state: { ...latest.state, bond: home ? null : bond, flight: null, idle: 0 },
-              }
-            : null;
-    const saved = record(battle, card, {
-        from: host,
-        ratio: vitality.hpRatio(current),
-        destination,
-        resume,
+    return keepPlatform(battle, host, (battle) => {
+        const result = redeploy(battle, host, destination, null, "SELF");
+        const next = result.value?.get(result.state);
+        if (
+            bond &&
+            next?.lifecycle === "ACTIVE" &&
+            hasSettlement(next) &&
+            (next.skill.activation?.state.bond === bond ||
+                next.skill.state.returning?.journey.bond === bond)
+        ) {
+            return result.state;
+        }
+
+        return dismiss(result.state, journey.bond);
     });
-    battle = saved.state;
-
-    if (!saved.value) {
-        return defeat(battle, host, journey);
-    }
-
-    battle = keepPlatform(
-        battle,
-        host,
-        (battle) => redeploy(battle, host, destination, null, "SELF").state,
-    );
-
-    if (saved.value.get(battle)) {
-        battle = effects.remove(battle, saved.value);
-        battle = dismiss(battle, bond);
-    }
-
-    return battle;
 }
 
-export function restore(battle: State, host: Ref<Bellone>, self: skills.Skill<object, Pursuit>) {
-    const card = host.get(battle)!.deployable.card;
-    if (!card) {
+const releaseId = "bellone/release-bond";
+
+function restore(battle: State, unit: Unit, resume: skills.ActivationResume<Pursuit> | null) {
+    if (!hasSettlement(unit)) {
         return battle;
     }
 
-    const marker = pending(battle, card);
-    const saved = marker?.state.transfer;
-    if (!marker || !saved) {
-        return battle;
-    }
-
-    battle = effects.remove(battle, ref(marker));
-    const unit = host.get(battle);
-    if (unit?.lifecycle !== "ACTIVE") {
-        return saved.resume ? dismiss(battle, saved.resume.state.bond) : battle;
-    }
-
-    battle = skills.modify(battle, host, -unit.skill.sp!.value, true).state;
-    const current = host.get(battle);
-    if (current?.lifecycle !== "ACTIVE") {
-        return saved.resume ? dismiss(battle, saved.resume.state.bond) : battle;
-    }
-    if (saved.ratio > 0) {
-        const hp =
-            saved.ratio * vitality.resolveMaxHp(current.definition.vitality, current.vitality);
-        battle = applyAdjustment(battle, {
-            source: host,
-            target: host,
-            killer: null,
-            delta: hp - current.vitality.health.hp,
-        }).state;
-    }
-
-    if (!saved.resume) {
+    const host = ref(unit);
+    if (!resume) {
         return host.get(battle)?.lifecycle === "ACTIVE"
             ? emitContentEvent(battle, returnedHome, { host })
             : battle;
     }
 
-    const resumed = skills.resume(battle, ref(self), saved.resume);
-    if (!resumed.value) {
-        return dismiss(resumed.state, saved.resume.state.bond);
-    }
-
+    const resumed = skills.resume(battle, ref(unit.skill), resume);
     const restored = host.get(resumed.state);
 
-    return restored?.lifecycle === "ACTIVE" && isPursuing(restored)
+    return resumed.value && restored?.lifecycle === "ACTIVE" && isPursuing(restored)
         ? emitContentEvent(resumed.state, pursuitResumed, { host })
         : resumed.state;
 }
+
+export const transfer: BeforeRedeployHook = {
+    id: "bellone/settlement",
+    priority: 0,
+    invoke(battle, { self, kind, destination }, hooks) {
+        if (kind !== "SELF" || !hasSettlement(self)) {
+            return { state: battle, value: hooks };
+        }
+
+        const {
+            activation,
+            state: { returning },
+        } = self.skill;
+        let resume: skills.ActivationResume<Pursuit> | null = null;
+        if (
+            activation?.lifecycle === "ACTIVE" &&
+            activation.state.flight &&
+            activation.duration.type === "TIME"
+        ) {
+            const { state } = activation;
+            resume = {
+                elapsedTicks: battle.tick - activation.startedAtTick,
+                remainingTicks: activation.duration.endsAtTick - battle.tick,
+                state: {
+                    ...state,
+                    bond: validBond(battle, state.origin, state.bond),
+                    flight: null,
+                    idle: 0,
+                },
+            };
+            // The caller owns the bond until the replacement takes it over.
+            battle = update(battle, ref(self), removeHook(removing, releaseId));
+        } else if (!returning || !Vec2.equal(returning.journey.origin, destination.tile)) {
+            return { state: battle, value: hooks };
+        }
+
+        return {
+            state: battle,
+            value: hooks.set(entered, {
+                id: "bellone/settlement",
+                priority: -1,
+                invoke: (battle, unit) => ({
+                    state: restore(battle, unit, resume),
+                    value: undefined,
+                }),
+            }),
+        };
+    },
+};
 
 export function anchor(
     battle: State,
@@ -248,11 +280,10 @@ export function anchor(
     skill: S3,
 ) {
     const unit = host.get(battle)!;
-    const card = unit.deployable.card!;
     let journey = active.state;
     let bond = validBond(battle, journey.origin, journey.bond);
     if (!bond && !Vec2.equal(journey.origin, unit.occupancy.tile)) {
-        const created = spawn(battle, card, journey, skill.bond);
+        const created = spawn(battle, unit, journey, skill.bond);
         battle = created.state;
         const latest = ref(active).get(battle);
         if (latest?.lifecycle !== "ACTIVE") {
@@ -273,14 +304,10 @@ export function anchor(
         battle,
         host,
         setHook(removing, {
-            id: "bellone/release-bond",
+            id: releaseId,
             priority: 0,
-            invoke(battle, departure) {
-                const moving =
-                    departure.reason === "REDEPLOY_SELF" &&
-                    pending(battle, card)?.state.transfer?.from === host;
-
-                return { state: moving ? battle : dismiss(battle, bond), value: undefined };
+            invoke(battle) {
+                return { state: dismiss(battle, bond), value: undefined };
             },
         }),
     );

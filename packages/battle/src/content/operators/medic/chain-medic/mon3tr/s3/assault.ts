@@ -23,8 +23,7 @@ import { degeneration } from "../loss.js";
 import type { Parameters, S3 } from "../parameters.js";
 import { ownsReconstruction } from "../summons/identity.js";
 import type { Mon3tr } from "../unit.js";
-import type { Meltdown } from "./card.js";
-import { mark } from "./movement.js";
+import { mark, type Meltdown } from "./movement.js";
 
 export function createAssault(parameters: Parameters, skill: S3) {
     const chain = healingChain(

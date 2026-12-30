@@ -38,4 +38,4 @@ Blocking 对占格 Unit 使用登记根格，无占格则身体格；平台限�
 
 ## 范围
 
-当前支持单格双槽及 Pair 通知。公开搬格、大型设施多格、完整特殊重部署和更多设施后继仍未完整实现；大型 Hitbox 不代替多格登记。验收归属见 [Verification](verification.md)。
+当前支持单格双槽及 Pair 通知。[特殊重部署](deployment.md#特殊移动)先注销旧单位的占格，再为新单位登记落点。保留同一单位身份的公开搬格、大型设施多格和更多设施后继仍未完整实现。大型 Hitbox 与多格登记独立。验收归属见 [Verification](verification.md)。

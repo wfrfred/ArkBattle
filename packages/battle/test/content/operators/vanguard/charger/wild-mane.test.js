@@ -53,14 +53,14 @@ function guardDefinition() {
         side: { value: "ALLY" }, profession: { base: "GUARD", sub: "DREADNOUGHT", extra: [] }, tags: { groups: [], filters: [] },
         vitality: vitality(100), occupancy: { slot: "OCCUPANT" },
         ownership: {},
-        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
     };
 }
 function deckSetup(overrides) {
     const p = build(overrides);
     const state = battle([], { initialCards: [
         { definition: createCard(p), unitDefinition: create(p) },
-        { definition: createOperatorCard({ cost: 20, redeployTime: 70, placement: "MELEE" }), unitDefinition: guardDefinition() },
+        { definition: createOperatorCard({ cost: 20, redeployTime: 70 }), unitDefinition: guardDefinition() },
     ], deployment: { ...emptyDeployment, dp: { ...emptyDeployment.dp, initial: 99 } } });
     const wild = cards.all(state, player(state)).find(card => card.unitDefinition.id === "char_496_wildmn").ref;
     const guard = cards.all(state, player(state)).find(card => card.unitDefinition.id === "guard").ref;

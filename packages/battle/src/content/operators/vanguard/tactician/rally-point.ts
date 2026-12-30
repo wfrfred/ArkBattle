@@ -88,7 +88,7 @@ export function createRallyPoint(
                 compose(
                     targetable.setCategory("DEVICE"),
                     blocker.setCapacityContribution({ id, group: null, value: [{ type: "ZERO" }] }),
-                    deployable.setRestriction(pointRestriction),
+                    deployable.setRestriction("retreatRestrictions", pointRestriction),
                     optional(actions.hasAction, actions.setRestriction(pointRestriction)),
                     setTiles([]),
                 ),
@@ -141,7 +141,7 @@ export function createRallyPoint(
                 compose(
                     targetable.setCategory("DEFAULT"),
                     blocker.removeCapacityContribution(id),
-                    deployable.removeRestriction(id),
+                    deployable.removeRestriction("retreatRestrictions", id),
                     optional(actions.hasAction, actions.removeRestriction(id)),
                     setTiles(current.definition.range.tiles),
                 ),

@@ -54,9 +54,9 @@ Card 绑定的蓝图所需 `Initial` 必须由部署入口提供。普通按格�
 
 `cards.initialize(battle, deployment, input, owner = null)` 检查 Definition 与私有状态和策略的配对，创建仅从所属账户 Deck 读取的 Card Ref、运行 Card Definition 的初始化并返回完整实例。`deck.add(battle, self)` 接收已合法构造的 `Card`，按 `self.deployment` 将完整实例登记到所属 Deck，并把新卡追加到当前牌序末尾，同时登记 Lifetime。Card 使用 `Config<Card, never>`，能够作为依赖目标，结束输入在编译期被禁止。Deck 使用异构 Store 以 Ref 为键存放完整实例。`cards.all(battle, deployment)` 与 `deck.ordered(battle, deployment)` 返回默认 `Card`，精确引用通过 `ref.get(battle)` 取得对应的实例类型。
 
-`Card<S, P>` 是按策略区分的判别联合，与原始 `Definition<S, P>` 共享私有状态类型 `S` 和策略类型 `P`。实例的 Definition 通过 `EraseCallbacks` 擦除私有回调输入，保留 `acceptsUnitPlacement` 的请求签名。精确 Card Ref 可向默认 `Ref<Card>` 泛化，部署请求只需要该公共 Ref，不携带私有状态泛型。初始化从 `definition.policy` 设置实例顶层的 `card.policy`，它在卡牌生命周期内保持稳定。策略为 `DEFAULT`、`UNIQUE` 或 `QUEUED`。
+`Card<S, P>` 是按策略区分的判别联合，与原始 `Definition<S, P>` 共享私有状态类型 `S` 和策略类型 `P`。实例的 Definition 通过 `EraseCallbacks` 擦除私有回调输入。精确 Card Ref 可向默认 `Ref<Card>` 泛化，部署请求只需要该公共 Ref，不携带私有状态泛型。初始化从 `definition.policy` 设置实例顶层的 `card.policy`，它在卡牌生命周期内保持稳定。策略为 `DEFAULT`、`UNIQUE` 或 `QUEUED`。
 
-`dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。Card Definition 提供初始选卡限制，初始化时检查 ID 唯一。实例持有选卡与[动态部署限制](../../packages/battle/src/core/battle/deployment/deck/card/restriction.ts)，部署限制和投放行为覆盖初始为空。
+`dp` 配置基础费用和涨费，`Supply.Definition<P>` 配置初始库存、普通部署的库存消耗量 `consumption`、持有／在场上限及基础冷却时长（Tick）。`slot` 是单次部署默认占用数。运行时 `card.dp` 保存涨费阶段和费用贡献，`card.supply` 按 `Supply.State<P>` 保存库存、冷却和再部署时长贡献。只有 `QUEUED` 的供给配置和状态持有 `pending`，其初始值在配置中必填。Card Definition 提供初始选卡与[部署限制](../../packages/battle/src/core/battle/deployment/deck/card/restriction.ts)，初始化时分别检查 ID 唯一。实例可按来源增删限制。投放行为覆盖初始为空。
 
 Card 根据策略结算本次扣库、回收和冷却，并写回 Deck。每 Tick 的 [card.advance](../../packages/battle/src/core/battle/deployment/deck/card/operations.ts) 依次推进 Supply、派发 `card.tick`、执行 `Definition.onTick`。
 
@@ -129,14 +129,14 @@ Unit 注销后保留记录，`cardForUnit(battle, unitRef)` 按 Unit Ref 查各�
 
 [`DeployRequest`](../../packages/battle/src/core/battle/deployment/deck/card/request.ts) 只含来源 `card`、落点 `tilePosition`、方向 `direction` 和本次报价 `quote`。四项必填。方向为 `null` 表示本次请求无方向，不作通配符。玩家的 `DEPLOY_UNIT` 命令使用默认报价 `null`。需要特殊报价的程序直接构造请求。
 
-[公共门禁](../../packages/battle/src/core/battle/deployment/deck/card/query.ts) 由手动投放、显式创建和特殊移动共享，每次请求按下列顺序检查一次。
+[公共门禁](../../packages/battle/src/core/battle/deployment/deck/card/query.ts) 由手动投放与显式出牌创建共享，每次请求按下列顺序检查一次。
 
 1. 校验显式报价。非空的 `dp` 必须为非负有限数，`stock` 与 `slots` 必须为非负安全整数。即使缺卡或具体行为不收费，非法报价仍抛错。
 2. 确认地图上存在落点、牌已登记。缺格时不求值任何限制或行为。
-3. 检查 `allowsSelection(battle, self, "IN_HAND")`。所有行为均受主人在场、外部隐藏和出战资格约束。仅复用选卡的外部条件，供给和使用中状态由行为按需检查。例如特殊移动可以用零库存完成零消耗部署。
+3. 检查 `allowsSelection(battle, self, "IN_HAND")`。所有行为均受主人在场、外部隐藏和出战资格约束。仅复用选卡的外部条件，供给和使用中状态由行为按需检查。
 4. 对原始请求检查实例上的 `deploymentRestrictions`。各组按 Contribution 选胜，所有胜出项和未分组项都须允许本次操作。
 
-`setDeploymentRestriction`／`removeDeploymentRestriction` 维护跨操作生效的外部禁用。`setSelectionRestriction`／`removeSelectionRestriction` 维护独立的选卡条件。每个列表按来源 ID 替换或撤销。请求和报价均不能覆盖这些限制。只需临时禁止玩家投放时，可登记判定恒拒绝的投放行为，它只在竞争胜出期间阻止手动操作。
+`setDeploymentRestriction`／`removeDeploymentRestriction` 维护两种出牌入口共享的部署限制。`setSelectionRestriction`／`removeSelectionRestriction` 维护独立的选卡条件。每个列表按来源 ID 替换或撤销。请求和报价均不能覆盖这些限制。只需临时禁止玩家投放时，可登记判定恒拒绝的投放行为，它只在竞争胜出期间阻止手动操作。
 
 ## 卡牌投放行为
 
@@ -156,13 +156,12 @@ Web 在选定账户的牌序中按 `isInHand` 显示手牌和真实资源，只�
 
 ### 单位创建与消费
 
-[`card.unitDeployment`](../../packages/battle/src/core/battle/deployment/deck/card/operations.ts) 提供通过公共门禁后可组合的单位创建行为。默认报价取当前牌价、`supply.consumption` 和 `slot`。显式报价整份替代默认值，`dp: null` 跳过验资和付款，`dp: 0` 仍按零额判定。检查库存、支付后余额下限、部署位、同卡在场上限、地格许可、`definition.acceptsUnitPlacement` 和对应的空槽。地格的 `placement` 必须满足 `placement !== "NONE"`，OCCUPANT 和 SUPPORT 分槽检查。固定谓词读取当前 Battle，可组合方向、职业地形、特殊场地或主人范围等条件。
+[`card.unitDeployment`](../../packages/battle/src/core/battle/deployment/deck/card/operations.ts) 提供通过公共门禁后可组合的单位创建行为。默认报价取当前牌价、`supply.consumption` 和 `slot`。显式报价整份替代默认值，`dp: null` 跳过验资和付款，`dp: 0` 仍按零额判定。检查库存、支付后余额下限、部署位和同卡在场上限，再解析召唤物主人并调用 [`deployable.canPlace`](#deployable-依赖与构造) 检查单位落格。
 
 | 入口 | 冷却检查 | 手动覆盖 | 结果 |
 | --- | --- | --- | --- |
 | 普通牌的 `card.standardDeployment` | 另查 `supply.isReady` | 参与 | BattleState |
 | 内部 `deployUnit` | 同普通牌 | 跳过 | 状态和新 Unit Ref，拒绝时 Ref 为 null |
-| `deployment.redeploy` | 省略 | 跳过 | 同上，失败结算见[特殊移动](#特殊移动) |
 
 Content 可在手动行为中组合自己的可用条件与 `unitDeployment`，例如[思衡托待投放](../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)在指定范围内使用免费报价，窗口期间原有冷却继续推进。行为回调只用于已通过公共门禁的请求。组合时判定与执行须使用相同的状态、目标、方向和有效报价，不得直接拿提交程序作独立部署入口。
 
@@ -173,7 +172,7 @@ Content 可在手动行为中组合自己的可用条件与 `unitDeployment`，�
 以下场景分别由干员组合 Core 操作。
 
 - [流形复制](../research/cases/55-tactician-support-and-copy.md)在开窗时为本账户已有供体登记临时行为，为需禁用的其他牌登记拒绝行为。使用时复查在手资格、主流形窗口及明确方向，允许冷却中或付不起原价的供体。执行时调用一次 `queryUnit`，采样失败保留窗口，成功后撤销本来源。供体不付款、不 Draw、不入场。项目不补登窗口中新牌，原生行为待核实。
-- [风雪之眼](../research/cases/24-deployment-cost-and-supply.md#2026-12-11-补核策士的手牌资格与重叠式投放)可用自带行为检查无方向、供给、冷却、当前占格目标和 `deployment.dp.canPay`，按当前牌价验资，净耗零。令 `acceptsUnitPlacement` 恒拒绝以禁止创建实体。先施加标记，再从安装返回的状态 Draw。项目以 `install` 返回非空 Ref 作为接纳点，标记在同步回调中被清除仍消费，安装拒绝则不 Draw。一次性附加需由业务自行结算。
+- [风雪之眼](../research/cases/24-deployment-cost-and-supply.md#2026-12-11-补核策士的手牌资格与重叠式投放)可用自带行为检查无方向、供给、冷却、当前占格目标和 `deployment.dp.canPay`，按当前牌价验资，净耗零。其单位落格限制恒拒绝，禁止通过普通创建入口生成实体。先施加标记，再从安装返回的状态 Draw。项目以 `install` 返回非空 Ref 作为接纳点，标记在同步回调中被清除仍消费，安装拒绝则不 Draw。一次性附加需由业务自行结算。
 
 这两类行为均不占部署位、不触发 `beforeDeploy`，也不写入新的单位部署历史。
 
@@ -197,11 +196,13 @@ Card 在构造前 Hook 完成后将自己的离场关联结算 Hook 追加至本
 
 ## Deployable 依赖与构造
 
-Deployable 单向依赖 Occupancy，与 Locomotion 互斥。初始来源为空，COST 与额度为零。尚未登记时由 `setDeployment` 构造本次部署事实。运行中的撤退限制经 Change 更新，Context 使用当前 self。
+Deployable 单向依赖 Occupancy，与 Locomotion 互斥。初始来源为空，COST 与额度为零。尚未登记时由 `setDeployment` 构造本次部署事实。落格与撤退分别由 `placementRestrictions` 和 `retreatRestrictions` 约束。实例从定义取得初值，运行期间用 `setRestriction` 和 `removeRestriction` 按字段名及来源增删。
+
+[`deployable.canPlace(field, definition, destination, owner)`](../../packages/battle/src/core/unit/capability/deployable/query.ts) 只读 Battlefield。落点必须在地图内、允许部署且对应的 OCCUPANT 或 SUPPORT 槽空闲。单位定义的限制可继续检查方向、地形、场地条件及主人范围。调用方提供当前主人 Unit 或 `null`，无需构造卡牌或部署账户。重部署共用落格判定，使用旧实例的限制，并在 `PlacementContext.redeployment` 中提供旧实例与移动类型。
 
 `Deployable.Definition.refund` 声明默认返费倍率和上限规则，`null` 表示禁止返费。`setDeployment` 接收采样的基础费用与本次 COST，根据 Unit 的规则计算实例上限。`BASE_COST` 取基础费用，`DEPLOYMENT_COST` 取基础费用与本次 COST 的较大值。`Deployable.State.refund` 保存本次返费倍率和数值上限，未配置部署事实时为 `null`。 [Deployable 部署操作](../../packages/battle/src/core/unit/capability/deployable/operations.ts)
 
-[Placement](../../packages/battle/src/core/placement.ts) 是 Tile、Deployable 与 Content Card 共享的部署类型：`NONE`、`MELEE`、`RANGED`、`ALL`。Deployable.Definition.placement 保存单位基础部署类型，State.additionalPlacement 初始为 `NONE`；`resolvePlacement` 按并集求有效类型（近战与远程合并为 ALL）。`placement(values)` 筛选具有 Deployable 且有效类型在给定集合中的单位；NONE 与不具备 Deployable 不同。当前不提供修改追加类型的运行操作。单位部署类型与地格的当前允许类型、Card 的实际部署限制及手撤资格独立。
+[Placement](../../packages/battle/src/core/placement.ts) 是 Tile 与 Deployable 共享的部署类型：`NONE`、`MELEE`、`RANGED`、`ALL`。Deployable.Definition.placement 保存单位基础部署类型，State.additionalPlacement 初始为 `NONE`；`resolvePlacement` 按并集求有效类型（近战与远程合并为 ALL）。`placement(values)` 筛选具有 Deployable 且有效类型在给定集合中的单位；NONE 与不具备 Deployable 不同。当前不提供修改追加类型的运行操作。单位部署类型与地格的当前允许类型、Card 的实际部署限制及手撤资格独立。
 
 预置单位也可装配 Deployable，并通过撤退限制禁止手撤；Deployable.card 只是来源关系，不是 Lifetime 依赖。
 
@@ -215,13 +216,14 @@ DEATH 传入 `TICKS_PER_SECOND` 作为归还延迟，其他离场立即归还占
 
 ## 特殊移动
 
-`deployment.redeploy(battle, reference: Ref<Unit & Deployable>, tilePosition: TilePosition, direction: Direction | null, kind: "SELF" | "EXTERNAL")` 返回 `Result<Ref<Unit & Deployable> | null>`。Unit 不存在、已进入 ENDING 或无来源 Card 时返回原状态及 null。direction 为 null 时沿用旧实例的 occupancy.direction。
+[`deployment.canRedeploy` 和 `deployment.redeploy`](../../packages/battle/src/core/battle/deployment/redeploy.ts) 都接收 `(battle, reference, tilePosition, direction, kind)`，其中 `kind` 为 `SELF` 或 `EXTERNAL`，方向为 `null` 时沿用旧朝向。前者只预览当前战场上的落格资格，允许原地移动。后者返回 `Result<Ref<Unit & Deployable> | null>`。两者都要求旧单位处于 ACTIVE。无卡单位也可以移动。
 
-预览按本账户的 `slot.resolveLimit(battle, deployment)` 和 `deployment.get(battle)!.slot.used` 核对额度。执行时先完整结束旧 Unit（SELF 对应 REDEPLOY_SELF，EXTERNAL 对应 REDEPLOY_EXTERNAL），两种原因均立即归还旧部署位，不返还 DP。离场后重读原 Card，通过公共门禁和共用单位创建判定，报价为 `{ dp: null, stock: 0, slots: card.definition.slot }`。跳过手动覆盖与冷却检查，正常 Draw。原地移动也复查落点。返程若允许原格的特殊地形，可由 Content 在 `acceptsUnitPlacement` 中按本次返程状态放宽高级地形要求，见[贝洛内](../research/cases/64-fighter-threshold-and-bellone.md#清算的移动身份与结束)。
+1. 旧单位离场前派发 [`deployable.beforeRedeploy`](../../packages/battle/src/core/unit/capability/deployable/hook.ts)。工作值是新单位的输入 Hooks。Core 先登记通用接续程序，各来源可在同一份 Hooks 上追加 `unit.entered` 程序。
+2. 以 REDEPLOY_SELF 或 REDEPLOY_EXTERNAL 完整结束旧单位，归还原有部署位，不返还 DP。用离场前的实例限制和离场后的战场复查目标格。落格失败时旧单位已离场，SELF 有卡时补做一次回收，EXTERNAL 的回收已由离场程序完成。
+3. 成功时沿用原单位定义、归属与实际占位数，建立新身份。有关联卡的单位按当前卡牌计费参数重建返费事实，复用卡牌初始化程序并登记关联与历史。无卡单位沿用本次费用与返费事实。直接关联旧主人的召唤卡在新主人入场前改绑。整个过程跳过选卡、卡牌部署限制、支付、Draw 与 `card.beforeDeploy`。
+4. 入场时按新生命上限恢复旧生命比例。SELF 的 SP 归零，EXTERNAL 按原容量比例恢复 SP。容量变化产生的非整数量按项目的 `roundToEven` 取整。Content 可替换同一项生命接续程序，例如 Mon3tr 致命返程用 `deployment.restoreHp` 指定受击前比例。技能与天赋按[入场顺序](hook-priorities.md#unitentered)自行接续。
 
-成功使用当前 Card 基础费用、COST、Unit 的返费配置和本次额度，生成新 Unit 身份、关联和历史记录，正常派发 entered；不复制旧实例的部署事实。失败不恢复旧 Unit，SELF 补做一次 Card 回收，EXTERNAL 已在旧 Unit 离场时回收，不重复执行。HP、SP 和技能状态等具体接续由 Content 通过离场和部署流程处理。
-
-这是同步完整操作。若调用处正在 Lifetime 析构中，应由调用者以 [defer](lifetime.md#析构后执行操作) 延后整次操作，确保旧 Unit 完整注销后才开始新部署。若结束请求返回时旧 Unit 仍登记，则抛出同步入口契约错误，而不是继续部署。
+重部署要求旧单位同步注销。处在 Lifetime 析构中的调用方应通过 [defer](lifetime.md#析构后执行操作) 延后整次操作。若结束请求返回时旧单位仍在场，入口抛出同步契约错误。
 
 ## 离场清理的偏序
 
@@ -271,7 +273,7 @@ Supply 写回后，当前牌派发一次 [`card.tick`](../../packages/battle/src
 
 ## 支持范围
 
-特殊移动的 Core 操作已接入。已发动的 TIME 技能可在新宿主入场时调用 [Skill.resume](skill.md#接续-time-激活)。HP、接续记录、待投放许可及实际消费者的程序由 Content 管理。机制依据见[特殊移动的结果与实际消费者](../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)。
+特殊移动的 Core 操作已接入。已发动的 TIME 技能可在新宿主入场时调用 [Skill.resume](skill.md#接续-time-激活)。具体技能与天赋的接续记录由 Content 管理。机制依据见[特殊移动的结果与实际消费者](../research/cases/24-deployment-cost-and-supply.md#特殊移动的结束原因)。
 
 三种选卡资格和普通部署的衔接已支持。具体重排竞争、隐藏／锁定事件与特殊回收按内容接入。卫戍倒地、自动部署与经济政策由外部机制／Meta 组合。再部署时间的多来源公式仍待核对。
 

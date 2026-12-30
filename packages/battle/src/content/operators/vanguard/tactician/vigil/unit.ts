@@ -5,7 +5,7 @@ import { actionAttributes } from "../../../../common/capabilities.js";
 import { create as createOperatorCard } from "../../../common/card.js";
 import { withStandaloneSupply, type Loadout } from "../../../common/loadout.js";
 import { baseUnit, type Operator } from "../../../common/unit.js";
-import { createRallyCard, lowlandSite, supplyHooks } from "../card.js";
+import { createRallyCard, supplyHooks } from "../card.js";
 import { blockedDamage } from "../trait.js";
 import { createNormal } from "./attack.js";
 import { operatorId, tokenId, type Parameters } from "./parameters.js";
@@ -78,7 +78,7 @@ export function createLoadout(parameters: Parameters): Loadout<Vigil["definition
         },
         associatedCards: [
             initialCard({
-                definition: createRallyCard(wolf.attributes.redeployTime, lowlandSite),
+                definition: createRallyCard(wolf.attributes.redeployTime),
                 unitDefinition: createWolf(wolf, pack, wolfAttack),
             }),
         ],
@@ -89,6 +89,6 @@ export function create(parameters: Parameters): Vigil["definition"] {
     return withStandaloneSupply(createLoadout(parameters));
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position }: Parameters) {
-    return createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime } }: Parameters) {
+    return createOperatorCard({ cost, redeployTime });
 }

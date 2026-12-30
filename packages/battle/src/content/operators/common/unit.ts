@@ -12,7 +12,12 @@ import {
     type ProfessionPair,
     type Tags,
 } from "../../../core/unit/capability/classification/index.js";
-import type { Deployable } from "../../../core/unit/capability/deployable/index.js";
+import { get as getTile } from "../../../core/battlefield/map/map.js";
+import { normal } from "../../terrain/condition.js";
+import type {
+    Deployable,
+    PlacementRestriction,
+} from "../../../core/unit/capability/deployable/index.js";
 import type { Elemental } from "../../../core/unit/capability/elemental/index.js";
 import type { Facing } from "../../../core/unit/capability/facing/index.js";
 import type { Hitbox } from "../../../core/unit/capability/hitbox/capability.js";
@@ -60,6 +65,21 @@ export function phaseRange(unit: Unit & Range): readonly TilePosition[] {
     return range.phaseTiles ?? range.tiles;
 }
 
+export function operatorPlacement(placement: Placement): PlacementRestriction {
+    return {
+        allows(field, { destination }) {
+            const { state } = getTile(field.map, destination.tile)!;
+
+            return (
+                (placement === "ALL" ||
+                    state.placement === placement ||
+                    state.placement === "ALL") &&
+                (state.siteCondition === null || state.siteCondition === normal)
+            );
+        },
+    };
+}
+
 export function baseUnit(
     id: string,
     profession: ProfessionPair<Profession>,
@@ -96,6 +116,9 @@ export function baseUnit(
         },
         deployable: {
             placement: position,
+            placementRestrictions: [
+                { id: "operator/placement", group: null, value: operatorPlacement(position) },
+            ],
             retreatRestrictions: [],
             refund: { rate: 0.5, limit: "BASE_COST" },
         },

@@ -79,7 +79,7 @@ export function create(parameters: Parameters): Silence["definition"] {
 
 export function createCard(parameters: Parameters) {
     const { cost, redeployTime } = parameters.attributes;
-    const base = operatorCard({ cost, redeployTime, placement: parameters.position });
+    const base = operatorCard({ cost, redeployTime });
 
     return parameters.skill.type === "S3" ? uses.limited(base) : base;
 }

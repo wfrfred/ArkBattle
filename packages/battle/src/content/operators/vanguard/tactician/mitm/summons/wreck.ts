@@ -18,10 +18,9 @@ import {
     type Unit,
 } from "../../../../../../core/unit/index.js";
 import { summoner } from "../../../../common/summon-owner.js";
-import { lowlandSite } from "../../card.js";
 import { addDerived } from "../../owner.js";
 import { healFreeHooks, type RallyPoint } from "../../rally-point.js";
-import { baseToken } from "../../token.js";
+import { baseToken, lowlandSite } from "../../token.js";
 import { blockedTaunt } from "../../trait.js";
 import { tokenId, type CarParameters } from "../parameters.js";
 
@@ -66,7 +65,7 @@ function definition(parameters: CarParameters): Wreck["definition"] {
     );
 
     return {
-        ...baseToken(tokenId, parameters),
+        ...baseToken(tokenId, parameters, lowlandSite, "DERIVED"),
         range: { tiles: [] },
         hooks: healFreeHooks.merge(blockedTaunt(parameters.taunt)).set(entered, {
             id,
@@ -96,7 +95,7 @@ function spawn(battle: BattleState, host: Ref<RallyPoint>, parameters: CarParame
         }
 
         const tile = Vec2.add(car.occupancy.tile, offset);
-        if (!lowlandSite(battle, tile) || at(battle.battlefield, tile) !== undefined) {
+        if (!lowlandSite(battle.battlefield, tile) || at(battle.battlefield, tile) !== undefined) {
             continue;
         }
 

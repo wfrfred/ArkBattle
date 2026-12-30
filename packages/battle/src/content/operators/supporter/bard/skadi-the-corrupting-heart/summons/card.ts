@@ -1,7 +1,6 @@
 import * as cards from "../../../../../../core/battle/deployment/deck/card/index.js";
 import { initialCard, type State } from "../../../../../../core/battle/index.js";
 import { inRange } from "../../../../../../core/battle/targeting/index.js";
-import { get } from "../../../../../../core/battlefield/map/map.js";
 import { ref, type Ref } from "../../../../../../core/ref.js";
 import { fromTiles } from "../../../../../../core/geometry/range.js";
 import { Hooks } from "../../../../../../core/hook.js";
@@ -10,7 +9,6 @@ import { isPresent } from "../../../../../../core/unit/capability/presence/index
 import { hasRange, resolveRange } from "../../../../../../core/unit/capability/range/index.js";
 import * as skills from "../../../../../../core/unit/capability/skill/index.js";
 import { all, type Unit } from "../../../../../../core/unit/index.js";
-import { normal } from "../../../../../terrain/condition.js";
 import { associatedCard, ownerOf, requireActiveOwner } from "../../../../common/summon-owner.js";
 import type { Coverage, Bard } from "../../trait.js";
 import { tokenId } from "../parameters.js";
@@ -81,16 +79,7 @@ function card({ attributes }: Seaborn): cards.Definition<object, "UNIQUE"> {
         },
         deployment: cards.standardDeployment,
         selectionRestrictions: [requireActiveOwner],
-        acceptsUnitPlacement(battle, { tilePosition, direction }) {
-            const tile = get(battle.battlefield.map, tilePosition)?.state;
-
-            return (
-                direction === null &&
-                tile !== undefined &&
-                tile.placement !== "NONE" &&
-                (tile.siteCondition === null || tile.siteCondition === normal)
-            );
-        },
+        deploymentRestrictions: [],
         initialize: (state) => ({ state, value: {} }),
         hooks: Hooks.empty(),
     };

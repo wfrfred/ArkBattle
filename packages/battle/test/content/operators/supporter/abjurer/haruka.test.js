@@ -9,6 +9,7 @@ import {
     advanceTo,
     advanceUntil,
     chargeAndRequest,
+    deployAfterCooldown,
     deployOperator,
     placeOperator,
     near,
@@ -17,7 +18,6 @@ import {
 import * as unit from "../../../../../dist/content/operators/supporter/abjurer/haruka/unit.js";
 import { resolve } from "../../../../../dist/content/operators/supporter/abjurer/haruka/parameters.js";
 import { retreat } from "../../../../../dist/core/battle/deployment/index.js";
-import { redeployUnit } from "../../../../../dist/core/battle/deployment/deck/card/operations.js";
 import { create as modifier } from "../../../../../dist/core/common/modifier.js";
 import { install, remove as removeEffect, setStartedHook } from "../../../../../dist/core/effect/index.js";
 import { barrier, healFree } from "../../../../../dist/core/effects/protection/index.js";
@@ -153,12 +153,7 @@ test("S2 becomes permanent only on a second activation in the same deployment", 
     const second = start(finish(first, host.ref.get(first).skill.activation.ref), host.ref);
     near(resolveAttack(second, host.ref.get(second)), p.attributes.attack * 1.4);
     assert.equal(host.ref.get(second).skill.activation.duration.type, "INFINITE");
-    const next = redeployUnit(retreat(second, host.ref), {
-        card: host.card,
-        tilePosition: [2, 1],
-        direction: "RIGHT",
-        quote: null,
-    });
+    const next = deployAfterCooldown(retreat(second, host.ref), host.card, [2, 1]);
     const again = start(next.state, next.value);
     assert.equal(next.value.get(again).skill.activation.duration.type, "TIME");
 });

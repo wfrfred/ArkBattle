@@ -89,8 +89,8 @@ export function create(parameters: Parameters): Flametail["definition"] {
     };
 }
 
-export function createCard({ attributes: { cost, redeployTime }, position, module }: Parameters) {
-    const base = createOperatorCard({ cost, redeployTime, placement: position });
+export function createCard({ attributes: { cost, redeployTime }, module }: Parameters) {
+    const base = createOperatorCard({ cost, redeployTime });
 
     return module?.type === "Y"
         ? firstDeploymentAdjustment(base, "flametail/first-deployment", module.firstCost)

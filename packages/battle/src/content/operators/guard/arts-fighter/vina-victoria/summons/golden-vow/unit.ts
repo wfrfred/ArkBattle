@@ -63,7 +63,12 @@ export function create({ attributes, range, fragile, trembleScale }: Vow) {
             rule: blocker.ground,
             restrictions: [{ id: "blocking/sides", group: null, value: sides("ENEMY") }],
         },
-        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        deployable: {
+            placement: "MELEE",
+            placementRestrictions: [],
+            retreatRestrictions: [],
+            refund: null,
+        },
         vitality: capabilities.vitality(attributes),
         offense: capabilities.offense(attributes.attack),
         elemental: capabilities.elemental({

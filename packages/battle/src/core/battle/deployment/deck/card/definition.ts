@@ -12,18 +12,16 @@ export interface DeploymentBehavior {
     readonly deploy: (battle: BattleState, request: DeployRequest) => BattleState;
 }
 
-export type Definition<S extends object = object, P extends Policy = Policy> = {
+export type Definition<S extends object = object, P extends Policy = Policy> = Restrictions & {
     readonly deployment: DeploymentBehavior;
-    readonly acceptsUnitPlacement: (battle: BattleState, request: DeployRequest) => boolean;
-    readonly selectionRestrictions: Restrictions["selectionRestrictions"];
     readonly slot: number;
     readonly hooks: Hooks;
     readonly initialize: (battle: BattleState) => Result<S>;
 } & {
-    [K in Policy]: {
-        readonly policy: K;
-        readonly dp: dp.Definition<K>;
-        readonly supply: supply.Definition<K>;
-        readonly onTick?: (battle: BattleState, self: Card<NoInfer<S>, K>) => BattleState;
-    };
-}[P];
+        [K in Policy]: {
+            readonly policy: K;
+            readonly dp: dp.Definition<K>;
+            readonly supply: supply.Definition<K>;
+            readonly onTick?: (battle: BattleState, self: Card<NoInfer<S>, K>) => BattleState;
+        };
+    }[P];

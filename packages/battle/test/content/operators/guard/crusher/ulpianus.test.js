@@ -1,16 +1,18 @@
 // Contract: [Ulpianus](../../../../../../../docs/content/operators/guard/crusher/ulpianus.md).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { battle } from "../../../../helpers/battle.js";
 import { tables } from "../../../../helpers/tables.js";
 import { attribute, vitality } from "../../../../helpers/attribute.js";
 import { damage, parameters } from "../../../../helpers/vitality.js";
 import {
-    deployOperator, target, chargeAndRequest, advanceTo, advanceUntil, near,
+    deployOperator, placeOperator, target, chargeAndRequest, advanceTo, advanceUntil, near,
 } from "../../../../helpers/scenario.js";
 import { resolve, tokenId } from "../../../../../dist/content/operators/guard/crusher/ulpianus/parameters.js";
 import * as ulpianus from "../../../../../dist/content/operators/guard/crusher/ulpianus/unit.js";
 import { deepsea } from "../../../../../dist/content/terrain/condition.js";
 import * as unitHooks from "../../../../../dist/core/battle/unit-hook.js";
+import { canRedeploy } from "../../../../../dist/core/battle/deployment/index.js";
 import { updateTile } from "../../../../../dist/core/battle/battlefield.js";
 import { applyAdjustment } from "../../../../../dist/core/battle/resource/hp/adjustment/index.js";
 import { targetApplied } from "../../../../../dist/core/battle/resource/hp/damage/index.js";
@@ -210,6 +212,31 @@ test("S3 hits only at the locked tile, resumes once and returns through deep wat
     const ready = advanceTo(returning, returning.tick + 26);
     near(hp(hit(ready, home, 200), home), hp(returning, home) - 40);
     assert.equal(skills.modify(ready, home, 1, false).value.amount, 1);
+});
+
+test("cardless S3 resumes and only its own return can bypass the origin site condition", () => {
+    const p = resolve({ ...profile, skillIndex: 2 }, tables);
+    const { state, ref } = placeOperator(battle(), ulpianus.create(p), origin);
+    const cast = chargeAndRequest(state, ref, 25);
+    const away = advanceUntil(cast, s => !ref.get(s), 30);
+    const host = at(away.battlefield, [7, 1]).occupant;
+    const marker = at(away.battlefield, origin).occupant;
+    assert.equal(host.get(away).deployable.card, null);
+    assert.equal(marker.get(away).definition.owner, host);
+    const stop = skills.operate(away, host.get(away).skill.activation.ref, "STOP");
+    assert.ok(stop.value);
+    const changed = updateTile(stop.state, origin, {
+        ...get(stop.state.battlefield.map, origin).state, siteCondition: deepsea,
+    });
+    const vacant = remove(changed, marker, { reason: "SCRIPT" });
+    assert.equal(canRedeploy(vacant, host, origin, null, "EXTERNAL"), false);
+    assert.equal(canRedeploy(vacant, host, origin, null, "SELF"), true);
+    const back = advanceUntil(changed, s => !host.get(s), 11);
+    const home = at(back.battlefield, origin).occupant.get(back);
+    assert.equal(home.deployable.card, null);
+    assert.equal(home.skill.activation, null);
+    assert.equal(home.skill.state.transit.type, "BACK");
+    assert.equal(marker.get(back), undefined);
 });
 
 test("S3 falls back by one tile or respawns in place and missing markers force defeat", () => {

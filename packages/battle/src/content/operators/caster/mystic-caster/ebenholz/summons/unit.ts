@@ -208,7 +208,12 @@ function create(owner: Ref<Ebenholz>, parameters: Parameters, born: number) {
         layer: { type: "GROUND" },
         hitbox: { shape: { type: "CIRCLE", offset: [0, 0], radius: 0.25 } },
         occupancy: { slot: "OCCUPANT" },
-        deployable: { placement: "ALL", refund: null, retreatRestrictions: [] },
+        deployable: {
+            placement: "ALL",
+            refund: null,
+            placementRestrictions: [],
+            retreatRestrictions: [],
+        },
         vitality: capabilities.vitality(attributes),
         shifter: { baseForceLevel: { default: 0, min: null, max: null } },
         offense: capabilities.offense(attributes.attack),

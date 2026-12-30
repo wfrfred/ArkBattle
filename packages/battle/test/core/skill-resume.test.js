@@ -50,7 +50,7 @@ function resumeScenario(operations) {
         id: "operator",
         occupancy: { slot: "OCCUPANT" },
         ownership: {},
-        deployable: { placement: "MELEE", retreatRestrictions: [], refund: null },
+        deployable: { placement: "MELEE", placementRestrictions: [], retreatRestrictions: [], refund: null },
         vitality: vitality(100),
         action: { ...actionCapability(opening), select: state => ({ state, value: [] }) },
         hooks: Hooks.empty().set(removing, {
@@ -154,7 +154,7 @@ test("same-Card replacement silently restores a new activation with ordinary STO
 
     const resumed = skills.ref(replacement.get(moved.state).skill.activation);
     assert.notEqual(resumed, active);
-    assert.equal(replacement.get(moved.state).skill.sp.value, 2);
+    assert.equal(replacement.get(moved.state).skill.sp.value, 0);
     assert.equal(scopedEffects[1].get(moved.state).lifecycle, "ACTIVE");
     assert.deepEqual(calls, ["onResume"]);
     assert.equal(moved.state.events.some(event => event.type === "SKILL_ACTIVATED"), false);
