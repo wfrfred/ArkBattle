@@ -133,12 +133,8 @@ export function canUpgrade(match: MatchState, player: Ref<PlayerState>): boolean
     return accepts(match, player, "UPGRADE") && shop.canUpgrade(match, player);
 }
 
-export function previewMove(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    move: board.Move,
-): board.MovePreview | null {
-    return accepts(match, player, "MOVE") ? board.previewMove(match, player, move) : null;
+export function canMove(match: MatchState, player: Ref<PlayerState>, move: board.Move): boolean {
+    return accepts(match, player, "MOVE") && board.canMove(match, player, move);
 }
 
 export function quoteSale(

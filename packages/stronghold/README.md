@@ -148,7 +148,7 @@ const input: PlayerInput = {
 const next = applyInput(match, match.players[seat]!.ref, input);
 ```
 
-包根的 `canPurchase`、`canManualRefresh`、`canUpgrade`、`previewMove`、`quoteSale`、`quoteCommand` 与 `applyInput` 共用输入资格判断。提交时按当前对局复核，拒绝时返回原对局。商品现价和货架在无法操作时仍可查看。
+包根的 `canPurchase`、`canManualRefresh`、`canUpgrade`、`canMove`、`quoteSale`、`quoteCommand` 与 `applyInput` 共用输入资格判断。提交时按当前对局复核，拒绝时返回原对局。商品现价和货架在无法操作时仍可查看。
 
 | 当前状态 | 可提交的操作 |
 | --- | --- |
@@ -191,7 +191,7 @@ const next = applyInput(match, match.players[seat]!.ref, input);
 | [棋子](src/core/chess/index.ts) | 手牌从右向左补空。按模板所需份数自动晋升，优先保留合法场格与朝向，产物用新编号，归还穿戴物。普通晋升的免费招募从有余量的干员里选取高于中心一级、最高六阶的不同模板，数量上限由 `MatchDefinition.promotionOptions` 指定。直接晋升不发该招募 |
 | [装备](src/core/equipment/index.ts) | `WEAR` 穿戴，`CONSUME` 无槽使用，`CONSUME_SLOT` 指定槽位使用。替换需确认原物品。配方可取装备区和已穿的材料，先写成品、合成与进阶序号，再响应合成。直接升级不虚构合成 |
 | [溢出](src/core/overflow.ts) | 主动购买要求有空位。被动发放可暂存。新物品可以与可用材料合成，取得程序尚未结束的棋子暂缓成为晋升材料。补空不重复获得，锁阵清理剩余溢出 |
-| [布阵](src/core/board/index.ts) | `previewMove` 和 `board.move` 共用落位与召唤回收判定。预览只给直接布局和连带回收，新落点编号为 `null`。提交后才补空、晋升或发奖，后续操作读取提交结果 |
+| [布阵](src/core/board/index.ts) | `board.canMove` 和 `board.move` 共用落位、换位与召唤回收判定。`canMove` 只返回布尔值。提交移动后才更新驻守、补空和结算晋升 |
 | [盟约](src/core/covenant/index.ts) | `listCovenants` 先算自然人数，再处理人数修正、档位和受益资格。`grantLayers` 显式指定层别、未激活资格与额度。固定层和临时层分别记账，转正与余额还原不重复发奖 |
 | [指令](src/core/command.ts) | `quoteCommand` 与 `useCommand` 检查指令实例、等级、目标、冷却、额度和费用。目标类别决定执行程序能读到的参数。先结算费用和额度，再执行。程序返回 `null` 时放弃整个候选版本。换指令保留策略，旧报价失效 |
 

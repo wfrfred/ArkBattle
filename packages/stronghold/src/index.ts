@@ -107,7 +107,7 @@ export {
     canPurchase,
     canManualRefresh,
     canUpgrade,
-    previewMove,
+    canMove,
     quoteSale,
     quoteCommand,
 } from "./core/input.js";

@@ -83,10 +83,7 @@ export function summons(board: State): Query<SummonGroup> {
     });
 }
 
-export function resolveSummons(board: State): {
-    readonly board: State;
-    readonly recalled: readonly Placement[];
-} {
+export function resolveSummons(board: State): State {
     const { groups, recalled } = groupsFor(board, ({ owner }, placement) =>
         acceptsPlacement(board, placement, owner),
     );
@@ -111,11 +108,11 @@ export function resolveSummons(board: State): {
         board = replaceIn(board, ["bench"], bench);
     }
 
-    return { board, recalled };
+    return board;
 }
 
 export function reconcileSummons(match: MatchState, player: Ref<PlayerState>): MatchState {
-    const { board } = resolveSummons(player.get(match)!.board);
+    const board = resolveSummons(player.get(match)!.board);
 
     return replaceIn(match, ["players", player.index, "board"], board);
 }

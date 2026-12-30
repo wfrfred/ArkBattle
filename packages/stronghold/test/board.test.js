@@ -5,7 +5,7 @@ import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
 import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
 import { create as createBattlefield } from "arkbattle/core/battlefield/state.js";
 import { acquireChess, board } from "arkbattle-stronghold/core";
-import { applyInput, lockFormation, previewMove } from "arkbattle-stronghold";
+import { applyInput, canMove, lockFormation } from "arkbattle-stronghold";
 import { makeMatch, operator, pool, normal, tile } from "./helpers.js";
 
 function recruit(definitions, board = {}) {
@@ -51,21 +51,12 @@ test("bench order, deployment limit and facing survive field swaps and replaceme
     const original = ref.get(match).board;
     const [a, b] = original.placements;
     const swap = { from: field(a), to: destination([1, 0], "DOWN") };
-    const preview = previewMove(match, ref, swap);
-    assert.deepEqual(preview.placements, [
-        { id: a.ref.id, unit: a.unit, tile: [1, 0], direction: "DOWN" },
-        { id: b.ref.id, unit: b.unit, tile: [0, 0], direction: "UP" },
-    ]);
+    assert.equal(canMove(match, ref, swap), true);
     const swapped = applyInput(match, ref, { type: "MOVE", move: swap });
     const after = ref.get(swapped).board;
-    assert.deepEqual(
-        after.placements.map((placement) => {
-            const { tile, direction } = board.getUnit(after, placement).occupancy;
-            return { id: placement.ref.id, unit: placement.unit, tile, direction };
-        }),
-        preview.placements,
-    );
-    assert.deepEqual(original.placements, [a, b]);
+    assert.equal(board.placementAt(after, [1, 0], "OCCUPANT").ref, a.ref);
+    assert.equal(board.placementAt(after, [0, 0], "OCCUPANT").ref, b.ref);
+    assert.equal(board.getUnit(after, b).occupancy.direction, "UP");
     assert.deepEqual(board.getUnit(original, a).occupancy.tile, [0, 0]);
     assert.deepEqual(board.getUnit(original, b).occupancy.tile, [1, 0]);
     assert.equal(swapped.players[1], match.players[1]);
@@ -79,7 +70,7 @@ test("bench order, deployment limit and facing survive field swaps and replaceme
     assert.equal(board.getUnit(state, placed).occupancy.direction, "LEFT");
 
     const ready = applyInput(match, ref, { type: "READY", ready: true });
-    assert.equal(previewMove(ready, ref, swap), null);
+    assert.equal(canMove(ready, ref, swap), false);
     assert.equal(applyInput(ready, ref, { type: "MOVE", move: swap }), ready);
 });
 
@@ -155,10 +146,10 @@ test("swapping identical owners checks each summon against its own final facing 
     assert.equal(match.players[0].board.bench[first.bench], null);
     match = place(match, bench(second.bench), [3, 0], "DOWN");
     match = place(match, bench(second.bench), [1, 0], "RIGHT");
-    const [, , a1, a2, b1, b2] = match.players[0].board.placements;
+    const [, , a1, a2, , b2] = match.players[0].board.placements;
     assert.notEqual(a1.ref.id, a2.ref.id);
     const swap = { from: field(a), to: destination([3, 1], "RIGHT") };
-    assert.deepEqual(previewMove(match, match.players[0].ref, swap).recalled, [a1, b1]);
+    assert.equal(canMove(match, match.players[0].ref, swap), true);
     match = board.move(match, match.players[0].ref, swap);
     assert.deepEqual(match.players[0].board.placements.slice(2), [a2, b2]);
     assert.deepEqual(
@@ -232,7 +223,7 @@ test("an explicit summon exchange must be legal, and manual returns merge into t
         from: field(parent),
         to: destination([1, 0], "RIGHT"),
     };
-    assert.equal(previewMove(match, match.players[0].ref, swap), null);
+    assert.equal(canMove(match, match.players[0].ref, swap), false);
     assert.equal(board.move(match, match.players[0].ref, swap), match);
     match = place(match, field(a), [1, 0], "LEFT");
     const turned = match.players[0].board;
@@ -241,7 +232,6 @@ test("an explicit summon exchange must be legal, and manual returns merge into t
     assert.deepEqual([tile, direction], [[1, 0], "LEFT"]);
     assert.equal(board.getUnit(turned, b).occupancy.direction, "RIGHT");
     const recall = { from: field(a), to: bench(0) };
-    assert.deepEqual(previewMove(match, match.players[0].ref, recall).recalled, []);
     match = board.move(match, match.players[0].ref, recall);
     assert.equal(match.players[0].board.bench[0], null);
     assert.equal(board.summons(match.players[0].board).toArray()[0].remaining, 2);
@@ -250,20 +240,11 @@ test("an explicit summon exchange must be legal, and manual returns merge into t
     assert.equal(board.move(match, match.players[0].ref, recall), match);
 });
 
-test("preview places the original operator and only committing refills the bench and promotes", () => {
+test("moving the last operator off the bench lets an overflow copy complete promotion", () => {
     const pair = operator("a", { golden: { id: "elite", requiredCopies: 2 } });
     let match = recruit([operator("one"), pair, pair], { benchSize: 1 });
     match = place(match, bench(0), [0, 0], "RIGHT");
     const request = { from: bench(0), to: destination([1, 0], "RIGHT") };
-    const preview = previewMove(match, match.players[0].ref, request);
-    assert.deepEqual(preview.bench, [null]);
-    assert.deepEqual(preview.placements[1], {
-        id: null,
-        unit: match.players[0].board.bench[0],
-        tile: request.to.tile,
-        direction: request.to.direction,
-    });
-
     const result = board.move(match, match.players[0].ref, request);
     const product = result.players[0].board.placements[1];
     assert.deepEqual(

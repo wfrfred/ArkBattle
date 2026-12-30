@@ -25,4 +25,4 @@ export {
 
 export { summons, type SummonGroup } from "./summon.js";
 
-export type { Move, MoveSource, MoveDestination, MovePreview } from "./move.js";
+export type { Move, MoveSource, MoveDestination } from "./move.js";

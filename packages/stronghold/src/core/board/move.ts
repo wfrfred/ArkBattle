@@ -7,7 +7,7 @@ import type { MatchState } from "../match.js";
 import { refill } from "../overflow.js";
 import type { PlayerState } from "../player.js";
 import type { Ref } from "../ref.js";
-import { sameUnit, type FormationUnit, type Placement, type State } from "./board.js";
+import { sameUnit, type Placement, type State } from "./board.js";
 import { moveOnField, placeOnField, removeFromField } from "./operations.js";
 import { acceptsPlacement } from "./placement.js";
 import {
@@ -16,7 +16,6 @@ import {
     occupiedBy,
     placementDefinition,
     remainingDeployments,
-    snapshotPlacement,
 } from "./query.js";
 import { resolveSummons } from "./summon.js";
 
@@ -30,15 +29,6 @@ export type MoveDestination =
 export interface Move {
     readonly from: MoveSource;
     readonly to: MoveDestination;
-}
-
-export interface MovePreview {
-    readonly bench: State["bench"];
-    readonly placements: readonly (Destination & {
-        readonly id: UnitId | null;
-        readonly unit: FormationUnit;
-    })[];
-    readonly recalled: readonly Placement[];
 }
 
 interface Candidate {
@@ -153,7 +143,7 @@ function candidate(board: State, { from, to }: Move): Candidate | null {
     };
 }
 
-function planMove(match: MatchState, player: Ref<PlayerState>, request: Move) {
+function planMove(match: MatchState, player: Ref<PlayerState>, request: Move): State | null {
     const { to } = request;
     if (
         to.type === "FIELD" &&
@@ -167,52 +157,32 @@ function planMove(match: MatchState, player: Ref<PlayerState>, request: Move) {
         return null;
     }
 
-    const plan = resolveSummons(next.board);
+    const board = resolveSummons(next.board);
 
     for (const placement of next.required) {
-        if (plan.recalled.includes(placement)) {
+        if (!board.battlefield.units.has(placement.ref)) {
             return null;
         }
-        if (placement.unit.type === "OPERATOR" && !acceptsPlacement(plan.board, placement, null)) {
+        if (placement.unit.type === "OPERATOR" && !acceptsPlacement(board, placement, null)) {
             return null;
         }
     }
 
-    return remainingDeployments(plan.board) < 0 ? null : plan;
+    return remainingDeployments(board) < 0 ? null : board;
 }
 
-export function previewMove(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    request: Move,
-): MovePreview | null {
-    const plan = planMove(match, player, request);
-    if (!plan) {
-        return null;
-    }
-
-    const { bench, placements } = plan.board;
-    const { battlefield } = player.get(match)!.board;
-
-    return {
-        bench,
-        placements: placements.map((placement) => {
-            const snapshot = snapshotPlacement(plan.board, placement);
-
-            return battlefield.units.has(placement.ref) ? snapshot : { ...snapshot, id: null };
-        }),
-        recalled: plan.recalled,
-    };
+export function canMove(match: MatchState, player: Ref<PlayerState>, request: Move): boolean {
+    return planMove(match, player, request) !== null;
 }
 
 export function move(match: MatchState, player: Ref<PlayerState>, request: Move): MatchState {
-    const plan = planMove(match, player, request);
-    if (!plan) {
+    const board = planMove(match, player, request);
+    if (!board) {
         return match;
     }
 
     const self = player.get(match)!;
-    const updated = updateBoardGarrisons(self, { ...self, board: plan.board });
+    const updated = updateBoardGarrisons(self, { ...self, board });
     const next = replaceIn(match, ["players", player.index], updated);
 
     return refill(next, player);
