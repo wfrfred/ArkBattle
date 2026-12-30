@@ -1,6 +1,6 @@
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import type { Placement } from "../board/board.js";
+import type { Initial as Destination } from "arkbattle/core/unit/capability/occupancy/index.js";
 import { addChess, placeChess, placeOnField, removeChess } from "../board/operations.js";
 import { assertPlacementRules } from "../board/placement.js";
 import { findChess, findPlacedChess, locateChess } from "../board/query.js";
@@ -65,11 +65,7 @@ export function enableChess(self: PlayerState, id: ChessId): PlayerState {
     return self;
 }
 
-export function insert(
-    self: PlayerState,
-    item: Chess,
-    position: Pick<Placement, "tile" | "direction"> | null,
-): PlayerState {
+export function insert(self: PlayerState, item: Chess, position: Destination | null): PlayerState {
     const registered = addChess(self.board, item);
     const board = position
         ? placeOnField(registered, { type: "OPERATOR", chess: item.ref }, position).board

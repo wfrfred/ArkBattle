@@ -3,6 +3,7 @@ import { normal as normalTerrain } from "arkbattle/content/terrain/definition.js
 import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
 import { create as createTile } from "arkbattle/core/battlefield/map/tile.js";
 import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
+import { create as createBattlefield } from "arkbattle/core/battlefield/state.js";
 import { applyInput, startMatch } from "arkbattle-stronghold";
 import { shop } from "arkbattle-stronghold/core";
 
@@ -185,7 +186,8 @@ export function matchDefinition(overrides = {}) {
         modeId: "mode_multi_abyss",
         rounds: rounds.map(round),
         board: {
-            map,
+            battlefield: createBattlefield(map),
+            nextUnitId: 0,
             inArea: () => true,
             benchSize: 10,
             backpackSize: 5,

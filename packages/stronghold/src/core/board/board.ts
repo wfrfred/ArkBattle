@@ -1,17 +1,21 @@
-import type { Map as BattlefieldMap } from "arkbattle/core/battlefield/map/map.js";
+import type { State as BattlefieldState } from "arkbattle/core/battlefield/state.js";
 import type { SiteCondition, State as TileState } from "arkbattle/core/battlefield/map/tile.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { Store } from "arkbattle/core/common/collection/store.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { Direction } from "arkbattle/core/geometry/direction.js";
-import type { Slot } from "arkbattle/core/unit/capability/occupancy/capability.js";
+import type { Ref as BattleRef } from "arkbattle/core/ref.js";
+import type { Deployable } from "arkbattle/core/unit/capability/deployable/index.js";
+import type { Initial, Slot } from "arkbattle/core/unit/capability/occupancy/index.js";
+import type { Id as UnitId, Unit } from "arkbattle/core/unit/index.js";
 import type { Chess } from "../chess/chess.js";
 import type { Equipment } from "../equipment/equipment.js";
 import type { PlayerState } from "../player.js";
 import type { Ref } from "../ref.js";
 
 export interface Definition {
-    readonly map: BattlefieldMap;
+    readonly battlefield: BattlefieldState;
+    readonly nextUnitId: UnitId;
     readonly inArea: (player: Ref<PlayerState>, position: TilePosition) => boolean;
     readonly benchSize: number;
     readonly backpackSize: number;
@@ -20,9 +24,9 @@ export interface Definition {
 
 export interface PlacementContext {
     readonly tile: TilePosition;
-    readonly direction: Direction;
+    readonly direction: Direction | null;
     readonly site: TileState;
-    readonly owner: Pick<Placement, "tile" | "direction"> | null;
+    readonly owner: Initial | null;
 }
 
 export interface PlacementDefinition {
@@ -48,17 +52,15 @@ export type FormationUnit =
           readonly definition: SummonDefinition;
       };
 
-export type PlacementId = number & { readonly placement: unique symbol };
-
 export interface Placement {
-    readonly id: PlacementId;
     readonly unit: FormationUnit;
-    readonly tile: TilePosition;
-    readonly direction: Direction;
+    readonly ref: BattleRef<Unit & Deployable>;
 }
 
 export interface State {
     readonly definition: Definition;
+    readonly battlefield: BattlefieldState;
+    readonly nextUnitId: UnitId;
     readonly chess: Store<Ref<Chess>, Chess>;
     readonly equipment: Store<Ref<Equipment>, Equipment>;
     readonly placements: readonly Placement[];
@@ -67,7 +69,6 @@ export interface State {
     readonly deploymentLimit: number;
     readonly nextChessId: number;
     readonly nextEquipmentId: number;
-    readonly nextPlacementId: number;
 }
 
 export function initialize(definition: Definition): State {
@@ -75,9 +76,12 @@ export function initialize(definition: Definition): State {
     assertNonnegativeSafeInteger(benchSize, "bench size");
     assertNonnegativeSafeInteger(backpackSize, "backpack size");
     assertNonnegativeSafeInteger(initialDeploymentLimit, "deployment limit");
+    assertNonnegativeSafeInteger(definition.nextUnitId, "next unit id");
 
     return {
         definition,
+        battlefield: definition.battlefield,
+        nextUnitId: definition.nextUnitId,
         chess: Store.empty(),
         equipment: Store.empty(),
         placements: [],
@@ -86,7 +90,6 @@ export function initialize(definition: Definition): State {
         deploymentLimit: initialDeploymentLimit,
         nextChessId: 0,
         nextEquipmentId: 0,
-        nextPlacementId: 0,
     };
 }
 

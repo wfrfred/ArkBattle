@@ -1,19 +1,28 @@
-import type { Ref } from "../ref.js";
+import { get } from "arkbattle/core/battlefield/map/map.js";
+import { remove } from "arkbattle/core/battlefield/unit.js";
 import { assert, assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
-import { Vec2 } from "arkbattle/core/common/vector.js";
-import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import { Direction } from "arkbattle/core/geometry/direction.js";
-import type { Slot } from "arkbattle/core/unit/capability/occupancy/capability.js";
-import type { MatchState } from "../match.js";
-import type { PlayerState } from "../player.js";
+import { Tile } from "arkbattle/core/geometry/coordinate.js";
+import { containsTile } from "arkbattle/core/geometry/range.js";
+import { Hooks } from "arkbattle/core/hook.js";
+import {
+    canPlace,
+    type Deployable,
+    type PlacementRestriction,
+} from "arkbattle/core/unit/capability/deployable/index.js";
+import {
+    hasDirection,
+    type Initial as Destination,
+} from "arkbattle/core/unit/capability/occupancy/index.js";
+import type { Unit } from "arkbattle/core/unit/index.js";
+import type { Chess } from "../chess/chess.js";
 import type {
+    FormationUnit,
     Placement,
-    PlacementContext,
     PlacementDefinition,
     State,
     SummonDefinition,
 } from "./board.js";
-import { getTile, placementDefinition } from "./query.js";
+import { getUnit, remainingDeployments } from "./query.js";
 
 function assertPlacement(placement: PlacementDefinition): void {
     assertNonnegativeSafeInteger(placement.deploymentCost, "deployment cost");
@@ -45,66 +54,98 @@ export function assertPlacementRules(
     }
 }
 
-export function acceptsPlacement(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    { tile, direction }: Placement,
-    definition: PlacementDefinition,
-    owner: PlacementContext["owner"],
-): boolean {
-    const site = getTile(match, player, tile);
-    if (!site || site.placement === "NONE" || !Direction.is(direction)) {
-        return false;
-    }
+function placementRestriction(
+    { position, allowsSiteCondition, accepts }: PlacementDefinition,
+    summon: SummonDefinition | null,
+): PlacementRestriction {
+    return {
+        allows(field, { destination, owner }) {
+            const { tile, direction } = destination;
+            const site = get(field.map, tile)!.state;
+            if (site.siteCondition !== null && !allowsSiteCondition?.(site.siteCondition)) {
+                return false;
+            }
 
-    const { position, allowsSiteCondition, accepts } = definition;
-    const rangedOnGround = owner === null && position === "RANGED" && site.elevation === "LOWLAND";
-    if (
-        !rangedOnGround &&
-        position !== "ALL" &&
-        site.placement !== "ALL" &&
-        site.placement !== position
-    ) {
-        return false;
-    }
-    if (site.siteCondition !== null && !allowsSiteCondition?.(site.siteCondition)) {
-        return false;
-    }
+            const rangedOnGround = !summon && position === "RANGED" && site.elevation === "LOWLAND";
+            if (
+                !rangedOnGround &&
+                position !== "ALL" &&
+                site.placement !== "ALL" &&
+                site.placement !== position
+            ) {
+                return false;
+            }
 
-    return !accepts || accepts({ tile, direction, site, owner });
+            if (!summon) {
+                return (
+                    direction !== null &&
+                    (!accepts || accepts({ tile, direction, site, owner: null }))
+                );
+            }
+            if (!owner || !hasDirection(owner)) {
+                return false;
+            }
+
+            const origin = owner.occupancy;
+
+            return (
+                (summon.range === null ||
+                    containsTile(origin.tile, summon.range, origin.direction)(tile)) &&
+                (!accepts || accepts({ tile, direction, site, owner: origin }))
+            );
+        },
+    };
 }
 
-// resolveSummons 已按最终主人复核召唤物，只有保留的落点参与占格和部署位结算。
-export function acceptsFormation(
-    match: MatchState,
-    player: Ref<PlayerState>,
+function spatialDefinition(
+    id: string,
+    placement: PlacementDefinition,
+    summon: SummonDefinition | null,
+): Unit["definition"] & Deployable["definition"] {
+    return {
+        id,
+        hooks: Hooks.empty(),
+        occupancy: { slot: placement.slot },
+        deployable: {
+            placement: placement.position,
+            refund: null,
+            retreatRestrictions: [],
+            placementRestrictions: [
+                {
+                    id: "board/placement",
+                    group: null,
+                    value: placementRestriction(placement, summon),
+                },
+            ],
+        },
+    };
+}
+
+function operatorDefinition(chess: Chess) {
+    return spatialDefinition(chess.definition.operatorId, chess.form.placement, null);
+}
+
+export function unitDefinition(board: State, unit: FormationUnit) {
+    return unit.type === "OPERATOR"
+        ? operatorDefinition(board.chess.get(unit.chess)!)
+        : spatialDefinition(unit.definition.id, unit.definition.placement, unit.definition);
+}
+
+export function canPlaceOperator(board: State, chess: Chess, destination: Destination): boolean {
+    return (
+        remainingDeployments(board) >= chess.form.placement.deploymentCost &&
+        canPlace(board.battlefield, operatorDefinition(chess), destination, null)
+    );
+}
+
+export function acceptsPlacement(
     board: State,
+    placement: Placement,
+    owner: Placement | null,
 ): boolean {
-    const occupied: { tile: TilePosition; slot: Slot }[] = [];
-    let remaining = board.deploymentLimit;
+    const unit = getUnit(board, placement);
+    // 在换位后的场地复核，受检单位不能占住自己的目标格。
+    const field = remove(board.battlefield, placement.ref);
 
-    for (const placement of board.placements) {
-        const { unit, tile } = placement;
-        const definition = placementDefinition(board, unit);
-        if (
-            unit.type === "OPERATOR" &&
-            !acceptsPlacement(match, player, placement, definition, null)
-        ) {
-            return false;
-        }
-
-        const { slot, deploymentCost } = definition;
-        remaining -= deploymentCost;
-
-        if (
-            remaining < 0 ||
-            occupied.some((item) => item.slot === slot && Vec2.equal(item.tile, tile))
-        ) {
-            return false;
-        }
-
-        occupied.push({ tile, slot });
-    }
-
-    return true;
+    return canPlace(field, unit.definition, unit.occupancy, owner && getUnit(board, owner));
 }

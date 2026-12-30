@@ -1,6 +1,5 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { create, type Query } from "arkbattle/core/common/query.js";
-import { containsTile } from "arkbattle/core/geometry/range.js";
 import type { Chess } from "../chess/chess.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
@@ -13,6 +12,7 @@ import {
     type SummonDefinition,
 } from "./board.js";
 import { acceptsPlacement } from "./placement.js";
+import { removeFromField } from "./operations.js";
 
 export interface SummonGroup {
     readonly owner: Ref<Chess>;
@@ -83,19 +83,13 @@ export function summons(board: State): Query<SummonGroup> {
     });
 }
 
-export function resolveSummons(
-    match: MatchState,
-    player: Ref<PlayerState>,
-    board: State,
-): { readonly board: State; readonly recalled: readonly Placement[] } {
-    const { groups, recalled } = groupsFor(board, ({ owner, unit }, placement) => {
-        const { range } = unit.definition;
-
-        return (
-            (range === null || containsTile(owner.tile, range, owner.direction)(placement.tile)) &&
-            acceptsPlacement(match, player, placement, unit.definition.placement, owner)
-        );
-    });
+export function resolveSummons(board: State): {
+    readonly board: State;
+    readonly recalled: readonly Placement[];
+} {
+    const { groups, recalled } = groupsFor(board, ({ owner }, placement) =>
+        acceptsPlacement(board, placement, owner),
+    );
     const bench = board.bench.map((unit, index) =>
         unit?.type !== "SUMMON" || groups.some((group) => group.bench === index) ? unit : null,
     );
@@ -111,13 +105,8 @@ export function resolveSummons(
         }
     }
 
-    if (recalled.length) {
-        board = replaceIn(
-            board,
-            ["placements"],
-            board.placements.filter((item) => !recalled.includes(item)),
-        );
-    }
+    board = removeFromField(board, recalled);
+
     if (bench.some((unit, index) => unit !== board.bench[index])) {
         board = replaceIn(board, ["bench"], bench);
     }
@@ -126,7 +115,7 @@ export function resolveSummons(
 }
 
 export function reconcileSummons(match: MatchState, player: Ref<PlayerState>): MatchState {
-    const { board } = resolveSummons(match, player, player.get(match)!.board);
+    const { board } = resolveSummons(player.get(match)!.board);
 
     return replaceIn(match, ["players", player.index, "board"], board);
 }

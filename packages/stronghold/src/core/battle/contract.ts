@@ -2,7 +2,7 @@ import type { Seed } from "arkbattle/core/common/rng.js";
 import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import type { Direction } from "arkbattle/core/geometry/direction.js";
-import type { PlacementId } from "../board/board.js";
+import type { Id as UnitId } from "arkbattle/core/unit/index.js";
 import type { ChessDefinition, ChessId } from "../chess/chess.js";
 import type { Ref } from "../ref.js";
 import type { Covenant, LayerBalance, LayerRewards } from "../covenant/index.js";
@@ -72,10 +72,10 @@ export type LockedUnit =
     | { readonly type: "SUMMON"; readonly owner: ChessId; readonly summonId: string };
 
 export interface LockedPlacement {
-    readonly id: PlacementId;
+    readonly id: UnitId;
     readonly unit: LockedUnit;
     readonly tile: TilePosition;
-    readonly direction: Direction;
+    readonly direction: Direction | null;
 }
 
 export interface LockedFormation {
@@ -104,7 +104,7 @@ export interface OperatorSnapshot {
 }
 
 export interface SummonSnapshot {
-    readonly placement: PlacementId;
+    readonly placement: UnitId;
     readonly spRatio: number;
 }
 

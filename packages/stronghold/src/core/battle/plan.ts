@@ -1,4 +1,5 @@
 import type { FormationUnit } from "../board/board.js";
+import { snapshotPlacement } from "../board/query.js";
 import type { ChessForm } from "../chess/chess.js";
 import type { Ref } from "../ref.js";
 import { activeCovenants, memberships } from "../covenant/index.js";
@@ -84,12 +85,11 @@ function lockPlayer(match: MatchState, player: Ref<PlayerState>, region: number)
         strategyId: self.strategy.definition.id,
         formation: {
             bench: bench.map((unit) => (unit === null ? null : lockUnit(unit))),
-            placements: placements.map(({ id, unit, tile, direction }) => ({
-                id,
-                unit: lockUnit(unit),
-                tile,
-                direction,
-            })),
+            placements: placements.map((placement) => {
+                const snapshot = snapshotPlacement(self.board, placement);
+
+                return { ...snapshot, unit: lockUnit(snapshot.unit) };
+            }),
             deploymentLimit,
         },
         chess,

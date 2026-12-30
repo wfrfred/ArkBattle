@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { tide } from "arkbattle/content/terrain/condition.js";
 import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
 import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
+import { create as createBattlefield } from "arkbattle/core/battlefield/state.js";
 import { acquireChess, board } from "arkbattle-stronghold/core";
 import { applyInput, lockFormation, previewMove } from "arkbattle-stronghold";
 import { makeMatch, operator, pool, normal, tile } from "./helpers.js";
@@ -19,7 +20,7 @@ function bench(index) {
 }
 
 function field(placement) {
-    return { type: "FIELD", placement: placement.id };
+    return { type: "FIELD", placement: placement.ref.id };
 }
 
 function destination(tile, direction) {
@@ -47,25 +48,35 @@ test("bench order, deployment limit and facing survive field swaps and replaceme
     match = place(match, bench(1), [1, 0], "UP");
     const deploy = { from: bench(2), to: destination([2, 0], "RIGHT") };
     assert.equal(board.move(match, ref, deploy), match);
-    const [a, b] = ref.get(match).board.placements;
-    const swap = { from: field(a), to: destination(b.tile, a.direction) };
+    const original = ref.get(match).board;
+    const [a, b] = original.placements;
+    const swap = { from: field(a), to: destination([1, 0], "DOWN") };
     const preview = previewMove(match, ref, swap);
-    const swapped = applyInput(match, ref, { type: "MOVE", move: swap });
-    assert.deepEqual(ref.get(swapped).board.placements, preview.placements);
     assert.deepEqual(preview.placements, [
-        { ...a, tile: b.tile },
-        { ...b, tile: a.tile },
+        { id: a.ref.id, unit: a.unit, tile: [1, 0], direction: "DOWN" },
+        { id: b.ref.id, unit: b.unit, tile: [0, 0], direction: "UP" },
     ]);
-    assert.deepEqual(ref.get(match).board.placements, [a, b]);
+    const swapped = applyInput(match, ref, { type: "MOVE", move: swap });
+    const after = ref.get(swapped).board;
+    assert.deepEqual(
+        after.placements.map((placement) => {
+            const { tile, direction } = board.getUnit(after, placement).occupancy;
+            return { id: placement.ref.id, unit: placement.unit, tile, direction };
+        }),
+        preview.placements,
+    );
+    assert.deepEqual(original.placements, [a, b]);
+    assert.deepEqual(board.getUnit(original, a).occupancy.tile, [0, 0]);
+    assert.deepEqual(board.getUnit(original, b).occupancy.tile, [1, 0]);
     assert.equal(swapped.players[1], match.players[1]);
 
     const replacement = ref.get(match).board.bench[2];
-    const exchanged = place(match, bench(2), a.tile, "LEFT");
+    const exchanged = place(match, bench(2), [0, 0], "LEFT");
     const state = ref.get(exchanged).board;
     assert.equal(state.bench[2], a.unit);
-    const placed = board.placementAt(state, a.tile, "OCCUPANT");
+    const placed = board.placementAt(state, [0, 0], "OCCUPANT");
     assert.equal(placed.unit, replacement);
-    assert.equal(placed.direction, "LEFT");
+    assert.equal(board.getUnit(state, placed).occupancy.direction, "LEFT");
 
     const ready = applyInput(match, ref, { type: "READY", ready: true });
     assert.equal(previewMove(ready, ref, swap), null);
@@ -81,7 +92,7 @@ test("static terrain and the player's area constrain both sides of a swap", () =
         .add(tile("MELEE", "LOWLAND", tide))
         .add(low);
     const area = {
-        map: createMap(1, 4, tiles, [], []),
+        battlefield: createBattlefield(createMap(1, 4, tiles, [], [])),
         inArea: (player, [x]) => (player.index === 0 ? x < 3 : x === 3),
     };
     let match = recruit(
@@ -106,7 +117,7 @@ test("static terrain and the player's area constrain both sides of a swap", () =
     match = place(match, bench(8), [1, 0], "RIGHT");
     const [ranged, melee] = match.players[0].board.placements;
     const from = field(ranged);
-    const swap = { from, to: destination(melee.tile, ranged.direction) };
+    const swap = { from, to: destination([1, 0], "RIGHT") };
     assert.equal(board.move(match, match.players[0].ref, swap), match);
     assert.equal(board.getTile(match, match.players[0].ref, [0, 1]), undefined);
     assert.equal(board.getTile(match, match.players[0].ref, [3, 0]), undefined);
@@ -114,8 +125,9 @@ test("static terrain and the player's area constrain both sides of a swap", () =
     const special = destination([2, 0], "RIGHT");
     assert.equal(board.move(match, match.players[0].ref, { from, to: special }), match);
     match = place(match, field(melee), special.tile, special.direction);
-    match = place(match, from, melee.tile, "RIGHT");
-    assert.deepEqual(match.players[0].board.placements[0].tile, melee.tile);
+    match = place(match, from, [1, 0], "RIGHT");
+    const state = match.players[0].board;
+    assert.deepEqual(board.getUnit(state, state.placements[0]).occupancy.tile, [1, 0]);
 });
 
 test("swapping identical owners checks each summon against its own final facing and position", () => {
@@ -144,8 +156,8 @@ test("swapping identical owners checks each summon against its own final facing 
     match = place(match, bench(second.bench), [3, 0], "DOWN");
     match = place(match, bench(second.bench), [1, 0], "RIGHT");
     const [, , a1, a2, b1, b2] = match.players[0].board.placements;
-    assert.notEqual(a1.id, a2.id);
-    const swap = { from: field(a), to: destination(b.tile, a.direction) };
+    assert.notEqual(a1.ref.id, a2.ref.id);
+    const swap = { from: field(a), to: destination([3, 1], "RIGHT") };
     assert.deepEqual(previewMove(match, match.players[0].ref, swap).recalled, [a1, b1]);
     match = board.move(match, match.players[0].ref, swap);
     assert.deepEqual(match.players[0].board.placements.slice(2), [a2, b2]);
@@ -157,7 +169,7 @@ test("swapping identical owners checks each summon against its own final facing 
         [1, 1],
     );
 
-    match = place(match, field(a), b.tile, "DOWN");
+    match = place(match, field(a), [3, 1], "DOWN");
     assert.deepEqual(
         board
             .summons(match.players[0].board)
@@ -218,19 +230,23 @@ test("an explicit summon exchange must be legal, and manual returns merge into t
     const [parent, a, b] = match.players[0].board.placements;
     const swap = {
         from: field(parent),
-        to: destination(a.tile, parent.direction),
+        to: destination([1, 0], "RIGHT"),
     };
     assert.equal(previewMove(match, match.players[0].ref, swap), null);
     assert.equal(board.move(match, match.players[0].ref, swap), match);
-    match = place(match, field(a), a.tile, "LEFT");
-    assert.deepEqual(match.players[0].board.placements.slice(1), [{ ...a, direction: "LEFT" }, b]);
+    match = place(match, field(a), [1, 0], "LEFT");
+    const turned = match.players[0].board;
+    assert.deepEqual(turned.placements.slice(1), [a, b]);
+    const { tile, direction } = board.getUnit(turned, a).occupancy;
+    assert.deepEqual([tile, direction], [[1, 0], "LEFT"]);
+    assert.equal(board.getUnit(turned, b).occupancy.direction, "RIGHT");
     const recall = { from: field(a), to: bench(0) };
     assert.deepEqual(previewMove(match, match.players[0].ref, recall).recalled, []);
     match = board.move(match, match.players[0].ref, recall);
     assert.equal(match.players[0].board.bench[0], null);
     assert.equal(board.summons(match.players[0].board).toArray()[0].remaining, 2);
-    match = place(match, stack, a.tile, "RIGHT");
-    assert.notEqual(match.players[0].board.placements.at(-1).id, a.id);
+    match = place(match, stack, [1, 0], "RIGHT");
+    assert.notEqual(match.players[0].board.placements.at(-1).ref.id, a.ref.id);
     assert.equal(board.move(match, match.players[0].ref, recall), match);
 });
 
@@ -250,19 +266,31 @@ test("preview places the original operator and only committing refills the bench
 
     const result = board.move(match, match.players[0].ref, request);
     const product = result.players[0].board.placements[1];
-    assert.deepEqual(product.tile, request.to.tile);
+    assert.deepEqual(
+        board.getUnit(result.players[0].board, product).occupancy.tile,
+        request.to.tile,
+    );
     assert.equal(product.unit.chess.get(result).form, pair.golden);
 });
 
-test("locking serializes the same summon group on the bench and at its own field position", () => {
+test("locking preserves reserve operators and links field summons to their bench group", () => {
     const owner = operator("owner", { summons: [{ id: "token", limit: 2 }] });
     let match = recruit([operator("reserve"), owner]);
     match = place(match, bench(8), [0, 0], "RIGHT");
-    match = place(match, bench(8), [1, 0], "UP");
+    match = applyInput(match, match.players[0].ref, {
+        type: "MOVE",
+        move: { from: bench(8), to: destination([1, 0], null) },
+    });
     const { plan } = lockFormation(match, 1, "TIMEOUT").phase;
-    const { formation } = JSON.parse(JSON.stringify(plan)).battles[0].participants[0];
+    const lockedPlayer = JSON.parse(JSON.stringify(plan)).battles[0].participants[0];
+    const { formation } = lockedPlayer;
+    const reserve = lockedPlayer.chess.find((item) => item.operatorId === "reserve");
+    assert.ok(reserve);
+    assert.equal(reserve.id, match.players[0].board.bench[9].chess.id);
+    assert.deepEqual(formation.bench[9], { type: "OPERATOR", chess: reserve.id });
     const [parent, token] = formation.placements;
     assert.deepEqual(token.unit, { type: "SUMMON", owner: parent.unit.chess, summonId: "token" });
     assert.deepEqual(formation.bench[8], token.unit);
-    assert.equal(token.id, match.players[0].board.placements[1].id);
+    assert.equal(token.id, match.players[0].board.placements[1].ref.id);
+    assert.deepEqual([token.tile, token.direction], [[1, 0], null]);
 });

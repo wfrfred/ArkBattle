@@ -14,7 +14,7 @@
 
 房间校验请求身份、格式和顺序，按座次取得本局的玩家引用。玩家操作统一通过 [`applyInput(match, player, input)`](src/core/input.ts) 提交。超时、锁阵和战果交付由房间单独推进。
 
-`core/` 不导入具名玩法或战斗内容实现。`content/` 只从本包 `core/index.js` 导入规则接口。战斗领域的干员配置沿用公共类型。[棋盘](src/core/board/board.ts)直接使用 Battle 地图，整备仅读取地块定义的初始状态。战斗中的实际占用、阻挡、回补和费用仍由 [Battle](../../docs/architecture/ARCHITECTURE.md) 及其调用方处理。
+`core/` 不导入具名玩法或战斗内容实现。`content/` 只从本包 `core/index.js` 导入规则接口。战斗领域的干员配置沿用公共类型。[棋盘](src/core/board/board.ts)使用 Battle 的 `BattlefieldState` 管理地块、单位和占格。整备按玩家操作更新场地，战斗时钟、阻挡、回补和费用由 [Battle](../../docs/architecture/ARCHITECTURE.md) 及其调用方处理。
 
 ## 建局与状态
 
@@ -160,15 +160,21 @@ const next = applyInput(match, match.players[seat]!.ref, input);
 
 ## 棋盘
 
-[棋盘定义](src/core/board/board.ts)使用 `MatchDefinition.board` 配置地图、各席可用区域 `inArea`、整备栏容量 `benchSize`、背包容量 `backpackSize` 与初始部署位 `initialDeploymentLimit`。每席的 `player.board` 持有棋子和装备实例。查询实例可用 `ref.get(match)`，按数字编号查找用 `board.findChess` 和 `board.findEquipment`。
+[棋盘定义](src/core/board/board.ts)通过 `MatchDefinition.board` 接收初始 `battlefield` 和 `nextUnitId`，另有各席可用区域 `inArea`、整备栏容量 `benchSize`、背包容量 `backpackSize` 与初始部署位 `initialDeploymentLimit`。每席从相同的初始场地独立演进。棋子和装备引用可用 `ref.get(match)` 读取，按数字编号查找用 `board.findChess` 和 `board.findEquipment`。
+
+空场地可用 [`create(map)`](../battle/src/core/battlefield/state.ts) 和编号 0。有预置装置时，先让 Battle 初始化关卡，再取同一份结果的 `battlefield` 和 `execution.nextUnitId`。例如[预置射击平台](test/battlefield.test.js)入场后才会把低地改为高台。预置单位保留占格，玩家无法拖动或替换它们。
 
 | 区域 | 位置与身份 |
 | --- | --- |
-| 战场 | `placements` 中每个落点有独立的 `PlacementId`、地块、朝向和 `FormationUnit`。干员引用棋子，召唤物引用主人与召唤定义。同组可有多个落点 |
+| 战场 | 每个 `Placement` 用 `unit` 记录棋子或召唤组，用 `ref` 引用本席场地中的 Unit。通过 `board.getUnit(state, placement).occupancy` 读取地块和朝向。同组召唤物各自拥有独立的场上单位编号 |
 | 整备区 | `bench` 放干员或召唤组，`backpack` 放装备引用。撤回整备栏后丢弃朝向。穿戴关系归 `Chess.equipment`，穿戴和替换均指定槽位 |
 | 溢出区 | [查询](src/core/board/query.ts)从持有表中找出没有位置的实例。穿戴中的装备随棋子保留，即使棋子溢出也不会单独补进背包。召唤物的剩余数量由主人和已有落点决定 |
 
-[移动](src/core/board/move.ts)以房间确认的操作顺序为准，起点是当前整备栏下标或战场落点编号，终点是整备栏下标或带朝向的地块。换上候补时从整备栏拖向被替换的战场位置。场内交换时，被换位的一方保留朝向。[召唤](src/core/board/summon.ts)按交换完成后各自主人的位置和方向判定回收。锁阵将布阵引用转成 [LockedFormation](src/core/battle/contract.ts) 中的棋子编号、召唤定义 ID 与落点编号。
+[移动](src/core/board/move.ts)以房间确认的操作顺序为准，起点是整备栏下标或本席的 `placement.ref.id`。场内移动、转向和换位保留编号，被换位的一方保留朝向。撤回再部署分配新编号。[召唤](src/core/board/summon.ts)按交换完成后各自主人的位置和方向判定回收。无方向的召唤物使用 `direction: null`。
+
+玩家布阵时仅在构造 Unit 的过程中使用临时战斗状态。整备单位登记到场地后不触发战斗入场钩子。[放置校验](src/core/board/placement.ts)把当前形态和召唤组的配置交给 `deployable.canPlace`，读取地块当前状态和主人的场上单位。
+
+[锁阵](src/core/battle/plan.ts)从场地读取位置与朝向，将本席单位编号、棋子编号和召唤定义 ID 写入 [LockedFormation](src/core/battle/contract.ts)。留在整备栏的干员也保留在 `LockedPlayer.chess` 中，由 `formation.bench` 引用。运行器负责按锁阵结果建牌、装配编队效果和部署场上单位。
 
 [补位](src/core/overflow.ts)按各自持有表的登记顺序处理。返装时若背包已满，返还的装备排在已溢出的装备之后。当两类同时有空位时，当前先补干员再补装备。这个顺序是项目约定，原生证据见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L73)。
 

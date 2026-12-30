@@ -1,11 +1,19 @@
+import { createBattleState } from "arkbattle/core/battle/state.js";
+import * as units from "arkbattle/core/battlefield/unit.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
+import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
+import { Hooks } from "arkbattle/core/hook.js";
+import type { Initial } from "arkbattle/core/unit/capability/occupancy/index.js";
+import { initialize, ref, type Unit } from "arkbattle/core/unit/index.js";
+import type { Deployable } from "arkbattle/core/unit/capability/deployable/index.js";
 import type { Chess } from "../chess/chess.js";
 import type { Equipment } from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type { Ref } from "../ref.js";
-import type { FormationUnit, Placement, PlacementId, State } from "./board.js";
+import type { FormationUnit, Placement, State } from "./board.js";
+import { unitDefinition } from "./placement.js";
 
 export function addChess(board: State, item: Chess): State {
     return { ...board, chess: board.chess.add(item.ref, item), nextChessId: board.nextChessId + 1 };
@@ -27,14 +35,14 @@ export function removeChess(board: State, chess: Ref<Chess>): State {
     const { bench, placements } = board;
 
     return {
-        ...board,
+        ...removeFromField(
+            board,
+            placements.filter(({ unit }) => belongsToChess(unit)),
+        ),
         chess: board.chess.remove(chess),
         bench: bench.some((unit) => unit && belongsToChess(unit))
             ? bench.map((unit) => (unit && belongsToChess(unit) ? null : unit))
             : bench,
-        placements: placements.some(({ unit }) => belongsToChess(unit))
-            ? placements.filter(({ unit }) => !belongsToChess(unit))
-            : placements,
     };
 }
 
@@ -60,23 +68,80 @@ export function placeEquipment(board: State, item: Ref<Equipment>): State {
 export function placeOnField(
     board: State,
     unit: FormationUnit,
-    position: Pick<Placement, "tile" | "direction">,
+    destination: Initial,
 ): { readonly board: State; readonly placement: Placement } {
-    const placement: Placement = {
-        id: board.nextPlacementId as PlacementId,
-        unit,
-        tile: [...position.tile],
-        direction: position.direction,
-    };
+    const battle = createBattleState(board.battlefield, {
+        nextUnitId: board.nextUnitId,
+        nextEffectId: 0,
+        nextProjectileId: 0,
+        rngState: 0,
+    });
+    const tile: TilePosition = [...destination.tile];
+    const { state, value } = initialize(battle, {
+        definition: unitDefinition(board, unit),
+        position: Tile.center(tile),
+        initial: { occupancy: { tile, direction: destination.direction } },
+        hooks: Hooks.empty(),
+    });
+    const placement: Placement = { unit, ref: ref(value) };
 
+    // 整备只登记空间占用，玩家单位在实际战斗入场时才触发 entered。
     return {
         board: {
             ...board,
+            battlefield: units.add(board.battlefield, value),
             placements: [...board.placements, placement],
-            nextPlacementId: placement.id + 1,
+            nextUnitId: state.execution.nextUnitId,
         },
         placement,
     };
+}
+
+export function removeFromField(board: State, removed: readonly Placement[]): State {
+    if (!removed.length) {
+        return board;
+    }
+
+    let { battlefield } = board;
+
+    for (const placement of removed) {
+        battlefield = units.remove(battlefield, placement.ref);
+    }
+
+    return {
+        ...board,
+        battlefield,
+        placements: board.placements.filter((item) => !removed.includes(item)),
+    };
+}
+
+function relocate(unit: Unit & Deployable, { tile, direction }: Initial): Unit & Deployable {
+    return {
+        ...unit,
+        position: Tile.center(tile),
+        occupancy: { ...unit.occupancy, tile, direction },
+    };
+}
+
+export function moveOnField(
+    board: State,
+    source: Unit & Deployable,
+    destination: Initial,
+    displaced: (Unit & Deployable) | undefined,
+): State {
+    const changes = [
+        relocate(source, { tile: [...destination.tile], direction: destination.direction }),
+    ];
+    if (displaced) {
+        changes.push(
+            relocate(displaced, {
+                tile: source.occupancy.tile,
+                direction: displaced.occupancy.direction,
+            }),
+        );
+    }
+
+    return { ...board, battlefield: units.update(board.battlefield, changes) };
 }
 
 export function setDeploymentLimit(

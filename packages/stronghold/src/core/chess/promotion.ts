@@ -1,7 +1,7 @@
 import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { acceptsFormation } from "../board/placement.js";
-import { findChess, findPlacedChess, locateChess } from "../board/query.js";
+import { canPlaceOperator } from "../board/placement.js";
+import { findChess, findPlacedChess, getUnit, locateChess } from "../board/query.js";
 import { reconcileSummons } from "../board/summon.js";
 import { offerChoice } from "../decision/decision.js";
 import { repeatGain } from "../garrison.js";
@@ -162,14 +162,15 @@ export function preparePromotion(
             continue;
         }
 
-        const candidate = replaceIn(
-            match,
-            ["players", player.index],
-            insert(state, product, { tile: placement.tile, direction: placement.direction }),
-        );
-        const next = reconcileSummons(candidate, player);
-        if (acceptsFormation(next, player, player.get(next)!.board)) {
-            return { state: next, context, repetitions };
+        const destination = getUnit(self.board, placement).occupancy;
+        if (canPlaceOperator(state.board, product, destination)) {
+            const candidate = replaceIn(
+                match,
+                ["players", player.index],
+                insert(state, product, destination),
+            );
+
+            return { state: reconcileSummons(candidate, player), context, repetitions };
         }
     }
 

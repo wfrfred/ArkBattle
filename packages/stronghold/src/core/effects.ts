@@ -101,7 +101,7 @@ function validateEffect(match: MatchState, input: EffectInput): void {
     if (source !== null && !source.player.get(match)) {
         throw new RangeError("unknown effect source player");
     }
-    if (target.type === "TILE" && !contains(match.definition.board.map, target.tile)) {
+    if (target.type === "TILE" && !contains(match.definition.board.battlefield.map, target.tile)) {
         throw new RangeError("invalid effect tile");
     }
     if (input.lifetime === "NEXT_BATTLE" && !definition.battle) {

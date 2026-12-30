@@ -1,24 +1,31 @@
 import { replaceIn } from "arkbattle/core/common/object.js";
-import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Direction } from "arkbattle/core/geometry/direction.js";
+import type { Initial as Destination } from "arkbattle/core/unit/capability/occupancy/index.js";
+import type { Id as UnitId } from "arkbattle/core/unit/index.js";
 import { updateBoardGarrisons } from "../garrison.js";
 import type { MatchState } from "../match.js";
 import { refill } from "../overflow.js";
 import type { PlayerState } from "../player.js";
 import type { Ref } from "../ref.js";
-import { sameUnit, type Placement, type PlacementId, type State } from "./board.js";
-import { placeOnField } from "./operations.js";
-import { acceptsFormation } from "./placement.js";
-import { placementAt, placementDefinition } from "./query.js";
+import { sameUnit, type FormationUnit, type Placement, type State } from "./board.js";
+import { moveOnField, placeOnField, removeFromField } from "./operations.js";
+import { acceptsPlacement } from "./placement.js";
+import {
+    getTile,
+    getUnit,
+    occupiedBy,
+    placementDefinition,
+    remainingDeployments,
+    snapshotPlacement,
+} from "./query.js";
 import { resolveSummons } from "./summon.js";
 
 export type MoveSource =
     | { readonly type: "BENCH"; readonly index: number }
-    | { readonly type: "FIELD"; readonly placement: PlacementId };
+    | { readonly type: "FIELD"; readonly placement: UnitId };
 
 export type MoveDestination =
-    | { readonly type: "BENCH"; readonly index: number }
-    | { readonly type: "FIELD"; readonly tile: TilePosition; readonly direction: Direction };
+    { readonly type: "BENCH"; readonly index: number } | ({ readonly type: "FIELD" } & Destination);
 
 export interface Move {
     readonly from: MoveSource;
@@ -27,13 +34,16 @@ export interface Move {
 
 export interface MovePreview {
     readonly bench: State["bench"];
-    readonly placements: readonly (Omit<Placement, "id"> & { readonly id: PlacementId | null })[];
+    readonly placements: readonly (Destination & {
+        readonly id: UnitId | null;
+        readonly unit: FormationUnit;
+    })[];
     readonly recalled: readonly Placement[];
 }
 
 interface Candidate {
     readonly board: State;
-    readonly required: readonly PlacementId[];
+    readonly required: readonly Placement[];
 }
 
 function reorder(board: State, from: number, to: number): Candidate | null {
@@ -50,10 +60,10 @@ function reorder(board: State, from: number, to: number): Candidate | null {
 function deploy(
     board: State,
     index: number,
-    destination: Pick<Placement, "tile" | "direction">,
+    destination: Destination,
+    displaced: Placement | undefined,
 ): Candidate | null {
     const unit = board.bench[index]!;
-    const displaced = placementAt(board, destination.tile, placementDefinition(board, unit).slot);
     const bench = board.bench.slice();
     if (displaced && (!bench.includes(null) || sameUnit(unit, displaced.unit))) {
         return null;
@@ -61,16 +71,17 @@ function deploy(
     if (unit.type === "OPERATOR") {
         bench[index] = null;
     }
-    if (displaced && !bench.some((item) => item && sameUnit(item, displaced.unit))) {
-        bench[index] = displaced.unit;
+    if (displaced) {
+        board = removeFromField(board, [displaced]);
+
+        if (!bench.some((item) => item && sameUnit(item, displaced.unit))) {
+            bench[index] = displaced.unit;
+        }
     }
 
-    const placements = displaced
-        ? board.placements.filter((item) => item.id !== displaced.id)
-        : board.placements;
-    const next = placeOnField({ ...board, bench, placements }, unit, destination);
+    const next = placeOnField({ ...board, bench }, unit, destination);
 
-    return { board: next.board, required: [next.placement.id] };
+    return { board: next.board, required: [next.placement] };
 }
 
 function withdraw(board: State, source: Placement, index: number): Candidate | null {
@@ -84,79 +95,90 @@ function withdraw(board: State, source: Placement, index: number): Candidate | n
         bench[index] = source.unit;
     }
 
-    const placements = board.placements.filter((item) => item.id !== source.id);
-
-    return { board: { ...board, bench, placements }, required: [] };
+    return { board: { ...removeFromField(board, [source]), bench }, required: [] };
 }
 
 function candidate(board: State, { from, to }: Move): Candidate | null {
     const { bench, placements } = board;
+    if (from.type === "BENCH" && (!Number.isSafeInteger(from.index) || !bench[from.index])) {
+        return null;
+    }
+
+    const source =
+        from.type === "BENCH"
+            ? from.index
+            : placements.find((item) => item.ref.id === from.placement);
+    if (source === undefined) {
+        return null;
+    }
+
     if (to.type === "BENCH") {
         if (!Number.isSafeInteger(to.index) || bench[to.index] === undefined) {
             return null;
         }
-    } else if (!Tile.is(to.tile) || !Direction.is(to.direction)) {
+
+        return typeof source === "number"
+            ? reorder(board, source, to.index)
+            : withdraw(board, source, to.index);
+    }
+
+    const slot =
+        typeof source === "number"
+            ? placementDefinition(board, bench[source]!).slot
+            : getUnit(board, source).definition.occupancy.slot;
+    const ref = occupiedBy(board, to.tile, slot);
+    const target = ref ? placements.find((item) => item.ref === ref) : undefined;
+    if (ref && !target) {
+        // 预置单位占据的格位不能通过整备换位腾出。
         return null;
     }
 
-    if (from.type === "BENCH") {
-        if (!Number.isSafeInteger(from.index) || !bench[from.index]) {
-            return null;
-        }
-
-        return to.type === "BENCH"
-            ? reorder(board, from.index, to.index)
-            : deploy(board, from.index, to);
+    if (typeof source === "number") {
+        return deploy(board, source, to, target);
     }
 
-    const source = placements.find((item) => item.id === from.placement);
-    if (!source) {
-        return null;
-    }
-    if (to.type === "BENCH") {
-        return withdraw(board, source, to.index);
-    }
-
-    const { tile, direction } = to;
-    const target = placementAt(board, tile, placementDefinition(board, source.unit).slot);
-    if (target?.id === source.id && direction === source.direction) {
+    const current = getUnit(board, source);
+    if (target === source && to.direction === current.occupancy.direction) {
         return null;
     }
 
-    const swap = target && target.id !== source.id;
-    if (swap && !bench.includes(null)) {
+    const displaced = target === source ? undefined : target;
+    if (displaced && !bench.includes(null)) {
         return null;
     }
-
-    const moved = placements.map((item): Placement => {
-        if (item.id === source.id) {
-            return { ...source, tile: [...tile], direction };
-        }
-
-        return item.id === target?.id ? { ...item, tile: source.tile } : item;
-    });
 
     return {
-        board: { ...board, placements: moved },
-        required: swap ? [source.id, target.id] : [source.id],
+        board: moveOnField(board, current, to, displaced && getUnit(board, displaced)),
+        required: displaced ? [source, displaced] : [source],
     };
 }
 
 function planMove(match: MatchState, player: Ref<PlayerState>, request: Move) {
+    const { to } = request;
+    if (
+        to.type === "FIELD" &&
+        (!getTile(match, player, to.tile) || (to.direction !== null && !Direction.is(to.direction)))
+    ) {
+        return null;
+    }
+
     const next = candidate(player.get(match)!.board, request);
     if (!next) {
         return null;
     }
 
-    const plan = resolveSummons(match, player, next.board);
-    if (
-        plan.recalled.some(({ id }) => next.required.includes(id)) ||
-        !acceptsFormation(match, player, plan.board)
-    ) {
-        return null;
+    const plan = resolveSummons(next.board);
+
+    for (const placement of next.required) {
+        if (plan.recalled.includes(placement)) {
+            return null;
+        }
+        if (placement.unit.type === "OPERATOR" && !acceptsPlacement(plan.board, placement, null)) {
+            return null;
+        }
     }
 
-    return plan;
+    return remainingDeployments(plan.board) < 0 ? null : plan;
 }
 
 export function previewMove(
@@ -170,13 +192,15 @@ export function previewMove(
     }
 
     const { bench, placements } = plan.board;
-    const { nextPlacementId } = player.get(match)!.board;
+    const { battlefield } = player.get(match)!.board;
 
     return {
         bench,
-        placements: placements.map((placement) =>
-            placement.id === nextPlacementId ? { ...placement, id: null } : placement,
-        ),
+        placements: placements.map((placement) => {
+            const snapshot = snapshotPlacement(plan.board, placement);
+
+            return battlefield.units.has(placement.ref) ? snapshot : { ...snapshot, id: null };
+        }),
         recalled: plan.recalled,
     };
 }

@@ -1,10 +1,10 @@
 import type { Ref } from "../ref.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { reconcileSummons } from "../board/summon.js";
-import { findPlacedChess } from "../board/query.js";
+import { findPlacedChess, snapshotPlacement } from "../board/query.js";
 import { memberships } from "../covenant/index.js";
 import { credit } from "../economy.js";
-import { garrisonsOf } from "../garrison.js";
+import { garrisonsOf, type GarrisonSoldContext } from "../garrison.js";
 import { dispatchLocal } from "../hook.js";
 import type { MatchState } from "../match.js";
 import { refill } from "../overflow.js";
@@ -38,9 +38,16 @@ function commitSale(
     match: MatchState,
     player: Ref<PlayerState>,
     chess: Chess,
-    location: ChessDetails["location"],
+    current: ChessDetails["location"],
 ): MatchState {
     const { id } = chess.ref;
+    const location: GarrisonSoldContext["location"] =
+        current.type === "FIELD"
+            ? {
+                  type: "FIELD",
+                  placement: snapshotPlacement(player.get(match)!.board, current.placement),
+              }
+            : current;
     const covenants = memberships(match, player, id);
     const sold = garrisonsOf(match, player, id);
     match = releaseOperators(match, player, [chess]);

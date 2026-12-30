@@ -1,9 +1,11 @@
 import { get } from "arkbattle/core/battlefield/map/map.js";
+import { at } from "arkbattle/core/battlefield/occupancy.js";
 import type { State as TileState } from "arkbattle/core/battlefield/map/tile.js";
 import type { Query } from "arkbattle/core/common/query.js";
-import { Vec2 } from "arkbattle/core/common/vector.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import type { Slot } from "arkbattle/core/unit/capability/occupancy/capability.js";
+import { hasDeployable, type Deployable } from "arkbattle/core/unit/capability/deployable/index.js";
+import type { Id as UnitId, Unit } from "arkbattle/core/unit/index.js";
+import type { Initial, Slot } from "arkbattle/core/unit/capability/occupancy/index.js";
 import type { Chess, ChessId } from "../chess/chess.js";
 import type { Equipment, EquipmentId } from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
@@ -103,10 +105,30 @@ export function getTile(
         return undefined;
     }
 
-    const { map, inArea } = self.board.definition;
-    const tile = get(map, position);
+    const { battlefield, definition } = self.board;
+    const tile = get(battlefield.map, position);
 
-    return tile && inArea(player, position) ? tile.definition.initial : undefined;
+    return tile && definition.inArea(player, position) ? tile.state : undefined;
+}
+
+export function getUnit(board: State, placement: Placement): Unit & Deployable {
+    const unit = board.battlefield.units.get(placement.ref);
+    if (!unit || !hasDeployable(unit)) {
+        throw new RangeError(`unknown board unit: ${placement.ref.id}`);
+    }
+
+    return unit;
+}
+
+export type PlacementSnapshot = Initial & {
+    readonly id: UnitId;
+    readonly unit: FormationUnit;
+};
+
+export function snapshotPlacement(board: State, placement: Placement): PlacementSnapshot {
+    const { tile, direction } = getUnit(board, placement).occupancy;
+
+    return { id: placement.ref.id, unit: placement.unit, tile, direction };
 }
 
 export function placementDefinition(board: State, unit: FormationUnit): PlacementDefinition {
@@ -115,11 +137,16 @@ export function placementDefinition(board: State, unit: FormationUnit): Placemen
         : unit.definition.placement;
 }
 
+export function occupiedBy(board: State, tile: TilePosition, slot: Slot) {
+    const occupied = at(board.battlefield, tile);
+
+    return slot === "SUPPORT" ? occupied?.support : occupied?.occupant;
+}
+
 export function placementAt(board: State, tile: TilePosition, slot: Slot): Placement | undefined {
-    return board.placements.find(
-        (item) =>
-            Vec2.equal(item.tile, tile) && placementDefinition(board, item.unit).slot === slot,
-    );
+    const ref = occupiedBy(board, tile, slot);
+
+    return ref ? board.placements.find((item) => item.ref === ref) : undefined;
 }
 
 export function remainingDeployments(board: State): number {
