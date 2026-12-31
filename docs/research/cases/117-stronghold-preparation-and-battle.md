@@ -223,6 +223,25 @@
 
 ### 7.4 棋子模板与出战配置
 
+据 [PRTS 规程帮助](https://prts.wiki/w/卫戍协议/帮助v2)与[物资调配规则](https://prts.wiki/w/卫戍协议#物资的调配)，玩家在模拟开始前为干员选技能和模组，入局后锁定。特许干员始终可用，缺少其他预设干员时由原型干员补位，也可借同名助战。原型干员沿用被替补条目的盟约和特质。自持干员采用玩家的潜能，信赖固定为 0%。助战的潜能取值未单独核实。
+
+按[棋子配置复查方法](../evidence/stronghold-mechanisms-20261229/chess.md)读取 `V3_1_1`，排除隐藏项。154 个条目中，75 个 `PRESET` 的主备角色相同，67 个 `NORMAL` 的主备角色不同，另有 12 个自编位置。例如[六阶 06](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L465314)同时列出[荒芜拉普兰德](../../../assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json#L291587)和替补 [Pith](../../../assets/arknights-game-data/zh_CN/gamedata/excel/character_table.json#L285691)，各自有技能、模组配置。普通与精锐共用该条目的选配，分别以 `chessId` 和 `goldenChessId` 查询基础养成。
+
+逐对比对 `charChessDataDict` 的 `status` 与[等阶表](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L418706)对应行，308 份全部一致。下表的模组等级只对有相应模组的干员生效。
+
+| 等阶 | 普通（技能 4 级，无模组） | 精锐（技能 7 级） | 精锐模组等级 |
+| --- | --- | --- | --- |
+| Ⅰ | 精一 55 级 | 精二 50 级 | 1 |
+| Ⅱ | 精一 60 级 | 精二 55 级 | 1 |
+| Ⅲ～Ⅴ | 精二 1 级 | 精二 60 级 | 1 |
+| Ⅵ | 精二 1 级 | 精二 60 级 | 3 |
+
+自持干员的账号养成另有[四档加成](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L435835)，与[效果参数](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L448899)一致。未精英化无加成，精一攻防各加 5%，精二攻击加 10%、防御和生命上限各加 5%，精二 60 级档三项各加 10%。
+
+由此推断，同一玩家同一条目、同一形态的多枚棋子可共用基础出战配置。不同玩家可能选用不同干员或技能。装备和[全场聚焦](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L435763)等指定目标的效果仍按棋子分别结算。
+
+#### 默认配置的解析验证
+
 [六阶 06 精锐](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L458442)指定精二 60 级、技能 7 级、信赖 0 点、模组三级。按[商店默认选配](../../../assets/arknights-game-data/zh_CN/gamedata/excel/activity_table.json#L465314)取 `char_1038_whitw2` 的三技能与 `uniequip_002_whitw2`。该模组的[普通养成条件](../../../assets/arknights-game-data/zh_CN/gamedata/excel/uniequip_table.json#L41092)要求三级达到 10070 点信赖。提高信赖会同时改变面板，卸下模组又会丢失模组效果。
 
 为确认项目的解析边界，使用同一组原表和 [createOperatorResolver](../../../packages/battle/src/content/operators/catalog.ts#L461) 对照修改前后结果。
