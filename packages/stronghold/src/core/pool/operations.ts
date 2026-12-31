@@ -111,7 +111,7 @@ function partitionOperators(chess: Iterable<Chess>, personalPool: Definition<Che
 
     for (const { definition, form } of chess) {
         const changes = personalPool.has(definition) ? personal : shared;
-        changes.push({ definition, count: form === definition.golden ? 3 : 1 });
+        changes.push({ definition, count: form === "GOLDEN" ? 3 : 1 });
     }
 
     return { shared, personal };

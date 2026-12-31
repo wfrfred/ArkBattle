@@ -97,7 +97,7 @@ function drawPage(
     const page: Page = {
         operators: fill(
             slots.operators,
-            units.value.map((definition) => ({ definition, form: definition.normal })),
+            units.value.map((definition) => ({ definition, form: "NORMAL" as const })),
         ),
         equipment: fill(
             slots.equipment,

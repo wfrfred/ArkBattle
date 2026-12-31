@@ -86,8 +86,12 @@ export function assertSlot<R extends Row>(
         throw new RangeError("product does not belong to this shop row");
     }
 
-    const { definition, form } = slot.product;
-    if (form !== definition.normal && form !== definition.golden) {
+    const { definition } = slot.product;
+    if (
+        !chess.isOperator(slot.product) &&
+        slot.product.form !== slot.product.definition.normal &&
+        slot.product.form !== slot.product.definition.golden
+    ) {
         throw new RangeError("product form does not belong to its definition");
     }
     if (!prices.has(definition)) {

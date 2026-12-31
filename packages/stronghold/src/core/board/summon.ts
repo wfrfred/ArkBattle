@@ -37,7 +37,17 @@ function groupsFor(board: State, accepts?: (group: Group, placement: Placement) 
             continue;
         }
 
-        for (const definition of board.chess.get(unit.chess)!.form.summons) {
+        const chess = board.chess.get(unit.chess)!;
+
+        for (const definition of chess.definition.forms[chess.form].summons) {
+            if (
+                !chess.operator.associatedCards.some(
+                    (card) => card.unitDefinition.id === definition.id,
+                )
+            ) {
+                continue;
+            }
+
             groups.push({
                 unit: { type: "SUMMON", owner: unit.chess, definition },
                 owner,

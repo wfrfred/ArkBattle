@@ -8,7 +8,7 @@ import type { Ref } from "../ref.js";
 import type { Covenant, LayerBalance, LayerRewards } from "../covenant/index.js";
 import type { BattleGrant } from "../effects.js";
 import type { EquipmentId } from "../equipment/index.js";
-import type { GarrisonSource } from "../garrison.js";
+import type { Source as GarrisonSource } from "../garrison/garrison.js";
 import type { MatchState } from "../match.js";
 import type { Bounty, EncounterEnemy } from "../phase.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
@@ -50,7 +50,7 @@ export interface LockedChess {
     readonly garrisons: readonly {
         readonly source: GarrisonSource;
         readonly definitionId: string;
-        readonly progress: number;
+        readonly state: object;
     }[];
 }
 

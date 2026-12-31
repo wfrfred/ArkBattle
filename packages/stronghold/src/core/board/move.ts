@@ -1,8 +1,7 @@
-import { replaceIn } from "arkbattle/core/common/object.js";
 import { Direction } from "arkbattle/core/geometry/direction.js";
 import type { Initial as Destination } from "arkbattle/core/unit/capability/occupancy/index.js";
 import type { Id as UnitId } from "arkbattle/core/unit/index.js";
-import { updateBoardGarrisons } from "../garrison.js";
+import { updateBoardGarrisons } from "../garrison/operations.js";
 import type { MatchState } from "../match.js";
 import { refill } from "../overflow.js";
 import type { PlayerState } from "../player.js";
@@ -10,13 +9,7 @@ import type { Ref } from "../ref.js";
 import { sameUnit, type Placement, type State } from "./board.js";
 import { moveOnField, placeOnField, removeFromField } from "./operations.js";
 import { acceptsPlacement } from "./placement.js";
-import {
-    getTile,
-    getUnit,
-    occupiedBy,
-    placementDefinition,
-    remainingDeployments,
-} from "./query.js";
+import { getTile, getUnit, occupiedBy, getCard, remainingDeployments } from "./query.js";
 import { resolveSummons } from "./summon.js";
 
 export type MoveSource =
@@ -114,7 +107,7 @@ function candidate(board: State, { from, to }: Move): Candidate | null {
 
     const slot =
         typeof source === "number"
-            ? placementDefinition(board, bench[source]!).slot
+            ? getCard(board, bench[source]!).unitDefinition.occupancy.slot
             : getUnit(board, source).definition.occupancy.slot;
     const ref = occupiedBy(board, to.tile, slot);
     const target = ref ? placements.find((item) => item.ref === ref) : undefined;
@@ -181,9 +174,7 @@ export function move(match: MatchState, player: Ref<PlayerState>, request: Move)
         return match;
     }
 
-    const self = player.get(match)!;
-    const updated = updateBoardGarrisons(self, { ...self, board });
-    const next = replaceIn(match, ["players", player.index], updated);
+    match = updateBoardGarrisons(match, player, board);
 
-    return refill(next, player);
+    return refill(match, player);
 }

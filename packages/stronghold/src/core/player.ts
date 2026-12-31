@@ -4,8 +4,11 @@ import type { Identified, Ref } from "./ref.js";
 import type { State as EconomyState } from "./economy.js";
 import type { MatchState } from "./match.js";
 import type { Seed } from "arkbattle/core/common/rng.js";
-import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
-import type { ChessDefinition, ChessForm, State as ChessState } from "./chess/chess.js";
+import type {
+    OperatorConfiguration,
+    ResolvedOperator,
+} from "arkbattle/content/operators/resolver.js";
+import type { ChessDefinition, Form, FormDefinition, State as ChessState } from "./chess/chess.js";
 import type { State as BoardState } from "./board/board.js";
 import type { State as EquipmentState } from "./equipment/equipment.js";
 import type { PersonalDecision } from "./decision/decision.js";
@@ -23,9 +26,20 @@ export function playerIndex(index: number): PlayerIndex {
     return index as PlayerIndex;
 }
 
+export interface OperatorLoadout {
+    readonly operatorId: string;
+    readonly forms: Readonly<Record<Form, OperatorConfiguration>>;
+}
+
+export interface PreparedOperator {
+    readonly operatorId: string;
+    readonly configuration: OperatorConfiguration;
+    readonly resolved: ResolvedOperator;
+}
+
 export interface PlayerState extends Identified<{ readonly index: PlayerIndex }> {
     readonly personalPool: PoolState<ChessDefinition>;
-    readonly loadouts: ReadonlyMap<ChessForm, OperatorConfiguration>;
+    readonly operators: ReadonlyMap<FormDefinition, PreparedOperator>;
     readonly lifePoints: number;
     readonly eliminatedRound: number | null;
     readonly hooks: Hooks;
@@ -45,7 +59,7 @@ export interface PlayerState extends Identified<{ readonly index: PlayerIndex }>
 
 export interface SelectedPlayer {
     readonly personalPool: PoolDefinition<ChessDefinition>;
-    readonly loadouts: ReadonlyMap<ChessForm, OperatorConfiguration>;
+    readonly loadouts: ReadonlyMap<ChessDefinition, OperatorLoadout>;
     readonly lifePoints: number;
     readonly strategy: StrategyDefinition;
 }

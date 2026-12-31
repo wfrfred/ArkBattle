@@ -36,8 +36,7 @@ export function preparationPhase(
     return { type: "PREPARATION", encounter, closing: false, ready: new Set() };
 }
 
-function resetRound(self: PlayerState, round: number): PlayerState {
-    self = expireRoundEffects(self, round);
+function resetRound(self: PlayerState): PlayerState {
     self = replaceIn(self, ["chess"], chess.resetRound(self.chess));
     self = replaceIn(self, ["equipment"], equipment.resetRound(self.equipment));
     self = replaceIn(self, ["shop"], shop.resetRound(self.shop));
@@ -49,7 +48,8 @@ export function enterPreparation(match: MatchState): MatchState {
     const active = activePlayers(match);
     if (match.round > 1) {
         for (const player of active) {
-            const next = resetRound(player.get(match)!, match.round);
+            match = expireRoundEffects(match, player);
+            const next = resetRound(player.get(match)!);
             match = replaceIn(match, ["players", player.index], next);
         }
 
@@ -174,12 +174,11 @@ export function lockFormation(
         match = discardOverflow(match, player);
     }
 
-    const plan = planBattles({ ...match, players: match.players.map(withBattleEffects) });
+    const plan = planBattles(withBattleEffects(match));
 
     for (const { participants } of plan.battles) {
         for (const { player, grants } of participants) {
-            const next = consumeBattleEffects(match.players[player]!, grants);
-            match = replaceIn(match, ["players", player], next);
+            match = consumeBattleEffects(match, match.players[player]!.ref, grants);
         }
     }
 

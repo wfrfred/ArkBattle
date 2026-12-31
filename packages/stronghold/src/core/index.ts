@@ -12,7 +12,14 @@ export type { Definition as PoolDefinition, State as PoolState } from "./pool/in
 
 export { startMatch, type StartInput } from "./initialize.js";
 
-export { playerIndex, type PlayerIndex, type PlayerState, type SelectedPlayer } from "./player.js";
+export {
+    playerIndex,
+    type PlayerIndex,
+    type PlayerState,
+    type SelectedPlayer,
+    type OperatorLoadout,
+    type PreparedOperator,
+} from "./player.js";
 
 export type {
     BountyDefinition,
@@ -102,15 +109,13 @@ export {
     executeGain,
     executePreparationFinished,
     garrisonsOf,
-    garrisonProgress,
-    setGarrisonProgress,
-    type GarrisonSource,
-    type GarrisonContext,
-    type GarrisonTriggerContext,
-    type GarrisonSoldContext,
-    type GarrisonDefinition,
-    type GarrisonBinding,
-} from "./garrison.js";
+    setState as setGarrisonState,
+    type Source as GarrisonSource,
+    type TriggerContext as GarrisonTriggerContext,
+    type SoldContext as GarrisonSoldContext,
+    type Definition as GarrisonDefinition,
+    type Garrison,
+} from "./garrison/index.js";
 
 export { operatorGained, promoted } from "./chess/hook.js";
 
@@ -129,9 +134,9 @@ export {
     sellChess,
     type Chess,
     type ChessDefinition,
-    type ChessForm,
+    type Form as ChessForm,
     type Input as ChessInput,
-    type GoldenChessForm,
+    type FormDefinition as ChessFormDefinition,
     type ChessId,
     type Tier,
     type OperatorGainedContext,

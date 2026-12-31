@@ -1,12 +1,9 @@
 import type { State as BattlefieldState } from "arkbattle/core/battlefield/state.js";
-import type { SiteCondition, State as TileState } from "arkbattle/core/battlefield/map/tile.js";
 import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { Store } from "arkbattle/core/common/collection/store.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import type { Direction } from "arkbattle/core/geometry/direction.js";
 import type { Ref as BattleRef } from "arkbattle/core/ref.js";
 import type { Deployable } from "arkbattle/core/unit/capability/deployable/index.js";
-import type { Initial, Slot } from "arkbattle/core/unit/capability/occupancy/index.js";
 import type { Id as UnitId, Unit } from "arkbattle/core/unit/index.js";
 import type { Chess } from "../chess/chess.js";
 import type { Equipment } from "../equipment/equipment.js";
@@ -22,26 +19,9 @@ export interface Definition {
     readonly initialDeploymentLimit: number;
 }
 
-export interface PlacementContext {
-    readonly tile: TilePosition;
-    readonly direction: Direction | null;
-    readonly site: TileState;
-    readonly owner: Initial | null;
-}
-
-export interface PlacementDefinition {
-    readonly position: Exclude<TileState["placement"], "NONE">;
-    readonly slot: Slot;
-    readonly deploymentCost: number;
-    readonly allowsSiteCondition?: (condition: SiteCondition) => boolean;
-    readonly accepts?: (context: PlacementContext) => boolean;
-}
-
 export interface SummonDefinition {
     readonly id: string;
     readonly limit: number;
-    readonly range: readonly TilePosition[] | null;
-    readonly placement: PlacementDefinition;
 }
 
 export type FormationUnit =

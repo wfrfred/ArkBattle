@@ -1,3 +1,4 @@
+import type { InitialCard } from "arkbattle/core/battle/index.js";
 import { get } from "arkbattle/core/battlefield/map/map.js";
 import { at } from "arkbattle/core/battlefield/occupancy.js";
 import type { State as TileState } from "arkbattle/core/battlefield/map/tile.js";
@@ -11,7 +12,7 @@ import type { Equipment, EquipmentId } from "../equipment/equipment.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type { Ref } from "../ref.js";
-import type { FormationUnit, Placement, PlacementDefinition, State } from "./board.js";
+import type { FormationUnit, Placement, State } from "./board.js";
 
 export type ChessLocation =
     | { readonly type: "FIELD"; readonly placement: Placement }
@@ -131,10 +132,20 @@ export function snapshotPlacement(board: State, placement: Placement): Placement
     return { id: placement.ref.id, unit: placement.unit, tile, direction };
 }
 
-export function placementDefinition(board: State, unit: FormationUnit): PlacementDefinition {
-    return unit.type === "OPERATOR"
-        ? board.chess.get(unit.chess)!.form.placement
-        : unit.definition.placement;
+export function getCard(board: State, unit: FormationUnit): InitialCard {
+    if (unit.type === "OPERATOR") {
+        return board.chess.get(unit.chess)!.operator.card;
+    }
+
+    const { associatedCards } = board.chess.get(unit.owner)!.operator;
+    const card = associatedCards.find(
+        ({ unitDefinition }) => unitDefinition.id === unit.definition.id,
+    );
+    if (!card) {
+        throw new RangeError(`unknown summon card: ${unit.definition.id}`);
+    }
+
+    return card;
 }
 
 export function occupiedBy(board: State, tile: TilePosition, slot: Slot) {
@@ -151,7 +162,7 @@ export function placementAt(board: State, tile: TilePosition, slot: Slot): Place
 
 export function remainingDeployments(board: State): number {
     return board.placements.reduce(
-        (remaining, { unit }) => remaining - placementDefinition(board, unit).deploymentCost,
+        (remaining, { unit }) => remaining - getCard(board, unit).definition.slot,
         board.deploymentLimit,
     );
 }

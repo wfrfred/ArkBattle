@@ -2,13 +2,14 @@ import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import type { Initial as Destination } from "arkbattle/core/unit/capability/occupancy/index.js";
 import { addChess, placeChess, placeOnField, removeChess } from "../board/operations.js";
-import { assertPlacementRules } from "../board/placement.js";
 import { findChess, findPlacedChess, locateChess } from "../board/query.js";
 import { enableTarget, releaseTargets } from "../effects.js";
 import type { Equipment } from "../equipment/equipment.js";
 import { disableEquipment, enableEquipment, returnEquipment } from "../equipment/inventory.js";
 import { mergeEquipment } from "../equipment/merge.js";
-import { enableGarrisons, disableGarrisons } from "../garrison.js";
+import { initialize as createGarrison } from "../garrison/garrison.js";
+import { garrisonsOf } from "../garrison/query.js";
+import { enableGarrison, disableGarrison } from "../garrison/operations.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import { createRef, type Ref } from "../ref.js";
@@ -20,24 +21,28 @@ function getChess(this: object, match: MatchState): Chess | undefined {
     return reference.player.get(match)?.board.chess.get(reference);
 }
 
-export function createChess(self: PlayerState, { definition, form }: Input): Chess {
-    if (form !== definition.normal && form !== definition.golden) {
-        throw new RangeError("operator form does not belong to its definition");
-    }
-
-    assertNonnegativeSafeInteger(form.equipmentSlots, "equipment slots");
-    assertNonnegativeSafeInteger(form.sellPrice, "sell price");
-    assertPlacementRules(form.placement, form.summons);
-
+export function createChess(
+    match: MatchState,
+    player: Ref<PlayerState>,
+    { definition, form }: Input,
+): Chess {
+    const self = player.get(match)!;
+    const selected = definition.forms[form];
+    const { resolved: operator } = self.operators.get(selected)!;
+    const { equipmentSlots, sellPrice, garrisons } = selected;
     const id = self.board.nextChessId as ChessId;
+    const ref = createRef<Chess>({ player, id }, getChess);
 
     return {
-        ref: createRef<Chess>({ player: self.ref, id }, getChess),
+        ref,
         definition,
         form,
-        equipment: new Array<null>(form.equipmentSlots).fill(null),
-        sellPrice: form.sellPrice,
-        progress: new Map(),
+        operator,
+        equipment: new Array<null>(equipmentSlots).fill(null),
+        sellPrice,
+        garrisons: garrisons.map((entry, slot) =>
+            createGarrison(match, ref, { type: "INNATE", slot }, entry),
+        ),
     };
 }
 
@@ -49,29 +54,37 @@ function* wornEquipment(carrier: Chess): Iterable<Ref<Equipment>> {
     }
 }
 
-export function enableChess(self: PlayerState, id: ChessId): PlayerState {
+export function enableChess(match: MatchState, host: Ref<Chess>): MatchState {
+    const { player, id } = host;
+    const self = player.get(match)!;
     const placed = findPlacedChess(self.board, id);
     if (!placed) {
-        return self;
+        return match;
     }
 
-    self = enableTarget(self, id);
-    self = enableGarrisons(self, id);
+    let next = enableTarget(self, id);
 
     for (const item of wornEquipment(placed.chess)) {
-        self = enableEquipment(self, self.board.equipment.get(item)!, id);
+        next = enableEquipment(next, next.board.equipment.get(item)!, id);
     }
 
-    return self;
+    match = replaceIn(match, ["players", player.index], next);
+
+    for (const instance of garrisonsOf(match, host)) {
+        match = enableGarrison(match, instance.ref);
+    }
+
+    return match;
 }
 
-export function insert(self: PlayerState, item: Chess, position: Destination | null): PlayerState {
-    const registered = addChess(self.board, item);
+export function insert(match: MatchState, item: Chess, position: Destination | null): MatchState {
+    const { player } = item.ref;
+    const registered = addChess(player.get(match)!.board, item);
     const board = position
         ? placeOnField(registered, { type: "OPERATOR", chess: item.ref }, position).board
         : placeChess(registered, item.ref);
 
-    return enableChess({ ...self, board }, item.ref.id);
+    return enableChess(replaceIn(match, ["players", player.index, "board"], board), item.ref);
 }
 
 export function beginAcquisition(self: PlayerState, id: ChessId): PlayerState {
@@ -89,7 +102,7 @@ export function endAcquisition(self: PlayerState, id: ChessId): PlayerState {
 export function removeFromInventory(
     self: PlayerState,
     ids: ReadonlySet<ChessId>,
-    product: ChessId | null,
+    product: Ref<Chess> | null,
 ): PlayerState {
     if (!ids.size) {
         return self;
@@ -106,8 +119,6 @@ export function removeFromInventory(
         if (!location || location.type === "OVERFLOW") {
             continue;
         }
-
-        self = disableGarrisons(self, id);
 
         for (const item of wornEquipment(carrier)) {
             self = disableEquipment(self, self.board.equipment.get(item)!, id);
@@ -132,12 +143,22 @@ export function removeFromInventory(
 }
 
 export function removeCarriers(
-    self: PlayerState,
+    match: MatchState,
+    player: Ref<PlayerState>,
     materials: readonly Chess[],
-    product: ChessId | null,
-): PlayerState {
+    product: Ref<Chess> | null,
+): MatchState {
+    for (const carrier of materials) {
+        for (const instance of garrisonsOf(match, carrier.ref)) {
+            const current = instance.ref.get(match);
+            if (current) {
+                match = disableGarrison(match, current);
+            }
+        }
+    }
+
     const ids = new Set(materials.map((item) => item.ref.id));
-    self = removeFromInventory(self, ids, product);
+    let self = removeFromInventory(player.get(match)!, ids, product);
 
     for (const carrier of materials) {
         for (const item of wornEquipment(carrier)) {
@@ -145,7 +166,7 @@ export function removeCarriers(
         }
     }
 
-    return self;
+    return replaceIn(match, ["players", player.index], self);
 }
 
 export function mergeReturnedEquipment(

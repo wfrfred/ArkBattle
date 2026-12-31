@@ -1,3 +1,4 @@
+import type { OperatorResolver } from "arkbattle/content/operators/resolver.js";
 import type { Seed } from "arkbattle/core/common/rng.js";
 import type { BattleRules, BossDefinition, VersionSet } from "./battle/index.js";
 import type { SharedSelectionInput } from "./decision/decision.js";
@@ -25,6 +26,7 @@ export interface MatchDefinition {
     readonly rounds: readonly RoundDefinition[];
     readonly board: BoardDefinition;
     readonly shop: shop.Definition;
+    readonly resolveOperator: OperatorResolver;
     readonly operatorPool: PoolDefinition<ChessDefinition>;
     readonly equipmentPool: PoolDefinition<EquipmentDefinition>;
     readonly promotionOptions: number;

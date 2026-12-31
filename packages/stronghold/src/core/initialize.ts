@@ -18,6 +18,7 @@ import {
     playerIndex,
     type PlayerIndex,
     type PlayerState,
+    type PreparedOperator,
     type SelectedPlayer,
 } from "./player.js";
 import { initialize as initializePool } from "./pool/pool.js";
@@ -72,27 +73,41 @@ function createPlayerState(
     }
 
     const formIds = new Set<string>();
+    const operators = new Map<chess.FormDefinition, PreparedOperator>();
 
     for (const pool of [definition.operatorPool, personalPool]) {
         for (const chess of pool.keys()) {
             assertPositiveSafeInteger(chess.tier, "operator tier");
 
-            const { normal, golden } = chess;
-            if (
-                golden &&
-                (!Number.isSafeInteger(golden.requiredCopies) || golden.requiredCopies < 2)
-            ) {
-                throw new RangeError("a promotion requires at least two materials");
-            }
-            for (const form of golden ? [normal, golden] : [normal]) {
+            const loadout = loadouts.get(chess);
+
+            for (const key of ["NORMAL", "GOLDEN"] as const) {
+                const form = chess.forms[key];
                 if (!form.id || formIds.has(form.id)) {
                     throw new RangeError("operator forms require unique nonempty ids");
                 }
 
                 formIds.add(form.id);
 
-                if (!loadouts.has(form)) {
+                if (!loadout?.forms[key]) {
                     throw new RangeError("missing operator configuration for " + form.id);
+                }
+
+                const configuration = loadout.forms[key];
+                operators.set(form, {
+                    operatorId: loadout.operatorId,
+                    configuration,
+                    resolved: definition.resolveOperator(loadout.operatorId, configuration),
+                });
+
+                assertNonnegativeSafeInteger(form.equipmentSlots, "equipment slots");
+                assertNonnegativeSafeInteger(form.sellPrice, "sell price");
+                const summons = new Set<string>();
+
+                for (const summon of form.summons) {
+                    assert(!summons.has(summon.id), "duplicate summon type", RangeError);
+                    summons.add(summon.id);
+                    assertNonnegativeSafeInteger(summon.limit, "summon limit");
                 }
             }
         }
@@ -101,7 +116,7 @@ function createPlayerState(
     let self: PlayerState = {
         ref: createRef<PlayerState>({ index }, getPlayer),
         personalPool: initializePool(personalPool),
-        loadouts,
+        operators,
         lifePoints,
         eliminatedRound: null,
         hooks: Hooks.empty(),

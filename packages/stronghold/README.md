@@ -18,7 +18,9 @@
 
 ## 建局与状态
 
-[建局](src/core/initialize.ts)将本局身份 `matchId` 与可复用的 `MatchDefinition` 分开。定义声明模式、规则和战斗版本、轮表、容量、棋盘与启用内容。每种干员共用一份 [ChessDefinition](src/core/chess/chess.ts)，包含普通形态 `normal` 和精锐形态 `golden`。不可晋升时 `golden` 为 `null`。棋子实例引用定义和当前形态，装备槽、售价初值、驻守与布阵规则由形态提供。各席位的 `loadouts` 以形态引用为键保存技能、模组和练度，[锁阵](src/core/battle/plan.ts)时读取所属玩家的配置。车尔尼的两份示例配置见 [czernyLoadouts](src/content/garrison/czerny.ts)。
+[建局](src/core/initialize.ts)将本局身份 `matchId` 与可复用的 `MatchDefinition` 分开。定义声明模式、规则和战斗版本、轮表、容量、棋盘与启用内容。每种棋子共用一份 [ChessDefinition](src/core/chess/chess.ts)。普通和精锐分别用 `forms.NORMAL`、`forms.GOLDEN` 表示，两者都是 `ChessFormDefinition`，声明形态 ID、初始售价、装备槽数、固有驻守和允许预摆的召唤物。
+
+各席的 `SelectedPlayer.loadouts` 按棋子定义登记实际干员 ID 和两种形态的选配。建局时，`MatchDefinition.resolveOperator` 为公共池和本席自选池中的每种形态解析一次。结果按形态定义存入 `PlayerState.operators`。同席同形态的棋子共享一份 Battle `ResolvedOperator`，装备和驻守状态各自独立。牌库和商店仍以共享的棋子定义为键。示例见[车尔尼的选配](src/content/garrison/czerny.ts)。
 
 `startMatch` 按 `StartInput.players` 的顺序分配连续座次。每席的 `SelectedPlayer` 提供自选池、练度、生命值与策略。建局时资金为零，首轮与后续回合共用[休整流程](src/core/round/operations.ts)，依次结算收入、补货并派发休整开始通知。测试样本通过首轮收入设置资金，指定货品用商店操作上架。
 
@@ -47,7 +49,7 @@
 
 ## 业务时点和贡献
 
-每位玩家持有一份 `PlayerState.hooks`。策略和盟约在 `initialize` 登记整局规则。驻守、装备、玩家效果在 `onEnable` 登记，在 `onDisable` 按来源 ID 撤销。装卸只更新传入的玩家状态，锁阵可以在副本上撤掉未随战的授予，保留原局的登记。
+每位玩家持有一份 `PlayerState.hooks`。策略和盟约在 `initialize` 登记整局规则。驻守、装备、玩家效果在 `onEnable` 登记，在 `onDisable` 按来源 ID 撤销。装卸回调负责登记与撤销。锁阵在副本上撤掉未随战的授予及对应贡献，保留原局的登记。
 
 [派发](src/core/hook.ts)复用 Battle 的 [Hooks、Key 和 dispatch](../battle/src/core/common/hook.ts)。业务时点由类型化的键标识，`Hook<C, T>` 读取上下文及工作值，返回 `Result<T>`。通知的工作值为 `void`。按优先级降序执行，同级保持登记顺序。派发开始时固定候选 ID，全局阶段同时固定所有座次的候选。执行前按键和 ID 重读当前登记，再检查 `accepts`。撤销会跳过，原 ID 替换会执行新版，新 ID 等待下一次派发。换宿主后属于新绑定的监听应把宿主身份计入 ID。
 
@@ -59,9 +61,11 @@
 | --- | --- | --- |
 | 修正查询 | [价格与刷新](src/core/shop/query.ts)、[盟约](src/core/covenant/index.ts) | 报价和预览只读，使用结算时相同的贡献求值逻辑 |
 | 商店事件 | [商店派发](src/core/shop/hook.ts) | 上架前改写待发布页，交付前改写待交付商品。刷新、手动刷新、购买和升级在操作完成后分别通知 |
-| 定向执行 | [驻守](src/core/garrison.ts) | 一枚棋子可绑定多条特质。固有特质按棋子和绑定位定位，外授按棋子和授予号定位。晋升继承后，旧宿主不能再读写该进度。重触发只执行选中绑定，复制时传递当前调用路径，遇循环跳过该绑定 |
+| 定向执行 | [驻守](src/core/garrison/index.ts) | `garrisonsOf(match, host)` 按固有槽位和外授顺序返回实例。`executeGain`、`executePreparationFinished` 可以指定整枚棋子或单条驻守，复制时沿调用路径排除循环 |
 | 跨阶段授予 | [玩家效果](src/core/effects.ts) | 玩家与地块使用 `PlayerEffectDefinition`。`ChessEffectDefinition` 另外声明驻守、追加盟约和晋升继承。持有对象移除时解绑，暂存期间不提供持续贡献 |
 | 休整与战后 | [阶段派发](src/core/round/hook.ts) | 进入休整、休整结束和本轮战果归并分别派发。联防期间不重复进入休整或结算普通战 |
+
+每条[驻守定义](src/core/garrison/definition.ts)通过 `initialize` 建立独立的 `Garrison<S>` 实例状态。获得和售出分别调用 `onGain` 和 `onSold`，休整结束由符合位置要求的实例登记到玩家 Hook。回调读取 `self.state`，通过 `setGarrisonState(match, self.ref, state)` 写回。售出回调收到离场前的快照。晋升时固有特质按精锐形态重新建立，允许继承的外授特质保留状态并改绑新宿主，旧引用失效。
 
 授予的期限和随战范围分别声明。`battle: null` 不随战，仍可响应对局层业务，`HELD` 随持有入战，`DEPLOYED` 要求目标棋子上场。锁阵用同一组有效授予计算成员、驻守、受益和随战资料，随后只消费计划实际采用的 `NEXT_BATTLE`。这种一次性授予必须有随战范围。未被采用的授予保留到符合条件的下一场。Content 应保证该授予及其附带的驻守均不登记战后监听。
 
@@ -98,9 +102,9 @@
 
 [`pool.draw(match, player, candidates, count)`](src/core/pool/operations.ts) 按余量加权。同批每抽一份只从本批余量中扣除。某定义还剩两份就最多出现两次，候选总份数不足时只返回可抽出的份数。抽取只推进本席随机序列，抽取零份或候选为空时保留原对局。选奖若按不同模板等概率抽取，先将视图投影为定义序列，再交给 [`sample`](src/core/random.ts)。同批不放回是项目采用的抽样规则，证据边界见[案例 118](../../docs/research/cases/118-stronghold-pool-and-shop.md#刷新和占用)。
 
-[商店](src/core/shop/shop.ts)按 `Position { row, index }` 指向 `page.operators` 或 `page.equipment` 的一格。空格为 `null`，有货时保存 `{ product, frozen }`。`Product` 直接使用棋子或装备的构造输入 `{ definition, form }`，形态引用定义上的 `normal` 或 `golden`。普通抽取上架 `normal`。取得途径在发放装备时指定，延迟选择随奖励保存途径。`shop.initialize(definition)` 按一级配置创建两排空格，读取本级升级费，免费刷新次数从零开始。
+[商店](src/core/shop/shop.ts)按 `Position { row, index }` 指向 `page.operators` 或 `page.equipment` 的一格。空格为 `null`，有货时保存 `{ product, frozen }`。`Product` 直接使用棋子或装备的构造输入 `{ definition, form }`，棋子用 `NORMAL` 或 `GOLDEN` 索引形态，装备用定义上的 `normal` 或 `golden` 引用。普通抽取上架普通形态。取得途径在发放装备时指定，延迟选择随奖励保存途径。`shop.initialize(definition)` 按一级配置创建两排空格，读取本级升级费，免费刷新次数从零开始。
 
-`shop.Definition.prices` 以定义引用为键。基础价和个别商品的固定售价都在装配时填入该表。单格写入和整页发布均校验商品已定价、形态属于该定义。未定价的模板仍可用于招募和奖励。
+`shop.Definition.prices` 以定义引用为键。基础价和个别商品的固定售价都在装配时填入该表。单格写入和整页发布均校验商品已定价，装备形态还需属于对应定义。未定价的模板仍可用于招募和奖励。
 
 [商店状态](src/core/shop/shop.ts)的 `purchasePrice` 保存 `Contribution<PriceInput>`。静态修正直接提供 `PriceModifier`，只含指定价 `override` 和减价额 `discount`。动态修正通过 `(match, { player, product }) => PriceModifier | null` 按对局和商品求值。
 
@@ -172,9 +176,9 @@ const next = applyInput(match, match.players[seat]!.ref, input);
 
 [移动](src/core/board/move.ts)以房间确认的操作顺序为准，起点是整备栏下标或本席的 `placement.ref.id`。场内移动、转向和换位保留编号，被换位的一方保留朝向。撤回再部署分配新编号。[召唤](src/core/board/summon.ts)按交换完成后各自主人的位置和方向判定回收。无方向的召唤物使用 `direction: null`。
 
-玩家布阵时仅在构造 Unit 的过程中使用临时战斗状态。整备单位登记到场地后不触发战斗入场钩子。[放置校验](src/core/board/placement.ts)把当前形态和召唤组的配置交给 `deployable.canPlace`，读取地块当前状态和主人的场上单位。
+布阵从 `Chess.operator.card` 读取干员定义和部署位消耗。形态的 `summons` 只指定预摆类型与上限，实际可用的类型还须匹配本席选配的 `associatedCards`。构造 Unit 时使用临时战斗状态，登记到场地后不触发战斗入场钩子。[放置校验](src/core/board/placement.ts)复用 `deployable.canPlace`。卫戍允许远程干员站低地，召唤物的落点由自身限制结合主人的场上单位判定。
 
-[锁阵](src/core/battle/plan.ts)从场地读取位置与朝向，将本席单位编号、棋子编号和召唤定义 ID 写入 [LockedFormation](src/core/battle/contract.ts)。留在整备栏的干员也保留在 `LockedPlayer.chess` 中，由 `formation.bench` 引用。运行器负责按锁阵结果建牌、装配编队效果和部署场上单位。
+[锁阵](src/core/battle/plan.ts)从场地读取位置与朝向，将本席单位编号、棋子编号和召唤定义 ID 写入 [LockedFormation](src/core/battle/contract.ts)。留在整备栏的干员也保留在 `LockedPlayer.chess` 中，由 `formation.bench` 引用。计划只交付实际干员 ID、选配、驻守的来源、定义 ID 和私有状态等数据。驻守的状态须可按 JSON 往返，引用与回调留在整备侧。运行器负责按锁阵结果建牌、装配编队效果和部署场上单位。
 
 [补位](src/core/overflow.ts)按各自持有表的登记顺序处理。返装时若背包已满，返还的装备排在已溢出的装备之后。当两类同时有空位时，当前先补干员再补装备。这个顺序是项目约定，原生证据见 [Case 117](../../docs/research/cases/117-stronghold-preparation-and-battle.md#L73)。
 
@@ -188,7 +192,7 @@ const next = applyInput(match, match.players[seat]!.ref, input);
 | [取货](src/core/shop/purchase.ts)和[换货](src/core/shop/operations.ts) | `shop.take` 先整批撤架再依次取得，跳过购买优惠和购买通知。`getSlot` 和 `setSlot` 使用同一份 `Position<R>`。行已知时按行推导商品类型，行未确定时只能写入 `null` 撤架 |
 | [出售](src/core/chess/sale.ts) | `quoteSale` 返回棋子的当前售价。`sell` 复核回合、席位、棋子和售价。售出时归还库存、解绑棋子并结算售价，再按售出前的位置与盟约身份执行售出特质 |
 | [升级和冻结](src/core/shop/operations.ts) | `upgrade` 付款后升一级，新增栏位留空，容量不变也通知。`upgradePrice` 为零时免费，为 `null` 时满级。`setFrozen` 按位置批量设置冻结，跳过空格 |
-| [棋子](src/core/chess/index.ts) | 手牌从右向左补空。按模板所需份数自动晋升，优先保留合法场格与朝向，产物用新编号，归还穿戴物。普通晋升的免费招募从有余量的干员里选取高于中心一级、最高六阶的不同模板，数量上限由 `MatchDefinition.promotionOptions` 指定。直接晋升不发该招募 |
+| [棋子](src/core/chess/index.ts) | 手牌从右向左补空。普通晋升使用三枚材料。[星极的两枚晋升](../../docs/research/evidence/stronghold-mechanisms-20261229/operations.md)尚未接入。晋升优先保留合法场格与朝向，产物用新编号，归还穿戴物。普通晋升的免费招募从有余量的干员里选取高于中心一级、最高六阶的不同模板，数量上限由 `MatchDefinition.promotionOptions` 指定。直接晋升不发该招募 |
 | [装备](src/core/equipment/index.ts) | `WEAR` 穿戴，`CONSUME` 无槽使用，`CONSUME_SLOT` 指定槽位使用。替换需确认原物品。配方可取装备区和已穿的材料，先写成品、合成与进阶序号，再响应合成。直接升级不虚构合成 |
 | [溢出](src/core/overflow.ts) | 主动购买要求有空位。被动发放可暂存。新物品可以与可用材料合成，取得程序尚未结束的棋子暂缓成为晋升材料。补空不重复获得，锁阵清理剩余溢出 |
 | [布阵](src/core/board/index.ts) | `board.canMove` 和 `board.move` 共用落位、换位与召唤回收判定。`canMove` 只返回布尔值。提交移动后才更新驻守、补空和结算晋升 |
@@ -237,4 +241,6 @@ npm run check -w arkbattle-stronghold
 npm test -w arkbattle-stronghold
 ```
 
-[声明消费测试](test/api.ts)通过两个包入口检查身份、目标配对与操作权限。行为测试按重要语义选择区分场景。跨域示例见[招募与选奖](test/recruitment.test.js)、[跨轮收入与锁阵](test/round.test.js)和[联防与领袖](test/battle.test.js)。
+[声明消费测试](test/api.ts)通过两个包入口检查身份、目标配对与操作权限。[棋盘测试](test/board.test.js)使用 Battle 的实际干员定义，需要本仓库的 `assets/arknights-game-data` 子模块。
+
+行为测试以调查记录、实战样本和明确的领域契约为依据。用能区分正确与错误行为的输入，检查对玩家可见的结果。测试夹具只提供本例需要的资料，避免用假想的策略、跨席回调或重入场景倒推玩法和接口。跨域示例见[招募与选奖](test/recruitment.test.js)、[跨轮收入与锁阵](test/round.test.js)和[联防与领袖](test/battle.test.js)。

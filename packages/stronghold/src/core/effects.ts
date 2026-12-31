@@ -3,15 +3,12 @@ import { assertFiniteNumber } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { create, type Query } from "arkbattle/core/common/query.js";
 import type { TilePosition } from "arkbattle/core/geometry/coordinate.js";
-import type { ChessId } from "./chess/chess.js";
+import type { Chess, ChessId } from "./chess/chess.js";
 import { contains } from "arkbattle/core/battlefield/map/map.js";
 import { findChess, findPlacedChess } from "./board/query.js";
 import type { Covenant } from "./covenant/index.js";
-import {
-    enableGrantedGarrison,
-    disableGrantedGarrison,
-    type GarrisonDefinition,
-} from "./garrison.js";
+import { initialize as createGarrison, transfer, type Garrison } from "./garrison/garrison.js";
+import { enableGarrison, disableGarrison } from "./garrison/operations.js";
 import type { MatchState } from "./match.js";
 import type { PlayerIndex, PlayerState } from "./player.js";
 
@@ -48,7 +45,7 @@ export interface PlayerEffectDefinition extends EffectBehavior {
 export interface ChessEffectDefinition extends EffectBehavior {
     readonly battle: "HELD" | "DEPLOYED" | null;
     readonly inheritOnPromotion: boolean;
-    readonly garrison: GarrisonDefinition | null;
+    readonly garrison: Garrison["definition"] | null;
     readonly covenant: Covenant | null;
 }
 
@@ -76,10 +73,11 @@ interface EffectIdentity {
 }
 
 export interface ChessEffect extends ChessInput, EffectIdentity {
-    readonly progress: number;
+    readonly garrison: Garrison | null;
 }
 
-export type PlayerEffect = (PlayerInput & EffectIdentity) | ChessEffect;
+export type PlayerEffect =
+    (PlayerInput & EffectIdentity & { readonly garrison?: never }) | ChessEffect;
 
 export interface BattleGrant {
     readonly id: PlayerEffectId;
@@ -134,9 +132,6 @@ export function installPlayerEffect(
 ): MatchState {
     validateEffect(match, input);
     const self = player.get(match)!;
-    if (input.target.type === "CHESS" && !findChess(self.board, input.target.chess)) {
-        return match;
-    }
 
     const common = {
         id: self.nextEffectId as PlayerEffectId,
@@ -148,21 +143,32 @@ export function installPlayerEffect(
                 ? null
                 : { player: input.source.player, chess: input.source.chess },
     };
-    const effect: PlayerEffect = targetsChess(input)
-        ? {
-              ...common,
-              definition: input.definition,
-              target: { type: "CHESS", chess: input.target.chess },
-              progress: 0,
-          }
-        : {
-              ...common,
-              definition: input.definition,
-              target:
-                  input.target.type === "TILE"
-                      ? { type: "TILE", tile: [...input.target.tile] }
-                      : { type: "PLAYER" },
-          };
+    let effect: PlayerEffect;
+    if (targetsChess(input)) {
+        const host = findChess(self.board, input.target.chess);
+        if (!host) {
+            return match;
+        }
+
+        const { garrison } = input.definition;
+        effect = {
+            ...common,
+            definition: input.definition,
+            target: { type: "CHESS", chess: input.target.chess },
+            garrison: garrison
+                ? createGarrison(match, host.ref, { type: "GRANTED", effect: common.id }, garrison)
+                : null,
+        };
+    } else {
+        effect = {
+            ...common,
+            definition: input.definition,
+            target:
+                input.target.type === "TILE"
+                    ? { type: "TILE", tile: [...input.target.tile] }
+                    : { type: "PLAYER" },
+        };
+    }
 
     let next: PlayerState = {
         ...self,
@@ -171,34 +177,11 @@ export function installPlayerEffect(
     };
     if (active(next, effect)) {
         next = effect.definition.onEnable?.(next, effect) ?? next;
-
-        if (targetsChess(effect)) {
-            next = enableGrantedGarrison(next, effect);
-        }
     }
 
-    return replaceIn(match, ["players", player.index], next);
-}
+    match = replaceIn(match, ["players", player.index], next);
 
-function removeEffects(self: PlayerState, remove: (effect: PlayerEffect) => boolean): PlayerState {
-    let next = self;
-    const effects: PlayerEffect[] = [];
-
-    for (const effect of self.effects) {
-        if (!remove(effect)) {
-            effects.push(effect);
-            continue;
-        }
-        if (active(self, effect)) {
-            if (targetsChess(effect)) {
-                next = disableGrantedGarrison(next, effect);
-            }
-
-            next = effect.definition.onDisable?.(next, effect) ?? next;
-        }
-    }
-
-    return effects.length === self.effects.length ? self : { ...next, effects };
+    return effect.garrison ? enableGarrison(match, effect.garrison.ref) : match;
 }
 
 export function removePlayerEffect(
@@ -207,25 +190,50 @@ export function removePlayerEffect(
     id: PlayerEffectId,
 ): MatchState {
     const self = player.get(match)!;
-    const next = removeEffects(self, (effect) => effect.id === id);
+    const effect = self.effects.find((item) => item.id === id);
+    if (!effect) {
+        return match;
+    }
 
-    return replaceIn(match, ["players", player.index], next);
+    if (active(self, effect)) {
+        if (effect.garrison) {
+            match = disableGarrison(match, effect.garrison);
+        }
+        if (effect.definition.onDisable) {
+            const updated = effect.definition.onDisable(player.get(match)!, effect);
+            match = replaceIn(match, ["players", player.index], updated);
+        }
+    }
+
+    const remaining = player.get(match)!.effects.filter((item) => item.id !== id);
+
+    return replaceIn(match, ["players", player.index, "effects"], remaining);
 }
 
-export function expireRoundEffects(self: PlayerState, round: number): PlayerState {
-    return removeEffects(self, (effect) => effect.lifetime === "ROUND" && effect.round < round);
+export function expireRoundEffects(match: MatchState, player: Ref<PlayerState>): MatchState {
+    for (const effect of player.get(match)!.effects) {
+        if (effect.lifetime === "ROUND" && effect.round < match.round) {
+            match = removePlayerEffect(match, player, effect.id);
+        }
+    }
+
+    return match;
 }
 
 export function consumeBattleEffects(
-    self: PlayerState,
+    match: MatchState,
+    player: Ref<PlayerState>,
     grants: readonly BattleGrant[],
-): PlayerState {
+): MatchState {
     const used = new Set(grants.map((grant) => grant.id));
 
-    return removeEffects(
-        self,
-        (effect) => effect.lifetime === "NEXT_BATTLE" && used.has(effect.id),
-    );
+    for (const effect of player.get(match)!.effects) {
+        if (effect.lifetime === "NEXT_BATTLE" && used.has(effect.id)) {
+            match = removePlayerEffect(match, player, effect.id);
+        }
+    }
+
+    return match;
 }
 
 export function activePlayerEffects(
@@ -256,7 +264,7 @@ export function additionalCovenants(
 export function releaseTargets(
     self: PlayerState,
     removed: ReadonlySet<ChessId>,
-    product: ChessId | null,
+    product: Ref<Chess> | null,
 ): PlayerState {
     let next = self;
     const effects = self.effects.flatMap<PlayerEffect>((effect) => {
@@ -267,7 +275,13 @@ export function releaseTargets(
             next = effect.definition.onDisable?.(next, effect) ?? next;
         }
         if (product !== null && effect.definition.inheritOnPromotion) {
-            return [{ ...effect, target: { type: "CHESS", chess: product } }];
+            return [
+                {
+                    ...effect,
+                    target: { type: "CHESS", chess: product.id },
+                    garrison: effect.garrison && transfer(effect.garrison, product),
+                },
+            ];
         }
 
         return [];
@@ -276,20 +290,29 @@ export function releaseTargets(
     return { ...next, effects };
 }
 
-export function withBattleEffects(self: PlayerState): PlayerState {
-    return removeEffects(self, ({ definition, target }) => {
-        if (definition.battle === null) {
-            return true;
-        }
+export function withBattleEffects(match: MatchState): MatchState {
+    // 只在锁阵用的分支撤销未入选的效果及其贡献，原对局继续持有它们。
+    for (const { ref, board, effects } of match.players) {
+        for (const { id, definition, target } of effects) {
+            if (definition.battle === "HELD") {
+                continue;
+            }
 
-        return (
-            target.type === "CHESS" &&
-            definition.battle === "DEPLOYED" &&
-            !self.board.placements.some(
-                ({ unit }) => unit.type === "OPERATOR" && unit.chess.id === target.chess,
-            )
-        );
-    });
+            if (
+                definition.battle === "DEPLOYED" &&
+                target.type === "CHESS" &&
+                board.placements.some(
+                    ({ unit }) => unit.type === "OPERATOR" && unit.chess.id === target.chess,
+                )
+            ) {
+                continue;
+            }
+
+            match = removePlayerEffect(match, ref, id);
+        }
+    }
+
+    return match;
 }
 
 export function battleGrants(match: MatchState, player: Ref<PlayerState>): readonly BattleGrant[] {

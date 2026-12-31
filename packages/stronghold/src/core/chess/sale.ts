@@ -4,8 +4,9 @@ import { reconcileSummons } from "../board/summon.js";
 import { findPlacedChess, snapshotPlacement } from "../board/query.js";
 import { memberships } from "../covenant/index.js";
 import { credit } from "../economy.js";
-import { garrisonsOf, type GarrisonSoldContext } from "../garrison.js";
-import { dispatchLocal } from "../hook.js";
+import { garrisonsOf } from "../garrison/query.js";
+import { sold } from "../garrison/operations.js";
+import type { SoldContext } from "../garrison/definition.js";
 import type { MatchState } from "../match.js";
 import { refill } from "../overflow.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
@@ -41,7 +42,7 @@ function commitSale(
     current: ChessDetails["location"],
 ): MatchState {
     const { id } = chess.ref;
-    const location: GarrisonSoldContext["location"] =
+    const location: SoldContext["location"] =
         current.type === "FIELD"
             ? {
                   type: "FIELD",
@@ -49,13 +50,9 @@ function commitSale(
               }
             : current;
     const covenants = memberships(match, player, id);
-    const sold = garrisonsOf(match, player, id);
+    const instances = garrisonsOf(match, chess.ref);
     match = releaseOperators(match, player, [chess]);
-    match = replaceIn(
-        match,
-        ["players", player.index],
-        removeCarriers(player.get(match)!, [chess], null),
-    );
+    match = removeCarriers(match, player, [chess], null);
     match = reconcileSummons(match, player);
 
     const ordinal = player.get(match)!.chess.roundSold + 1;
@@ -63,16 +60,10 @@ function commitSale(
     match = mergeReturnedEquipment(match, player, [chess]);
     match = credit(match, player, chess.sellPrice);
 
-    for (const { source, definition, progress } of sold) {
-        match = dispatchLocal(match, definition.sold, {
-            player,
-            chess,
-            location,
-            covenants,
-            ordinal,
-            source,
-            progress,
-        });
+    const context = { chess, location, covenants, ordinal };
+
+    for (const instance of instances) {
+        match = sold(match, instance, context);
     }
 
     return refill(match, player);

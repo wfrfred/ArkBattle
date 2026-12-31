@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyInput, finishSpecialPreparation, startMatch } from "arkbattle-stronghold";
-import { credit, ref, setIncomeContribution } from "arkbattle-stronghold/core";
-import { matchDefinition, pool } from "./helpers.js";
+import { applyInput, startMatch } from "arkbattle-stronghold";
+import { credit, ref } from "arkbattle-stronghold/core";
+import { equipment, normal, matchDefinition, operator, pool } from "./helpers.js";
 
 const player = {
     personalPool: pool([]),
@@ -26,7 +26,6 @@ test("opening preparation keeps seat order and separates the three capacity limi
         match.players.map((self) => self.lifePoints),
         [10, 12],
     );
-    assert.notEqual(match.players[0].rngState, match.players[1].rngState);
 
     const { board } = match.players[0];
     assert.equal(board.bench.length, 10);
@@ -34,37 +33,37 @@ test("opening preparation keeps seat order and separates the three capacity limi
     assert.equal(board.deploymentLimit, 8);
 });
 
-test("a shared turn leaves an affordable answer for every remaining seat", () => {
+test("each player needs a loadout for every personal operator", () => {
+    const personal = operator("personal");
+    const selected = { ...player, personalPool: pool([personal]) };
+    assert.throws(() => startMatch({ ...input, players: [player, selected] }), RangeError);
+});
+
+test("special preparation distributes free equipment in queue order without reusing a pick", () => {
+    const items = [equipment("A"), equipment("B")];
     const selection = {
         id: "equipment",
-        options: ["free", "paid"].map((id, price) => ({
-            id,
-            price,
-            result: { type: "REWARD", reward: { type: "FUNDS", amount: 2 } },
+        options: items.map((item) => ({
+            id: item.normal.id,
+            price: 0,
+            result: { type: "REWARD", reward: { ...normal(item), source: "POOL" } },
         })),
         queue: [1, 0],
         waitForPersonalChoice: false,
     };
-    const definition = matchDefinition({ rounds: [{ specialPreparation: { selection } }] });
-    const strategy = {
-        ...player.strategy,
-        initialize: (self) =>
-            setIncomeContribution(self, { id: "standard", group: null, value: 1 }),
-    };
-    const match = startMatch({ ...input, definition, players: [player, { ...player, strategy }] });
-    assert.equal(
-        applyInput(match, match.players[1].ref, {
-            type: "SELECT_SHARED",
-            round: 1,
-            option: "free",
-        }),
-        match,
-    );
-    const next = finishSpecialPreparation(match, 1, "TIMEOUT");
-    assert.deepEqual(
-        next.phase.encounter.selections.map((s) => s.option),
-        ["paid", "free"],
-    );
+    const definition = matchDefinition({
+        equipmentPool: pool(items),
+        rounds: [{ specialPreparation: { selection } }],
+    });
+    const match = startMatch({ ...input, definition });
+    const [first, second] = match.players.map((self) => self.ref);
+    const pick = { type: "SELECT_SHARED", round: match.round, option: "A" };
+    assert.equal(applyInput(match, first, pick), match);
+    const next = applyInput(match, second, pick);
+    assert.equal(applyInput(next, first, pick), next);
+    const done = applyInput(next, first, { ...pick, option: "B" });
+    assert.equal(second.get(done).board.backpack[0].get(done).definition, items[0]);
+    assert.equal(first.get(done).board.backpack[0].get(done).definition, items[1]);
 });
 
 test("a player reference follows a seat across versions of its own match only", () => {

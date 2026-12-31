@@ -4,6 +4,7 @@ import { assertNonnegativeSafeInteger } from "arkbattle/core/common/assert.js";
 import { replaceIn } from "arkbattle/core/common/object.js";
 import { Tile, type TilePosition } from "arkbattle/core/geometry/coordinate.js";
 import { Hooks } from "arkbattle/core/hook.js";
+import { hasFacing } from "arkbattle/core/unit/capability/facing/index.js";
 import type { Initial } from "arkbattle/core/unit/capability/occupancy/index.js";
 import { initialize, ref, type Unit } from "arkbattle/core/unit/index.js";
 import type { Deployable } from "arkbattle/core/unit/capability/deployable/index.js";
@@ -13,7 +14,7 @@ import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type { Ref } from "../ref.js";
 import type { FormationUnit, Placement, State } from "./board.js";
-import { unitDefinition } from "./placement.js";
+import { getCard } from "./query.js";
 
 export function addChess(board: State, item: Chess): State {
     return { ...board, chess: board.chess.add(item.ref, item), nextChessId: board.nextChessId + 1 };
@@ -78,9 +79,12 @@ export function placeOnField(
     });
     const tile: TilePosition = [...destination.tile];
     const { state, value } = initialize(battle, {
-        definition: unitDefinition(board, unit),
+        definition: getCard(board, unit).unitDefinition,
         position: Tile.center(tile),
-        initial: { occupancy: { tile, direction: destination.direction } },
+        initial: {
+            facing: { direction: destination.direction === "LEFT" ? "LEFT" : "RIGHT" },
+            occupancy: { tile, direction: destination.direction },
+        },
         hooks: Hooks.empty(),
     });
     const placement: Placement = { unit, ref: ref(value) };
@@ -116,6 +120,10 @@ export function removeFromField(board: State, removed: readonly Placement[]): St
 }
 
 function relocate(unit: Unit & Deployable, { tile, direction }: Initial): Unit & Deployable {
+    if (hasFacing(unit)) {
+        unit = replaceIn(unit, ["facing", "direction"], direction === "LEFT" ? "LEFT" : "RIGHT");
+    }
+
     return {
         ...unit,
         position: Tile.center(tile),

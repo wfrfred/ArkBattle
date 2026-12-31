@@ -2,29 +2,15 @@ import type { State as BattleState } from "arkbattle/core/battle/state.js";
 import * as room from "arkbattle-stronghold";
 import * as rules from "arkbattle-stronghold/core";
 
-const bonus = {
-    id: "bonus",
-    battle: "DEPLOYED",
-    garrison: null,
-    covenant: "YAN",
-    inheritOnPromotion: false,
-} satisfies rules.ChessEffectDefinition;
-
-export const targetCommand = {
-    id: "select-carrier",
-    cost: 1,
-    target: "CHESS",
-    usage: { type: "ROUND", count: 1 },
-    duringRecruitment: false,
-    execute: (match, { player, target }) =>
-        rules.installPlayerEffect(match, player, {
-            target,
-            definition: bonus,
-            lifetime: "NEXT_BATTLE",
-            amount: 1,
-            source: null,
-        }),
-} satisfies rules.CommandDefinition;
+interface Progress {
+    readonly count: number;
+}
+declare const trait: rules.GarrisonDefinition<Progress>;
+declare const instance: rules.Garrison<Progress>;
+declare const keepPage: rules.Hook<rules.shop.RefreshContext, rules.shop.Page>;
+declare const delivery: rules.Hook<rules.shop.PurchaseContext, rules.shop.Product>;
+declare const price: rules.Contribution<rules.shop.PriceInput>;
+declare const bonus: rules.ChessEffectDefinition;
 
 function consumer(
     match: room.MatchState,
@@ -35,14 +21,12 @@ function consumer(
     item: room.ShopSlot<room.EquipmentInput>,
 ) {
     const self = player.get(match)!;
+    [trait] satisfies room.ChessFormDefinition["garrisons"];
+    rules.setGarrisonState(match, instance.ref, { count: instance.state.count + 1 });
+    // @ts-expect-error 写回状态须与驻守实例的类型一致。
+    rules.setGarrisonState(match, instance.ref, { count: "1" });
     // @ts-expect-error 玩家引用只能从对局状态读取。
     player.get(battle);
-    const keepPage: rules.Hook<rules.shop.RefreshContext, rules.shop.Page> = {
-        id: "keep-page",
-        priority: 0,
-        accepts: (_, { source }) => source !== "RULE",
-        invoke: (state, _, value) => ({ state, value }),
-    };
     self.hooks.set(rules.shop.beforeStock, keepPage);
     // @ts-expect-error 抽取前只能修改候选池，不能传入商品页。
     self.hooks.set(rules.shop.beforeDraw, keepPage);
@@ -51,18 +35,7 @@ function consumer(
     rules.shop.refresh(match, player);
     rules.shop.roundRefresh(match, player);
     rules.shop.manualRefresh(match, player);
-    const sale: rules.Contribution<rules.shop.PriceInput> = {
-        id: "sale",
-        group: null,
-        value: (_, { product }) =>
-            rules.shop.isOperator(product) ? { override: null, discount: 1 } : null,
-    };
-    rules.shop.setPurchasePriceContribution(self, sale);
-    const delivery: rules.Hook<rules.shop.PurchaseContext, rules.shop.Product> = {
-        id: sale.id,
-        priority: 0,
-        invoke: (state, _, value) => ({ state, value }),
-    };
+    rules.shop.setPurchasePriceContribution(self, price);
     self.hooks.set(rules.shop.beforeDelivery, delivery);
     // @ts-expect-error 成交通知不能改写交付物。
     self.hooks.set(rules.shop.purchased, delivery);
@@ -79,7 +52,7 @@ function consumer(
     const unit = room.getSlot(self.shop.page, operator);
     const gear = room.getSlot(self.shop.page, { row: "equipment", index: 0 });
     rules.shop.setSlot(match, player, operator, unit);
-    rules.shop.setSlot(match, player, { row: "equipment", index: 1 }, gear);
+    rules.shop.setSlot(match, player, { row: "equipment", index: 0 }, gear);
     rules.shop.setSlot(match, player, position, null);
     // @ts-expect-error 行未确定时只能清空栏位。
     rules.shop.setSlot(match, player, position, item);

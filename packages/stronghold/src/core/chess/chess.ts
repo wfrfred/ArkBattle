@@ -6,38 +6,34 @@ import type { PlayerState } from "../player.js";
 import type { Contribution } from "arkbattle/core/common/contribution.js";
 import type { Covenant } from "../covenant/index.js";
 import type { Equipment, Input as EquipmentInput } from "../equipment/index.js";
-import type { PlacementDefinition, SummonDefinition } from "../board/board.js";
-import type { GarrisonDefinition } from "../garrison.js";
+import type { SummonDefinition } from "../board/board.js";
+import type { Garrison } from "../garrison/garrison.js";
+import type { ResolvedOperator } from "arkbattle/content/operators/resolver.js";
 
 export type ChessId = number & { readonly chess: unique symbol };
 
 export type Tier = 1 | 2 | 3 | 4 | 5 | 6;
 
-export interface ChessForm {
+export type Form = "NORMAL" | "GOLDEN";
+
+export interface FormDefinition {
     readonly id: string;
     readonly sellPrice: number;
     readonly equipmentSlots: number;
-    readonly garrisons: readonly GarrisonDefinition[];
-    readonly placement: PlacementDefinition;
+    readonly garrisons: readonly Garrison["definition"][];
     readonly summons: readonly SummonDefinition[];
-}
-
-export interface GoldenChessForm extends ChessForm {
-    readonly requiredCopies: number;
 }
 
 export interface ChessDefinition {
     readonly type: "OPERATOR";
-    readonly operatorId: string;
     readonly tier: Tier;
     readonly covenants: readonly Covenant[];
-    readonly normal: ChessForm;
-    readonly golden: GoldenChessForm | null;
+    readonly forms: Readonly<Record<Form, FormDefinition>>;
 }
 
 export interface Input {
     readonly definition: ChessDefinition;
-    readonly form: ChessForm;
+    readonly form: Form;
 }
 
 export function isOperator(input: Input | EquipmentInput): input is Input {
@@ -49,10 +45,11 @@ export interface Chess extends Identified<{
     readonly id: ChessId;
 }> {
     readonly definition: ChessDefinition;
-    readonly form: ChessForm;
+    readonly form: Form;
     readonly equipment: readonly (Ref<Equipment> | null)[];
     readonly sellPrice: number;
-    readonly progress: ReadonlyMap<number, number>;
+    readonly operator: ResolvedOperator;
+    readonly garrisons: readonly Garrison[];
 }
 
 export interface GainCountContext {

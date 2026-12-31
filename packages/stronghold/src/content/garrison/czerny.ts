@@ -1,92 +1,79 @@
-import { normal as normalSite } from "arkbattle/content/terrain/condition.js";
 import {
     acquireEquipment,
     type ChessDefinition,
-    type ChessForm,
-    type GoldenChessForm,
+    type ChessFormDefinition,
     type SelectedPlayer,
-    type GarrisonTriggerContext,
-    type Hook,
+    type GarrisonDefinition,
 } from "../../core/index.js";
 import { leithanienDrum } from "../equipment/leithanien-drum.js";
 
-function grantDrums(count: number): Hook<GarrisonTriggerContext> {
+function grantDrums(id: string, count: number): GarrisonDefinition {
     return {
-        id: "czerny/grant-drums",
-        priority: 0,
-        invoke(match, { player }) {
+        id,
+        location: "BOARD_AND_BENCH",
+        initialize: () => ({}),
+        onGain(match, self) {
             for (let i = 0; i < count; i++) {
                 match = acquireEquipment(
                     match,
-                    player,
+                    self.ref.host.player,
                     { definition: leithanienDrum, form: leithanienDrum.normal },
                     "GRANT",
                 );
             }
 
-            return { state: match, value: undefined };
+            return match;
         },
     };
 }
 
-const placement = {
-    position: "MELEE",
-    slot: "OCCUPANT",
-    deploymentCost: 1,
-    allowsSiteCondition: (condition: symbol) => condition === normalSite,
-} as const;
-
-const normal: ChessForm = {
+const normal: ChessFormDefinition = {
     id: "chess_char_3_01_a",
-    equipmentSlots: 2,
-    placement,
-    summons: [],
     sellPrice: 1,
-    garrisons: [{ id: "garrison_210_a", location: "BOARD_AND_BENCH", gain: [grantDrums(1)] }],
-};
-
-const golden: GoldenChessForm = {
-    id: "chess_char_3_01_b",
-    requiredCopies: 3,
     equipmentSlots: 2,
-    placement,
     summons: [],
-    sellPrice: 1,
-    garrisons: [{ id: "garrison_210_b", location: "BOARD_AND_BENCH", gain: [grantDrums(2)] }],
+    garrisons: [grantDrums("garrison_210_a", 1)],
 };
 
 export const czerny: ChessDefinition = {
     type: "OPERATOR",
-    operatorId: "char_4047_pianst",
     tier: 3,
     covenants: ["LEITHANIEN", "FORTITUDE"],
-    normal,
-    golden,
+    forms: {
+        NORMAL: normal,
+        GOLDEN: {
+            ...normal,
+            id: "chess_char_3_01_b",
+            garrisons: [grantDrums("garrison_210_b", 2)],
+        },
+    },
 };
 
 export const czernyLoadouts: SelectedPlayer["loadouts"] = new Map([
     [
-        normal,
+        czerny,
         {
-            elite: 2,
-            level: 1,
-            skillLevel: 4,
-            potential: 1,
-            trust: 0,
-            skillIndex: 1,
-            module: null,
-        },
-    ],
-    [
-        golden,
-        {
-            elite: 2,
-            level: 60,
-            skillLevel: 7,
-            potential: 1,
-            trust: 0,
-            skillIndex: 1,
-            module: { id: "uniequip_002_pianst", level: 1 },
+            operatorId: "char_4047_pianst",
+            forms: {
+                NORMAL: {
+                    elite: 2,
+                    level: 1,
+                    skillLevel: 4,
+                    potential: 1,
+                    trust: 0,
+                    skillIndex: 1,
+                    module: null,
+                },
+                GOLDEN: {
+                    elite: 2,
+                    level: 60,
+                    skillLevel: 7,
+                    potential: 1,
+                    trust: 0,
+                    skillIndex: 1,
+                    module: { id: "uniequip_002_pianst", level: 1 },
+                },
+            },
         },
     ],
 ]);

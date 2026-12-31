@@ -4,7 +4,7 @@ import type { Ref } from "../ref.js";
 import { findPlacedChess, type ChessLocation } from "../board/query.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { targetEffects, type ChessEffect } from "../effects.js";
-import { garrisonsOf, type GarrisonBinding } from "../garrison.js";
+import { garrisonsOf, type Garrison } from "../garrison/index.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
 import type { Chess, ChessId } from "./chess.js";
@@ -13,7 +13,7 @@ export interface ChessDetails {
     readonly chess: Chess;
     readonly location: Exclude<ChessLocation, { type: "OVERFLOW" }>;
     readonly covenants: readonly Covenant[];
-    readonly garrisons: readonly GarrisonBinding[];
+    readonly garrisons: readonly Garrison[];
     readonly effects: readonly ChessEffect[];
 }
 
@@ -31,7 +31,7 @@ export function getChessDetails(
     return {
         ...located,
         covenants: memberships(match, player, id),
-        garrisons: garrisonsOf(match, player, id),
+        garrisons: garrisonsOf(match, located.chess.ref),
         effects: targetEffects(self, id),
     };
 }

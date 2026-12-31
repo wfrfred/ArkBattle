@@ -4,7 +4,7 @@ import { addEquipment } from "../board/operations.js";
 import { findPlacedChess } from "../board/query.js";
 import { memberships, type Covenant } from "../covenant/index.js";
 import { createEquipment } from "../equipment/inventory.js";
-import { repeatGain } from "../garrison.js";
+import { repeatGain } from "../garrison/operations.js";
 import { notify, type Invocation } from "../hook.js";
 import type { MatchState, Result } from "../match.js";
 import { refill } from "../overflow.js";
@@ -28,13 +28,13 @@ export function storeAcquiredChess(
     player: Ref<PlayerState>,
     input: Input,
 ): Result<Invocation> {
-    return storeChess(match, player, createChess(player.get(match)!, input));
+    return storeChess(match, player, createChess(match, player, input));
 }
 
 function storeChess(match: MatchState, player: Ref<PlayerState>, item: Chess): Result<Invocation> {
     const before = match;
     match = occupyOperators(match, player, [item]);
-    const self = beginAcquisition(insert(player.get(match)!, item, null), item.ref.id);
+    const self = beginAcquisition(player.get(match)!, item.ref.id);
     const ordinal = self.chess.roundGained + 1;
     match = replaceIn(
         match,
@@ -42,6 +42,7 @@ function storeChess(match: MatchState, player: Ref<PlayerState>, item: Chess): R
         replaceIn(self, ["chess", "roundGained"], ordinal),
     );
 
+    match = insert(match, item, null);
     const context: OperatorGainedContext = {
         player,
         chess: item,
@@ -61,7 +62,7 @@ function finishGain(
     const { id } = item.ref;
     let promotion = preparePromotion(match, player, id, "GAIN");
     if (!promotion) {
-        const next = repeatGain(match, player, id, gainCount(before, player, item));
+        const next = repeatGain(match, item.ref, gainCount(before, player, item));
         // 同步发放和补位都可能在获得特质执行期间凑齐材料。
         if (next !== match) {
             promotion = preparePromotion(next, player, id, "GAIN");
@@ -119,7 +120,7 @@ export function copyChess(match: MatchState, player: Ref<PlayerState>, chess: Ch
     const next = replaceIn(match, ["players", player.index], self);
 
     const { state, value: finish } = storeChess(next, player, {
-        ...createChess(self, original),
+        ...createChess(next, player, original),
         equipment,
     });
 

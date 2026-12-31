@@ -1,10 +1,10 @@
 import type { FormationUnit } from "../board/board.js";
 import { snapshotPlacement } from "../board/query.js";
-import type { ChessForm } from "../chess/chess.js";
+import type { OperatorConfiguration } from "arkbattle/content/operators/resolver.js";
 import type { Ref } from "../ref.js";
 import { activeCovenants, memberships } from "../covenant/index.js";
 import { battleGrants } from "../effects.js";
-import { garrisonsOf } from "../garrison.js";
+import { garrisonsOf } from "../garrison/query.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { Encounter } from "../phase.js";
 import type { PlayerIndex, PlayerState } from "../player.js";
@@ -13,7 +13,6 @@ import type {
     BatchId,
     BattlePlan,
     BattleResult,
-    LockedChess,
     LockedPlayer,
     LockedUnit,
     NormalSettlement,
@@ -22,12 +21,7 @@ import type {
 } from "./contract.js";
 import { lockCovenants, resumeCovenants } from "./covenants.js";
 
-function lockConfiguration(self: PlayerState, form: ChessForm): LockedChess["configuration"] {
-    const input = self.loadouts.get(form);
-    if (!input) {
-        throw new RangeError("missing operator configuration for " + form.id);
-    }
-
+function lockConfiguration(input: OperatorConfiguration): OperatorConfiguration {
     const { module } = input;
 
     return {
@@ -52,30 +46,39 @@ function lockPlayer(match: MatchState, player: Ref<PlayerState>, region: number)
     const { bench, placements, deploymentLimit } = self.board;
     const chess = self.board.chess
         .values()
-        .map(({ ref: { id }, definition, form, equipment }) => ({
-            id,
-            definitionId: form.id,
-            normalId: definition.normal.id,
-            operatorId: definition.operatorId,
-            configuration: lockConfiguration(self, form),
-            isGolden: form === definition.golden,
-            tier: definition.tier,
-            equipment: equipment.map((reference) => {
-                if (reference === null) {
-                    return null;
-                }
+        .map(({ ref, definition, form, equipment }) => {
+            const { id } = ref;
+            const operator = self.operators.get(definition.forms[form])!;
 
-                const item = reference.get(match)!;
+            return {
+                id,
+                definitionId: definition.forms[form].id,
+                normalId: definition.forms.NORMAL.id,
+                operatorId: operator.operatorId,
+                configuration: lockConfiguration(operator.configuration),
+                isGolden: form === "GOLDEN",
+                tier: definition.tier,
+                equipment: equipment.map((reference) => {
+                    if (reference === null) {
+                        return null;
+                    }
 
-                return { id: reference.id, definitionId: item.form.id, progress: item.progress };
-            }),
-            covenants: memberships(match, player, id),
-            garrisons: garrisonsOf(match, player, id).map(({ source, definition, progress }) => ({
-                source,
-                definitionId: definition.id,
-                progress,
-            })),
-        }))
+                    const item = reference.get(match)!;
+
+                    return {
+                        id: reference.id,
+                        definitionId: item.form.id,
+                        progress: item.progress,
+                    };
+                }),
+                covenants: memberships(match, player, id),
+                garrisons: garrisonsOf(match, ref).map(({ ref, definition, state }) => ({
+                    source: ref.source,
+                    definitionId: definition.id,
+                    state,
+                })),
+            };
+        })
         .toArray();
 
     return {

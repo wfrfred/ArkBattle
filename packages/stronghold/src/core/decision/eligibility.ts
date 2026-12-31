@@ -1,5 +1,6 @@
 import type { Ref } from "../ref.js";
 import type { ChoiceOption, ChoiceResult, PersonalChoice } from "./decision.js";
+import { isOperator } from "../chess/chess.js";
 import { bountyIds } from "../encounter.js";
 import { activePlayers, type MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
@@ -41,6 +42,7 @@ export function canDeliver(match: MatchState, result: ChoiceResult): boolean {
 
     return (
         "type" in reward ||
+        isOperator(reward) ||
         reward.form === reward.definition.normal ||
         (reward.definition.golden !== null && reward.form === reward.definition.golden)
     );

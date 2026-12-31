@@ -17,11 +17,12 @@ export function refill(match: MatchState, player: Ref<PlayerState>): MatchState 
         if (board.bench.includes(null)) {
             const item = overflowChess(board).find(({ ref }) => !self.chess.acquiring.has(ref.id));
             if (item) {
-                const next = enableChess(
-                    { ...self, board: placeChess(board, item.ref) },
-                    item.ref.id,
+                match = replaceIn(
+                    match,
+                    ["players", player.index, "board"],
+                    placeChess(board, item.ref),
                 );
-                match = replaceIn(match, ["players", player.index], next);
+                match = enableChess(match, item.ref);
                 const promotion = preparePromotion(match, player, item.ref.id, "REFILL");
                 if (promotion) {
                     match = settlePromotion(promotion);

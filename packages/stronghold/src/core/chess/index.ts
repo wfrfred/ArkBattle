@@ -3,8 +3,8 @@ export { setGainCountContribution, removeGainCountContribution } from "./chess.j
 export type {
     Chess,
     ChessDefinition,
-    ChessForm,
-    GoldenChessForm,
+    Form,
+    FormDefinition,
     GainCount,
     GainCountContext,
     ChessId,

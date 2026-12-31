@@ -1,18 +1,36 @@
+import { create as createCard } from "arkbattle/content/operators/common/card.js";
+import { operatorPlacement } from "arkbattle/content/operators/common/unit.js";
 import { normal as normalSite } from "arkbattle/content/terrain/condition.js";
 import { normal as normalTerrain } from "arkbattle/content/terrain/definition.js";
+import { initialCard } from "arkbattle/core/battle/index.js";
 import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
 import { create as createTile } from "arkbattle/core/battlefield/map/tile.js";
 import { Tiles } from "arkbattle/core/battlefield/map/tiles.js";
 import { create as createBattlefield } from "arkbattle/core/battlefield/state.js";
+import { Hooks } from "arkbattle/core/hook.js";
 import { applyInput, startMatch } from "arkbattle-stronghold";
+import { czernyLoadouts, shopLevels } from "arkbattle-stronghold/content";
 import { shop } from "arkbattle-stronghold/core";
 
-const placement = {
-    position: "ALL",
-    slot: "OCCUPANT",
-    deploymentCost: 1,
-    allowsSiteCondition: (condition) => condition === normalSite,
-};
+function resolveOperator(id) {
+    const card = initialCard({
+        definition: createCard({ cost: 0, redeployTime: 0 }),
+        unitDefinition: {
+            id,
+            hooks: Hooks.empty(),
+            occupancy: { slot: "OCCUPANT" },
+            deployable: {
+                placement: "MELEE",
+                placementRestrictions: [
+                    { id: "placement", group: null, value: operatorPlacement("MELEE") },
+                ],
+                retreatRestrictions: [],
+                refund: null,
+            },
+        },
+    });
+    return { card, associatedCards: [], effects: [] };
+}
 
 export function tile(placement, elevation, siteCondition = normalSite) {
     return createTile({
@@ -38,24 +56,6 @@ const map = createMap(
     [],
 );
 
-export function garrison(id, overrides = {}) {
-    return { id, location: "BOARD", ...overrides };
-}
-
-export function effect(id, overrides = {}) {
-    return { id, battle: null, ...overrides };
-}
-
-export function chessEffect(id, overrides = {}) {
-    return {
-        ...effect(id),
-        inheritOnPromotion: false,
-        garrison: null,
-        covenant: null,
-        ...overrides,
-    };
-}
-
 export function configuration(overrides = {}) {
     return {
         elite: 2,
@@ -74,27 +74,18 @@ function form(id, overrides) {
         id,
         sellPrice: overrides.sellPrice ?? 1,
         equipmentSlots: overrides.equipmentSlots ?? 2,
-        placement: { ...placement, ...overrides.placement },
-        garrisons: (overrides.garrisons ?? []).map((item) => garrison(item.id, item)),
-        summons: (overrides.summons ?? []).map((item) => ({
-            range: null,
-            ...item,
-            placement: { ...placement, ...item.placement },
-        })),
+        garrisons: overrides.garrisons ?? [],
+        summons: overrides.summons ?? [],
     };
 }
 
 export function operator(id, overrides = {}) {
-    const { tier = 1, operatorId = id, covenants = [], golden } = overrides;
+    const { tier = 1, covenants = [], golden = {} } = overrides;
     return {
         type: "OPERATOR",
-        operatorId,
         tier,
         covenants,
-        normal: form(id, overrides),
-        golden: golden
-            ? { ...form(golden.id, golden), requiredCopies: golden.requiredCopies }
-            : null,
+        forms: { NORMAL: form(id, overrides), GOLDEN: form(golden.id ?? `${id}-golden`, golden) },
     };
 }
 
@@ -110,24 +101,15 @@ export function equipment(id, overrides = {}) {
 }
 
 export function normal(definition) {
-    return { definition, form: definition.normal };
+    return { definition, form: definition.type === "OPERATOR" ? "NORMAL" : definition.normal };
 }
 
 export function golden(definition) {
-    return { definition, form: definition.golden };
+    return { definition, form: definition.type === "OPERATOR" ? "GOLDEN" : definition.golden };
 }
 
 export function slot(definition, frozen = false) {
     return { product: normal(definition), frozen };
-}
-
-export function notify(id, invoke, accepts) {
-    return {
-        id,
-        priority: 0,
-        accepts,
-        invoke: (match, context) => ({ state: invoke(match, context), value: undefined }),
-    };
 }
 
 export function pool(definitions, capacity = 10) {
@@ -136,20 +118,21 @@ export function pool(definitions, capacity = 10) {
 
 function defaultLoadouts(operatorPool, personalPool) {
     const loadouts = new Map();
-    for (const source of [operatorPool, personalPool]) {
-        for (const { normal, golden } of source.keys()) {
-            loadouts.set(normal, configuration());
-            if (golden) {
-                loadouts.set(golden, configuration());
-            }
-        }
+    for (const definition of [...operatorPool.keys(), ...personalPool.keys()]) {
+        loadouts.set(
+            definition,
+            czernyLoadouts.get(definition) ?? {
+                operatorId: definition.forms.NORMAL.id,
+                forms: { NORMAL: configuration(), GOLDEN: configuration({ level: 60 }) },
+            },
+        );
     }
     return loadouts;
 }
 
-export function shopDefinition(overrides = {}) {
+function shopDefinition(overrides = {}) {
     return {
-        levels: [{ operatorSlots: 0, equipmentSlots: 0, upgradePrice: null }],
+        levels: shopLevels,
         prices: new Map(),
         refreshPrice: 1,
         upgradeDiscount: 1,
@@ -182,6 +165,7 @@ function round(overrides) {
 export function matchDefinition(overrides = {}) {
     const { rounds = [{}, {}, {}], shop, board, covenants = [], battle, ...rest } = overrides;
     return {
+        resolveOperator,
         versions: { rules: "rules-test", battle: "battle-test" },
         modeId: "mode_multi_abyss",
         rounds: rounds.map(round),
@@ -206,43 +190,17 @@ export function matchDefinition(overrides = {}) {
 }
 
 export function makeMatch({
-    matchId = "test",
-    seed = 3,
     players = 2,
-    shop: { level = 1, operators = [], equipment = [], freeRefreshes = 0 } = {},
+    freeRefreshes = 0,
     definition = {},
     strategy = { id: "standard", initialCommand: null },
     personalPool = pool([]),
     loadouts,
     funds = 20,
-    rounds = 3,
 } = {}) {
-    const schedule = definition.rounds ?? Array.from({ length: rounds }, () => ({}));
     const rules = matchDefinition({
-        operatorPool: pool(
-            operators
-                .filter(Boolean)
-                .map(({ product }) => product.definition)
-                .filter((unit) => !personalPool.has(unit)),
-        ),
-        equipmentPool: pool(equipment.filter(Boolean).map(({ product }) => product.definition)),
+        rounds: [{ income: funds }, {}, {}],
         ...definition,
-        rounds: schedule.map((round, index) => (index === 0 ? { income: funds, ...round } : round)),
-        shop: {
-            levels: [
-                {
-                    operatorSlots: operators.length,
-                    equipmentSlots: equipment.length,
-                    upgradePrice: null,
-                },
-            ],
-            prices: new Map(
-                [...operators, ...equipment]
-                    .filter(Boolean)
-                    .map(({ product }) => [product.definition, 0]),
-            ),
-            ...definition.shop,
-        },
     });
     const player = {
         personalPool,
@@ -251,25 +209,17 @@ export function makeMatch({
         strategy,
     };
     let match = startMatch({
-        matchId,
-        seed,
+        matchId: "test",
+        seed: 3,
         definition: rules,
         players: Array.from({ length: players }, () => player),
     });
 
-    for (const { ref } of match.players) {
-        for (let i = 1; i < level; i++) {
-            match = shop.upgrade(match, ref);
+    if (freeRefreshes) {
+        for (const { ref } of match.players) {
+            match = shop.grantFreeRefreshes(match, ref, freeRefreshes);
         }
-        for (const [index, slot] of operators.entries()) {
-            match = shop.setSlot(match, ref, { row: "operators", index }, slot);
-        }
-        for (const [index, slot] of equipment.entries()) {
-            match = shop.setSlot(match, ref, { row: "equipment", index }, slot);
-        }
-        match = shop.grantFreeRefreshes(match, ref, freeRefreshes);
     }
-
     return match;
 }
 

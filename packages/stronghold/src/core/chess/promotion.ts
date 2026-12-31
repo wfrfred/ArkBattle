@@ -4,7 +4,7 @@ import { canPlaceOperator } from "../board/placement.js";
 import { findChess, findPlacedChess, getUnit, locateChess } from "../board/query.js";
 import { reconcileSummons } from "../board/summon.js";
 import { offerChoice } from "../decision/decision.js";
-import { repeatGain } from "../garrison.js";
+import { repeatGain } from "../garrison/operations.js";
 import { notify } from "../hook.js";
 import type { MatchState } from "../match.js";
 import type { PlayerState } from "../player.js";
@@ -54,9 +54,9 @@ function recruit(match: MatchState, player: Ref<PlayerState>): MatchState {
         recruitment: true,
         deliverTogether: false,
         options: value.map((definition) => ({
-            id: definition.normal.id,
+            id: definition.forms.NORMAL.id,
             price: 0,
-            result: { type: "REWARD", reward: { definition, form: definition.normal } },
+            result: { type: "REWARD", reward: { definition, form: "NORMAL" } },
         })),
     });
 }
@@ -64,9 +64,9 @@ function recruit(match: MatchState, player: Ref<PlayerState>): MatchState {
 function mergeMaterials(
     self: PlayerState,
     current: Chess,
-    count: number,
     trigger: "GAIN" | "REFILL",
 ): Chess[] | null {
+    const count = 3;
     const visible: Chess[] = [];
     let incoming: Chess | undefined;
 
@@ -118,25 +118,20 @@ export function preparePromotion(
         trigger === "GAIN"
             ? findChess(self.board, chess)
             : findPlacedChess(self.board, chess)?.chess;
-    const golden = current?.definition.golden;
     if (
         !current ||
-        !golden ||
-        current.form === golden ||
+        current.form === "GOLDEN" ||
         (trigger === "DIRECT" && self.chess.acquiring.has(chess))
     ) {
         return null;
     }
 
-    const materials =
-        trigger === "DIRECT"
-            ? [current]
-            : mergeMaterials(self, current, golden.requiredCopies, trigger);
+    const materials = trigger === "DIRECT" ? [current] : mergeMaterials(self, current, trigger);
     if (!materials) {
         return null;
     }
 
-    const product = createChess(self, { definition: current.definition, form: golden });
+    const product = createChess(match, player, { definition: current.definition, form: "GOLDEN" });
     const ordinal = self.chess.roundPromotions + 1;
     const context: PromotedContext = {
         player,
@@ -148,14 +143,10 @@ export function preparePromotion(
     const carriers = new Set(materials.map((item) => item.ref));
 
     match = releaseOperators(match, player, materials);
-    match = replaceIn(
-        match,
-        ["players", player.index],
-        removeCarriers(player.get(match)!, materials, product.ref.id),
-    );
+    match = removeCarriers(match, player, materials, product.ref);
     const repetitions = context.cause === "MERGE" ? gainCount(match, player, product) : 0;
     match = occupyOperators(match, player, [product]);
-    const state = replaceIn(player.get(match)!, ["chess", "roundPromotions"], ordinal);
+    match = replaceIn(match, ["players", player.index, "chess", "roundPromotions"], ordinal);
 
     for (const placement of self.board.placements) {
         if (placement.unit.type !== "OPERATOR" || !carriers.has(placement.unit.chess)) {
@@ -163,18 +154,14 @@ export function preparePromotion(
         }
 
         const destination = getUnit(self.board, placement).occupancy;
-        if (canPlaceOperator(state.board, product, destination)) {
-            const candidate = replaceIn(
-                match,
-                ["players", player.index],
-                insert(state, product, destination),
-            );
+        if (canPlaceOperator(player.get(match)!.board, product, destination)) {
+            const candidate = insert(match, product, destination);
 
             return { state: reconcileSummons(candidate, player), context, repetitions };
         }
     }
 
-    const next = replaceIn(match, ["players", player.index], insert(state, product, null));
+    const next = insert(match, product, null);
 
     return { state: reconcileSummons(next, player), context, repetitions };
 }
@@ -186,7 +173,7 @@ export function settlePromotion({ state, context, repetitions }: Promotion): Mat
         const { id } = product.ref;
         const acquiring = beginAcquisition(player.get(match)!, id);
         match = replaceIn(match, ["players", player.index], acquiring);
-        match = repeatGain(match, player, id, repetitions);
+        match = repeatGain(match, product.ref, repetitions);
         const acquired = endAcquisition(player.get(match)!, id);
         match = replaceIn(match, ["players", player.index], acquired);
     }

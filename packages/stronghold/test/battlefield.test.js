@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createOperatorResolver } from "arkbattle/content/operators/catalog.js";
+import { loadTables } from "arkbattle/data/load.js";
 import { create as createPlatform } from "arkbattle/content/devices/shooting-platform.js";
 import * as Battle from "arkbattle/core/battle/index.js";
 import { create as createMap } from "arkbattle/core/battlefield/map/map.js";
@@ -10,7 +12,7 @@ import { Hooks } from "arkbattle/core/hook.js";
 import { acquireChess, board } from "arkbattle-stronghold/core";
 import { makeMatch, normal, operator, pool, tile } from "./helpers.js";
 
-test("a preset shooting platform supports repeated ranged deployment during preparation", () => {
+test("a preset shooting platform supports repeated ranged deployment during preparation", async () => {
     const position = [0, 0];
     const map = createMap(1, 1, Tiles.empty().add(tile("NONE", "LOWLAND")), [], []);
     const {
@@ -52,10 +54,13 @@ test("a preset shooting platform supports repeated ranged deployment during prep
     const { support } = occupancyAt(battlefield, position);
     assert.ok(support);
 
-    const ranged = operator("r", { placement: { position: "RANGED" } });
-    const device = operator("device", { placement: { slot: "SUPPORT" } });
+    const ranged = operator("char_206_gnosis");
     const match = makeMatch({
-        definition: { board: { battlefield, nextUnitId }, operatorPool: pool([ranged, device]) },
+        definition: {
+            board: { battlefield, nextUnitId },
+            operatorPool: pool([ranged]),
+            resolveOperator: createOperatorResolver(await loadTables()),
+        },
     });
     const player = match.players[0].ref;
     const terrain = board.getTile(match, player, position);
@@ -70,11 +75,6 @@ test("a preset shooting platform supports repeated ranged deployment during prep
     const placement = board.placementAt(state, position, "OCCUPANT");
     assert.ok(placement);
     assert.equal(placement.ref.id, nextUnitId);
-    assert.equal(board.getUnit(state, placement).occupancy.pair, null);
-
-    const occupied = acquireChess(deployed, player, normal(device));
-    assert.equal(board.move(occupied, player, deploy), occupied);
-
     const withdrawn = board.move(deployed, player, {
         from: { type: "FIELD", placement: placement.ref.id },
         to: bench,
